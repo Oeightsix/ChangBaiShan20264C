@@ -1,0 +1,13 @@
+!table
+!version 300
+!charset WindowsSimpChinese
+
+Definition Table
+  File "demtopo1.jpg"
+  Type "RASTER"
+  (60.00556,59.98861) (0,0) Label "Pt 1",
+  (149.116667,59.98861) (5345,0) Label "Pt 2",
+  (149.116667,10) (5345,3004) Label "Pt 3",
+  (60.00556,10) (0,3004) Label "Pt 4"
+  CoordSys Earth Projection 1, 0
+  Units "degree"
