@@ -1,1 +1,67 @@
+# Claude Code
 .claude/
+
+# === Large data files (DO NOT commit) ===
+# DEM raster (16GB+)
+数据/06_DEM数字地形图/**/*.tif
+数据/06_DEM数字地形图/**/*.tif.ovr
+数据/06_DEM数字地形图/**/*.tif.enp
+数据/06_DEM数字地形图/**/*.TAB
+
+# WorldClim rasters
+数据/07_年均降水量/**/*.tif
+
+# Compressed archives (already extracted)
+数据/**/*.rar
+数据/**/*.zip
+
+# Large image files
+数据/**/*.jpg
+!数据/**/*sample*.jpg
+!数据/**/*sample*.png
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+.mypy_cache/
+.pytest_cache/
+
+# === Node.js / Frontend ===
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Environment ===
+.env
+.env.local
+.env.*.local
+
+# === Docker ===
+docker-compose.override.yml
+
+# === Analysis outputs (regenerable) ===
+# Keep data/output/ tracked but ignore temp files
+*.tmp
+*.bak
