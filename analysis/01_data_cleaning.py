@@ -1,0 +1,289 @@
+"""
+analysis/01_data_cleaning.py
+步骤 1.1 - 1.5：解析国保名录 → 朝代标准化 → 坐标验证 → 筛选 → 分类
+运行后在 data/processed/manual_review.csv 输出需人工审核的条目，然后暂停。
+"""
+from __future__ import annotations
+
+import sys
+import json
+import logging
+from pathlib import Path
+
+import pandas as pd
+import numpy as np
+
+# 路径设置
+ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT / "analysis"))
+
+from utils.constants import DYNASTY_MAP, EXCLUDE_KEYWORDS, EXCLUDE_WHITELIST, TYPE_RULES, FIELD_MAP
+from utils.dynasty import normalize_dynasty
+
+# ── 日志 ──────────────────────────────────────────────────────
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    datefmt="%H:%M:%S",
+)
+log = logging.getLogger(__name__)
+
+# ── 路径 ──────────────────────────────────────────────────────
+RAW_XLS   = ROOT / "数据/01_国保单位/CulRelPro_China_1961-2019.xls"
+OUT_DIR   = ROOT / "data/processed"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+RAW_CSV        = OUT_DIR / "raw_heritage.csv"
+FILTERED_CSV   = OUT_DIR / "filtered_buildings.csv"
+CLASSIFIED_CSV = OUT_DIR / "classified_buildings.csv"
+REVIEW_CSV     = OUT_DIR / "manual_review.csv"
+QUALITY_JSON   = OUT_DIR / "data_quality_report.json"
+
+
+# ══════════════════════════════════════════════════════════════
+# 步骤 1.1  解析 XLS → 结构化 CSV
+# ══════════════════════════════════════════════════════════════
+def step_1_1_parse_xls() -> pd.DataFrame:
+    log.info("=== 步骤 1.1：解析国保名录 XLS ===")
+
+    df = pd.read_excel(RAW_XLS, header=None, skiprows=4)
+
+    cols = [
+        "idx", "num", "cls_num",
+        "name_cn", "name_en",
+        "period_cn", "period_en",
+        "addr_cn", "addr_en",
+        "type_cn", "type_en",
+        "batch_cn", "batch_en",
+        "prov_cn", "prov_en",
+        "city_cn", "city_en",
+        "county_cn", "county_en",
+    ]
+    df.columns = cols
+
+    # 去掉表头残留行（英文列名行）
+    df = df[df["type_en"] != "Type (in English)"].copy()
+    df = df[df["name_cn"].notna()].copy()
+    df = df[df["name_cn"].astype(str).str.strip() != ""].copy()
+    df = df.reset_index(drop=True)
+
+    # 重命名为标准字段
+    df = df.rename(columns={
+        "name_cn":   "name",
+        "period_cn": "period_raw",
+        "addr_cn":   "address",
+        "type_cn":   "category",
+        "batch_cn":  "batch",
+        "prov_cn":   "province",
+        "city_cn":   "city",
+        "county_cn": "county",
+    })
+
+    # 保留有用列
+    keep = ["num", "name", "period_raw", "address", "category",
+            "batch", "province", "city", "county"]
+    df = df[keep].copy()
+
+    # 清理空白
+    for col in df.columns:
+        df[col] = df[col].astype(str).str.strip()
+        df[col] = df[col].replace("nan", "")
+
+    df.to_csv(RAW_CSV, index=False, encoding="utf-8-sig")
+    log.info(f"  → 解析完成：{len(df)} 条，保存至 {RAW_CSV.name}")
+    return df
+
+
+# ══════════════════════════════════════════════════════════════
+# 步骤 1.2  朝代标准化
+# ══════════════════════════════════════════════════════════════
+def step_1_2_dynasty(df: pd.DataFrame) -> pd.DataFrame:
+    log.info("=== 步骤 1.2：朝代标准化 ===")
+
+    dynasty_info = df["period_raw"].apply(normalize_dynasty)
+    df["dynasty"]       = dynasty_info.apply(lambda x: x["dynasty"])
+    df["year_start"]    = dynasty_info.apply(lambda x: x["year_start"])
+    df["year_end"]      = dynasty_info.apply(lambda x: x["year_end"])
+    df["build_century"] = dynasty_info.apply(lambda x: x["build_century"])
+    df["is_multi_dynasty"] = dynasty_info.apply(lambda x: x["is_multi"])
+
+    unknown = (df["dynasty"] == "未知").sum()
+    log.info(f"  → 朝代未识别：{unknown} 条（{unknown/len(df)*100:.1f}%）")
+    return df
+
+
+# ══════════════════════════════════════════════════════════════
+# 步骤 1.3  坐标验证（原始数据无坐标列，标记待地理编码）
+# ══════════════════════════════════════════════════════════════
+def step_1_3_coordinates(df: pd.DataFrame) -> pd.DataFrame:
+    log.info("=== 步骤 1.3：坐标验证 ===")
+    # 原始 XLS 不含经纬度列，全部标记为待地理编码
+    df["longitude"] = np.nan
+    df["latitude"]  = np.nan
+    df["coord_source"] = "pending_geocode"
+    log.info(f"  → 原始数据无坐标列，{len(df)} 条全部标记为待地理编码")
+    log.info("  ⚠ 坐标将在步骤 1.7 通过地址+省市县字段推断，或使用 SHP 版本匹配")
+    return df
+
+
+# ══════════════════════════════════════════════════════════════
+# 步骤 1.4  筛选古建筑 + 排除不合规类型
+# ══════════════════════════════════════════════════════════════
+def step_1_4_filter(df: pd.DataFrame) -> pd.DataFrame:
+    log.info("=== 步骤 1.4：筛选古建筑 + 排除不合规类型 ===")
+
+    total = len(df)
+
+    # 只保留"古建筑"类别
+    df_bld = df[df["category"].str.contains("古建筑", na=False)].copy()
+    log.info(f"  → 古建筑类：{len(df_bld)} 条（共 {total} 条）")
+
+    # 排除超出时间范围（民国及以后）
+    df_bld = df_bld[~df_bld["dynasty"].isin(["民国", "近现代"])].copy()
+    log.info(f"  → 排除民国/近现代后：{len(df_bld)} 条")
+
+    # 关键词排除
+    def should_exclude(name: str) -> tuple[bool, str]:
+        name = str(name)
+        # 白名单优先
+        for w in EXCLUDE_WHITELIST:
+            if w in name:
+                return False, ""
+        for kw in EXCLUDE_KEYWORDS:
+            if kw in name:
+                return True, kw
+        return False, ""
+
+    exclude_mask = df_bld["name"].apply(lambda n: should_exclude(n)[0])
+    exclude_kw   = df_bld["name"].apply(lambda n: should_exclude(n)[1])
+
+    df_excluded = df_bld[exclude_mask].copy()
+    df_excluded["exclude_reason"] = exclude_kw
+    df_kept = df_bld[~exclude_mask].copy()
+
+    log.info(f"  → 关键词排除：{len(df_excluded)} 条")
+    log.info(f"  → 保留：{len(df_kept)} 条")
+
+    # 排除词频统计
+    kw_counts = exclude_kw[exclude_mask].value_counts()
+    log.info(f"  → 排除词频 Top10：\n{kw_counts.head(10).to_string()}")
+
+    df_kept.to_csv(FILTERED_CSV, index=False, encoding="utf-8-sig")
+    log.info(f"  → 保存至 {FILTERED_CSV.name}")
+    return df_kept
+
+
+# ══════════════════════════════════════════════════════════════
+# 步骤 1.5  建筑类型自动分类
+# ══════════════════════════════════════════════════════════════
+def step_1_5_classify(df: pd.DataFrame) -> pd.DataFrame:
+    log.info("=== 步骤 1.5：建筑类型自动分类 ===")
+
+    def classify(name: str, province: str) -> tuple[str, float]:
+        """返回 (类型, 置信度)"""
+        name = str(name)
+        province = str(province)
+
+        # 桥梁优先（最明确）
+        for kw in TYPE_RULES["桥梁"]:
+            if kw in name:
+                return "桥梁", 0.95
+
+        # 皇宫
+        for kw in TYPE_RULES["皇宫"]:
+            if kw in name:
+                return "皇宫", 0.90
+
+        # 官府
+        for kw in TYPE_RULES["官府"]:
+            if kw in name:
+                return "官府", 0.85
+
+        # 民居
+        for kw in TYPE_RULES["民居"]:
+            if kw in name:
+                return "民居", 0.80
+
+        # 兜底：无法判断
+        return "待审核", 0.0
+
+    results = df["name"].apply(lambda n: classify(n, ""))
+    df = df.copy()
+    df["bld_type"]    = results.apply(lambda x: x[0])
+    df["type_conf"]   = results.apply(lambda x: x[1])
+
+    # 统计
+    type_counts = df["bld_type"].value_counts()
+    log.info(f"  → 分类结果：\n{type_counts.to_string()}")
+
+    # 需人工审核的条目
+    review = df[df["bld_type"] == "待审核"].copy()
+    review["review_note"] = ""
+    review_cols = ["num", "name", "period_raw", "dynasty", "province",
+                   "city", "county", "address", "bld_type", "review_note"]
+    review[review_cols].to_csv(REVIEW_CSV, index=False, encoding="utf-8-sig")
+
+    # 已分类的保存
+    df.to_csv(CLASSIFIED_CSV, index=False, encoding="utf-8-sig")
+
+    log.info(f"  → 需人工审核：{len(review)} 条 → {REVIEW_CSV.name}")
+    log.info(f"  → 已分类保存至 {CLASSIFIED_CSV.name}")
+    return df
+
+
+# ══════════════════════════════════════════════════════════════
+# 数据质量报告
+# ══════════════════════════════════════════════════════════════
+def write_quality_report(raw: pd.DataFrame, filtered: pd.DataFrame, classified: pd.DataFrame):
+    type_dist = classified["bld_type"].value_counts().to_dict()
+    dynasty_dist = classified["dynasty"].value_counts().head(20).to_dict()
+
+    report = {
+        "total_raw":        len(raw),
+        "total_ancient_bld": len(filtered),
+        "total_classified": len(classified),
+        "needs_review":     int((classified["bld_type"] == "待审核").sum()),
+        "type_distribution": type_dist,
+        "dynasty_distribution": dynasty_dist,
+        "coord_status": {
+            "pending_geocode": int((classified["coord_source"] == "pending_geocode").sum()),
+        },
+        "dynasty_unknown": int((classified["dynasty"] == "未知").sum()),
+    }
+
+    with open(QUALITY_JSON, "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+    log.info(f"  → 质量报告保存至 {QUALITY_JSON.name}")
+    return report
+
+
+# ══════════════════════════════════════════════════════════════
+# 主流程
+# ══════════════════════════════════════════════════════════════
+def main():
+    log.info("▶ 阶段一数据工程 — 步骤 1.1 ~ 1.5")
+
+    df_raw        = step_1_1_parse_xls()
+    df_dynasty    = step_1_2_dynasty(df_raw)
+    df_coord      = step_1_3_coordinates(df_dynasty)
+    df_filtered   = step_1_4_filter(df_coord)
+    df_classified = step_1_5_classify(df_filtered)
+
+    report = write_quality_report(df_raw, df_filtered, df_classified)
+
+    log.info("")
+    log.info("══════════════════════════════════════════")
+    log.info("✅ 步骤 1.1 ~ 1.5 完成")
+    log.info(f"   原始总数:     {report['total_raw']}")
+    log.info(f"   古建筑筛选后: {report['total_ancient_bld']}")
+    log.info(f"   自动分类后:   {report['total_classified']}")
+    log.info(f"   需人工审核:   {report['needs_review']} 条")
+    log.info("")
+    log.info(f"📋 请打开 data/processed/manual_review.csv")
+    log.info(f"   在 review_note 列填写正确类型（皇宫/官府/民居/桥梁/排除）")
+    log.info(f"   完成后告知，继续执行步骤 1.6 ~ 1.9")
+    log.info("══════════════════════════════════════════")
+
+
+if __name__ == "__main__":
+    main()
