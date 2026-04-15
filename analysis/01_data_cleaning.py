@@ -117,17 +117,16 @@ def step_1_2_dynasty(df: pd.DataFrame) -> pd.DataFrame:
 # ══════════════════════════════════════════════════════════════
 def step_1_3_coordinates(df: pd.DataFrame) -> pd.DataFrame:
     log.info("=== 步骤 1.3：坐标验证 ===")
-    # 原始 XLS 不含经纬度列，全部标记为待地理编码
     df["longitude"] = np.nan
     df["latitude"]  = np.nan
     df["coord_source"] = "pending_geocode"
     log.info(f"  → 原始数据无坐标列，{len(df)} 条全部标记为待地理编码")
-    log.info("  ⚠ 坐标将在步骤 1.7 通过地址+省市县字段推断，或使用 SHP 版本匹配")
+    log.info("  ⚠ 坐标将在步骤 1.7 通过 SHP 版本匹配或地址推断")
     return df
 
 
 # ══════════════════════════════════════════════════════════════
-# 步骤 1.4  筛选古建筑 + 排除不合规类型
+# 步骤 1.4  筛选古建筑 + 排除不合规类型（含白名单保护）
 # ══════════════════════════════════════════════════════════════
 def step_1_4_filter(df: pd.DataFrame) -> pd.DataFrame:
     log.info("=== 步骤 1.4：筛选古建筑 + 排除不合规类型 ===")
@@ -142,24 +141,48 @@ def step_1_4_filter(df: pd.DataFrame) -> pd.DataFrame:
     df_bld = df_bld[~df_bld["dynasty"].isin(["民国", "近现代"])].copy()
     log.info(f"  → 排除民国/近现代后：{len(df_bld)} 条")
 
-    # 关键词排除
-    def should_exclude(name: str) -> tuple[bool, str]:
+    # 构建白名单查找表
+    whitelist_map = {}
+    for item in EXCLUDE_WHITELIST:
+        if isinstance(item, tuple):
+            wl_word, wl_type = item
+        else:
+            wl_word, wl_type = item, None
+        whitelist_map[wl_word] = wl_type
+
+    # 关键词排除（白名单优先保护）
+    def should_exclude(name: str) -> tuple[bool, str, str | None]:
+        """返回 (是否排除, 命中关键词, 白名单预分类)"""
         name = str(name)
-        # 白名单优先
-        for w in EXCLUDE_WHITELIST:
-            if w in name:
-                return False, ""
+
+        # 白名单优先检查
+        for wl_word, wl_type in whitelist_map.items():
+            if wl_word in name:
+                return False, "", wl_type
+
+        # 排除关键词检查
         for kw in EXCLUDE_KEYWORDS:
             if kw in name:
-                return True, kw
-        return False, ""
+                return True, kw, None
 
-    exclude_mask = df_bld["name"].apply(lambda n: should_exclude(n)[0])
-    exclude_kw   = df_bld["name"].apply(lambda n: should_exclude(n)[1])
+        return False, "", None
+
+    results = df_bld["name"].apply(should_exclude)
+    exclude_mask = results.apply(lambda x: x[0])
+    exclude_kw   = results.apply(lambda x: x[1])
+    whitelist_type = results.apply(lambda x: x[2])
 
     df_excluded = df_bld[exclude_mask].copy()
-    df_excluded["exclude_reason"] = exclude_kw
+    df_excluded["exclude_reason"] = exclude_kw[exclude_mask]
     df_kept = df_bld[~exclude_mask].copy()
+    df_kept["_whitelist_type"] = whitelist_type[~exclude_mask]
+
+    # 白名单命中统计
+    wl_hits = df_kept["_whitelist_type"].dropna()
+    if len(wl_hits) > 0:
+        log.info(f"  → 白名单保护：{len(wl_hits)} 条（从排除中救回）")
+        for wt, cnt in wl_hits.value_counts().items():
+            log.info(f"      {wt}: {cnt} 条")
 
     log.info(f"  → 关键词排除：{len(df_excluded)} 条")
     log.info(f"  → 保留：{len(df_kept)} 条")
@@ -174,43 +197,62 @@ def step_1_4_filter(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ══════════════════════════════════════════════════════════════
-# 步骤 1.5  建筑类型自动分类
+# 步骤 1.5  建筑类型自动分类（权重评分 + 冲突检测）
 # ══════════════════════════════════════════════════════════════
 def step_1_5_classify(df: pd.DataFrame) -> pd.DataFrame:
-    log.info("=== 步骤 1.5：建筑类型自动分类 ===")
+    log.info("=== 步骤 1.5：建筑类型自动分类（权重评分版）===")
 
-    def classify(name: str, province: str) -> tuple[str, float]:
-        """返回 (类型, 置信度)"""
+    def classify(name: str, whitelist_type: str | None) -> tuple[str, float]:
+        """权重分类器：对所有类别打分，取最高分"""
         name = str(name)
-        province = str(province)
 
-        # 桥梁优先（最明确）
-        for kw in TYPE_RULES["桥梁"]:
-            if kw in name:
-                return "桥梁", 0.95
+        # 白名单预分类优先
+        if whitelist_type:
+            return whitelist_type, 0.90
 
-        # 皇宫
-        for kw in TYPE_RULES["皇宫"]:
-            if kw in name:
-                return "皇宫", 0.90
+        scores: dict[str, int] = {}
 
-        # 官府
-        for kw in TYPE_RULES["官府"]:
-            if kw in name:
-                return "官府", 0.85
+        for bld_type, rule in TYPE_RULES.items():
+            score = 0
+            hit_count = 0
+            for kw in rule["kw"]:
+                if kw in name:
+                    score += rule["weight"]
+                    hit_count += 1
+            if hit_count > 0:
+                scores[bld_type] = score
 
-        # 民居
-        for kw in TYPE_RULES["民居"]:
-            if kw in name:
-                return "民居", 0.80
+        # 无匹配
+        if not scores:
+            return "待审核", 0.0
 
-        # 兜底：无法判断
-        return "待审核", 0.0
+        # 排序取最高分
+        sorted_types = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+        best_type, best_score = sorted_types[0]
 
-    results = df["name"].apply(lambda n: classify(n, ""))
+        # 置信度
+        confidence = min(1.0, best_score / 10)
+
+        # 冲突检测：分差过小 → 降级为待审核
+        if len(sorted_types) > 1:
+            second_score = sorted_types[1][1]
+            if best_score - second_score <= 2:
+                return "待审核", 0.3
+
+        return best_type, confidence
+
+    # 使用白名单预分类（如有）
+    wl_col = df["_whitelist_type"] if "_whitelist_type" in df.columns else pd.Series([None] * len(df))
+
+    results = [classify(n, wt) for n, wt in zip(df["name"], wl_col)]
+
     df = df.copy()
-    df["bld_type"]    = results.apply(lambda x: x[0])
-    df["type_conf"]   = results.apply(lambda x: x[1])
+    df["bld_type"]  = [r[0] for r in results]
+    df["type_conf"] = [r[1] for r in results]
+
+    # 清理临时列
+    if "_whitelist_type" in df.columns:
+        df = df.drop(columns=["_whitelist_type"])
 
     # 统计
     type_counts = df["bld_type"].value_counts()
@@ -219,15 +261,18 @@ def step_1_5_classify(df: pd.DataFrame) -> pd.DataFrame:
     # 需人工审核的条目
     review = df[df["bld_type"] == "待审核"].copy()
     review["review_note"] = ""
-    review_cols = ["num", "name", "period_raw", "dynasty", "province",
-                   "city", "county", "address", "bld_type", "review_note"]
+    review_cols = [
+        "num", "name", "period_raw", "dynasty",
+        "province", "city", "county", "address",
+        "bld_type", "review_note",
+    ]
     review[review_cols].to_csv(REVIEW_CSV, index=False, encoding="utf-8-sig")
 
     # 已分类的保存
     df.to_csv(CLASSIFIED_CSV, index=False, encoding="utf-8-sig")
 
     log.info(f"  → 需人工审核：{len(review)} 条 → {REVIEW_CSV.name}")
-    log.info(f"  → 已分类保存至 {CLASSIFIED_CSV.name}")
+    log.info(f"  → 已分类保存 → {CLASSIFIED_CSV.name}")
     return df
 
 

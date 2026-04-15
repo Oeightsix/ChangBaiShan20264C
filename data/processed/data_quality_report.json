@@ -1,30 +1,30 @@
 {
   "total_raw": 5066,
-  "total_ancient_bld": 824,
-  "total_classified": 824,
-  "needs_review": 432,
+  "total_ancient_bld": 957,
+  "total_classified": 957,
+  "needs_review": 380,
   "type_distribution": {
-    "待审核": 432,
-    "民居": 170,
-    "官府": 128,
+    "待审核": 380,
+    "民居": 277,
+    "官府": 206,
     "桥梁": 88,
     "皇宫": 6
   },
   "dynasty_distribution": {
-    "明": 341,
-    "清": 340,
-    "宋": 37,
-    "元": 36,
+    "明": 399,
+    "清": 380,
+    "元": 58,
+    "宋": 40,
+    "金": 16,
     "唐": 12,
     "东汉": 9,
-    "金": 8,
     "南宋": 7,
     "未知": 5,
-    "秦": 5,
     "汉": 5,
-    "北宋": 4,
+    "北宋": 5,
+    "秦": 5,
+    "五代": 4,
     "春秋": 4,
-    "五代": 3,
     "战国": 3,
     "北齐": 2,
     "隋": 1,
@@ -32,7 +32,7 @@
     "南北朝": 1
   },
   "coord_status": {
-    "pending_geocode": 824
+    "pending_geocode": 957
   },
   "dynasty_unknown": 5
 }
