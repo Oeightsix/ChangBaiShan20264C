@@ -1,0 +1,17 @@
+{
+  "hex_resolution_km": 50,
+  "active_hubs_count": 428,
+  "spatial_autocorrelation": {
+    "morans_i": 0.1938529707840979,
+    "p_value": 0.001,
+    "conclusion": "强烈聚集"
+  },
+  "gwr_model": {
+    "global_r2": 0.21093598618657416,
+    "bandwidth": 73,
+    "feature_importances": [
+      "elevation",
+      "precipitation"
+    ]
+  }
+}
