@@ -177,57 +177,76 @@ def step_1_4_filter(df: pd.DataFrame) -> pd.DataFrame:
 # 步骤 1.5  建筑类型自动分类
 # ══════════════════════════════════════════════════════════════
 def step_1_5_classify(df: pd.DataFrame) -> pd.DataFrame:
-    log.info("=== 步骤 1.5：建筑类型自动分类 ===")
+    log.info("=== 步骤 1.5：建筑类型自动分类（权重升级版）===")
 
     def classify(name: str, province: str) -> tuple[str, float]:
-        """返回 (类型, 置信度)"""
+        """权重分类器"""
         name = str(name)
-        province = str(province)
 
-        # 桥梁优先（最明确）
-        for kw in TYPE_RULES["桥梁"]:
-            if kw in name:
-                return "桥梁", 0.95
+        scores = {}
 
-        # 皇宫
-        for kw in TYPE_RULES["皇宫"]:
-            if kw in name:
-                return "皇宫", 0.90
+        # ── 1. 计算各类型得分 ─────────────────────
+        for bld_type, rule in TYPE_RULES.items():
+            score = 0
+            hit_count = 0
 
-        # 官府
-        for kw in TYPE_RULES["官府"]:
-            if kw in name:
-                return "官府", 0.85
+            for kw in rule["kw"]:
+                if kw in name:
+                    score += rule["weight"]
+                    hit_count += 1
 
-        # 民居
-        for kw in TYPE_RULES["民居"]:
-            if kw in name:
-                return "民居", 0.80
+            if hit_count > 0:
+                scores[bld_type] = score
 
-        # 兜底：无法判断
-        return "待审核", 0.0
+        # ── 2. 无匹配 → 待审核 ────────────────────
+        if not scores:
+            return "待审核", 0.0
 
+        # ── 3. 排序选最高分 ──────────────────────
+        sorted_types = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+        best_type, best_score = sorted_types[0]
+
+        # ── 4. 置信度计算 ───────────────────────
+        confidence = min(1.0, best_score / 10)
+
+        # ── 5. 冲突检测（关键优化点）──────────────
+        if len(sorted_types) > 1:
+            second_score = sorted_types[1][1]
+
+            # 分差太小 → 不确定
+            if best_score - second_score <= 2:
+                return "待审核", 0.3
+
+        return best_type, confidence
+
+    # ── 执行分类 ───────────────────────────────
     results = df["name"].apply(lambda n: classify(n, ""))
-    df = df.copy()
-    df["bld_type"]    = results.apply(lambda x: x[0])
-    df["type_conf"]   = results.apply(lambda x: x[1])
 
-    # 统计
+    df = df.copy()
+    df["bld_type"]  = results.apply(lambda x: x[0])
+    df["type_conf"] = results.apply(lambda x: x[1])
+
+    # ── 统计结果 ───────────────────────────────
     type_counts = df["bld_type"].value_counts()
     log.info(f"  → 分类结果：\n{type_counts.to_string()}")
 
-    # 需人工审核的条目
+    # ── 需人工审核 ─────────────────────────────
     review = df[df["bld_type"] == "待审核"].copy()
     review["review_note"] = ""
-    review_cols = ["num", "name", "period_raw", "dynasty", "province",
-                   "city", "county", "address", "bld_type", "review_note"]
+
+    review_cols = [
+        "num", "name", "period_raw", "dynasty",
+        "province", "city", "county", "address",
+        "bld_type", "review_note"
+    ]
     review[review_cols].to_csv(REVIEW_CSV, index=False, encoding="utf-8-sig")
 
-    # 已分类的保存
+    # ── 保存分类结果 ───────────────────────────
     df.to_csv(CLASSIFIED_CSV, index=False, encoding="utf-8-sig")
 
     log.info(f"  → 需人工审核：{len(review)} 条 → {REVIEW_CSV.name}")
-    log.info(f"  → 已分类保存至 {CLASSIFIED_CSV.name}")
+    log.info(f"  → 已分类保存 → {CLASSIFIED_CSV.name}")
+
     return df
 
 

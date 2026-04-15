@@ -2,11 +2,11 @@
   "total_raw": 5066,
   "total_ancient_bld": 824,
   "total_classified": 824,
-  "needs_review": 432,
+  "needs_review": 472,
   "type_distribution": {
-    "待审核": 432,
-    "民居": 170,
-    "官府": 128,
+    "待审核": 472,
+    "民居": 169,
+    "官府": 89,
     "桥梁": 88,
     "皇宫": 6
   },
