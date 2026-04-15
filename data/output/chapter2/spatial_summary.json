@@ -13,5 +13,29 @@
       "elevation",
       "precipitation"
     ]
+  },
+  "river_distance_distribution": {
+    "0-50km": 24,
+    "50-100km": 48,
+    "100-200km": 199,
+    "200-400km": 299,
+    "400km+": 291
+  },
+  "elevation_distribution": {
+    "平原(<200m)": 437,
+    "丘陵(200-500m)": 154,
+    "低山(500-1000m)": 139,
+    "中山(1000-2000m)": 102,
+    "高原(>2000m)": 28
+  },
+  "elevation_stats": {
+    "mean": 475.7,
+    "median": 192.0,
+    "q25": 47.0,
+    "q75": 729.0
+  },
+  "precip_stats": {
+    "mean": 988.6,
+    "median": 1006.0
   }
 }

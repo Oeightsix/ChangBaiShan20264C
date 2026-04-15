@@ -1,0 +1,304 @@
+{
+  "total": 861,
+  "timeline": [
+    {
+      "dynasty": "春秋",
+      "year": -600,
+      "count": 4,
+      "type_breakdown": {
+        "民居": 2,
+        "桥梁": 2
+      },
+      "material_breakdown": {
+        "砖木构": 3,
+        "木构": 1
+      },
+      "cumulative": 4
+    },
+    {
+      "dynasty": "战国",
+      "year": -350,
+      "count": 3,
+      "type_breakdown": {
+        "民居": 2,
+        "桥梁": 1
+      },
+      "material_breakdown": {
+        "砖木构": 3
+      },
+      "cumulative": 7
+    },
+    {
+      "dynasty": "秦",
+      "year": -206,
+      "count": 5,
+      "type_breakdown": {
+        "桥梁": 4,
+        "官府": 1
+      },
+      "material_breakdown": {
+        "砖木构": 5
+      },
+      "cumulative": 12
+    },
+    {
+      "dynasty": "汉",
+      "year": 0,
+      "count": 5,
+      "type_breakdown": {
+        "官府": 3,
+        "民居": 1,
+        "桥梁": 1
+      },
+      "material_breakdown": {
+        "砖木构": 4,
+        "土砖构": 1
+      },
+      "cumulative": 17
+    },
+    {
+      "dynasty": "东汉",
+      "year": 100,
+      "count": 8,
+      "type_breakdown": {
+        "官府": 7,
+        "桥梁": 1
+      },
+      "material_breakdown": {
+        "砖木构": 6,
+        "石构": 2
+      },
+      "cumulative": 25
+    },
+    {
+      "dynasty": "南朝",
+      "year": 420,
+      "count": 1,
+      "type_breakdown": {
+        "桥梁": 1
+      },
+      "material_breakdown": {
+        "木构": 1
+      },
+      "cumulative": 26
+    },
+    {
+      "dynasty": "南北朝",
+      "year": 450,
+      "count": 1,
+      "type_breakdown": {
+        "桥梁": 1
+      },
+      "material_breakdown": {
+        "砖木构": 1
+      },
+      "cumulative": 27
+    },
+    {
+      "dynasty": "隋",
+      "year": 589,
+      "count": 1,
+      "type_breakdown": {
+        "官府": 1
+      },
+      "material_breakdown": {
+        "石构": 1
+      },
+      "cumulative": 28
+    },
+    {
+      "dynasty": "唐",
+      "year": 700,
+      "count": 9,
+      "type_breakdown": {
+        "桥梁": 5,
+        "官府": 3,
+        "民居": 1
+      },
+      "material_breakdown": {
+        "木构": 4,
+        "砖木构": 4,
+        "石构": 1
+      },
+      "cumulative": 37
+    },
+    {
+      "dynasty": "五代",
+      "year": 950,
+      "count": 4,
+      "type_breakdown": {
+        "民居": 2,
+        "官府": 1,
+        "桥梁": 1
+      },
+      "material_breakdown": {
+        "砖木构": 3,
+        "木构": 1
+      },
+      "cumulative": 41
+    },
+    {
+      "dynasty": "北宋",
+      "year": 1050,
+      "count": 5,
+      "type_breakdown": {
+        "桥梁": 3,
+        "官府": 1,
+        "民居": 1
+      },
+      "material_breakdown": {
+        "砖木构": 3,
+        "木构": 1,
+        "石构": 1
+      },
+      "cumulative": 46
+    },
+    {
+      "dynasty": "宋",
+      "year": 1100,
+      "count": 37,
+      "type_breakdown": {
+        "桥梁": 16,
+        "官府": 15,
+        "民居": 3,
+        "皇宫": 3
+      },
+      "material_breakdown": {
+        "砖木构": 19,
+        "石构": 15,
+        "木构": 2,
+        "土砖构": 1
+      },
+      "cumulative": 83
+    },
+    {
+      "dynasty": "南宋",
+      "year": 1150,
+      "count": 6,
+      "type_breakdown": {
+        "桥梁": 4,
+        "官府": 1,
+        "民居": 1
+      },
+      "material_breakdown": {
+        "石构": 3,
+        "砖木构": 3
+      },
+      "cumulative": 89
+    },
+    {
+      "dynasty": "金",
+      "year": 1150,
+      "count": 14,
+      "type_breakdown": {
+        "官府": 8,
+        "桥梁": 3,
+        "民居": 3
+      },
+      "material_breakdown": {
+        "砖木构": 9,
+        "石构": 3,
+        "木构": 2
+      },
+      "cumulative": 103
+    },
+    {
+      "dynasty": "元",
+      "year": 1300,
+      "count": 47,
+      "type_breakdown": {
+        "官府": 24,
+        "民居": 18,
+        "桥梁": 5
+      },
+      "material_breakdown": {
+        "砖木构": 34,
+        "木构": 7,
+        "石构": 6
+      },
+      "cumulative": 150
+    },
+    {
+      "dynasty": "北齐",
+      "year": 1400,
+      "count": 1,
+      "type_breakdown": {
+        "皇宫": 1
+      },
+      "material_breakdown": {
+        "石构": 1
+      },
+      "cumulative": 151
+    },
+    {
+      "dynasty": "明",
+      "year": 1450,
+      "count": 365,
+      "type_breakdown": {
+        "民居": 180,
+        "官府": 137,
+        "桥梁": 32,
+        "皇宫": 16
+      },
+      "material_breakdown": {
+        "砖木构": 253,
+        "木构": 60,
+        "石构": 44,
+        "土砖构": 8
+      },
+      "cumulative": 516
+    },
+    {
+      "dynasty": "清",
+      "year": 1750,
+      "count": 345,
+      "type_breakdown": {
+        "民居": 194,
+        "官府": 106,
+        "桥梁": 35,
+        "皇宫": 10
+      },
+      "material_breakdown": {
+        "砖木构": 237,
+        "木构": 66,
+        "石构": 37,
+        "土砖构": 5
+      },
+      "cumulative": 861
+    }
+  ],
+  "type_total": {
+    "民居": 408,
+    "官府": 308,
+    "桥梁": 115,
+    "皇宫": 30
+  },
+  "material_total": {
+    "砖木构": 587,
+    "木构": 145,
+    "石构": 114,
+    "土砖构": 15
+  },
+  "batch_distribution": {
+    "第七批": 286,
+    "第六批": 215,
+    "第八批": 127,
+    "第五批": 112,
+    "第三批": 47,
+    "第四批": 39,
+    "第一批": 24,
+    "第二批": 11
+  },
+  "province_top10": {
+    "山西省": 103,
+    "浙江省": 72,
+    "河南省": 56,
+    "四川省": 54,
+    "江苏省": 53,
+    "湖南省": 51,
+    "福建省": 49,
+    "河北省": 47,
+    "安徽省": 43,
+    "云南省": 42
+  }
+}

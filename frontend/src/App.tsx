@@ -4,7 +4,7 @@ import ChapterNav from './components/ui/ChapterNav'
 import LoadingScreen from './components/ui/LoadingScreen'
 
 // 懒加载各章节（代码分割）
-const Cover   = React.lazy(() => import('./chapters/Cover'))
+const Cover    = React.lazy(() => import('./chapters/Cover'))
 const Chapter1 = React.lazy(() => import('./chapters/Chapter1'))
 const Chapter2 = React.lazy(() => import('./chapters/Chapter2'))
 const Chapter3 = React.lazy(() => import('./chapters/Chapter3'))
@@ -28,8 +28,7 @@ export default function App() {
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
-    // 2 秒后隐藏加载屏
-    const timer = setTimeout(() => setLoaded(true), 2000)
+    const timer = setTimeout(() => setLoaded(true), 2200)
     return () => clearTimeout(timer)
   }, [])
 
@@ -39,11 +38,10 @@ export default function App() {
       const progress = el.scrollTop / (el.scrollHeight - el.clientHeight)
       setScrollProgress(Math.min(1, Math.max(0, progress)))
 
-      // 检测当前激活章节
       for (const ch of CHAPTERS) {
-        const el = document.getElementById(ch.id)
-        if (!el) continue
-        const rect = el.getBoundingClientRect()
+        const node = document.getElementById(ch.id)
+        if (!node) continue
+        const rect = node.getBoundingClientRect()
         if (rect.top <= window.innerHeight * 0.4 && rect.bottom >= 0) {
           setActiveChapter(ch.id)
         }
@@ -62,13 +60,13 @@ export default function App() {
 
       <Suspense fallback={null}>
         <main>
-          <section id="cover">    <Cover />     </section>
-          <section id="chapter1"> <Chapter1 />  </section>
-          <section id="chapter2"> <Chapter2 />  </section>
-          <section id="chapter3"> <Chapter3 />  </section>
-          <section id="chapter4"> <Chapter4 />  </section>
-          <section id="chapter5"> <Chapter5 />  </section>
-          <section id="epilogue"> <Epilogue />   </section>
+          <section id="cover"><Cover /></section>
+          <section id="chapter1"><Chapter1 /></section>
+          <section id="chapter2"><Chapter2 /></section>
+          <section id="chapter3"><Chapter3 /></section>
+          <section id="chapter4"><Chapter4 /></section>
+          <section id="chapter5"><Chapter5 /></section>
+          <section id="epilogue"><Epilogue /></section>
         </main>
       </Suspense>
     </>

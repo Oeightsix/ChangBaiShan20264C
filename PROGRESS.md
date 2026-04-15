@@ -1,216 +1,177 @@
 # 筑迹千年 — 工程进度
 
-> 最后更新：2026-04-15
+> 最后更新：2026-04-16
 
 ---
 
-## 当前状态：🚀 阶段二完成，进入阶段三 · 前端开发
+## 当前状态：🚀 阶段三 · 前端开发 · 第一版可运行
 
-**已完成**：全量数据的空间分析、ECDF 生存概率测算、桑基图演化逻辑、以及风险指数建模。所有数据成果已存入 `data/output/`，准备进行前端可视化呈现。
-
-> 核心成果：861 座核心古建筑的地理/气候/历史多属性全量数据集及相关统计模型。
-
----
-
-## 阶段零：项目规划与配置
-
-| 日期 | 事项 | 产出 |
-|------|------|------|
-| 2026-04-13 | 重写 CLAUDE.md：四阶段执行计划、目录结构、技术栈、数据说明、视觉规范 | `CLAUDE.md` |
-| 2026-04-13 | 完善 .gitignore：排除 DEM(16GB)、WorldClim TIF、压缩包等大文件 | `.gitignore` |
-| 2026-04-13 | 创建完整目录骨架：analysis/ frontend/ backend/ data/ | 各目录 `.gitkeep` |
-| 2026-04-13 | 新增 analysis/requirements.txt（Python 依赖列表） | `requirements.txt` |
-| 2026-04-15 | 修正方案：补充赛事时间节点、排除范围扩充帝王陵寝、配色确定方案二、修正生存分析说明、补充交付物清单 | `CLAUDE.md` |
-| 2026-04-15 | 新增分阶段执行提示词文档 | `文档/分阶段执行提示词.md` |
-| 2026-04-15 | 新增配色方案预览 HTML（四方案对比） | `文档/配色方案预览.html` |
-| 2026-04-15 | **确定视觉方案**：方案二「古纸暖金」（浅色，#F5EFE0 古纸黄底） | `CLAUDE.md 视觉规范` |
+**里程碑**：本地 `npm run dev` 已成功启动，封面 + Chapter1 骨架 + 所有占位章节可运行。
+**技术栈升级**：Scrollama → GSAP ScrollTrigger + Lenis（参考 NYT/Pudding/Reuters 一流工作流）。
+**下一步**：上传 Figma → Google Stitch 精修设计 → 回传实现各章节可视化。
 
 ---
 
-## 阶段一：数据工程（Data Pipeline）
+## 项目时间线（逆序）
 
-### 总体进度
+### 2026-04-16 — 前端第一版骨架完成
+
+| 事项 | 产出 |
+|------|------|
+| 安装 GSAP + Lenis，替代 Scrollama（关键质感跃升） | `package.json` 更新 |
+| 创建 `index.html`（字体预加载 + Mapbox CSS） | `frontend/index.html` |
+| 创建 `vite.config.ts`（路径别名 + 代码分割） | `frontend/vite.config.ts` |
+| 创建 `tsconfig.json` / `tsconfig.node.json` | TypeScript 配置 |
+| 创建 CSS 变量色板（全部 `古纸暖金` 配色） | `src/styles/variables.css` |
+| 创建全局样式（纸纹理叠加、滚动条、排版、印章） | `src/styles/global.css` |
+| 创建 `main.tsx`（GSAP 注册 + Lenis 集成） | `src/main.tsx` |
+| 创建 `App.tsx`（懒加载各章节 + 进度条 + 导航） | `src/App.tsx` |
+| 创建 ProgressBar 组件 | `src/components/ui/ProgressBar.tsx` |
+| 创建 ChapterNav 组件 | `src/components/ui/ChapterNav.tsx` |
+| 创建 LoadingScreen（逐字出现动画 + 淡出） | `src/components/ui/LoadingScreen.tsx` |
+| **创建封面 Cover**（长卷展开 + 数字统计 + 建筑剪影） | `src/chapters/Cover.tsx` |
+| **创建 Chapter1 骨架**（D3 柱状图 + GSAP ScrollTrigger sticky） | `src/chapters/Chapter1.tsx` |
+| 创建 Chapter2-5 占位 + Epilogue | 各章节占位组件 |
+| 创建纸纹理 SVG | `public/assets/paper-noise.svg` |
+| 创建建筑剪影 SVG | `public/assets/silhouette-bg.svg` |
+| 复制分析数据到 `public/data/` | chapter1-5 JSON + GeoJSON |
+| 生成 Chapter1 时序数据 + 朝代分组地图点集 | `data/output/chapter1/` |
+| 补充 Chapter2 河流距离/高程分布统计 | `data/output/chapter2/spatial_summary.json` |
+| 导出全量建筑 GeoJSON（前端地图用） | `data/output/buildings_points.geojson` |
+| **构建成功**：0 错误，2.05s，代码分割完整 | `dist/` |
+| **开发服务器启动**：http://localhost:5173 | 可运行 |
+
+**战略研究完成**（scrollytelling + 地图可视化 + 竞赛策略）：
+- 确认 GSAP ScrollTrigger > Scrollama（scrub 连续绑定 vs 离散触发）
+- 确认 Lenis 平滑滚动一行代码提升体感
+- 确认纸纹理 + 水墨 SVG filter + 印章动画为中国风三大点睛之笔
+- 确认不换 Svelte（时间不够）、不做全 3D（与长卷美学不符）、不用 ECharts
+- 确认 Mapbox 自定义浅色底图方案（`#EDE6D3` 底色 + 藏蓝水系）
+
+### 2026-04-15 — 数据管线 + 统计分析基本完成
+
+| 事项 | 产出 |
+|------|------|
+| 重写 `02_data_enrichment.py`（合并人工审核 + 建材推断 + SHP 坐标匹配 + 栅格采样 + 气候分区） | `analysis/02_data_enrichment.py` |
+| 合并 `classified_manual_review.csv`（380 条人工审核结果） | 排除 83 条 → 874→861 座最终数据 |
+| SHP 坐标匹配：871/872 完全匹配（99.9%） | `data/processed/buildings.csv` |
+| 建材推断（规则引擎）：砖木构 587、木构 145、石构 114、土构 15 | `material` 字段 |
+| 栅格采样：DEM 海拔 + WorldClim Bio1 温度 + Bio12 降水 | `elevation/temperature/precipitation` 字段 |
+| 气候分区（K-means K=5）：湿热 410、温带季风 342、干旱半干旱 71、温润 38 | `climate_zone` 字段 |
+| 导出最终数据集：`buildings.csv`（861 条 26 列）+ `buildings.geojson` | `data/processed/` |
+| 空间分析（Hexbin + Moran's I + GWR）已有基础 | `data/output/chapter2/` |
+| ECDF 生存概率（按材质×气候分组） | `data/output/chapter3/ecdf_analysis.json` |
+| 桑基图数据（朝代→类型→建材→气候） | `data/output/chapter4/sankey_data.json` |
+| 风险指数 + 风险地图 | `data/output/chapter5/risk_map.geojson` |
+
+### 2026-04-15 — 排除逻辑修复 + 权重分类器合并
+
+| 事项 | 产出 |
+|------|------|
+| 白名单升级为元组格式（词, 预分类类型） | `constants.py` |
+| 文庙/武庙/岳庙/城隍庙→官府，观星台/观象台→官府 | 133 条白名单救回 |
+| TYPE_RULES 升级为权重字典（桥梁10/皇宫8/官府6/民居5） | 权重评分分类器 |
+| 扩充民居关键词（第/庄/堡/寨/里/巷/坊/街等） | 从「权重版本1」合并 |
+| 冲突检测（top1-top2≤2 → 待审核） | `01_data_cleaning.py` |
+| 保留 957 条（原 824 条），待审核 380 条 | 人工审核后 → 874→861 |
+| 使用 `fully_classified` 宽松口径（保留古建筑群/园林归民居） | 审核指导 |
+
+### 2026-04-15 — 项目规划修正
+
+| 事项 | 产出 |
+|------|------|
+| 补充赛事时间节点（北京市赛 4/30 截止） | `CLAUDE.md` |
+| 排除范围扩充帝王陵寝 | `CLAUDE.md` |
+| 配色确定方案二「古纸暖金」 | `CLAUDE.md 视觉规范` |
+| 修正生存分析说明（年龄分布替代 KM） | `CLAUDE.md` |
+| 补充交付物清单 | `CLAUDE.md` |
+
+### 2026-04-13 — 项目初始化
+
+| 事项 | 产出 |
+|------|------|
+| 重写 CLAUDE.md 项目指南 | `CLAUDE.md` |
+| 创建目录骨架 | 各目录 `.gitkeep` |
+| 创建 analysis/requirements.txt | Python 依赖 |
+| 创建 frontend/package.json | Node 依赖 |
+
+---
+
+## 最终数据概览
 
 ```
-原始数据：5066 条（八批国保单位全量）
-  ↓ 筛选古建筑类
-古建筑类：2170 条
-  ↓ 排除民国及以后（2 条）
-保留：2168 条
-  ↓ 白名单保护（文庙/武庙/岳庙/城隍庙/观星台/观象台等）133 条从排除中救回
-  ↓ 关键词排除（庙宇/宝塔/祠堂/陵寝等）1211 条
-筛选后保留：957 条
-  ↓ 自动关键词分类（权重评分版）
-已自动分类：577 条
-待人工审核：380 条   ← 当前暂停位置
+核心数据集: 861 座古建筑
+├── 类型: 民居 408 (47.4%) | 官府 308 (35.8%) | 桥梁 115 (13.4%) | 皇宫 30 (3.5%)
+├── 建材: 砖木构 587 (68.2%) | 木构 145 (16.8%) | 石构 114 (13.2%) | 土构 15 (1.7%)
+├── 气候: 湿热 410 (47.6%) | 温带季风 342 (39.7%) | 干旱半干旱 71 (8.2%) | 温润 38 (4.4%)
+├── 朝代: 明 365 | 清 345 | 元 47 | 宋 37 | 金 14 | 唐 9 | ...
+├── 坐标: SHP精确 871 (99.9%) | 省份近似 1
+├── 海拔: 均值 ~300m
+├── 温度: 均值 ~15℃
+└── 降水: 均值 ~1100mm
 ```
-
-### 步骤明细
-
-#### ✅ 1.1 解析国保名录 XLS → 结构化 CSV
-- **输入**：`数据/01_国保单位/CulRelPro_China_1961-2019.xls`（2.0MB，八批合并）
-- **处理**：
-  - 跳过前 4 行说明行，从第 5 行开始读取
-  - 识别并去除英文表头残留行（`Type (in English)` 等）
-  - 保留字段：num、name、period_raw、address、category、batch、province、city、county
-  - 所有字段去首尾空白，`nan` 替换为空字符串
-- **输出**：`data/processed/raw_heritage.csv`（5066 条，9 列）
-- **备注**：原始 XLS 中 `category` 字段包含：古建筑(2170)、古遗址(1189)、近现代重要史迹(946)、古墓葬(420)、石窟寺及石刻(314)、其他(27)
-
-#### ✅ 1.2 朝代标准化编码
-- **输入**：raw_heritage.csv 的 `period_raw` 字段（如"明""清初""元至明""1841年"）
-- **处理**：
-  - 建立 `analysis/utils/dynasty.py` + `constants.py`，覆盖从旧石器至清的完整朝代映射
-  - 按优先级匹配（西周 > 周，北宋 > 宋，等）
-  - 提取：dynasty（标准名）、year_start（起始年）、year_end（终止年）、build_century（世纪）、is_multi_dynasty（是否跨朝代）
-- **结果**：未识别 5 条（含`1841年`等近代纪年格式，标记为"未知"）
-
-#### ✅ 1.3 坐标验证与清洗
-- **结论**：原始 XLS **不含经纬度列**，5066 条全部标记为 `coord_source = pending_geocode`
-- **备注**：`数据/01_国保单位/CulRelPro_China_1961-2019shp.rar` 有 SHP 版本（含坐标），步骤 1.7 可解压匹配；坐标也可通过省市县地址推断
-
-#### ✅ 1.4 筛选古建筑 + 排除不合规类型（白名单优先版）
-- **第一步**：只保留 `category = 古建筑` → 2170 条
-- **第二步**：排除 `dynasty ∈ {民国, 近现代}` → 剩 2168 条（排除 2 条）
-- **第三步（白名单优先）**：含排除关键词但实为合规建筑 → 救回 **133 条**，预分类为「官府」：
-  
-  | 白名单词 | 预分类 | 含义 |
-  |---------|--------|------|
-  | 文庙 | 官府 | 儒家礼制建筑 |
-  | 武庙 | 官府 | 关帝庙（礼制） |
-  | 岳庙 | 官府 | 岳飞庙（礼制） |
-  | 城隍庙 | 官府 | 地方官方祭祀 |
-  | 观星台 | 官府 | 天文科学设施 |
-  | 观象台 | 官府 | 天文科学设施 |
-  | 钟鼓楼 | （待分类） | 官府/民居通用 |
-  | 望海楼 | （待分类） | 城楼类 |
-  | 镇海楼 | （待分类） | 城楼类 |
-
-- **第四步（关键词排除）**：命中任一关键词则排除，白名单已优先保护：
-
-  | 排除关键词 | 排除条数 | 说明 |
-  |-----------|---------|------|
-  | 寺 | 587 | 寺庙类 |
-  | 庙 | 229 | 庙宇类（文庙等已被白名单保护） |
-  | 庵 | 195 | 尼姑庵类 |
-  | 祠 | 89 | 祠堂类 |
-  | 陵 | 46 | 帝王陵寝 |
-  | 观 | 38 | 道观类（观星台已被白名单保护） |
-  | 墓 | 10 | 墓葬类 |
-  | 寝 | 8 | 寝宫/陵寝 |
-  | 碑 | 5 | 碑刻 |
-  | 冢 | 2 | 冢类 |
-  | 茔 | 1 | 茔地类 |
-  | 石窟 | 1 | 石窟类 |
-  | **合计** | **1211** | |
-
-- **最终保留**：**957 条**（较之前 824 条多出 133 条白名单救回）
-
-#### ⏸ 1.5 建筑类型自动分类（暂停等待人工审核）
-
-> ✅ 本步骤已合并「权重版本1」的分类器改进：从顺序匹配升级为**权重评分 + 冲突检测**。
-
-**分类算法（权重评分版）**：
-
-```
-对每个建筑名，对所有类别打分：
-  score[类型] += weight  (若命中关键词)
-
-取最高分 → 最佳类型
-若 top1 - top2 ≤ 2 → 降级为"待审核"（冲突检测）
-置信度 = min(1.0, best_score / 10)
-```
-
-**权重配置**：
-
-| 类型 | 权重 | 代表关键词 |
-|------|------|----------|
-| 桥梁 | 10 | 桥 |
-| 皇宫 | 8 | 故宫、皇宫、宫殿、行宫、避暑山庄、颐和园 |
-| 官府 | 6 | 衙、署、贡院、文庙、城楼、城墙、鼓楼、钟楼、关城、驿站 |
-| 民居 | 5 | 宅、院、民居、土楼、第、庄、堡、寨、里、巷、坊、街、胡同、楼、阁 |
-
-**自动分类结果**：
-
-| 类型 | 数量 | 比例 |
-|------|------|------|
-| 民居 | 277 | 29.0% |
-| 官府 | 206 | 21.5% |
-| 桥梁 | 88  | 9.2% |
-| 皇宫 | 6   | 0.6% |
-| **待审核** | **380** | **39.7%** |
-
-- **已自动分类**：577 条（含白名单预分类 133 条）
-- **需人工审核**：380 条 → `data/processed/manual_review.csv`
-
-**审核口径**（参考 fully_classified 宽松版）：
-- 「XX古建筑群」→ 归**民居**（聚落整体，保留）
-- 「私家园林」（拙政园、留园等）→ 归**民居**（宅园，保留）
-- 「道教/佛教建筑」→ **排除**
-- 「礼制建筑」（天坛等）→ 归**皇宫**或**排除**，按具体情况
-- 「居庸关云台、万里长城」→ 归**官府**（军事防御）
-
-#### ✅ 1.6 建材推断
-- 分离木构、砖石构、砖木混合等基础材质，提取有效记录 861 条。
-
-#### ✅ 1.7 栅格值提取与坐标挂载
-- 成功解压融合 1.4 万条 SHP 记录。
-- 使用 `rasterio.sample()` 无缝提拔 ASTER GDEM 高程值、年均降水值与气温值。
-
-#### ✅ 1.8 气象聚类分区
-- 以温度与降水为界，采用 Numpy 实现 K-Means，切分“干旱/半干旱、温带季风、湿热、温润”四个生存界域。
-
-#### ✅ 1.9 导出最终数据集
-- 完美输出 `data/processed/buildings.csv` (861行) 与极简 `buildings.geojson` 以供降维模型对接。
 
 ---
 
-## 阶段二：深度空间统计与生存建模（国奖级核心）
+## 前端架构
 
-**核心方法论升级**：将原设想的“直接生存分析”替换为**物质留存经验分布 (ECDF)**，将原点状分布回归升级为**全域 50km 六边形网格空间建模 (Hexbin GWR)**。
-
-| 步骤 | 任务 | 核心技术 / 算法 | 状态 |
-|------|------|-----------------|------|
-| 2.1 | 全局留存时序分布 | 绘制按朝代、数量的核密度演化 | ✅ 已完成 |
-| 2.2 | 网格化矩阵构建 | 生成中国全图 50km × 50km Hexbin 六边形网格 | ✅ 已完成 |
-| 2.3 | **空间自相关探测** | 计算网格密度的全局与局部 Moran's I | ✅ 已完成 |
-| 2.4 | **地理加权回归 (GWR)**| Y: 建筑密度, X: 海拔/降水，分析环境影响系数 | ✅ 已完成 |
-| 2.5 | 结果数据序列化 | 输出 `hexbin_gwr.geojson` 与 `spatial_summary.json` | ✅ 已完成 |
-| 2.6 | **物质经验分布 (ECDF)**| 对比木构、砖石构不同气候带生存年龄的 ECDF 差异 | ✅ 已完成 |
-| 2.7 | 类型等级桑基拓扑 | 拆解 皇宫/官府/民居 随地域与时间的树状/流向结构 | ✅ 已完成 |
-| 2.8 | 未来生存风险指数测算 | 结合环境压力与材料脆弱性输出 Risk Index | ✅ 已完成 |
-| 2.9 | 结果 JSON 序列化 | 导出每章专属的 JSON/GeoJSON 数据包 | ✅ 已完成 |
+```
+frontend/
+├── index.html                  — 入口（字体预加载 + Mapbox CSS）
+├── vite.config.ts              — Vite 配置（代码分割: react/d3/gsap/mapbox 独立 chunk）
+├── tsconfig.json
+├── package.json                — React 18 + GSAP 3 + Lenis + Mapbox GL 3 + D3 v7
+├── public/
+│   ├── assets/
+│   │   ├── paper-noise.svg     — 纸纹理（CSS noise overlay）
+│   │   └── silhouette-bg.svg   — 建筑剪影（封面背景）
+│   └── data/                   — 分析输出 JSON（chapter1-5 + GeoJSON）
+└── src/
+    ├── main.tsx                — GSAP 注册 + Lenis 平滑滚动集成
+    ├── App.tsx                 — 懒加载各章节 + 进度条 + 章节导航
+    ├── styles/
+    │   ├── variables.css       — 古纸暖金配色变量（60+ 变量）
+    │   └── global.css          — 全局样式 + 纸纹理 + 印章 + 动画
+    ├── components/
+    │   └── ui/
+    │       ├── ProgressBar.tsx — 顶部渐变进度条
+    │       ├── ChapterNav.tsx  — 右侧浮层章节导航点
+    │       └── LoadingScreen.tsx— 加载屏（逐字动画 + 淡出）
+    └── chapters/
+        ├── Cover.tsx           — ✅ 封面（长卷展开 + 数字 + 剪影 + 审图号）
+        ├── Chapter1.tsx        — ✅ 时间的沉淀（D3 柱状图 + GSAP sticky scroll）
+        ├── Chapter2.tsx        — ⬚ 山河的选择（占位，待 Mapbox 热力图）
+        ├── Chapter3.tsx        — ⬚ 材料的博弈（占位，待 ECDF 曲线）
+        ├── Chapter4.tsx        — ⬚ 权力的印记（占位，待桑基图）
+        ├── Chapter5.tsx        — ⬚ 守护的未来（占位，待风险地图）
+        ├── ChapterPlaceholder.tsx
+        └── Epilogue.tsx        — ✅ 后记 + 数据来源 + 审图号
+```
 
 ---
 
-## 阶段三：极致交互前端开发（Visual & Scrollytelling）
+## 下一步计划（按国奖评分维度优先级）
 
-**工作流准则**：完全摒弃 ECharts 默认库，全面采用前端三大件（React 18 + Mapbox GL JS + D3.js v7）重构数据呈现，追求最高视觉张力。
+### P0 · 艺术性 + 流畅性（最高权重）
+- [ ] Chapter1：Mapbox 地图 + Canvas 建筑点按朝代点亮/消失动画
+- [ ] Chapter2：Mapbox 自定义古纸底图 + Hexbin 热力图 + 水墨 SVG filter
+- [ ] 封面增强：Midjourney 水墨背景视频 / 建筑剪影粒子分解动画
+- [ ] 章节过渡：印章盖印动画（GSAP back.out）
+- [ ] 上传 Figma → Google Stitch 精修 → 回传实现
 
-| 步骤 | 任务 | 核心要求 / 动效 | 状态 |
-|------|------|-----------------|------|
-| 3.1 | Vite 底层骨架搭建 | React + TS 严格模式，配装 Tailwind/CSS Variable | 🔄 进行中 |
-| 3.2 | 视觉 UI 引擎设定 | `#F5EFE0` 暖纸金系统配置，字体（思源）及全图组件化 | 🔄 进行中 |
-| 3.3 | 高级 Scrollytelling 容器 | 基于 Scrollama，绑定滚动坐标点触发全局图表与地图的状态机流转 | ⬚ 待开始 |
-| 3.4 | 电影级 Mapbox 引擎集成 | 引入 3D Terrain，底图去重度矢量，专精镜头推拉摇移渲染 | ⬚ 待开始 |
-| 3.5 | [第一章] 时间的沉淀 | Mapbox 暗色大屏闪烁点阵与右侧浮动 D3 时间轴联动 | ⬚ 待开始 |
-| 3.6 | [第二章] 山河的选择 | 3D 地形抬升过场 + Hexbin 蜂窝网格空间分布与 GWR 回归气泡 | ⬚ 待开始 |
-| 3.7 | [第三章] 材料的博弈 | D3.js 定制 ECDF 年龄沉淀演化对比动态曲线图 | ⬚ 待开始 |
-| 3.8 | [第四章] 权力的印记 | D3.js 复杂 Sankey 流向图展开（按 地区->分类->朝代） | ⬚ 待开始 |
-| 3.9 | [第五章] 守护的未来 | Risk 风险预警热力层，前置呈现濒危指数 Top 10 全局闪烁 | ⬚ 待开始 |
-| 3.10| 性能精修与加载动画 | 并行切割 JSON 压包请求，瓦片级加载，添加国标审图号底栏 | ⬚ 待开始 |
+### P1 · 科学性（中权重）
+- [ ] Chapter3：D3 ECDF 曲线逐条绘制（木构/石构/砖木构 按气候分组）
+- [ ] Chapter3：气候分区小多图（small multiples）
 
----
+### P2 · 完整性（中权重）
+- [ ] Chapter4：D3 桑基图 + 流动动画
+- [ ] Chapter5：Mapbox 风险气泡地图 + 保护建议卡片
+- [ ] 全局打磨：响应式、加载优化、数据分片
 
-## 阶段四：部署与收尾（Deploy）
-
-| 步骤 | 任务 | 状态 |
-|------|------|------|
-| 4.1 | FastAPI 后端 API | ⬚ 待开始 |
-| 4.2 | Docker 容器化 | ⬚ 待开始 |
-| 4.3 | 部署 + HTTPS 配置 | ⬚ 待开始 |
-| 4.4 | 性能优化 | ⬚ 待开始 |
-| 4.5 | 最终测试 | ⬚ 待开始 |
+### P3 · 部署
+- [ ] Docker 容器化
+- [ ] Nginx + HTTPS
+- [ ] 演示视频录制（≤10 分钟）
 
 ---
 
@@ -218,27 +179,45 @@
 
 ```
 data/processed/
-├── raw_heritage.csv          # 5066 条，八批国保全量，标准字段
-├── filtered_buildings.csv    # 957 条，已筛选古建筑（含朝代标准化+白名单保护）
-├── classified_buildings.csv  # 957 条，含自动分类结果（bld_type / type_conf）
-├── manual_review.csv         # 380 条，待人工填写 review_note
-└── data_quality_report.json  # 数据质量报告（各类型/朝代分布统计）
+├── raw_heritage.csv              # 5066 条，八批国保全量
+├── filtered_buildings.csv        # 957 条，已筛选古建筑（含白名单保护）
+├── classified_buildings.csv      # 957 条，含自动分类结果
+├── classified_manual_review.csv  # 380 条，已人工填写审核结果
+├── manual_review.csv             # 380 条，原始待审核文件
+├── buildings.csv                 # 861 条 26 列，最终核心数据集
+├── buildings.geojson             # GeoJSON 版本
+└── data_quality_report.json      # 数据质量报告
+
+data/output/
+├── buildings_points.geojson      # 前端地图用 GeoJSON
+├── chapter1/
+│   ├── timeline.json             # 朝代时序统计
+│   └── dynasty_points.json       # 按朝代分组的建筑点集
+├── chapter2/
+│   ├── hexbin_gwr.geojson        # Hexbin + GWR 结果
+│   └── spatial_summary.json      # 空间分析汇总（Moran's I + 河流距离 + 高程分布）
+├── chapter3/
+│   └── ecdf_analysis.json        # ECDF 生存概率（按材质×气候分组）
+├── chapter4/
+│   └── sankey_data.json          # 桑基图数据（朝代→类型→建材→气候）
+└── chapter5/
+    ├── risk_map.geojson          # 风险指数地图
+    └── risk_summary.json         # 风险汇总统计
 
 analysis/
-├── 01_data_cleaning.py       # 步骤 1.1-1.5 主脚本（权重评分版）
+├── 01_data_cleaning.py           # 步骤 1.1-1.5（权重评分版）
+├── 02_data_enrichment.py         # 步骤 1.5b-1.9（合并审核+建材+坐标+气候）
 └── utils/
     ├── __init__.py
-    ├── constants.py          # 朝代映射、排除词、白名单、权重分类规则
-    └── dynasty.py            # 朝代标准化函数
+    ├── constants.py              # 朝代映射、排除词、白名单、权重分类规则
+    └── dynasty.py                # 朝代标准化函数
+
+frontend/
+├── package.json                  # React 18 + GSAP 3 + Lenis + Mapbox GL 3 + D3 v7
+├── vite.config.ts
+├── index.html
+├── tsconfig.json
+├── public/assets/                # SVG 纸纹理、建筑剪影
+├── public/data/                  # 分析输出 JSON
+└── src/                          # 源码（见前端架构图）
 ```
-
----
-
-## 阻塞项 / 注意事项
-
-| 项目 | 说明 |
-|------|------|
-| ✅ 人工审核 | 已完成（380 条已填好 review_note，数据全通） |
-| ✅ 坐标环境 | 1. `geopandas`与`rasterio`环境装配中。<br> 2. `.shp` 已经解压到 `E:\project\ChangBaiShan20264C\数据\01_国保单位\CulRelPro_China_1961-2019shp`。 |
-| ⚠️ DEM 内存控制 | 16GB 的 TIF 必须在 `02_data_enrichment.py` 里采用逐点坐标穿刺 `rasterio.sample()`，**千万不要读入内存**。 |
-| ⚠️ Browser Subagent 避坑法 | **禁止无视抛错强行陷入无限开合页面的循环**。在做 DOM 校对时，**前提必须是用 `curl` 测试 `localhost` 端口 100% 服务挂起后**，才能要求浏览器访问。若访问失败超 2 次立刻终止浏览器操作，回归纯代码静态推导修正。绝不卡死。 |

@@ -1,0 +1,137 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - heading "筑 迹 千 年" [level=1] [ref=e4]:
+      - generic [ref=e5]: 筑
+      - generic [ref=e6]: 迹
+      - generic [ref=e7]: 千
+      - generic [ref=e8]: 年
+    - paragraph [ref=e9]: 中国古建筑存亡密码
+  - progressbar
+  - main [ref=e12]:
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - paragraph [ref=e16]: 公元前 770 年 · 至 · 公元 1911 年
+        - heading "筑迹千年" [level=1] [ref=e17]
+        - paragraph [ref=e18]: 中国古建筑存亡密码
+        - generic [ref=e19]:
+          - generic [ref=e20]:
+            - generic [ref=e21]: 861座
+            - generic [ref=e22]: 现存古建筑
+          - generic [ref=e23]:
+            - generic [ref=e24]: 1250年
+            - generic [ref=e25]: 最长建筑年龄
+          - generic [ref=e26]:
+            - generic [ref=e27]: 18个
+            - generic [ref=e28]: 历史时期
+          - generic [ref=e29]:
+            - generic [ref=e30]: 31省份
+            - generic [ref=e31]: 地理分布
+        - paragraph [ref=e32]: 中国历史上建造了无数建筑，为何有些跨越千年留存至今，有些湮没于岁月？ 是地理的庇护、材料的韧性，还是权力的加持？
+      - generic [ref=e34]: 滚动探索
+      - generic [ref=e36]: 底图审图号：GS(2024)0650
+    - generic [ref=e38]:
+      - generic [ref=e39]:
+        - generic [ref=e40]:
+          - generic [ref=e41]: 第一章
+          - heading "时间的沉淀" [level=2] [ref=e42]
+        - paragraph [ref=e43]: 历史上被建造的建筑不计其数，而今日留存的只是万分之一。 是什么决定了哪些建筑能活过千年？先从时间的全景出发。
+      - generic [ref=e44]:
+        - generic [ref=e45]:
+          - generic [ref=e46]:
+            - heading "千年建造史" [level=3] [ref=e47]
+            - paragraph [ref=e48]: 从先秦到大清，中国人用砖木石土留下了 861 座实体建筑。它们是历史的幸存者——曾经建造的远比这多得多，但只有这些穿越了时间。
+          - generic [ref=e49]:
+            - heading "明清两代独占七成" [level=3] [ref=e50]
+            - paragraph [ref=e51]: 明代留存 365 座，清代 348 座，合计占全部现存古建筑的 83%。越近代，留存概率越高——这是材料、政策、人口的综合结果。
+          - generic [ref=e52]:
+            - heading "唐代的沉默" [level=3] [ref=e53]
+            - paragraph [ref=e54]: 唐代国力鼎盛、建筑技艺登峰造极，今日却仅留 9 座。木构建筑脆弱，战火、水患、时间共同造就了这片沉默。五台山佛光寺东大殿，是现存最古老的木结构建筑之一。
+          - generic [ref=e55]:
+            - heading "四类建筑的命运分野" [level=3] [ref=e56]
+            - paragraph [ref=e57]: 民居最多（408 座），因为数量基数大、分布广；皇宫最少（30 座），但保护力度最强，留存率最高。桥梁以石构为主，耐久性强，115 座横跨江河至今。
+        - generic [ref=e59]:
+          - generic [ref=e60]:
+            - heading "各朝代留存建筑数量" [level=4] [ref=e61]
+            - generic [ref=e62]: "861"
+          - img [ref=e63]:
+            - generic [ref=e64]:
+              - generic [ref=e84]: "4"
+              - generic [ref=e85]: "3"
+              - generic [ref=e86]: "5"
+              - generic [ref=e87]: "5"
+              - generic [ref=e88]: "8"
+              - generic [ref=e89]: "1"
+              - generic [ref=e90]: "1"
+              - generic [ref=e91]: "1"
+              - generic [ref=e92]: "9"
+              - generic [ref=e93]: "4"
+              - generic [ref=e94]: "5"
+              - generic [ref=e95]: "37"
+              - generic [ref=e96]: "6"
+              - generic [ref=e97]: "14"
+              - generic [ref=e98]: "47"
+              - generic [ref=e99]: "1"
+              - generic [ref=e100]: "365"
+              - generic [ref=e101]: "345"
+              - generic [ref=e102]:
+                - generic [ref=e104]: 春秋
+                - generic [ref=e106]: 战国
+                - generic [ref=e108]: 秦
+                - generic [ref=e110]: 汉
+                - generic [ref=e112]: 东汉
+                - generic [ref=e114]: 南朝
+                - generic [ref=e116]: 南北朝
+                - generic [ref=e118]: 隋
+                - generic [ref=e120]: 唐
+                - generic [ref=e122]: 五代
+                - generic [ref=e124]: 北宋
+                - generic [ref=e126]: 宋
+                - generic [ref=e128]: 南宋
+                - generic [ref=e130]: 金
+                - generic [ref=e132]: 元
+                - generic [ref=e134]: 北齐
+                - generic [ref=e136]: 明
+                - generic [ref=e138]: 清
+              - generic [ref=e139]:
+                - generic [ref=e141]: "0"
+                - generic [ref=e143]: "100"
+                - generic [ref=e145]: "200"
+                - generic [ref=e147]: "300"
+                - generic [ref=e149]: "400"
+          - generic [ref=e150]:
+            - generic [ref=e151]:
+              - text: 民居
+              - generic [ref=e153]: "408"
+            - generic [ref=e154]:
+              - text: 官府
+              - generic [ref=e156]: "308"
+            - generic [ref=e157]:
+              - text: 桥梁
+              - generic [ref=e159]: "115"
+            - generic [ref=e160]:
+              - text: 皇宫
+              - generic [ref=e162]: "30"
+    - generic [ref=e164]:
+      - generic [ref=e165]: 第二章
+      - heading "山河的选择" [level=2] [ref=e166]
+      - paragraph [ref=e167]: 可视化开发中…
+    - generic [ref=e169]:
+      - generic [ref=e170]: 第三章
+      - heading "材料的博弈" [level=2] [ref=e171]
+      - paragraph [ref=e172]: 可视化开发中…
+    - generic [ref=e174]:
+      - generic [ref=e175]: 第四章
+      - heading "权力的印记" [level=2] [ref=e176]
+      - paragraph [ref=e177]: 可视化开发中…
+    - generic [ref=e179]:
+      - generic [ref=e180]: 第五章
+      - heading "守护的未来" [level=2] [ref=e181]
+      - paragraph [ref=e182]: 可视化开发中…
+    - generic [ref=e184]:
+      - generic [ref=e185]: 后记
+      - heading "千年之后，我们如何守护这些幸存者" [level=3] [ref=e186]
+      - paragraph [ref=e187]:
+        - text: 数据来源：国家文物局全国重点文物保护单位名录（1961–2019）。
+        - text: 地理数据：CHGIS V6 / WorldClim 2.1 / ASTER GDEM V3。
+        - text: 底图审图号：GS(2024)0650 · 制图数据来源：自然资源部。
+      - paragraph [ref=e188]: © 2026 · 筑迹千年 · 中国大学生计算机设计大赛参赛作品

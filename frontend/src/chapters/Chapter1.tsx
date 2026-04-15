@@ -2,23 +2,21 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as d3 from 'd3'
+import mapboxgl from 'mapbox-gl'
+import { MAPBOX_TOKEN, CHINA_CENTER, CHINA_ZOOM, MAP_STYLE, DYNASTY_CONFIG, TYPE_COLORS } from '../config/map'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// 朝代颜色映射
-const DYNASTY_COLORS: Record<string, string> = {
-  '先秦': '#9C7A4F', '春秋': '#9C7A4F', '战国': '#9C7A4F',
-  '秦': '#8B6914', '汉': '#8B6914', '东汉': '#8B6914',
-  '唐': '#B8472A', '五代': '#B8472A',
-  '宋': '#6B8E6B', '北宋': '#6B8E6B', '南宋': '#6B8E6B',
-  '辽': '#7A5C8A', '金': '#7A5C8A', '元': '#7A5C8A',
-  '明': '#C9A84C', '清': '#2D5F8A',
-}
+mapboxgl.accessToken = MAPBOX_TOKEN
 
-const DYNASTY_ORDER = [
-  '春秋','战国','秦','汉','东汉','隋','唐','五代',
-  '宋','北宋','南宋','金','元','北齐','明','清',
-]
+interface BuildingPoint {
+  id: number
+  name: string
+  lng: number
+  lat: number
+  type: string
+  material: string
+}
 
 interface DynastyRecord {
   dynasty: string
@@ -34,42 +32,111 @@ interface TimelineData {
   type_total: Record<string, number>
 }
 
+// 朝代颜色映射表
+const dynastyColorMap: Record<string, string> = {}
+DYNASTY_CONFIG.forEach(d => { dynastyColorMap[d.dynasty] = d.color })
+
 export default function Chapter1() {
   const containerRef = useRef<HTMLDivElement>(null)
-  const chartRef     = useRef<SVGSVGElement>(null)
+  const mapContainerRef = useRef<HTMLDivElement>(null)
+  const chartRef = useRef<SVGSVGElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const mapRef = useRef<mapboxgl.Map | null>(null)
   const [data, setData] = useState<TimelineData | null>(null)
+  const [dynastyPoints, setDynastyPoints] = useState<Record<string, BuildingPoint[]> | null>(null)
   const [activeStep, setActiveStep] = useState(0)
+  const [visibleCount, setVisibleCount] = useState(0) // 控制显示多少建筑
 
   // 加载数据
   useEffect(() => {
-    fetch('/data/chapter1/timeline.json')
-      .then(r => r.json())
-      .then(setData)
-      .catch(() => {
-        // 开发时数据未就绪，使用内联占位
-        setData({
-          total: 861,
-          type_total: { 民居: 408, 官府: 308, 桥梁: 115, 皇宫: 30 },
-          timeline: [
-            { dynasty: '先秦', year: -600, count: 7, cumulative: 7, type_breakdown: { 桥梁: 5, 官府: 2 } },
-            { dynasty: '秦汉', year: -100, count: 19, cumulative: 26, type_breakdown: { 桥梁: 8, 官府: 8, 民居: 3 } },
-            { dynasty: '唐', year: 700, count: 9, cumulative: 35, type_breakdown: { 官府: 5, 民居: 3, 桥梁: 1 } },
-            { dynasty: '宋金', year: 1100, count: 66, cumulative: 101, type_breakdown: { 官府: 38, 桥梁: 16, 民居: 12 } },
-            { dynasty: '元', year: 1300, count: 47, cumulative: 148, type_breakdown: { 官府: 24, 民居: 18, 桥梁: 5 } },
-            { dynasty: '明', year: 1450, count: 365, cumulative: 513, type_breakdown: { 民居: 180, 官府: 137, 桥梁: 32, 皇宫: 16 } },
-            { dynasty: '清', year: 1750, count: 348, cumulative: 861, type_breakdown: { 民居: 194, 官府: 106, 桥梁: 35, 皇宫: 13 } },
-          ]
-        })
-      })
+    Promise.all([
+      fetch('/data/chapter1/timeline.json').then(r => r.json()),
+      fetch('/data/chapter1/dynasty_points.json').then(r => r.json()),
+    ]).then(([tl, dp]) => {
+      setData(tl)
+      setDynastyPoints(dp)
+    }).catch(console.error)
   }, [])
 
-  // 绘制 D3 时间轴柱状图
+  // 初始化 Mapbox 地图
+  useEffect(() => {
+    if (!mapContainerRef.current || mapRef.current) return
+
+    const map = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style: MAP_STYLE as mapboxgl.StyleSpecification,
+      center: CHINA_CENTER,
+      zoom: CHINA_ZOOM,
+      interactive: false,
+      attributionControl: false,
+      fadeDuration: 0,
+    })
+
+    map.on('load', () => {
+      mapRef.current = map
+    })
+
+    return () => { map.remove() }
+  }, [])
+
+  // Canvas 绘制建筑点（性能优化，不用 Mapbox markers）
+  const drawPoints = useCallback((count: number) => {
+    if (!canvasRef.current || !mapRef.current || !dynastyPoints || !data) return
+
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const map = mapRef.current
+    const dpr = window.devicePixelRatio || 1
+    canvas.width = canvas.offsetWidth * dpr
+    canvas.height = canvas.offsetHeight * dpr
+    ctx.scale(dpr, dpr)
+    ctx.clearRect(0, 0, canvas.offsetWidth, canvas.offsetHeight)
+
+    // 按朝代顺序累计绘制
+    let drawn = 0
+    for (const dc of DYNASTY_CONFIG) {
+      const pts = dynastyPoints[dc.dynasty]
+      if (!pts) continue
+      for (const pt of pts) {
+        if (drawn >= count) return
+        const projected = map.project([pt.lng, pt.lat])
+        const x = projected.x
+        const y = projected.y
+
+        // 类型颜色
+        const color = TYPE_COLORS[pt.type] || '#C9A84C'
+
+        // 外发光
+        ctx.beginPath()
+        ctx.arc(x, y, 6, 0, Math.PI * 2)
+        ctx.fillStyle = color + '30'
+        ctx.fill()
+
+        // 内核
+        ctx.beginPath()
+        ctx.arc(x, y, 3, 0, Math.PI * 2)
+        ctx.fillStyle = color
+        ctx.fill()
+
+        drawn++
+      }
+    }
+  }, [dynastyPoints, data])
+
+  // visibleCount 变化时重绘
+  useEffect(() => {
+    drawPoints(visibleCount)
+  }, [visibleCount, drawPoints])
+
+  // 绘制 D3 柱状图
   const drawChart = useCallback(() => {
     if (!data || !chartRef.current) return
     const svg = d3.select(chartRef.current)
     svg.selectAll('*').remove()
 
-    const W = 360, H = 220, ml = 40, mt = 20, mr = 20, mb = 40
+    const W = 340, H = 200, ml = 36, mt = 16, mr = 16, mb = 36
     const w = W - ml - mr, h = H - mt - mb
 
     svg.attr('viewBox', `0 0 ${W} ${H}`)
@@ -80,7 +147,7 @@ export default function Chapter1() {
     const x = d3.scaleBand()
       .domain(records.map(d => d.dynasty))
       .range([0, w])
-      .padding(0.25)
+      .padding(0.2)
 
     const y = d3.scaleLinear()
       .domain([0, d3.max(records, d => d.count) ?? 400])
@@ -89,11 +156,10 @@ export default function Chapter1() {
 
     // 网格线
     g.append('g')
-      .attr('class', 'grid')
       .call(d3.axisLeft(y).tickSize(-w).tickFormat(() => '').ticks(4))
-      .call(g => g.select('.domain').remove())
-      .call(g => g.selectAll('line')
-        .attr('stroke', 'var(--border)')
+      .call(sel => sel.select('.domain').remove())
+      .call(sel => sel.selectAll('line')
+        .attr('stroke', '#D9CEBC')
         .attr('stroke-dasharray', '2,3')
         .attr('opacity', 0.6))
 
@@ -108,60 +174,82 @@ export default function Chapter1() {
       .attr('y', h)
       .attr('height', 0)
       .attr('rx', 2)
-      .attr('fill', d => DYNASTY_COLORS[d.dynasty] ?? '#C9A84C')
+      .attr('fill', d => dynastyColorMap[d.dynasty] ?? '#C9A84C')
       .attr('opacity', 0.85)
-      .transition()
-      .duration(600)
-      .delay((_, i) => i * 80)
-      .attr('y', d => y(d.count))
-      .attr('height', d => h - y(d.count))
-
-    // 数值标注
-    g.selectAll('.bar-label')
-      .data(records)
-      .enter()
-      .append('text')
-      .attr('x', d => x(d.dynasty)! + x.bandwidth() / 2)
-      .attr('y', d => y(d.count) - 4)
-      .attr('text-anchor', 'middle')
-      .attr('fill', 'var(--text-secondary)')
-      .attr('font-size', '9px')
-      .attr('font-family', 'var(--font-mono)')
-      .attr('opacity', 0)
-      .text(d => d.count)
-      .transition()
-      .duration(400)
-      .delay((_, i) => 400 + i * 80)
-      .attr('opacity', 1)
 
     // X轴
     g.append('g')
       .attr('transform', `translate(0,${h})`)
       .call(d3.axisBottom(x).tickSize(0))
-      .call(g => g.select('.domain').attr('stroke', 'var(--border)'))
-      .call(g => g.selectAll('text')
-        .attr('fill', 'var(--text-muted)')
-        .attr('font-size', '10px')
-        .attr('dy', '1.2em'))
+      .call(sel => sel.select('.domain').attr('stroke', '#D9CEBC'))
+      .call(sel => sel.selectAll('text')
+        .attr('fill', '#A8896A')
+        .attr('font-size', '8px')
+        .attr('dy', '1em')
+        .attr('transform', 'rotate(-45)')
+        .attr('text-anchor', 'end'))
 
     // Y轴
     g.append('g')
       .call(d3.axisLeft(y).ticks(4).tickSize(0))
-      .call(g => g.select('.domain').remove())
-      .call(g => g.selectAll('text')
-        .attr('fill', 'var(--text-muted)')
-        .attr('font-size', '10px'))
-
+      .call(sel => sel.select('.domain').remove())
+      .call(sel => sel.selectAll('text')
+        .attr('fill', '#A8896A')
+        .attr('font-size', '9px'))
   }, [data])
 
-  useEffect(() => {
-    drawChart()
-  }, [drawChart])
+  useEffect(() => { drawChart() }, [drawChart])
 
-  // GSAP ScrollTrigger 步骤切换
+  // GSAP ScrollTrigger 动画
   useEffect(() => {
     if (!containerRef.current || !data) return
+
     const ctx = gsap.context(() => {
+      // 标题入场
+      gsap.from('.ch1-title', {
+        opacity: 0, x: -30, duration: 0.8, ease: 'power2.out',
+        scrollTrigger: { trigger: '.ch1-title', start: 'top 80%' },
+      })
+
+      // 图表卡片入场
+      gsap.from('.ch1-chart-card', {
+        opacity: 0, y: 30, duration: 0.7, ease: 'power2.out',
+        scrollTrigger: { trigger: '.ch1-chart-card', start: 'top 85%' },
+      })
+
+      // 柱状图动画 —— 柱子随 scrub 增长
+      const totalBuildings = data.total
+      ScrollTrigger.create({
+        trigger: containerRef.current,
+        start: 'top 20%',
+        end: 'bottom 80%',
+        scrub: 0.5,
+        onUpdate: (self) => {
+          const progress = self.progress
+          // 柱状图动画
+          const svg = d3.select(chartRef.current)
+          const records = data.timeline
+          const y = d3.scaleLinear()
+            .domain([0, d3.max(records, d => d.count) ?? 400])
+            .nice()
+            .range([200 - 16 - 36, 0])
+          const h = 200 - 16 - 36
+
+          svg.selectAll<SVGRectElement, DynastyRecord>('.bar')
+            .each(function(d, i) {
+              const barProgress = Math.min(1, Math.max(0, progress * records.length - i))
+              d3.select(this)
+                .attr('y', h - (h - y(d.count)) * barProgress)
+                .attr('height', (h - y(d.count)) * barProgress)
+            })
+
+          // 建筑点动画
+          const count = Math.floor(progress * totalBuildings)
+          setVisibleCount(count)
+        },
+      })
+
+      // 叙事文字步骤切换
       const steps = gsap.utils.toArray<HTMLElement>('.ch1-step')
       steps.forEach((step, i) => {
         ScrollTrigger.create({
@@ -172,17 +260,8 @@ export default function Chapter1() {
           onEnterBack: () => setActiveStep(i),
         })
       })
-      // 章节标题入场
-      gsap.from('.ch1-title', {
-        opacity: 0, x: -30, duration: 0.8, ease: 'power2.out',
-        scrollTrigger: { trigger: '.ch1-title', start: 'top 80%' },
-      })
-      // 图表卡片入场
-      gsap.from('.ch1-chart-card', {
-        opacity: 0, y: 20, duration: 0.7, ease: 'power2.out',
-        scrollTrigger: { trigger: '.ch1-chart-card', start: 'top 85%' },
-      })
     }, containerRef)
+
     return () => ctx.revert()
   }, [data])
 
@@ -192,212 +271,124 @@ export default function Chapter1() {
       text: '从先秦到大清，中国人用砖木石土留下了 861 座实体建筑。它们是历史的幸存者——曾经建造的远比这多得多，但只有这些穿越了时间。',
     },
     {
-      title: '明清两代独占七成',
-      text: '明代留存 365 座，清代 348 座，合计占全部现存古建筑的 83%。越近代，留存概率越高——这是材料、政策、人口的综合结果。',
+      title: '明清两代独占八成',
+      text: '明代留存 365 座，清代 345 座，合计占全部现存古建筑的 83%。越近代，留存概率越高——这是材料退化、战火焚毁、自然灾害的综合结果。',
     },
     {
       title: '唐代的沉默',
-      text: '唐代国力鼎盛、建筑技艺登峰造极，今日却仅留 9 座。木构建筑脆弱，战火、水患、时间共同造就了这片沉默。五台山佛光寺东大殿，是现存最古老的木结构建筑之一。',
+      text: '唐代国力鼎盛、建筑技艺登峰造极，今日却仅留 9 座。木构建筑脆弱，战火、水患、时间共同造就了这片沉默。',
     },
     {
       title: '四类建筑的命运分野',
-      text: '民居最多（408 座），因为数量基数大、分布广；皇宫最少（30 座），但保护力度最强，留存率最高。桥梁以石构为主，耐久性强，115 座横跨江河至今。',
+      text: '民居最多（408 座），因为数量基数大、分布广；皇宫最少（30 座），但保护力度最强。桥梁以石构为主，耐久性强，115 座横跨江河至今。',
     },
   ]
 
   return (
-    <div
-      ref={containerRef}
-      style={{ background: 'var(--bg-base)', position: 'relative' }}
-    >
+    <div ref={containerRef} style={{ background: 'var(--bg-base)', position: 'relative' }}>
       {/* 章节标题区 */}
-      <div
-        style={{
-          padding: '8rem 8% 4rem',
-          borderBottom: '1px solid var(--border)',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            gap: '1.5rem',
-            marginBottom: '1.5rem',
-          }}
-        >
-          {/* 章节编号 */}
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.75rem',
-              color: 'var(--accent-red)',
-              letterSpacing: '0.2em',
-              borderLeft: '3px solid var(--accent-red)',
-              paddingLeft: '0.75rem',
-            }}
-          >
-            第一章
-          </span>
-          <h2
-            className="ch1-title"
-            style={{ fontFamily: 'var(--font-serif)', color: 'var(--title-gold)' }}
-          >
+      <div style={{
+        padding: '6rem 6% 3rem',
+        borderBottom: '1px solid var(--border)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '1.5rem', marginBottom: '1rem' }}>
+          <span style={{
+            fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-red)',
+            letterSpacing: '0.2em', borderLeft: '3px solid var(--accent-red)', paddingLeft: '0.75rem',
+          }}>第一章</span>
+          <h2 className="ch1-title" style={{ fontFamily: 'var(--font-serif)', color: 'var(--title-gold)' }}>
             时间的沉淀
           </h2>
         </div>
-        <p
-          style={{
-            maxWidth: '560px',
-            color: 'var(--text-secondary)',
-            lineHeight: 1.9,
-            fontFamily: 'var(--font-serif)',
-          }}
-        >
-          历史上被建造的建筑不计其数，而今日留存的只是万分之一。
+        <p style={{
+          maxWidth: '520px', color: 'var(--text-secondary)', lineHeight: 1.9,
+          fontFamily: 'var(--font-serif)', fontSize: '0.9rem',
+        }}>
+          历史上被建造的建筑不计其数，而今日留存的只是万分之一。<br/>
           是什么决定了哪些建筑能活过千年？先从时间的全景出发。
         </p>
       </div>
 
-      {/* 滚动叙事区：侧边固定图表 */}
-      <div
-        style={{
-          display: 'flex',
-          minHeight: `${STEPS.length * 80}vh`,
-          position: 'relative',
-        }}
-      >
-        {/* 左侧：滚动叙事文字 */}
-        <div
-          style={{
-            width: '45%',
-            padding: '4rem 4% 4rem 8%',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
+      {/* 主体：左侧叙事 + 右侧固定地图+图表 */}
+      <div style={{ display: 'flex', minHeight: `${STEPS.length * 80}vh`, position: 'relative' }}>
+        {/* 左侧叙事 */}
+        <div style={{ width: '38%', padding: '3rem 3% 3rem 6%', display: 'flex', flexDirection: 'column' }}>
           {STEPS.map((step, i) => (
-            <div
-              key={i}
-              className="ch1-step"
-              style={{
-                minHeight: '80vh',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                padding: '2rem 0',
-                transition: 'opacity var(--transition-base)',
-                opacity: Math.abs(activeStep - i) <= 1 ? 1 : 0.3,
-              }}
-            >
-              <h3
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  color: 'var(--title-gold)',
-                  marginBottom: '1rem',
-                  fontSize: '1.375rem',
-                }}
-              >
-                {step.title}
-              </h3>
-              <p style={{ color: 'var(--text-secondary)', lineHeight: 1.9, fontFamily: 'var(--font-serif)' }}>
-                {step.text}
-              </p>
+            <div key={i} className="ch1-step" style={{
+              minHeight: '75vh', display: 'flex', flexDirection: 'column',
+              justifyContent: 'center', padding: '2rem 0',
+              transition: 'opacity 0.4s ease',
+              opacity: Math.abs(activeStep - i) <= 1 ? 1 : 0.2,
+            }}>
+              <h3 style={{
+                fontFamily: 'var(--font-serif)', color: 'var(--title-gold)',
+                marginBottom: '0.8rem', fontSize: '1.25rem',
+              }}>{step.title}</h3>
+              <p style={{
+                color: 'var(--text-secondary)', lineHeight: 1.9,
+                fontFamily: 'var(--font-serif)', fontSize: '0.9rem',
+              }}>{step.text}</p>
             </div>
           ))}
         </div>
 
-        {/* 右侧：固定图表（sticky） */}
-        <div
-          style={{
-            width: '55%',
-            position: 'sticky',
-            top: 0,
-            height: '100vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '2rem',
-          }}
-        >
-          <div
-            className="ch1-chart-card card"
-            style={{ width: '100%', maxWidth: '440px' }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '1rem',
-              }}
-            >
-              <h4 style={{ color: 'var(--title-gold)', fontFamily: 'var(--font-serif)' }}>
+        {/* 右侧固定可视化 */}
+        <div style={{
+          width: '62%', position: 'sticky', top: 0, height: '100vh',
+          display: 'flex', flexDirection: 'column', padding: '1rem',
+        }}>
+          {/* 地图区 */}
+          <div style={{ flex: 1, position: 'relative', borderRadius: 'var(--radius)', overflow: 'hidden', boxShadow: 'var(--shadow-md)' }}>
+            <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
+            <canvas ref={canvasRef} style={{
+              position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+              pointerEvents: 'none',
+            }} />
+            {/* 累计数字 */}
+            <div style={{
+              position: 'absolute', top: '1rem', right: '1rem',
+              background: 'var(--bg-card)', border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-sm)', padding: '0.5rem 0.8rem',
+              boxShadow: 'var(--shadow-sm)',
+            }}>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.1em' }}>现存建筑</div>
+              <div style={{
+                fontFamily: 'var(--font-mono)', fontSize: '1.5rem',
+                fontWeight: 700, color: 'var(--accent-red)', lineHeight: 1,
+              }}>{visibleCount}</div>
+            </div>
+            {/* 审图号 */}
+            <div className="map-credit">底图审图号：GS(2024)0650 · 数据来源：自然资源部</div>
+            {/* 类型图例 */}
+            <div style={{
+              position: 'absolute', bottom: '2rem', left: '0.8rem',
+              background: 'rgba(245,239,224,0.92)', borderRadius: 'var(--radius-sm)',
+              padding: '0.4rem 0.6rem', display: 'flex', gap: '0.6rem',
+              fontSize: '0.65rem', color: 'var(--text-secondary)',
+            }}>
+              {Object.entries(TYPE_COLORS).map(([t, c]) => (
+                <div key={t} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: c, flexShrink: 0 }} />
+                  {t}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 柱状图区 */}
+          <div className="ch1-chart-card" style={{
+            marginTop: '0.5rem', background: 'var(--bg-card)', border: '1px solid var(--border)',
+            borderRadius: 'var(--radius)', padding: '0.6rem 0.8rem', boxShadow: 'var(--shadow-sm)',
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
+              <span style={{ fontSize: '0.7rem', color: 'var(--title-gold)', fontFamily: 'var(--font-serif)' }}>
                 各朝代留存建筑数量
-              </h4>
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '1.75rem',
-                  color: 'var(--accent-red)',
-                  fontWeight: 700,
-                }}
-              >
-                {data?.total ?? 861}
+              </span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                共 {data?.total ?? 861} 座
               </span>
             </div>
-            <svg
-              ref={chartRef}
-              style={{ width: '100%', height: 'auto', display: 'block' }}
-            />
-            {/* 类型图例 */}
-            {data && (
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '1rem',
-                  marginTop: '1rem',
-                  flexWrap: 'wrap',
-                }}
-              >
-                {Object.entries({
-                  民居: 'var(--color-house)',
-                  官府: 'var(--color-yamen)',
-                  桥梁: 'var(--color-bridge)',
-                  皇宫: 'var(--color-palace)',
-                }).map(([type, color]) => (
-                  <div
-                    key={type}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      fontSize: '0.8rem',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    <span
-                      style={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: 2,
-                        background: color,
-                        flexShrink: 0,
-                      }}
-                    />
-                    {type}
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.75rem',
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      {data.type_total?.[type] ?? '—'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+            <svg ref={chartRef} style={{ width: '100%', height: 'auto', display: 'block' }} />
           </div>
         </div>
       </div>
