@@ -185,7 +185,7 @@ def step_1_5_classify(df: pd.DataFrame) -> pd.DataFrame:
 
         scores = {}
 
-        # ── 1. 计算各类型得分 ─────────────────────
+        # ── 1. 计算得分 ─────────────────────────
         for bld_type, rule in TYPE_RULES.items():
             score = 0
             hit_count = 0
@@ -198,18 +198,18 @@ def step_1_5_classify(df: pd.DataFrame) -> pd.DataFrame:
             if hit_count > 0:
                 scores[bld_type] = score
 
-        # ── 2. 无匹配 → 待审核 ────────────────────
+        # ── 2. 无匹配 ───────────────────────────
         if not scores:
             return "待审核", 0.0
 
-        # ── 3. 排序选最高分 ──────────────────────
+        # ── 3. 排序选最高分 ─────────────────────
         sorted_types = sorted(scores.items(), key=lambda x: x[1], reverse=True)
         best_type, best_score = sorted_types[0]
 
-        # ── 4. 置信度计算 ───────────────────────
+        # ── 4. 置信度 ───────────────────────────
         confidence = min(1.0, best_score / 10)
 
-        # ── 5. 冲突检测（关键优化点）──────────────
+        # ── 5. 冲突检测（关键优化）──────────────
         if len(sorted_types) > 1:
             second_score = sorted_types[1][1]
 
@@ -226,11 +226,11 @@ def step_1_5_classify(df: pd.DataFrame) -> pd.DataFrame:
     df["bld_type"]  = results.apply(lambda x: x[0])
     df["type_conf"] = results.apply(lambda x: x[1])
 
-    # ── 统计结果 ───────────────────────────────
+    # ── 分类统计 ───────────────────────────────
     type_counts = df["bld_type"].value_counts()
     log.info(f"  → 分类结果：\n{type_counts.to_string()}")
 
-    # ── 需人工审核 ─────────────────────────────
+    # ── 待审核数据 ─────────────────────────────
     review = df[df["bld_type"] == "待审核"].copy()
     review["review_note"] = ""
 
@@ -239,9 +239,10 @@ def step_1_5_classify(df: pd.DataFrame) -> pd.DataFrame:
         "province", "city", "county", "address",
         "bld_type", "review_note"
     ]
+
     review[review_cols].to_csv(REVIEW_CSV, index=False, encoding="utf-8-sig")
 
-    # ── 保存分类结果 ───────────────────────────
+    # ── 保存结果 ───────────────────────────────
     df.to_csv(CLASSIFIED_CSV, index=False, encoding="utf-8-sig")
 
     log.info(f"  → 需人工审核：{len(review)} 条 → {REVIEW_CSV.name}")
