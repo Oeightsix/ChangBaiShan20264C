@@ -4,23 +4,36 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [react()],
+
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
+
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          mapbox: ['mapbox-gl'],
-          d3: ['d3'],
-          gsap: ['gsap'],
-          react: ['react', 'react-dom'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+
+          if (id.includes('mapbox-gl')) return 'mapbox'
+          if (id.includes('d3')) return 'd3'
+          if (id.includes('gsap')) return 'gsap'
+
+          if (
+            id.includes('react') ||
+            id.includes('react-dom')
+          ) {
+            return 'react'
+          }
+
+          return 'vendor'
         },
       },
     },
   },
+
   server: {
     port: 5173,
     open: true,
