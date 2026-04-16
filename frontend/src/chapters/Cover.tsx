@@ -6,55 +6,58 @@ gsap.registerPlugin(ScrollTrigger)
 
 export default function Cover() {
   const containerRef = useRef<HTMLDivElement>(null)
-  const titleRef     = useRef<HTMLHeadingElement>(null)
-  const subtitleRef  = useRef<HTMLParagraphElement>(null)
-  const statsRef     = useRef<HTMLDivElement>(null)
-  const scrollHintRef = useRef<HTMLDivElement>(null)
+  
+  const cnt0 = useRef<HTMLSpanElement>(null)
+  const cnt1 = useRef<HTMLSpanElement>(null)
+  const cnt2 = useRef<HTMLSpanElement>(null)
+  const cnt3 = useRef<HTMLSpanElement>(null)
+
+  const STATS = [
+    { ref: cnt0, target: -206, label: '始建年份' },
+    { ref: cnt1, target: 22,   label: '跨越朝代数' },
+    { ref: cnt2, target: 28,   label: '分布省份' },
+    { ref: cnt3, target: 1900, label: '最长寿命(年)' },
+  ]
 
   useEffect(() => {
     if (!containerRef.current) return
     const ctx = gsap.context(() => {
-      // 封面入场：长卷展开
-      const tl = gsap.timeline({ delay: 2.0 }) // 加载动画后
+      
+      const tl = gsap.timeline({ delay: 1.5 })
 
-      tl.from(containerRef.current, {
-        clipPath: 'inset(0 40% 0 40%)',
-        duration: 1.6,
-        ease: 'power3.inOut',
+      // Title fade in up
+      tl.from('.cv-title-group', {
+        opacity: 0, y: 30, duration: 1.2, ease: 'power3.out',
       })
-        .from(titleRef.current, {
-          opacity: 0,
-          y: 30,
-          duration: 0.8,
-          ease: 'power2.out',
-        }, '-=0.6')
-        .from(subtitleRef.current, {
-          opacity: 0,
-          y: 20,
-          duration: 0.6,
-          ease: 'power2.out',
-        }, '-=0.4')
-        .from('.cover-stat', {
-          opacity: 0,
-          y: 15,
-          stagger: 0.12,
-          duration: 0.5,
-          ease: 'power2.out',
-        }, '-=0.2')
-        .from(scrollHintRef.current, {
-          opacity: 0,
-          duration: 0.5,
-        }, '-=0.1')
+      .from('.cv-stats', {
+        opacity: 0, y: 20, duration: 1, ease: 'power2.out',
+      }, '-=0.6')
+      .from('.cv-arrow', { opacity: 0, duration: 0.8 }, '-=0.4')
 
-      // 滚动离开时封面淡出
+      // Number counter animation
+      STATS.forEach(({ ref, target }, i) => {
+        const obj = { v: 0 }
+        gsap.to(obj, {
+          v: target,
+          duration: 2,
+          ease: 'power2.out',
+          delay: 1.8 + i * 0.1,
+          onUpdate() {
+            if (ref.current) ref.current.textContent = Math.round(obj.v).toString()
+          },
+        })
+      })
+
+      // Scrub animation
       ScrollTrigger.create({
         trigger: containerRef.current,
         start: 'top top',
         end: 'bottom top',
+        scrub: true,
         onUpdate: (self) => {
-          gsap.set(containerRef.current, {
-            opacity: 1 - self.progress * 1.5,
-          })
+          const p = self.progress
+          gsap.set('.cv-content', { y: -p * 150, opacity: 1 - p * 1.5 })
+          gsap.set('.cv-silhouette', { opacity: 0.08 + p * 0.22 }) // 0.08 -> 0.30
         },
       })
     }, containerRef)
@@ -76,183 +79,114 @@ export default function Cover() {
         background: 'var(--bg-base)',
       }}
     >
-      {/* 背景装饰：水墨建筑剪影 */}
+      {/* Paper Noise Background */}
+      <div style={{
+        position: 'absolute', inset: 0,
+        backgroundImage: 'url(/assets/paper-noise.svg)',
+        backgroundSize: '200px',
+        mixBlendMode: 'multiply',
+        opacity: 0.04,
+        pointerEvents: 'none',
+      }} />
+
+      {/* Silhouette Skyline */}
       <div
+        className="cv-silhouette"
         style={{
-          position: 'absolute',
-          inset: 0,
+          position: 'absolute', left: 0, right: 0, bottom: 0, height: '60vh',
           backgroundImage: 'url(/assets/silhouette-bg.svg)',
           backgroundSize: 'cover',
           backgroundPosition: 'center bottom',
+          backgroundRepeat: 'no-repeat',
           opacity: 0.08,
           pointerEvents: 'none',
+          zIndex: 0
         }}
       />
 
-      {/* 卷轴边框装饰 */}
+      {/* Main Content */}
       <div
+        className="cv-content"
         style={{
-          position: 'absolute',
-          top: 0, bottom: 0,
-          left: '4%', right: '4%',
-          border: '1px solid var(--border)',
-          borderTop: 'none', borderBottom: 'none',
-          pointerEvents: 'none',
+          display: 'flex', flexDirection: 'column', alignItems: 'center',
+          zIndex: 1, position: 'relative'
         }}
-      />
-
-      {/* 主内容 */}
-      <div style={{ textAlign: 'center', position: 'relative', zIndex: 1, padding: '0 2rem' }}>
-        {/* 朝代标注 */}
-        <p
-          style={{
+      >
+        <div className="cv-title-group" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '4rem' }}>
+          {/* Vertical Title */}
+          <h1 style={{
             fontFamily: 'var(--font-serif)',
-            color: 'var(--text-muted)',
-            fontSize: '0.85rem',
-            letterSpacing: '0.4em',
-            marginBottom: '1.5rem',
-          }}
-        >
-          公元前 770 年 · 至 · 公元 1911 年
-        </p>
-
-        {/* 主标题 */}
-        <h1
-          ref={titleRef}
-          style={{
-            fontSize: 'clamp(3rem, 6vw, 5.5rem)',
-            letterSpacing: '0.25em',
+            fontSize: 'clamp(3rem, 8vw, 6rem)',
             color: 'var(--title-gold)',
-            marginBottom: '0.5rem',
-            textShadow: '0 2px 8px rgba(139, 105, 20, 0.15)',
-          }}
-        >
-          筑迹千年
-        </h1>
-
-        {/* 副标题 */}
-        <p
-          ref={subtitleRef}
-          style={{
+            writingMode: 'vertical-rl',
+            letterSpacing: '0.4em',
+            margin: 0,
+            lineHeight: 1
+          }}>
+            筑迹千年
+          </h1>
+          
+          <p style={{
             fontFamily: 'var(--font-serif)',
-            fontSize: '1.25rem',
             color: 'var(--text-secondary)',
-            letterSpacing: '0.15em',
-            marginBottom: '3rem',
-          }}
-        >
-          中国古建筑存亡密码
-        </p>
+            fontSize: 'clamp(0.85rem, 1.2vw, 1.1rem)',
+            letterSpacing: '0.3em',
+            marginTop: '3rem',
+            textAlign: 'center'
+          }}>
+            861 座古建筑的存亡密码
+          </p>
+        </div>
 
-        {/* 核心数字展示 */}
-        <div
-          ref={statsRef}
-          style={{
-            display: 'flex',
-            gap: '3rem',
-            justifyContent: 'center',
-            marginBottom: '3rem',
-            flexWrap: 'wrap',
-          }}
-        >
-          {[
-            { num: '861',  unit: '座',   label: '现存古建筑' },
-            { num: '1250', unit: '年',   label: '最长建筑年龄' },
-            { num: '18',   unit: '个',   label: '历史时期' },
-            { num: '31',   unit: '省份', label: '地理分布' },
-          ].map((s) => (
-            <div key={s.label} className="cover-stat" style={{ textAlign: 'center' }}>
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '2.5rem',
-                  fontWeight: '700',
-                  color: 'var(--accent-red)',
-                  lineHeight: 1,
-                }}
-              >
-                {s.num}
-                <span style={{ fontSize: '1rem', marginLeft: '2px', color: 'var(--text-muted)' }}>
-                  {s.unit}
-                </span>
-              </div>
-              <div
-                style={{
-                  fontSize: '0.8rem',
-                  color: 'var(--text-muted)',
-                  marginTop: '0.25rem',
-                  letterSpacing: '0.1em',
-                }}
-              >
+        {/* Stats Grid */}
+        <div className="cv-stats" style={{
+          display: 'flex', gap: '4rem', marginTop: '1rem',
+          fontFamily: 'var(--font-mono)'
+        }}>
+          {STATS.map((s, i) => (
+            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <span ref={s.ref} className="data-red-gradient" style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2.2rem)', fontWeight: 300, marginBottom: '0.5rem' }}>
+                0
+              </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', letterSpacing: '0.1em' }}>
                 {s.label}
-              </div>
+              </span>
             </div>
           ))}
         </div>
-
-        {/* 导语 */}
-        <p
-          style={{
-            maxWidth: '520px',
-            margin: '0 auto 2rem',
-            color: 'var(--text-secondary)',
-            fontSize: '0.95rem',
-            lineHeight: 1.9,
-            fontFamily: 'var(--font-serif)',
-          }}
-        >
-          中国历史上建造了无数建筑，为何有些跨越千年留存至今，有些湮没于岁月？
-          是地理的庇护、材料的韧性，还是权力的加持？
-        </p>
       </div>
 
-      {/* 向下滚动提示 */}
+      {/* Down Arrow */}
       <div
-        ref={scrollHintRef}
+        className="cv-arrow"
         style={{
-          position: 'absolute',
-          bottom: '2.5rem',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '0.5rem',
-          color: 'var(--text-muted)',
-          fontSize: '0.75rem',
-          letterSpacing: '0.2em',
+          position: 'absolute', bottom: '3rem', left: '50%', transform: 'translateX(-50%)',
+          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem',
+          color: 'var(--text-muted)', fontSize: '0.7rem', opacity: 0.6,
+          animation: 'floatUpDown 2s ease-in-out infinite'
         }}
       >
-        <span>滚动探索</span>
-        <div
-          style={{
-            width: '1px',
-            height: '40px',
-            background: 'linear-gradient(to bottom, var(--text-muted), transparent)',
-            animation: 'scrollHintPulse 1.8s ease-in-out infinite',
-          }}
-        />
-        <style>{`
-          @keyframes scrollHintPulse {
-            0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
-            50% { opacity: 1; transform: scaleY(1); }
-          }
-        `}</style>
+        <span style={{ letterSpacing: '0.1em' }}>SCROLL</span>
+        <svg width="12" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <polyline points="19 12 12 19 5 12"></polyline>
+        </svg>
       </div>
 
-      {/* 审图号 */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '2.5rem',
-          right: '2rem',
-          fontSize: '0.65rem',
-          color: 'var(--text-muted)',
-          opacity: 0.6,
-        }}
-      >
-        底图审图号：GS(2024)0650
+      {/* Mapbox Credit */}
+      <div style={{
+        position: 'absolute', bottom: '1rem', right: '1.5rem',
+        fontSize: '0.65rem', color: 'var(--text-muted)', opacity: 0.5
+      }}>
+        审图号：GS(2024)0650
       </div>
+
+      <style>{`
+        @keyframes floatUpDown {
+          0%, 100% { transform: translate(-50%, 0); }
+          50% { transform: translate(-50%, 8px); }
+        }
+      `}</style>
     </div>
   )
 }

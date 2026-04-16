@@ -2,187 +2,196 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as d3 from 'd3'
-import { d3Sankey, d3SankeyLinkHorizontal } from '../utils/sankey'
-import { CHAPTER_COLORS } from '../config/map'
+import { sankey as d3Sankey, sankeyLinkHorizontal, sankeyCenter } from 'd3-sankey'
+import mapboxgl from 'mapbox-gl'
+import { MAPBOX_TOKEN, CHINA_CENTER, CHINA_ZOOM, MAP_STYLE, TYPE_COLORS } from '../config/map'
 
 gsap.registerPlugin(ScrollTrigger)
+mapboxgl.accessToken = MAPBOX_TOKEN
 
-interface SankeyLink { source: string; target: string; value: number }
-interface SankeyData { links: SankeyLink[] }
-
-// 节点颜色
-const NODE_COLORS: Record<string, string> = {
-  '元代': '#7A5C8A', '唐宋辽金': '#B8472A', '明代': '#C9A84C', '清代': '#2D5F8A', '其他': '#A8896A',
-  '皇宫': '#B8472A', '官府': '#2D5F8A', '民居': '#6B8E6B', '桥梁': '#9C7A4F',
-  '木构': '#8B6914', '砖木构': '#9C7A4F', '石构': '#7A5C8A', '土砖构': '#B8472A', '石木构': '#5A7A8A',
-  '湿热区': '#2D5F8A', '温带季风区': '#6B8E6B', '干旱与半干旱区': '#C9A84C', '温润区': '#9C7A4F',
+// Mapbox flyTo configs for different clusters
+const FOCUS_ZONES: Record<string, { center: [number, number], zoom: number }> = {
+  '皇宫': { center: [116.4, 40.0], zoom: 5 }, // 北京及周边
+  '官府': { center: [112.5, 34.0], zoom: 4.5 }, // 中原辐射
+  '民居': { center: [115.0, 28.0], zoom: 5 }, // 东南及徽派
+  '桥梁': { center: [119.0, 29.5], zoom: 5.5 }, // 江南水乡
+  '全景': { center: CHINA_CENTER, zoom: CHINA_ZOOM }
 }
 
 export default function Chapter4() {
   const containerRef = useRef<HTMLDivElement>(null)
-  const chartRef = useRef<SVGSVGElement>(null)
-  const [sankeyData, setSankeyData] = useState<SankeyData | null>(null)
+  const mapContainerRef = useRef<HTMLDivElement>(null)
+  const sankeyContainerRef = useRef<SVGSVGElement>(null)
+  const mapRef = useRef<mapboxgl.Map | null>(null)
+
   const [activeStep, setActiveStep] = useState(0)
-  const [flowProgress, setFlowProgress] = useState(0)
+  const [geojson, setGeojson] = useState<any>(null)
+  const [sankeyData, setSankeyData] = useState<{ nodes: any[], links: any[] } | null>(null)
+
+  // States to transition map vs sankey
+  const [mapOpacity, setMapOpacity] = useState(1)
+  const [sankeyOpacity, setSankeyOpacity] = useState(0)
 
   useEffect(() => {
-    fetch('/data/chapter4/sankey_data.json')
-      .then(r => r.json())
-      .then(setSankeyData)
-      .catch(console.error)
+    Promise.all([
+      fetch('/data/buildings_points.geojson').then(r => r.json()),
+      fetch('/data/chapter4/sankey_data.json').then(r => r.json())
+    ]).then(([g, s]) => {
+      setGeojson(g)
+
+      // format sankey data from flat links
+      const nodesMap = new Map()
+      const linksArray = s.links || s
+      linksArray.forEach((link: any) => {
+        nodesMap.set(link.source, { name: link.source })
+        nodesMap.set(link.target, { name: link.target })
+      })
+      const nodes = Array.from(nodesMap.values())
+      const links = linksArray.map((link: any) => ({
+        source: nodes.findIndex(n => n.name === link.source),
+        target: nodes.findIndex(n => n.name === link.target),
+        value: link.value
+      }))
+      setSankeyData({ nodes, links })
+    }).catch(console.error)
   }, [])
 
-  const drawSankey = useCallback(() => {
-    if (!sankeyData || !chartRef.current) return
-    const svg = d3.select(chartRef.current)
-    svg.selectAll('*').remove()
+  // 初始化 Mapbox
+  useEffect(() => {
+    if (!mapContainerRef.current || !geojson || mapRef.current) return
 
-    const W = 700, H = 460, ml = 10, mt = 10, mr = 10, mb = 10
-    const w = W - ml - mr, h = H - mt - mb
-    svg.attr('viewBox', `0 0 ${W} ${H}`)
-
-    const g = svg.append('g').attr('transform', `translate(${ml},${mt})`)
-
-    // 构建桑基图数据
-    const nodeSet = new Set<string>()
-    sankeyData.links.forEach(l => { nodeSet.add(l.source); nodeSet.add(l.target) })
-    const nodes = Array.from(nodeSet).map(name => ({ name }))
-    const nodeIndex = new Map(nodes.map((n, i) => [n.name, i]))
-
-    const links = sankeyData.links.map(l => ({
-      source: nodeIndex.get(l.source)!,
-      target: nodeIndex.get(l.target)!,
-      value: l.value,
-    }))
-
-    // 简单桑基布局（手动实现，因为 d3-sankey 不在标准 d3 中）
-    // 分层：第 1 层 = 朝代, 第 2 层 = 类型, 第 3 层 = 建材, 第 4 层 = 气候
-    const dynasties = ['元代', '唐宋辽金', '明代', '清代', '其他']
-    const types = ['皇宫', '官府', '民居', '桥梁']
-    const materials = ['木构', '砖木构', '石构', '土砖构', '石木构']
-    const climates = ['湿热区', '温带季风区', '干旱与半干旱区', '温润区']
-
-    const layers = [
-      dynasties.filter(d => nodeSet.has(d)),
-      types.filter(t => nodeSet.has(t)),
-      materials.filter(m => nodeSet.has(m)),
-      climates.filter(c => nodeSet.has(c)),
-    ]
-
-    const layerX = [0, w * 0.28, w * 0.56, w * 0.84]
-    const nodeWidth = 14
-    const nodePadding = 8
-
-    // 计算每个节点总流量
-    const nodeFlows = new Map<string, number>()
-    sankeyData.links.forEach(l => {
-      nodeFlows.set(l.source, (nodeFlows.get(l.source) ?? 0) + l.value)
-      nodeFlows.set(l.target, (nodeFlows.get(l.target) ?? 0) + l.value)
+    const map = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style: MAP_STYLE as mapboxgl.StyleSpecification,
+      center: CHINA_CENTER,
+      zoom: CHINA_ZOOM,
+      interactive: false,
+      attributionControl: false,
     })
 
-    // 节点位置
-    interface NodeRect { name: string; x: number; y: number; w: number; h: number }
-    const nodeRects: NodeRect[] = []
-    const nodeRectMap = new Map<string, NodeRect>()
+    map.on('load', () => {
+      mapRef.current = map
+      map.addSource('buildings', { type: 'geojson', data: geojson })
 
-    layers.forEach((layer, li) => {
-      const totalFlow = layer.reduce((s, n) => s + (nodeFlows.get(n) ?? 0), 0)
-      const totalPad = (layer.length - 1) * nodePadding
-      const scale = (h - totalPad) / totalFlow
-
-      let cy = 0
-      layer.forEach(name => {
-        const flow = nodeFlows.get(name) ?? 0
-        const nh = Math.max(2, flow * scale)
-        const rect: NodeRect = { name, x: layerX[li], y: cy, w: nodeWidth, h: nh }
-        nodeRects.push(rect)
-        nodeRectMap.set(name, rect)
-        cy += nh + nodePadding
+      map.addLayer({
+        id: 'buildings-points',
+        type: 'circle',
+        source: 'buildings',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 3.5, 8, 7],
+          'circle-color': [
+            'match', ['get', 'bld_type'],
+            '皇宫', TYPE_COLORS['皇宫'],
+            '官府', TYPE_COLORS['官府'],
+            '民居', TYPE_COLORS['民居'],
+            '桥梁', TYPE_COLORS['桥梁'],
+            '#9C7A4F'
+          ],
+          'circle-opacity': 0.85,
+          'circle-stroke-width': 0.5,
+          'circle-stroke-color': 'rgba(255,255,255,0.4)',
+        },
       })
     })
 
-    // 绘制链接
-    const linkGroup = g.append('g')
-    // 追踪源/目标的已用 y 位置
-    const sourceUsed = new Map<string, number>()
-    const targetUsed = new Map<string, number>()
-    nodeRects.forEach(r => { sourceUsed.set(r.name, r.y); targetUsed.set(r.name, r.y) })
+    // Cleanup
+    return () => { map.remove(); mapRef.current = null }
+  }, [geojson])
 
-    sankeyData.links.forEach((link, idx) => {
-      const srcRect = nodeRectMap.get(link.source)
-      const tgtRect = nodeRectMap.get(link.target)
-      if (!srcRect || !tgtRect) return
+  // Map Filter and FlyTo updates
+  useEffect(() => {
+    if (!mapRef.current || !mapRef.current.isStyleLoaded()) return
+    const map = mapRef.current
+    let filterType = 'all'
+    let flyZone = '全景'
 
-      const srcFlow = nodeFlows.get(link.source) ?? 1
-      const tgtFlow = nodeFlows.get(link.target) ?? 1
-      const linkH_src = (link.value / srcFlow) * srcRect.h
-      const linkH_tgt = (link.value / tgtFlow) * tgtRect.h
+    if (activeStep === 0) { filterType = '皇宫'; flyZone = '皇宫' }
+    if (activeStep === 1) { filterType = '官府'; flyZone = '官府' }
+    if (activeStep === 2) { filterType = '民居'; flyZone = '民居' }
+    if (activeStep === 3) { filterType = '桥梁'; flyZone = '桥梁' }
 
-      const sy = sourceUsed.get(link.source)!
-      const ty = targetUsed.get(link.target)!
+    if (activeStep <= 3) {
+      map.setFilter('buildings-points', ['==', 'bld_type', filterType])
+      const zone = FOCUS_ZONES[flyZone] || FOCUS_ZONES['全景']
+      map.flyTo({ center: zone.center, zoom: zone.zoom, duration: 1500, essential: true })
+    }
 
-      sourceUsed.set(link.source, sy + linkH_src)
-      targetUsed.set(link.target, ty + linkH_tgt)
+  }, [activeStep])
 
-      const x0 = srcRect.x + srcRect.w
-      const x1 = tgtRect.x
-      const color = NODE_COLORS[link.source] || '#A8896A'
+  // 绘制桑基图
+  const drawSankey = useCallback(() => {
+    if (!sankeyData || !sankeyContainerRef.current) return
+    const svg = d3.select(sankeyContainerRef.current)
+    svg.selectAll('*').remove()
 
-      const path = d3.path()
-      path.moveTo(x0, sy)
-      path.bezierCurveTo(x0 + (x1 - x0) * 0.5, sy, x1 - (x1 - x0) * 0.5, ty, x1, ty)
-      path.lineTo(x1, ty + linkH_tgt)
-      path.bezierCurveTo(x1 - (x1 - x0) * 0.5, ty + linkH_tgt, x0 + (x1 - x0) * 0.5, sy + linkH_src, x0, sy + linkH_src)
-      path.closePath()
+    const W = 700, H = 550
+    svg.attr('viewBox', `0 0 ${W} ${H}`)
 
-      linkGroup.append('path')
-        .attr('d', path.toString())
-        .attr('fill', color)
-        .attr('opacity', 0)
-        .attr('class', 'sankey-link')
-        .attr('data-idx', idx)
-    })
+    const sankeyGenerator = d3Sankey()
+      .nodeWidth(15)
+      .nodePadding(20)
+      .extent([[20, 20], [W - 20, H - 20]])
+    // .nodeAlign(sankeyCenter) // Adjust alignment if needed for visual balance
 
-    // 绘制节点
-    nodeRects.forEach(rect => {
-      g.append('rect')
-        .attr('x', rect.x).attr('y', rect.y)
-        .attr('width', rect.w).attr('height', rect.h)
-        .attr('fill', NODE_COLORS[rect.name] || '#A8896A')
-        .attr('rx', 2)
+    // Clone data conceptually since d3-sankey mutates
+    const data = {
+      nodes: sankeyData.nodes.map(d => Object.assign({}, d)),
+      links: sankeyData.links.map(d => Object.assign({}, d))
+    }
 
-      // 标签
-      const isLeft = rect.x < w / 2
-      g.append('text')
-        .attr('x', isLeft ? rect.x - 4 : rect.x + rect.w + 4)
-        .attr('y', rect.y + rect.h / 2)
-        .attr('dy', '0.35em')
-        .attr('text-anchor', isLeft ? 'end' : 'start')
-        .attr('fill', '#7A5C3E')
-        .attr('font-size', '9px')
-        .text(rect.name)
-    })
+    const { nodes, links } = sankeyGenerator(data as any) as any
+
+    const getColor = (name: string) => {
+      if (['皇宫', '官府', '民居', '桥梁'].includes(name)) return TYPE_COLORS[name]
+      return '#A8896A'
+    }
+
+    // Links (流动连线)
+    svg.append('g')
+      .selectAll('path')
+      .data(links)
+      .enter()
+      .append('path')
+      .attr('d', sankeyLinkHorizontal() as any)
+      .attr('fill', 'none')
+      .attr('stroke', (d: any) => getColor(d.source.name))
+      .attr('stroke-width', (d: any) => Math.max(1, d.width))
+      .attr('stroke-opacity', 0.4)
+      .attr('class', 'sankey-link')
+      .style('transition', 'stroke-opacity 0.3s')
+      .on('mouseenter', function () { d3.select(this).attr('stroke-opacity', 0.8) })
+      .on('mouseleave', function () { d3.select(this).attr('stroke-opacity', 0.4) })
+
+    // Nodes (节点)
+    const nodeG = svg.append('g')
+      .selectAll('.node')
+      .data(nodes)
+      .enter()
+      .append('g')
+
+    nodeG.append('rect')
+      .attr('x', (d: any) => d.x0)
+      .attr('y', (d: any) => d.y0)
+      .attr('height', (d: any) => d.y1 - d.y0)
+      .attr('width', (d: any) => d.x1 - d.x0)
+      .attr('fill', (d: any) => getColor(d.name))
+      .attr('rx', 2)
+
+    // Text Labels
+    nodeG.append('text')
+      .attr('x', (d: any) => d.x0 < W / 2 ? d.x1 + 8 : d.x0 - 8)
+      .attr('y', (d: any) => (d.y1 + d.y0) / 2)
+      .attr('dy', '0.35em')
+      .attr('text-anchor', (d: any) => d.x0 < W / 2 ? 'start' : 'end')
+      .attr('fill', '#7A5C3E')
+      .attr('font-size', '12px')
+      .text((d: any) => d.name)
+
   }, [sankeyData])
 
   useEffect(() => { drawSankey() }, [drawSankey])
 
-  // 流动动画
-  useEffect(() => {
-    if (!chartRef.current) return
-    const svg = d3.select(chartRef.current)
-    const totalLinks = svg.selectAll('.sankey-link').size()
-
-    svg.selectAll<SVGPathElement, unknown>('.sankey-link').each(function() {
-      const el = d3.select(this)
-      const idx = +el.attr('data-idx')
-      const start = (idx / totalLinks) * 0.6
-      const end = start + 0.4
-      const p = Math.max(0, Math.min(1, (flowProgress - start) / (end - start)))
-      el.attr('opacity', p * 0.35)
-    })
-  }, [flowProgress])
-
-  // GSAP
+  // GSAP 绑定
   useEffect(() => {
     if (!containerRef.current || !sankeyData) return
     const ctx = gsap.context(() => {
@@ -191,20 +200,22 @@ export default function Chapter4() {
         scrollTrigger: { trigger: '.ch4-title', start: 'top 80%' },
       })
 
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: 'top 20%',
-        end: 'bottom 80%',
-        scrub: 0.5,
-        onUpdate: (self) => setFlowProgress(self.progress),
-      })
-
       const steps = gsap.utils.toArray<HTMLElement>('.ch4-step')
       steps.forEach((step, i) => {
         ScrollTrigger.create({
-          trigger: step, start: 'top center', end: 'bottom center',
-          onEnter: () => setActiveStep(i),
-          onEnterBack: () => setActiveStep(i),
+          trigger: step,
+          start: 'top 50%',
+          end: 'bottom 50%',
+          onEnter: () => {
+            setActiveStep(i)
+            if (i === 4) { setMapOpacity(0); setSankeyOpacity(1) }
+            else { setMapOpacity(1); setSankeyOpacity(0) }
+          },
+          onEnterBack: () => {
+            setActiveStep(i)
+            if (i === 4) { setMapOpacity(0); setSankeyOpacity(1) }
+            else { setMapOpacity(1); setSankeyOpacity(0) }
+          },
         })
       })
     }, containerRef)
@@ -213,30 +224,35 @@ export default function Chapter4() {
 
   const STEPS = [
     {
-      title: '朝代与类型的流转',
-      text: '桑基图展示了古建筑从朝代到类型、从类型到建材、从建材到气候的多层流转关系。每一条流线，都是历史的脉络。',
+      title: '皇宫的威严',
+      text: '留存至今的皇宫建筑宛如历史的孤岛——它们大都集中于明清时期的北京。这些集成了帝国最高营造技艺的瑰宝，因权力的集中而极致辉煌，也常常随权力的更迭而灰飞烟灭。',
     },
     {
-      title: '皇宫：权力的象征',
-      text: '仅 30 座皇宫留存，却集中了最高规格的建筑工艺。它们多为砖木构，分布在政治中心——北京、南京、西安。权力赋予了它们超越时间的护身符。',
+      title: '官府的星网',
+      text: '官府、书院、寺庙等官方建置，在地图上织成了一张与中原权力辐射方向一致的星网。它们深入州府县邑，构成了稳固的国家管理象征网络。',
     },
     {
-      title: '民居：最大的群体',
-      text: '408 座民居构成了留存建筑的主体。它们遍布南方的湿热气候区，以木构为主，是普通人智慧的结晶。但也正因为缺乏权力保护，许多已在时间中消失。',
+      title: '民居的底色',
+      text: '占比最大的民居，如满天繁星落入江南与东南的丘陵腹地。徽派、客家等民居不仅反映了宗族聚居的特点，更是在历史动荡中借由地理屏障得以幸存的典范。',
     },
     {
-      title: '桥梁：跨越江河',
-      text: '115 座古桥以石构为主，横跨大江南北。石桥不惧水患，不畏风雨——它们是最"务实"的建筑类型，用最耐久的材料完成最实用的使命。',
+      title: '桥梁的纽带',
+      text: '古老的桥梁，尤以江南水乡的石桥为多。它们作为商贸与宗族交往的交通纽带，多用耐久石材构建，历经千年水流冲刷依然挺立。',
+    },
+    {
+      title: '权力的隐秘流向',
+      text: '一棵树，在成为殿宇的横梁，或是民居的梁架之前，早被时代、阶级、气候决定了命运。右侧的流向图清晰揭示了朝代、建筑功能、及其营造材质与气候区在漫长时光中的隐秘耦合网络。',
     },
   ]
 
   return (
     <div ref={containerRef} style={{ background: 'var(--bg-base)', position: 'relative', borderTop: '1px solid var(--border)' }}>
+      {/* 챕터 타이틀 */}
       <div style={{ padding: '6rem 6% 3rem', borderBottom: '1px solid var(--border)' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '1.5rem', marginBottom: '1rem' }}>
           <span style={{
-            fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-green)',
-            letterSpacing: '0.2em', borderLeft: '3px solid var(--accent-green)', paddingLeft: '0.75rem',
+            fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-red)',
+            letterSpacing: '0.2em', borderLeft: '3px solid var(--accent-red)', paddingLeft: '0.75rem',
           }}>第四章</span>
           <h2 className="ch4-title" style={{ fontFamily: 'var(--font-serif)', color: 'var(--title-gold)' }}>
             权力的印记
@@ -246,13 +262,44 @@ export default function Chapter4() {
           maxWidth: '520px', color: 'var(--text-secondary)', lineHeight: 1.9,
           fontFamily: 'var(--font-serif)', fontSize: '0.9rem',
         }}>
-          皇宫、官府、民居、桥梁——四类建筑承载着不同的权力与记忆。<br/>
-          它们的命运，折射出中国社会千年的等级结构。
+          除了自然演化，封建礼制更是古建筑等级森严的规尺。<br />
+          皇权的集中与民间宗族的繁衍，深刻在地表留下了独特的空间印记。
         </p>
       </div>
 
       <div style={{ display: 'flex', minHeight: `${STEPS.length * 80}vh`, position: 'relative' }}>
-        <div style={{ width: '32%', padding: '3rem 2% 3rem 6%', display: 'flex', flexDirection: 'column' }}>
+        {/* 左侧固定可视化区域 */}
+        <div style={{
+          width: '60%', position: 'sticky', top: 0, height: '100vh',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem',
+        }}>
+          <div style={{
+            width: '100%', height: '85vh', position: 'relative',
+            borderRadius: 'var(--radius)', overflow: 'hidden', boxShadow: 'var(--shadow-lg)',
+            background: 'var(--bg-card)', border: '1px solid var(--border)'
+          }}>
+
+            {/* 地图图层 */}
+            <div ref={mapContainerRef} style={{
+              width: '100%', height: '100%', position: 'absolute', top: 0, left: 0,
+              opacity: mapOpacity, transition: 'opacity 0.8s ease', pointerEvents: mapOpacity > 0 ? 'auto' : 'none'
+            }} />
+
+            {/* 桑基图图层 */}
+            <div style={{
+              width: '100%', height: '100%', position: 'absolute', top: 0, left: 0,
+              opacity: sankeyOpacity, transition: 'opacity 0.8s ease', pointerEvents: sankeyOpacity > 0 ? 'auto' : 'none',
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1rem'
+            }}>
+              <h4 style={{ color: 'var(--title-gold)', fontFamily: 'var(--font-serif)', marginBottom: '1rem' }}>建筑营造流向网络</h4>
+              <svg ref={sankeyContainerRef} style={{ width: '90%', height: '90%', maxWidth: '700px' }} />
+            </div>
+
+          </div>
+        </div>
+
+        {/* 右侧叙事 */}
+        <div style={{ width: '40%', padding: '3rem 6% 3rem 4%', display: 'flex', flexDirection: 'column' }}>
           {STEPS.map((step, i) => (
             <div key={i} className="ch4-step" style={{
               minHeight: '75vh', display: 'flex', flexDirection: 'column',
@@ -270,25 +317,6 @@ export default function Chapter4() {
               }}>{step.text}</p>
             </div>
           ))}
-        </div>
-
-        <div style={{
-          width: '68%', position: 'sticky', top: 0, height: '100vh',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem',
-        }}>
-          <div style={{
-            width: '100%', maxWidth: '740px', background: 'var(--bg-card)',
-            border: '1px solid var(--border)', borderRadius: 'var(--radius)',
-            padding: '1.2rem', boxShadow: 'var(--shadow-card)',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.7rem', color: 'var(--title-gold)', fontFamily: 'var(--font-serif)' }}>
-                朝代 → 类型 → 建材 → 气候
-              </span>
-              <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>桑基图 · 多层流转</span>
-            </div>
-            <svg ref={chartRef} style={{ width: '100%', height: 'auto', display: 'block' }} />
-          </div>
         </div>
       </div>
     </div>

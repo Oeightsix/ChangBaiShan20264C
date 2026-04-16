@@ -1,204 +1,292 @@
 import React, { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import mapboxgl from 'mapbox-gl'
-import { MAPBOX_TOKEN, CHINA_CENTER, MAP_STYLE } from '../config/map'
+import { MAPBOX_TOKEN, CHINA_CENTER, CHINA_ZOOM, MAP_STYLE } from '../config/map'
 
-gsap.registerPlugin(ScrollTrigger)
+// @ts-ignore
 mapboxgl.accessToken = MAPBOX_TOKEN
+
+// Config colors
+const COLOR_GUOBAO = '#C9A84C'
+const COLOR_UNCLASSIFIED = '#A0A0A0'
+const COLOR_HIGH_RISK = '#B8472A' // 红色边框
+
+interface RiskSummary {
+  avg_risk: number
+  level_counts: Record<string, number>
+  top_10_risk: { name: string, risk_score: number, province: string }[]
+}
 
 export default function Chapter5() {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
-  const [activeStep, setActiveStep] = useState(0)
-  const [riskData, setRiskData] = useState<any>(null)
-  const [riskSummary, setRiskSummary] = useState<any>(null)
+  const popupRef = useRef<mapboxgl.Popup | null>(null)
+
+  const [summary, setSummary] = useState<RiskSummary | null>(null)
+  const [geojson, setGeojson] = useState<any>(null)
 
   useEffect(() => {
     Promise.all([
       fetch('/data/chapter5/risk_summary.json').then(r => r.json()),
-      fetch('/data/buildings_points.geojson').then(r => r.json()),
-    ]).then(([summary, geo]) => {
-      setRiskSummary(summary)
-      setRiskData(geo)
+      fetch('/data/chapter5/risk_map.geojson').then(r => r.json()),
+      fetch('/data/buildings_points.geojson').then(r => r.json()) // for batch info
+    ]).then(([s, riskJson, bldJson]) => {
+      setSummary(s)
+
+      // Merge batch info from buildings_points
+      const batchMap = new Map()
+      bldJson.features.forEach((f: any) => {
+        batchMap.set(f.properties.name, f.properties.batch)
+      })
+
+      const enrichedFeatures = riskJson.features.map((f: any) => {
+        const batch = batchMap.get(f.properties.name)
+        f.properties.batch = batch || '未定级'
+        f.properties.is_guobao = batch && batch.includes('批') ? true : false
+        return f
+      })
+
+      setGeojson({ type: 'FeatureCollection', features: enrichedFeatures })
+
     }).catch(console.error)
   }, [])
 
-  // Mapbox
   useEffect(() => {
-    if (!mapContainerRef.current || !riskData || mapRef.current) return
+    if (!mapContainerRef.current || !geojson || mapRef.current) return
 
     const map = new mapboxgl.Map({
       container: mapContainerRef.current,
       style: MAP_STYLE as mapboxgl.StyleSpecification,
       center: CHINA_CENTER,
-      zoom: 3.8,
-      interactive: false,
+      zoom: CHINA_ZOOM,
+      interactive: true,
       attributionControl: false,
     })
 
     map.on('load', () => {
       mapRef.current = map
 
-      map.addSource('risk', { type: 'geojson', data: riskData })
+      map.addSource('risk-points', { type: 'geojson', data: geojson })
 
-      // 风险气泡
+      // 添加阴影或背景增加立体感
+      map.addLayer({
+        id: 'risk-shadow',
+        type: 'circle',
+        source: 'risk-points',
+        paint: {
+          'circle-radius': [
+            'interpolate', ['linear'], ['get', 'risk_score'],
+            0, 3,
+            100, 18
+          ],
+          'circle-color': '#000',
+          'circle-opacity': 0.1,
+          'circle-translate': [2, 2]
+        }
+      })
+
+      // 主点渲染
       map.addLayer({
         id: 'risk-circles',
         type: 'circle',
-        source: 'risk',
+        source: 'risk-points',
         paint: {
+          // 半径按 risk_score 比例 (0-100) -> 3px 到 18px
           'circle-radius': [
-            'interpolate', ['linear'], ['zoom'],
-            3, 4,
-            6, 8,
+            'interpolate', ['linear'], ['get', 'risk_score'],
+            0, 3,
+            100, 18
           ],
+          // 颜色按国保或未定级
           'circle-color': [
-            'match', ['get', 'bld_type'],
-            '皇宫', '#B8472A',
-            '官府', '#2D5F8A',
-            '民居', '#6B8E6B',
-            '桥梁', '#9C7A4F',
-            '#C9A84C',
+            'case',
+            ['==', ['get', 'is_guobao'], true], COLOR_GUOBAO,
+            COLOR_UNCLASSIFIED
           ],
           'circle-opacity': 0.75,
-          'circle-stroke-width': 1,
-          'circle-stroke-color': 'rgba(61,43,31,0.2)',
-        },
+          // 边框逻辑：高风险红框，普通图示隐形补色
+          'circle-stroke-width': [
+            'case',
+            ['>=', ['get', 'risk_score'], 70], 2.5,
+            0.5
+          ],
+          'circle-stroke-color': [
+            'case',
+            ['>=', ['get', 'risk_score'], 70], COLOR_HIGH_RISK,
+            'rgba(255,255,255,0.4)'
+          ]
+        }
+      })
+
+      // hover cursor
+      map.on('mouseenter', 'risk-circles', () => {
+        map.getCanvas().style.cursor = 'pointer'
+      })
+      map.on('mouseleave', 'risk-circles', () => {
+        map.getCanvas().style.cursor = ''
+      })
+
+      // Click to popup
+      popupRef.current = new mapboxgl.Popup({
+        closeButton: true,
+        closeOnClick: true,
+        className: 'custom-popup',
+        maxWidth: '300px'
+      })
+
+      map.on('click', 'risk-circles', (e) => {
+        if (!e.features || e.features.length === 0) return
+        const props = e.features[0].properties
+        const coords = (e.features[0].geometry as any).coordinates.slice()
+
+        while (Math.abs(e.lngLat.lng - coords[0]) > 180) {
+          coords[0] += e.lngLat.lng > coords[0] ? 360 : -360
+        }
+
+        const html = `
+          <div style="font-family: var(--font-serif); color: var(--text-base);">
+            <div style="font-size: 0.7rem; color: ${COLOR_GUOBAO}; letter-spacing: 0.1em; margin-bottom: 0.3rem">${props?.batch || ''}</div>
+            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--title-gold);">${props?.name || ''}</h3>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+              <div>🕒 朝代：${props?.dynasty || '未知'}</div>
+              <div>🧱 建材：${props?.material || ''} (${props?.bld_type || ''})</div>
+              <div>🌧️ 气候：${props?.climate_zone || ''}</div>
+              <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(0,0,0,0.1);">
+                🔥 综合风险指数：<strong style="color: ${(props?.risk_score ?? 0) >= 70 ? COLOR_HIGH_RISK : 'var(--text-base)'}; font-size: 1.1em">${(props?.risk_score ?? 0).toFixed(1)}</strong> <span style="font-size:0.75rem">(${props?.risk_level || ''})</span>
+              </div>
+            </div>
+          </div>
+        `
+
+        popupRef.current!.setLngLat(coords as [number, number]).setHTML(html).addTo(map)
       })
     })
 
     return () => { map.remove(); mapRef.current = null }
-  }, [riskData])
-
-  // GSAP
-  useEffect(() => {
-    if (!containerRef.current || !riskSummary) return
-    const ctx = gsap.context(() => {
-      gsap.from('.ch5-title', {
-        opacity: 0, x: -30, duration: 0.8, ease: 'power2.out',
-        scrollTrigger: { trigger: '.ch5-title', start: 'top 80%' },
-      })
-
-      // 保护建议卡片逐张飞入
-      gsap.from('.ch5-card', {
-        opacity: 0, y: 40, stagger: 0.15, duration: 0.6, ease: 'power2.out',
-        scrollTrigger: { trigger: '.ch5-cards', start: 'top 75%' },
-      })
-
-      const steps = gsap.utils.toArray<HTMLElement>('.ch5-step')
-      steps.forEach((step, i) => {
-        ScrollTrigger.create({
-          trigger: step, start: 'top center', end: 'bottom center',
-          onEnter: () => setActiveStep(i),
-          onEnterBack: () => setActiveStep(i),
-        })
-      })
-    }, containerRef)
-    return () => ctx.revert()
-  }, [riskSummary])
-
-  const STEPS = [
-    {
-      title: '风险无处不在',
-      text: '861 座古建筑面临着多重威胁：自然灾害、城市化侵蚀、旅游过载、维护不足。每一座建筑都是不可再生的文化遗产。',
-    },
-    {
-      title: '谁最脆弱？',
-      text: '木构建筑在湿热地区风险最高。南方的民居群落——宏村、西递、培田——它们是活着的历史，也是最需要保护的对象。',
-    },
-    {
-      title: '保护的优先级',
-      text: '综合年龄、材质、气候、保护等级，我们为每座建筑计算了风险指数。高风险建筑需要优先纳入保护计划——在它们消失之前。',
-    },
-  ]
-
-  const RECOMMENDATIONS = [
-    { icon: '🏗', title: '结构性保护', desc: '对高风险木构建筑实施结构加固，重点关注南方湿热区' },
-    { icon: '🌿', title: '环境治理', desc: '控制建筑周边湿度、防止植被侵蚀，建立微环境监测系统' },
-    { icon: '📋', title: '数据驱动', desc: '建立全量数字档案，利用风险模型动态评估保护优先级' },
-    { icon: '👥', title: '社区参与', desc: '鼓励原住民参与古建筑日常维护，实现"活态保护"' },
-  ]
+  }, [geojson])
 
   return (
-    <div ref={containerRef} style={{ background: 'var(--bg-base)', position: 'relative', borderTop: '1px solid var(--border)' }}>
-      <div style={{ padding: '6rem 6% 3rem', borderBottom: '1px solid var(--border)' }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '1.5rem', marginBottom: '1rem' }}>
-          <span style={{
-            fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-gold)',
-            letterSpacing: '0.2em', borderLeft: '3px solid var(--accent-gold)', paddingLeft: '0.75rem',
-          }}>第五章</span>
-          <h2 className="ch5-title" style={{ fontFamily: 'var(--font-serif)', color: 'var(--title-gold)' }}>
-            守护的未来
-          </h2>
-        </div>
-        <p style={{
-          maxWidth: '520px', color: 'var(--text-secondary)', lineHeight: 1.9,
-          fontFamily: 'var(--font-serif)', fontSize: '0.9rem',
+    <div ref={containerRef} style={{ background: 'var(--bg-base)', position: 'relative', borderTop: '1px solid var(--border)', minHeight: '100vh', display: 'flex' }}>
+
+      {/* 左侧地图主区域 */}
+      <div style={{ flex: '1 1 65%', position: 'relative' }}>
+        <div ref={mapContainerRef} style={{ width: '100%', height: '100vh' }} />
+
+        {/* 章节悬浮标题 */}
+        <div className="glass-card" style={{
+          position: 'absolute', top: '3rem', left: '3rem',
+          padding: '2rem', maxWidth: '380px', zIndex: 10
         }}>
-          穿越千年的建筑，还能再走多远？<br/>
-          保护，是我们给未来的承诺。
-        </p>
-      </div>
-
-      <div style={{ display: 'flex', minHeight: `${STEPS.length * 70}vh`, position: 'relative' }}>
-        <div style={{ width: '35%', padding: '3rem 3% 3rem 6%', display: 'flex', flexDirection: 'column' }}>
-          {STEPS.map((step, i) => (
-            <div key={i} className="ch5-step" style={{
-              minHeight: '65vh', display: 'flex', flexDirection: 'column',
-              justifyContent: 'center', padding: '2rem 0',
-              transition: 'opacity 0.4s ease',
-              opacity: Math.abs(activeStep - i) <= 1 ? 1 : 0.2,
-            }}>
-              <h3 style={{
-                fontFamily: 'var(--font-serif)', color: 'var(--title-gold)',
-                marginBottom: '0.8rem', fontSize: '1.25rem',
-              }}>{step.title}</h3>
-              <p style={{
-                color: 'var(--text-secondary)', lineHeight: 1.9,
-                fontFamily: 'var(--font-serif)', fontSize: '0.9rem',
-              }}>{step.text}</p>
-            </div>
-          ))}
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '1rem', marginBottom: '0.8rem' }}>
+            <span style={{
+              fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-gold)',
+              letterSpacing: '0.2em', borderLeft: `3px solid var(--accent-gold)`, paddingLeft: '0.75rem',
+            }}>第五章</span>
+            <h2 style={{ fontFamily: 'var(--font-serif)', color: 'var(--title-gold)', fontSize: '1.8rem', margin: 0 }}>
+              守护的未来
+            </h2>
+          </div>
+          <p style={{
+            color: 'var(--text-secondary)', lineHeight: 1.8,
+            fontFamily: 'var(--font-serif)', fontSize: '0.9rem', margin: 0
+          }}>
+            在这张全国古迹风险地图中，气候剧变、地质偏移与老化共同构成了建筑的催命符。气泡的大小折射着每座建筑当下的脆弱指数。
+          </p>
         </div>
 
+        {/* 图例 */}
         <div style={{
-          width: '65%', position: 'sticky', top: 0, height: '100vh',
-          display: 'flex', flexDirection: 'column', padding: '1rem', gap: '0.5rem',
+          position: 'absolute', bottom: '2.5rem', left: '3rem',
+          background: 'rgba(245,239,224,0.95)', padding: '1rem 1.5rem',
+          borderRadius: 'var(--radius)', boxShadow: 'var(--shadow-card)',
+          border: '1px solid rgba(220,210,190,0.8)', zIndex: 10, fontSize: '0.8rem'
         }}>
-          {/* 地图 */}
-          <div style={{
-            flex: 1, position: 'relative', borderRadius: 'var(--radius)',
-            overflow: 'hidden', boxShadow: 'var(--shadow-lg)',
-          }}>
-            <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
-            <div className="map-credit">底图审图号：GS(2024)0650 · 数据来源：自然资源部</div>
-          </div>
-
-          {/* 保护建议卡片 */}
-          <div className="ch5-cards" style={{
-            display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem',
-          }}>
-            {RECOMMENDATIONS.map((rec, i) => (
-              <div key={i} className="ch5-card" style={{
-                background: 'var(--bg-card)', border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-sm)', padding: '0.6rem',
-                boxShadow: 'var(--shadow-sm)',
-              }}>
-                <div style={{ fontSize: '1.2rem', marginBottom: '0.3rem' }}>{rec.icon}</div>
-                <div style={{
-                  fontSize: '0.7rem', fontWeight: 600, color: 'var(--title-gold)',
-                  fontFamily: 'var(--font-serif)', marginBottom: '0.2rem',
-                }}>{rec.title}</div>
-                <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                  {rec.desc}
-                </div>
-              </div>
-            ))}
+          <div style={{ marginBottom: '0.6rem', color: 'var(--title-gold)', fontWeight: 'bold' }}>风险指数图例</div>
+          <div style={{ display: 'flex', gap: '1.5rem', color: 'var(--text-secondary)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div style={{ width: 12, height: 12, borderRadius: '50%', background: COLOR_GUOBAO, opacity: 0.8 }} />全国重点文保
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div style={{ width: 12, height: 12, borderRadius: '50%', background: COLOR_UNCLASSIFIED, opacity: 0.8 }} />未定级
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div style={{ width: 14, height: 14, borderRadius: '50%', border: `2.5px solid ${COLOR_HIGH_RISK}` }} />高危状态
+            </div>
           </div>
         </div>
       </div>
+
+      {/* 右侧统计信息栏 */}
+      <div style={{
+        flex: '0 0 35%', maxWidth: '480px',
+        background: 'var(--bg-card)', borderLeft: '1px solid var(--border)',
+        height: '100vh', overflowY: 'auto', padding: '3rem 2.5rem'
+      }}>
+        {summary ? (
+          <div className="risk-sidebar">
+            <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--title-gold)', fontSize: '1.4rem', borderBottom: '1px solid var(--border)', paddingBottom: '1rem', marginBottom: '2rem' }}>
+              风险态势监测 (2026)
+            </h3>
+
+            <div style={{ display: 'flex', gap: '1rem', marginBottom: '2.5rem' }}>
+              <div style={{ flex: 1, background: 'rgba(237,230,211,0.5)', padding: '1.5rem', borderRadius: 'var(--radius)', textAlign: 'center' }}>
+                <div className="data-red-gradient" style={{ fontSize: '2.5rem', fontFamily: 'var(--font-serif)', lineHeight: 1 }}>{(summary.level_counts?.['高风险'] || 0) + (summary.level_counts?.['极高风险'] || 0)}</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>高风险建筑群</div>
+              </div>
+              <div style={{ flex: 1, background: 'rgba(237,230,211,0.5)', padding: '1.5rem', borderRadius: 'var(--radius)', textAlign: 'center' }}>
+                <div className="data-gold-gradient" style={{ fontSize: '2.5rem', fontFamily: 'var(--font-serif)', lineHeight: 1 }}>{summary.avg_risk?.toFixed(1) || '0.0'}</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>全国平均风险分</div>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '2.5rem' }}>
+              <h4 style={{ fontSize: '1.05rem', color: 'var(--text-base)', marginBottom: '1.2rem', fontFamily: 'var(--font-serif)' }}>风险梯形分布</h4>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                {Object.entries(summary.level_counts || {}).map(([level, count]: [string, any]) => {
+                  const perc = (count / 861) * 100 // Approximation
+                  const color = level.includes('高') ? COLOR_HIGH_RISK : (level.includes('中') ? '#D4A373' : '#6B8E6B')
+                  return (
+                    <div key={level} style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.85rem' }}>
+                      <div style={{ width: '4rem', color: 'var(--text-secondary)' }}>{level}</div>
+                      <div style={{ flex: 1, height: '6px', background: 'rgba(217,206,188,0.4)', borderRadius: '3px', overflow: 'hidden' }}>
+                        <div style={{ width: `${perc}%`, height: '100%', background: color }} />
+                      </div>
+                      <div style={{ width: '2.5rem', textAlign: 'right', color: color }}>{count}</div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div>
+              <h4 style={{ fontSize: '1.05rem', color: 'var(--text-base)', marginBottom: '1.2rem', fontFamily: 'var(--font-serif)' }}>最濒危遗迹 TOP 10</h4>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                {(summary.top_10_risk || []).slice(0, 10).map((b, i) => (
+                  <li key={i} style={{
+                    display: 'flex', justifyContent: 'space-between', padding: '0.75rem 1rem',
+                    background: i < 3 ? 'rgba(184,71,42,0.06)' : 'rgba(237,230,211,0.3)',
+                    borderLeft: i < 3 ? `3px solid ${COLOR_HIGH_RISK}` : '3px solid transparent',
+                    borderRadius: '0 var(--radius-sm) var(--radius-sm) 0'
+                  }}>
+                    <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center' }}>
+                      <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', width: '1.2rem' }}>{i + 1}.</span>
+                      <span style={{ color: 'var(--text-base)', fontSize: '0.95rem' }}>{b.name}</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'baseline' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{b.province}</span>
+                      <strong style={{ color: i < 3 ? COLOR_HIGH_RISK : 'var(--title-gold)', fontSize: '0.95rem' }}>{b.risk_score.toFixed(1)}</strong>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center', marginTop: '5rem', color: 'var(--text-muted)' }}>加载统计数据中...</div>
+        )}
+      </div>
+
     </div>
   )
 }

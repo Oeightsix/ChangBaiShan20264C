@@ -2,6 +2,7 @@ import React, { Suspense, useState, useEffect } from 'react'
 import ProgressBar from './components/ui/ProgressBar'
 import ChapterNav from './components/ui/ChapterNav'
 import LoadingScreen from './components/ui/LoadingScreen'
+import SectionSeparator from './components/ui/SectionSeparator'
 
 // 懒加载各章节（代码分割）
 const Cover    = React.lazy(() => import('./chapters/Cover'))
@@ -61,11 +62,22 @@ export default function App() {
       <Suspense fallback={null}>
         <main>
           <section id="cover"><Cover /></section>
+          <SectionSeparator chapterNum="CHAPTER I" title="时间的沉淀" />
           <section id="chapter1"><Chapter1 /></section>
+          
+          <SectionSeparator chapterNum="CHAPTER II" title="山河的选择" />
           <section id="chapter2"><Chapter2 /></section>
+          
+          <SectionSeparator chapterNum="CHAPTER III" title="材料的博弈" />
           <section id="chapter3"><Chapter3 /></section>
+          
+          <SectionSeparator chapterNum="CHAPTER IV" title="权力的印记" />
           <section id="chapter4"><Chapter4 /></section>
+          
+          <SectionSeparator chapterNum="CHAPTER V" title="守护的未来" />
           <section id="chapter5"><Chapter5 /></section>
+          
+          <SectionSeparator chapterNum="EPILOGUE" title="后记" />
           <section id="epilogue"><Epilogue /></section>
         </main>
       </Suspense>
