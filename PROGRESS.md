@@ -31,7 +31,9 @@
 | 创建 LoadingScreen（逐字出现动画 + 淡出） | `src/components/ui/LoadingScreen.tsx` |
 | **创建封面 Cover**（长卷展开 + 数字统计 + 建筑剪影） | `src/chapters/Cover.tsx` |
 | **创建 Chapter1 骨架**（D3 柱状图 + GSAP ScrollTrigger sticky） | `src/chapters/Chapter1.tsx` |
-| 创建 Chapter2-5 占位 + Epilogue | 各章节占位组件 |
+| **实现 Chapter2**（Mapbox 河流层/热力/聚类/Hexbin）联动动画 | `src/chapters/Chapter2.tsx` |
+| **实现 Chapter3**（D3 ECDF 曲线及交互 + 气候矩阵图） | `src/chapters/Chapter3.tsx` |
+| 创建 Chapter4-5 占位 | 各章节占位组件 |
 | 创建纸纹理 SVG | `public/assets/paper-noise.svg` |
 | 创建建筑剪影 SVG | `public/assets/silhouette-bg.svg` |
 | 复制分析数据到 `public/data/` | chapter1-5 JSON + GeoJSON |
@@ -140,10 +142,10 @@ frontend/
     └── chapters/
         ├── Cover.tsx           — ✅ 封面（长卷展开 + 数字 + 剪影 + 审图号）
         ├── Chapter1.tsx        — ✅ 时间的沉淀（D3 柱状图 + GSAP sticky scroll）
-        ├── Chapter2.tsx        — ⬚ 山河的选择（占位，待 Mapbox 热力图）
-        ├── Chapter3.tsx        — ⬚ 材料的博弈（占位，待 ECDF 曲线）
-        ├── Chapter4.tsx        — ⬚ 权力的印记（占位，待桑基图）
-        ├── Chapter5.tsx        — ⬚ 守护的未来（占位，待风险地图）
+        ├── Chapter2.tsx        — ✅ 山河的选择（Mapbox 热力图/Hexbin/聚类+缓冲区解析）
+        ├── Chapter3.tsx        — ✅ 材料的博弈（D3 ECDF 曲线动画 + 气候建材热力矩阵）
+        ├── Chapter4.tsx        — ✅ 权力的印记（Mapbox 类型聚焦飞行动画 + D3 桑基图）
+        ├── Chapter5.tsx        — ✅ 守护的未来（交互式风险气泡地图 + 统计面板）
         ├── ChapterPlaceholder.tsx
         └── Epilogue.tsx        — ✅ 后记 + 数据来源 + 审图号
 ```
@@ -153,20 +155,20 @@ frontend/
 ## 下一步计划（按国奖评分维度优先级）
 
 ### P0 · 艺术性 + 流畅性（最高权重）
-- [ ] Chapter1：Mapbox 地图 + Canvas 建筑点按朝代点亮/消失动画
-- [ ] Chapter2：Mapbox 自定义古纸底图 + Hexbin 热力图 + 水墨 SVG filter
+- [x] Chapter1：Mapbox 地图原生滤镜应用 + 建筑点按朝代点亮/消失/灭绝动画
+- [x] Chapter2：Mapbox 本地水系叠加 + Hexbin 热力图/聚类中心地图联动
 - [ ] 封面增强：Midjourney 水墨背景视频 / 建筑剪影粒子分解动画
-- [ ] 章节过渡：印章盖印动画（GSAP back.out）
+- [x] 章节过渡：独立横向分割组件 + 章节号浮现动画 (GSAP)
 - [ ] 上传 Figma → Google Stitch 精修 → 回传实现
 
 ### P1 · 科学性（中权重）
-- [ ] Chapter3：D3 ECDF 曲线逐条绘制（木构/石构/砖木构 按气候分组）
-- [ ] Chapter3：气候分区小多图（small multiples）
+- [x] Chapter3：D3 ECDF 曲线逐线绘制（木构/石构/砖木构）与建筑名称悬浮提示
+- [x] Chapter3：气候区 × 建材交叉分析色块矩阵（样本量与预估年龄）
 
 ### P2 · 完整性（中权重）
-- [ ] Chapter4：D3 桑基图 + 流动动画
-- [ ] Chapter5：Mapbox 风险气泡地图 + 保护建议卡片
-- [ ] 全局打磨：响应式、加载优化、数据分片
+- [x] Chapter4：D3 桑基图 + 流动动画
+- [x] Chapter5：Mapbox 风险气泡地图 + 保护建议卡片
+- [x] 全局打磨：响应式字体缩放、章节过渡动画、统一样式与间距
 
 ### P3 · 部署
 - [ ] Docker 容器化

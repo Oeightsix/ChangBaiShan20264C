@@ -1,0 +1,18 @@
+[    2639ms] [LOG] Head tracking script loaded @ https://head-vr.pages.dev/assets/headtracking.js:0
+[    2642ms] [LOG] 🟢 Hand tracking script loaded @ https://head-vr.pages.dev/assets/handtracking.js:48
+[    2667ms] [LOG] 🚀 GSAP: Starting Immediate Execution @ https://head-vr.pages.dev/assets/webflow.js:88
+[    2667ms] [LOG] ⏳ Waiting for Lenis to initialize... @ https://head-vr.pages.dev/assets/webflow.js:92
+[    6947ms] [LOG] [OptimizeRetina] Windows/Linux | Target DPR: 1.50 | Final Resolution: 1539x1281 | Final Pixels: 2.0MP @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
+[    6975ms] [LOG] FrostEffect initialized (fluid smear: true ) @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
+[    7063ms] [LOG] 🎨 Vertex3D: LoaderSignal Initialized @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
+[    7080ms] [LOG] WorldPulse [pulse_libnky] registered 3 materials (shader compile on first frame) @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
+[    7080ms] [LOG] WorldPulse [pulse_myiwo4] registered 3 materials (shader compile on first frame) @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
+[    8298ms] [LOG] 🎯 Lenis: Initializing after full page load @ https://www.vertex3d.asia/:509
+[    8322ms] [LOG] ✅ Lenis detected, continuing setup @ https://head-vr.pages.dev/assets/webflow.js:96
+[    8322ms] [LOG] ✅ Lenis synced via GSAP ticker (single RAF loop) @ https://head-vr.pages.dev/assets/webflow.js:112
+[   12069ms] [WARNING] 🎨 Vertex3D: Postrender took too long, forcing signal @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
+[   12070ms] [LOG] ✅ Vertex3D: All signals sent to Webflow @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
+[   13480ms] [LOG] ✅ Scene Ready @ https://www.vertex3d.asia/:450
+[   14486ms] [LOG] 🔥 PlayCanvas GPU Warmup @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
+[   14486ms] [LOG] 🎨 Vertex3D: First frame rendered by GPU @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
+[   15231ms] [LOG] ✅ Scene2 warmed up @ https://playcanv.as/apps/d05edc8e/__game-scripts.js:0
