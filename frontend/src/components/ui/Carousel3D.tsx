@@ -13,7 +13,7 @@ interface ChapterEntry {
 
 interface Carousel3DProps {
   chapters: ChapterEntry[]
-  onEnterChapter?: (chapterId: string) => void
+  onEnterChapter?: (chapterOrder: number) => void
 }
 
 const WHEEL_COOLDOWN = 760
@@ -71,11 +71,13 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
       if (!card) return
       const isActive = index === nextIndex
       const distance = Math.abs(getCircularDelta(index, nextIndex, chapters.length))
+      const zOrder = isActive ? 40 : Math.max(10, 30 - distance * 6)
 
       gsap.to(card, {
         scale: isActive ? 1.1 : Math.max(0.8, 0.94 - distance * 0.08),
         opacity: isActive ? 1 : Math.max(0.28, 0.72 - distance * 0.14),
         filter: `blur(${isActive ? 0 : Math.min(8, 2 + distance * 1.8)}px) saturate(${isActive ? 1.08 : 0.82})`,
+        zIndex: zOrder,
         duration,
         ease: 'power3.inOut',
         overwrite: true,
@@ -107,22 +109,18 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
   const handleEnter = (index: number) => {
     if (isEntering) return
 
-    if (index !== activeIndex) {
-      goToIndex(index)
-      return
-    }
-
     const target = NODE_POSITIONS[index] ?? NODE_POSITIONS[0]
     const card = cardRefs.current[index]
     const others = cardRefs.current.filter(Boolean).filter((node) => node !== card)
     if (!card) return
 
     setIsEntering(true)
+    setActiveIndex(index)
 
     const tl = gsap.timeline({
       defaults: { ease: 'power3.inOut' },
       onComplete: () => {
-        onEnterChapter?.(chapters[index].id)
+        onEnterChapter?.(index + 1)
         window.setTimeout(() => setIsEntering(false), 240)
       },
     })
@@ -133,6 +131,9 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
       duration: 0.35,
       stagger: 0.03,
     })
+      .set(card, {
+        zIndex: 50,
+      }, 0)
       .to(cameraRef.current, {
         x: -target.x,
         y: -target.y,
@@ -162,7 +163,7 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
         if (!card) return
         const position = NODE_POSITIONS[index] ?? NODE_POSITIONS[0]
 
-        gsap.set(card, {
+      gsap.set(card, {
           xPercent: -50,
           yPercent: -50,
           left: '50%',
@@ -174,6 +175,7 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
           rotateX: position.y * -0.01,
           opacity: 0,
           scale: 0.82,
+          zIndex: 10,
         })
       })
 

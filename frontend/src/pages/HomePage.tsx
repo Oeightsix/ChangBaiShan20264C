@@ -93,9 +93,8 @@ export default function HomePage() {
 
         <Carousel3D
           chapters={CHAPTER_DEFINITIONS}
-          onEnterChapter={(chapterId) => {
-            const chapter = CHAPTER_DEFINITIONS.find((item) => item.id === chapterId)
-            if (chapter) navigate(chapter.route)
+          onEnterChapter={(chapterOrder) => {
+            navigate(`/chapter/${chapterOrder}`)
           }}
         />
       </section>
