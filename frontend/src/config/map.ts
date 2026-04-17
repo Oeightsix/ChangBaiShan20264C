@@ -57,7 +57,7 @@ export const DYNASTY_CONFIG: { dynasty: string; color: string }[] = [
 // 古纸地图样式
 export const MAP_STYLE: mapboxgl.Style = {
   version: 8,
-  name: 'ancient-paper',
+  name: 'standard-light',
   sources: {
     'osm-tiles': {
       type: 'raster',
@@ -73,17 +73,18 @@ export const MAP_STYLE: mapboxgl.Style = {
     {
       id: 'background',
       type: 'background',
-      paint: { 'background-color': '#EDE6D3' },
+      paint: { 'background-color': '#DCEAF7' },
     },
     {
       id: 'osm-layer',
       type: 'raster',
       source: 'osm-tiles',
       paint: {
-        'raster-opacity': 0.15,
-        'raster-saturation': -1,
-        'raster-contrast': -0.3,
-        'raster-brightness-min': 0.4,
+        'raster-opacity': 0.78,
+        'raster-saturation': -0.18,
+        'raster-contrast': 0.12,
+        'raster-brightness-min': 0.18,
+        'raster-brightness-max': 0.96,
       },
     },
   ],
