@@ -3,11 +3,10 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as d3 from 'd3'
 import mapboxgl from 'mapbox-gl'
-import { CHINA_CENTER, CHINA_ZOOM, MAP_STYLE, DYNASTY_CONFIG, TYPE_COLORS } from '../config/map'
+import { MAPBOX_TOKEN, CHINA_CENTER, CHINA_ZOOM, MAP_STYLE, DYNASTY_CONFIG } from '../config/map'
+import type { BuildingPointProperties, GeoJsonFeatureCollection, TimelineData } from '../types/data'
 
 gsap.registerPlugin(ScrollTrigger)
-// @ts-ignore
-const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || 'pk.eyJ1Ijoib2VpZ2h0MDgiLCJhIjoiY21vMDhibzg2MDVpbjJwcTRuaHZzbjJ3cSJ9.nMs4L2eSXgvReV77lViaBw'
 mapboxgl.accessToken = MAPBOX_TOKEN
 
 // Config
@@ -30,8 +29,8 @@ export default function Chapter1() {
   const mapRef = useRef<mapboxgl.Map | null>(null)
 
   const [activeStep, setActiveStep] = useState(0)
-  const [timelineData, setTimelineData] = useState<any>(null)
-  const [geojson, setGeojson] = useState<any>(null)
+  const [timelineData, setTimelineData] = useState<TimelineData | null>(null)
+  const [geojson, setGeojson] = useState<GeoJsonFeatureCollection<BuildingPointProperties> | null>(null)
 
   useEffect(() => {
     Promise.all([
@@ -60,7 +59,7 @@ export default function Chapter1() {
       mapRef.current = map
 
       // Create color match array
-      const colorMatch: any[] = ['match', ['get', 'dynasty']]
+      const colorMatch: unknown[] = ['match', ['get', 'dynasty']]
       DYNASTY_CONFIG.forEach(d => {
         colorMatch.push(d.dynasty, d.color)
       })
@@ -74,7 +73,7 @@ export default function Chapter1() {
         source: 'buildings',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 2, 8, 8],
-          'circle-color': colorMatch as any,
+          'circle-color': colorMatch,
           'circle-opacity': 0, // initially hidden
           'circle-stroke-width': 0,
           'circle-stroke-color': '#fff'
@@ -145,7 +144,7 @@ export default function Chapter1() {
       // Simulate random survival
       const surviveIds = geojson.features
         .filter(() => Math.random() > 0.6)
-        .map((f: any) => f.properties.name)
+        .map((f) => f.properties.name)
 
       map.setPaintProperty('buildings-points', 'circle-opacity', [
         'match', ['get', 'name'],
@@ -190,7 +189,7 @@ export default function Chapter1() {
 
     let mqCount = 0
     let otherCount = 0
-    timelineData.timeline.forEach((t: any) => {
+    timelineData.timeline.forEach((t) => {
       if (MING_QING.has(t.dynasty)) mqCount += t.count
       else otherCount += t.count
     })
@@ -200,8 +199,10 @@ export default function Chapter1() {
       { label: '其他', count: otherCount, color: '#9C7A4F' }
     ]
 
-    const pie = d3.pie<any>().value(d => d.count).sort(null)
-    const arc = d3.arc<any>().innerRadius(radius * 0.65).outerRadius(radius * 0.9)
+    const pie = d3.pie<{ label: string; count: number; color: string }>().value(d => d.count).sort(null)
+    const arc = d3.arc<d3.PieArcDatum<{ label: string; count: number; color: string }>>()
+      .innerRadius(radius * 0.65)
+      .outerRadius(radius * 0.9)
 
     const arcs = g.selectAll('path')
       .data(pie(data))

@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import mapboxgl from 'mapbox-gl'
 import { MAPBOX_TOKEN, CHINA_CENTER, CHINA_ZOOM, MAP_STYLE, TYPE_COLORS } from '../config/map'
+import type { BuildingPointProperties, GeoJsonFeatureCollection, HexbinProperties } from '../types/data'
 
 gsap.registerPlugin(ScrollTrigger)
 mapboxgl.accessToken = MAPBOX_TOKEN
@@ -22,8 +23,8 @@ export default function Chapter2() {
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const [activeStep, setActiveStep] = useState(0)
   const [summary, setSummary] = useState<SpatialSummary | null>(null)
-  const [geojson, setGeojson] = useState<any>(null)
-  const [hexbinJson, setHexbinJson] = useState<any>(null)
+  const [geojson, setGeojson] = useState<GeoJsonFeatureCollection<BuildingPointProperties> | null>(null)
+  const [hexbinJson, setHexbinJson] = useState<GeoJsonFeatureCollection<HexbinProperties> | null>(null)
 
   // 层透明度状态
   const [pointOpacity, setPointOpacity] = useState(0.85)
@@ -36,7 +37,9 @@ export default function Chapter2() {
     Promise.all([
       fetch('/data/chapter2/spatial_summary.json').then(r => r.json()),
       fetch('/data/buildings_points.geojson').then(r => r.json()),
-      fetch('/data/chapter2/hexbin_gwr.geojson').then(r => r.json()).catch(() => null),
+      fetch('/data/chapter2/hexbin_gwr.geojson')
+        .then(r => r.json() as Promise<GeoJsonFeatureCollection<HexbinProperties>>)
+        .catch(() => null),
     ]).then(([s, g, h]) => {
       setSummary(s)
       setGeojson(g)
@@ -259,11 +262,6 @@ export default function Chapter2() {
   const moranConc = summary?.spatial_autocorrelation?.conclusion ?? ''
   
   // 距河流 5km 内占比 (用 0-50km 替代示例，如果是 5km 需要从数据实际提取，这里格式化已有数据)
-  const riverNearCount = summary?.river_distance_distribution?.["0-50km"] ?? 0
-  const totalCount = 861;
-  // 给定数据格式假设最近范围，如果原始报告有 5km数据这可以直接插入，这里展示文本适配数据
-  const riverRatio = ((riverNearCount / totalCount) * 100).toFixed(1)
-
   const STEPS = [
     {
       title: '全国建筑分布概览',

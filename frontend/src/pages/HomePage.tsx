@@ -93,8 +93,8 @@ export default function HomePage() {
 
         <Carousel3D
           chapters={CHAPTER_DEFINITIONS}
-          onEnterChapter={(chapterOrder) => {
-            navigate(`/chapter/${chapterOrder}`)
+          onEnterChapter={(chapterRoute) => {
+            navigate(chapterRoute)
           }}
         />
       </section>

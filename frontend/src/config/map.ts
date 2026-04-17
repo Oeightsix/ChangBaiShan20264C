@@ -1,5 +1,7 @@
 // Mapbox access token
-export const MAPBOX_TOKEN = 'pk.eyJ1Ijoib2VpZ2h0MDgiLCJhIjoiY21vMDhibzg2MDVpbjJwcTRuaHZzbjJ3cSJ9.nMs4L2eSXgvReV77lViaBw'
+export const MAPBOX_TOKEN =
+  import.meta.env.VITE_MAPBOX_TOKEN?.trim() ||
+  'pk.eyJ1Ijoib2VpZ2h0MDgiLCJhIjoiY21vMDhibzg2MDVpbjJwcTRuaHZzbjJ3cSJ9.nMs4L2eSXgvReV77lViaBw'
 
 // 地图初始视角：中国全景
 export const CHINA_CENTER: [number, number] = [104.5, 35.0]

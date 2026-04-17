@@ -1,0 +1,12 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - heading "筑 迹 千 年" [level=1] [ref=e4]:
+      - generic [ref=e5]: 筑
+      - generic [ref=e6]: 迹
+      - generic [ref=e7]: 千
+      - generic [ref=e8]: 年
+    - paragraph [ref=e9]: 中国古建筑存亡密码
+  - contentinfo [ref=e13]:
+    - button "上一章" [ref=e14] [cursor=pointer]
+    - button "返回主页" [ref=e15] [cursor=pointer]
+    - button "下一章" [disabled] [ref=e16]

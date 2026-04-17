@@ -2,24 +2,17 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as d3 from 'd3'
+import type { BuildingPointProperties, EcdfGroup, GeoJsonFeatureCollection } from '../types/data'
 
 gsap.registerPlugin(ScrollTrigger)
-
-interface EcdfGroup {
-  material: string
-  climate_zone: string
-  ages: number[]
-  probabilities: number[]
-  count: number
-  median_age: number
-}
 
 // 提取的定制材料颜色
 const C_COLORS: Record<string, string> = {
   '木构': '#9C7A4F',       // 棕色
   '石构': '#8B98A8',       // 蓝灰色
   '砖木构': '#B8472A',      // 赭红色
-  '土构': '#D4A373'        // 辅助补充
+  '土构': '#D4A373',        // 辅助补充
+  '土砖构': '#D4A373',
 }
 
 export default function Chapter3() {
@@ -27,7 +20,7 @@ export default function Chapter3() {
   const ecdfRef = useRef<SVGSVGElement>(null)
   const matrixRef = useRef<SVGSVGElement>(null)
   const [ecdfData, setEcdfData] = useState<Record<string, EcdfGroup> | null>(null)
-  const [bldData, setBldData] = useState<any[] | null>(null)
+  const [bldData, setBldData] = useState<BuildingPointProperties[] | null>(null)
   const [drawProgress, setDrawProgress] = useState(0)
 
   // Hover 状态用于 Tooltip
@@ -35,11 +28,11 @@ export default function Chapter3() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/data/chapter3/ecdf_analysis.json').then(r => r.json()),
-      fetch('/data/buildings_points.geojson').then(r => r.json())
+      fetch('/data/chapter3/ecdf_analysis.json').then(r => r.json() as Promise<Record<string, EcdfGroup>>),
+      fetch('/data/buildings_points.geojson').then(r => r.json() as Promise<GeoJsonFeatureCollection<BuildingPointProperties>>),
     ]).then(([ecdf, g]) => {
       setEcdfData(ecdf)
-      const features = g.features.map((f: any) => f.properties)
+      const features = g.features.map((f) => f.properties)
       setBldData(features)
     }).catch(console.error)
   }, [])
@@ -61,8 +54,8 @@ export default function Chapter3() {
     const curves: { material: string; points: DataPoint[] }[] = []
 
     materials.forEach(mat => {
-      const items = bldData.filter(d => d.material === mat && d.year_start).map(d => {
-        const estAge = 2026 - (d.year_start + d.year_end) / 2
+      const items = bldData.filter(d => d.material === mat && d.year_start && d.year_end).map(d => {
+        const estAge = 2026 - (d.year_start! + d.year_end!) / 2
         return { name: d.name, age: estAge, material: mat }
       }).sort((a, b) => a.age - b.age)
 
@@ -179,8 +172,8 @@ export default function Chapter3() {
     const W = 600, H = 300, ml = 100, mt = 50, mr = 40, mb = 40
 
     // 提取消耗与汇总
-    const climates = ['干旱半干旱区', '温带季风区', '温润区', '湿热区']
-    const materials = ['石构', '砖木构', '木构', '土构']
+    const climates = ['干旱与半干旱区', '温带季风区', '温润区', '湿热区']
+    const materials = ['石构', '砖木构', '木构', '土砖构']
 
     const matrixData: { climate: string, material: string, count: number, median_age: number }[] = []
     
@@ -191,9 +184,23 @@ export default function Chapter3() {
           matrixData.push({ climate: cli, material: mat, count: ecdfData[key].count, median_age: ecdfData[key].median_age })
         } else {
           // manually derive from bldData if needed
-          const items = bldData.filter(d => (d.climate_zone === cli || cli.startsWith(d.climate_zone.slice(0,2))) && d.material === mat)
+          const items = bldData.filter((d) => {
+            const climate = d.climate_zone ?? ''
+            if (!climate) return false
+            return (climate === cli || climate.replace('与', '') === cli.replace('与', '')) && d.material === mat
+          })
           if(items.length > 0) {
-            matrixData.push({ climate: cli, material: mat, count: items.length, median_age: d3.median(items, d => 2026 - (d.year_start + d.year_end)/2) || 0 })
+            matrixData.push({
+              climate: cli,
+              material: mat,
+              count: items.length,
+              median_age: d3.median(items, (d) => {
+                if (d.year_start && d.year_end) {
+                  return 2026 - (d.year_start + d.year_end) / 2
+                }
+                return 0
+              }) || 0
+            })
           } else {
             matrixData.push({ climate: cli, material: mat, count: 0, median_age: 0 })
           }

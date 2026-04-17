@@ -23,10 +23,12 @@
   align-items: center;
   justify-content: center;
   padding: 4rem 2rem 4rem 5rem;
+  pointer-events: none;
 }
 
 .home-info-inner {
   max-width: 640px;
+  pointer-events: none;
 }
 
 .home-kicker {
