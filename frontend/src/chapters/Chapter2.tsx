@@ -9,6 +9,7 @@ import { loadBuildingsGeoJson, loadHexbinGeoJson, loadSpatialSummary } from '../
 import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
 import { useChapterStepContext } from '../contexts/ChapterStepContext'
 import ChapterGuidePanel from '../components/ui/ChapterGuidePanel'
+import { ChartCard, DataTable, HeatmapChart, HorizontalBarRankChart, LollipopChart, RidgelineChart, ScatterPlotChart, StackedBarChart } from '../components/visualizations/DenseCharts'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -281,12 +282,131 @@ export default function Chapter2() {
   const moranI = summary?.spatial_autocorrelation?.morans_i ?? 0
   const moranConc = summary?.spatial_autocorrelation?.conclusion ?? ''
 
+  const elevationDistribItems = React.useMemo(() => {
+    if (!summary?.elevation_distribution) return []
+    return Object.entries(summary.elevation_distribution)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([label, value]) => ({ label, value }))
+  }, [summary])
+
+  const riverDistribItems = React.useMemo(() => {
+    if (!summary?.river_distance_distribution) return []
+    return Object.entries(summary.river_distance_distribution)
+      .map(([label, value]) => ({ label, value }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'zh'))
+  }, [summary])
+
+  const provinceTypeMatrix = React.useMemo(() => {
+    if (!geojson) return null
+    const types = ['皇宫', '官府', '民居', '桥梁']
+    const provCounts: Record<string, number> = {}
+    geojson.features.forEach((f) => { const p = f.properties.province ?? ''; provCounts[p] = (provCounts[p] ?? 0) + 1 })
+    const top8 = Object.entries(provCounts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([p]) => p)
+    const short8 = top8.map((p) => p.replace('省', '').replace('市', '').replace('自治区', ''))
+    const cnt = new Map<string, number>()
+    geojson.features.forEach((f) => {
+      const pi = top8.indexOf(f.properties.province ?? '')
+      const ti = types.indexOf(f.properties.bld_type ?? '')
+      if (pi < 0 || ti < 0) return
+      cnt.set(`${pi}-${ti}`, (cnt.get(`${pi}-${ti}`) ?? 0) + 1)
+    })
+    const values = short8.flatMap((_, pi) => types.map((_, ti) => ({ row: short8[pi], col: types[ti], value: cnt.get(`${pi}-${ti}`) ?? 0 })))
+    return { values, rows: short8, cols: types }
+  }, [geojson])
+
+  const climateMatStack = React.useMemo(() => {
+    if (!geojson) return []
+    const zones = ['干旱与半干旱区', '温带季风区', '温润区', '湿热区']
+    const mats = ['木构', '砖木构', '石构']
+    const cnt: Record<string, Record<string, number>> = {}
+    zones.forEach((z) => { cnt[z] = {} })
+    geojson.features.forEach((f) => {
+      const cz = f.properties.climate_zone ?? ''
+      const mat = f.properties.material ?? ''
+      if (!zones.includes(cz)) return
+      const key = mats.find((m) => mat.includes(m)) ?? '其他'
+      if (!mats.includes(key)) return
+      cnt[cz][key] = (cnt[cz][key] ?? 0) + 1
+    })
+    return zones.map((z) => ({
+      label: z.replace('与半干旱', '/半干旱'),
+      values: Object.fromEntries(mats.map((m) => [m, cnt[z][m] ?? 0])),
+    }))
+  }, [geojson])
+
+  const climateAgeRidge = React.useMemo(() => {
+    if (!geojson) return []
+    const zones = ['干旱与半干旱区', '温带季风区', '温润区', '湿热区']
+    const colors = ['#5C7A8D', '#C9A84C', '#6F9D7A', '#B8472A']
+    const ageMap: Record<string, number[]> = {}
+    zones.forEach((z) => { ageMap[z] = [] })
+    geojson.features.forEach((f) => {
+      const cz = f.properties.climate_zone ?? ''
+      const ys = f.properties.year_start
+      const ye = f.properties.year_end
+      if (!zones.includes(cz) || !ys || !ye) return
+      const age = 2026 - (ys + ye) / 2
+      if (age > 0 && age < 2500) ageMap[cz].push(age)
+    })
+    return zones.filter((z) => ageMap[z].length >= 5).map((z, i) => ({ label: z, values: ageMap[z], color: colors[i] }))
+  }, [geojson])
+
+  const spatialStatRows = React.useMemo(() => {
+    if (!summary) return []
+    return [
+      { metric: "Moran's I", value: summary.spatial_autocorrelation.morans_i.toFixed(3), note: summary.spatial_autocorrelation.conclusion },
+      { metric: '全局 R²（GWR）', value: summary.gwr_model?.global_r2.toFixed(3) ?? '—', note: 'GWR 地理加权回归，反映环境因子解释力' },
+      { metric: 'GWR 带宽', value: summary.gwr_model ? `${Math.round(summary.gwr_model.bandwidth)} km` : '—', note: '空间带宽越小，地理异质性越强' },
+      { metric: '平均海拔', value: `${Math.round(summary.elevation_stats.mean)} m`, note: `中位数 ${Math.round(summary.elevation_stats.median)} m` },
+      { metric: '平均年降水', value: `${Math.round(summary.precip_stats.mean)} mm`, note: `中位数 ${Math.round(summary.precip_stats.median)} mm` },
+    ]
+  }, [summary])
+
   const provinceCount = React.useMemo(() => {
     if (!geojson) return 0
     return new Set(geojson.features.map(f => f.properties.province)).size
   }, [geojson])
 
   const totalCount = geojson?.features.length ?? 0
+
+  const environmentScatter = React.useMemo(() => {
+    if (!geojson) return []
+    const climateColor: Record<string, string> = {
+      湿热区: '#B8472A',
+      温带季风区: '#C9A84C',
+      干旱与半干旱区: '#5C7A8D',
+      温润区: '#6F9D7A',
+    }
+
+    return geojson.features.slice(0, 420).map((feature, index) => {
+      const properties = feature.properties
+      const avgYear = properties.year_start && properties.year_end ? (properties.year_start + properties.year_end) / 2 : undefined
+      const estimatedAge = avgYear ? 2026 - avgYear : 300
+      return {
+        x: properties.precipitation ?? 0,
+        y: properties.elevation ?? 0,
+        r: Math.max(2.6, Math.min(7.2, estimatedAge / 220)),
+        fill: climateColor[properties.climate_zone ?? ''] ?? '#9C7A4F',
+        opacity: 0.52 + ((index % 5) * 0.06),
+        label: `${properties.name} · ${properties.climate_zone ?? '未知气候区'} · 约 ${Math.round(estimatedAge)} 年`,
+      }
+    })
+  }, [geojson])
+
+  const provinceRanking = React.useMemo(() => {
+    if (!geojson) return []
+    const counts = geojson.features.reduce<Record<string, number>>((acc, feature) => {
+      const province = feature.properties.province ?? '未知'
+      acc[province] = (acc[province] ?? 0) + 1
+      return acc
+    }, {})
+
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map(([label, value]) => ({ label: label.replace('省', '').replace('市', ''), value }))
+  }, [geojson])
 
   const STEPS = [
     {
@@ -479,6 +599,148 @@ export default function Chapter2() {
           </div>
         </div>
       </div>
+
+      {(elevationDistribItems.length > 0 || riverDistribItems.length > 0) && (
+        <section style={{ padding: '2rem 6% 0', borderTop: '1px solid var(--border)' }}>
+          <div className="viz-grid">
+            {elevationDistribItems.length > 0 && (
+              <ChartCard
+                eyebrow="Elevation Distribution"
+                title="海拔区间留存密度：中低海拔是古建筑的主要栖居带"
+                description="将所有样本按海拔高度分组统计。中低海拔区间（平原至丘陵地带）样本最为集中，说明古建筑选址与人类定居的地理偏好高度一致。"
+                accent="var(--accent-blue)"
+              >
+                <HorizontalBarRankChart items={elevationDistribItems} accent="#2d5f8a" valueFormatter={(v) => `${v} 座`} />
+                <p className="viz-note">海拔区间划分来自空间分析预处理；高海拔地区样本稀少，但若存在则往往是极难复制的孤例。</p>
+              </ChartCard>
+            )}
+            {riverDistribItems.length > 0 && (
+              <ChartCard
+                eyebrow="River Proximity"
+                title="到最近河流的距离分布：依水而建的空间规律"
+                description="统计每座建筑到最近河流/水系的距离分布。近水聚集的规律印证了传统营建选址原则，也说明水系网络提供了交通可达性与生存资源。"
+                accent="var(--accent-blue)"
+              >
+                <HorizontalBarRankChart items={riverDistribItems} accent="#4b749f" valueFormatter={(v) => `${v} 座`} />
+                <p className="viz-note">河流矢量数据来自 CHGIS 1820 年水系图层；距离以千米（km）为单位。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
+      {provinceTypeMatrix && (
+        <section style={{ padding: '2rem 6% 0' }}>
+          <div className="viz-grid viz-grid--single">
+            <ChartCard
+              eyebrow="Province × Type Matrix"
+              title="省域 × 建筑类型热力矩阵：空间分化背后的结构性差异"
+              description="纵轴是样本量前八名省份，横轴是四类建筑。热力越强，说明该省在对应类型上的遗存密度越高。通过横向对比可以发现省域之间鲜明的类型偏向。"
+              accent="var(--accent-blue)"
+            >
+              <HeatmapChart
+                rows={provinceTypeMatrix.rows}
+                cols={provinceTypeMatrix.cols}
+                values={provinceTypeMatrix.values}
+                height={320}
+                minColor="#ddeaf5"
+                maxColor="#2D5F8A"
+              />
+              <p className="viz-note">仅显示样本总量前八省份；颜色深浅为绝对数量，未做标准化处理。</p>
+            </ChartCard>
+          </div>
+        </section>
+      )}
+
+      {climateMatStack.length > 0 && (
+        <section style={{ padding: '2rem 6% 0' }}>
+          <div className="viz-grid">
+            <ChartCard
+              eyebrow="Climate × Material"
+              title="气候区的建材构成差异：木构在干燥地区更受青睐"
+              description="四个气候区分别统计木构、砖木构、石构的比例构成。干旱区木构比例最高，湿热区砖木构和石构相对更多，说明气候对建材选择有实质影响。"
+              accent="var(--accent-blue)"
+            >
+              <StackedBarChart
+                groups={climateMatStack}
+                keys={['木构', '砖木构', '石构']}
+                colors={{ 木构: '#9C7A4F', 砖木构: '#B8472A', 石构: '#8B98A8' }}
+                normalized
+                height={280}
+                yLabel="建材占比"
+              />
+              <p className="viz-note">气候分区由 K-means 聚类（WorldClim Bio1+Bio12）推断；建材字段由规则引擎辅助标注。</p>
+            </ChartCard>
+
+            {climateAgeRidge.length > 0 && (
+              <ChartCard
+                eyebrow="Climate × Age Ridge"
+                title="各气候区建筑年龄分布：干旱区留存古建的年龄弹性更大"
+                description="山脊图展示各气候区现存建筑的年龄概率密度。干旱区分布最为平缓绵长，说明从近代到上千年的样本共存；湿热区则明显偏向近期，早期建筑留存概率更低。"
+                accent="var(--accent-blue)"
+              >
+                <RidgelineChart series={climateAgeRidge} xLabel="建筑年龄（年）" height={300} />
+                <p className="viz-note">年龄以 2026 减去朝代年中点估算；仅含 year_start / year_end 字段有效、年龄在 0–2500 年范围内的样本。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
+      {spatialStatRows.length > 0 && (
+        <section style={{ padding: '2rem 6% 2rem' }}>
+          <div className="viz-grid viz-grid--single">
+            <ChartCard
+              eyebrow="Spatial Statistics Summary"
+              title="空间分析核心统计量汇总"
+              description="将本章关键的空间自相关、地理加权回归和环境统计量汇入同一张表，便于快速掌握第二章地理分析的数量骨架。"
+              accent="var(--accent-blue)"
+            >
+              <DataTable
+                columns={[
+                  { key: 'metric', label: '统计指标', align: 'left' },
+                  { key: 'value', label: '数值', align: 'right' },
+                  { key: 'note', label: '说明', align: 'left' },
+                ]}
+                rows={spatialStatRows}
+              />
+            </ChartCard>
+          </div>
+        </section>
+      )}
+
+      {(environmentScatter.length > 0 || provinceRanking.length > 0) && (
+        <section style={{ padding: '2rem 6% 3.4rem', borderTop: '1px solid var(--border)' }}>
+          <div className="viz-grid">
+            {environmentScatter.length > 0 && (
+              <ChartCard
+                eyebrow="Environmental Niche"
+                title="海拔、降水与样本年龄在同一生态位空间中重叠"
+                description="横轴降水、纵轴海拔、点大小近似建筑年龄、颜色代表气候区。它揭示的不是单变量关系，而是古建筑样本的环境栖位。"
+                accent="var(--accent-blue)"
+              >
+                <ScatterPlotChart
+                  data={environmentScatter}
+                  xLabel="年降水量（mm）"
+                  yLabel="海拔（m）"
+                  yDomain={[0, 4000]}
+                />
+              </ChartCard>
+            )}
+
+            {provinceRanking.length > 0 && (
+              <ChartCard
+                eyebrow="Spatial Gradient"
+                title="省域留存梯度：样本如何向少数地区集中"
+                description="地图上的集聚感在这里被量化为省份梯度。山西、浙江、河南与四川等区域并不是视觉错觉，而是全国古建留存的结构性高地。"
+                accent="var(--accent-blue)"
+              >
+                <LollipopChart items={provinceRanking} color="#2d5f8a" valueFormatter={(value) => `${value} 座`} />
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

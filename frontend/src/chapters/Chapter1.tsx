@@ -11,6 +11,7 @@ import { loadBuildingsGeoJson, loadTimelineData } from '../utils/dataLoader'
 import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
 import { useChapterStepContext } from '../contexts/ChapterStepContext'
 import ChapterGuidePanel from '../components/ui/ChapterGuidePanel'
+import { ChartCard, HeatmapChart, HorizontalBarRankChart, LollipopChart, MultiLineChart, ScatterPlotChart, StackedBarChart } from '../components/visualizations/DenseCharts'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -18,6 +19,16 @@ const MING_QING = ['明', '清']
 const SHANXI_CENTER: [number, number] = [112.0, 37.5]
 const MINI_TIMELINE = ['先秦', '汉唐', '宋元', '明', '清', '保护']
 const chapterMeta = CHAPTER_DEFINITIONS.find((chapter) => chapter.id === 'chapter1')
+const BATCH_YEAR_MAP: Record<string, number> = {
+  第一批: 1961,
+  第二批: 1982,
+  第三批: 1988,
+  第四批: 1996,
+  第五批: 2001,
+  第六批: 2006,
+  第七批: 2013,
+  第八批: 2019,
+}
 
 const CH1_STEPS = [
   { id: 'time-baseline', label: '时间基线', sublabel: '幸存样本登场' },
@@ -142,6 +153,117 @@ export default function Chapter1() {
       })
       .map((feature) => feature.properties.name) ?? []
   }, [geojson])
+
+  const dynastyTypeHeatmap = useMemo(() => {
+    if (!timelineData) return []
+    const orderedTypes = ['皇宫', '官府', '民居', '桥梁']
+    return timelineData.timeline.flatMap((item) =>
+      orderedTypes.map((type) => ({
+        row: item.dynasty,
+        col: type,
+        value: item.type_breakdown?.[type] ?? 0,
+      })),
+    )
+  }, [timelineData])
+
+  const batchTimelineItems = useMemo(() => {
+    const batchDistribution = timelineData?.batch_distribution ?? {}
+    return Object.entries(batchDistribution)
+      .filter(([batch, value]) => BATCH_YEAR_MAP[batch] && value > 0)
+      .sort((a, b) => BATCH_YEAR_MAP[a[0]] - BATCH_YEAR_MAP[b[0]])
+      .map(([batch, value]) => ({
+        label: batch.replace('第', '').replace('批', ''),
+        value,
+        sublabel: `${BATCH_YEAR_MAP[batch]} · ${batch}`,
+      }))
+  }, [timelineData])
+
+  const provinceRanking = useMemo(() => {
+    const raw = timelineData?.province_top10 ?? {}
+    return Object.entries(raw)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([label, value]) => ({ label: label.replace('省', '').replace('市', '').replace('自治区', ''), value }))
+  }, [timelineData])
+
+  const dynastyMaterialStack = useMemo(() => {
+    if (!timelineData) return []
+    return timelineData.timeline.map((item) => ({
+      label: item.dynasty,
+      values: item.material_breakdown ?? {},
+    }))
+  }, [timelineData])
+
+  const dynastyTrendSeries = useMemo(() => {
+    if (!timelineData) return []
+    const config = [
+      { type: '民居', color: '#6B8E6B' },
+      { type: '桥梁', color: '#B8472A' },
+      { type: '官府', color: '#2D5F8A' },
+      { type: '皇宫', color: '#C9A84C' },
+    ]
+    return config.map(({ type, color }) => ({
+      label: type,
+      color,
+      points: timelineData.timeline.filter((d) => d.year != null).map((d) => ({ x: d.year as number, y: d.type_breakdown?.[type] ?? 0 })),
+    }))
+  }, [timelineData])
+
+  const dynastySurvivalScatter = useMemo(() => {
+    if (!timelineData) return []
+    return timelineData.timeline.filter((d) => d.year != null).map((d, i) => ({
+      x: d.year as number,
+      y: d.count,
+      r: Math.max(4, Math.min(14, Math.sqrt(d.count) * 1.5)),
+      fill: i < 6 ? '#2D5F8A' : i < 12 ? '#9C7A4F' : '#C9A84C',
+      opacity: 0.72,
+      label: `${d.dynasty}（${d.year}）· ${d.count} 座`,
+    }))
+  }, [timelineData])
+
+  const materialLollipop = useMemo(() => {
+    const raw = (timelineData as Record<string, unknown> | null)?.material_total as Record<string, number> | undefined ?? {}
+    return Object.entries(raw).sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value }))
+  }, [timelineData])
+
+  const provinceTypeStack = useMemo(() => {
+    if (!geojson || !timelineData) return []
+    const top8 = Object.keys(timelineData.province_top10 ?? {}).slice(0, 8)
+    const types = ['皇宫', '官府', '民居', '桥梁']
+    const countsMap: Record<string, Record<string, number>> = {}
+    top8.forEach((p) => { countsMap[p] = {} })
+    geojson.features.forEach((f) => {
+      const p = f.properties.province ?? ''
+      const t = f.properties.bld_type ?? ''
+      if (top8.includes(p) && types.includes(t)) {
+        countsMap[p][t] = (countsMap[p][t] ?? 0) + 1
+      }
+    })
+    return top8.map((prov) => ({
+      label: prov.replace('省', '').replace('市', '').replace('自治区', ''),
+      values: Object.fromEntries(types.map((t) => [t, countsMap[prov][t] ?? 0])),
+    }))
+  }, [geojson, timelineData])
+
+  const batchProvinceData = useMemo(() => {
+    if (!geojson || !timelineData) return null
+    const top6 = Object.keys(timelineData.province_top10 ?? {}).slice(0, 6)
+    const shortProvs = top6.map((p) => p.replace('省', '').replace('市', '').replace('自治区', ''))
+    const batchKeys = ['第一批', '第二批', '第三批', '第四批', '第五批', '第六批', '第七批', '第八批']
+    const shortBatches = ['一', '二', '三', '四', '五', '六', '七', '八']
+    const cnt = new Map<string, number>()
+    geojson.features.forEach((f) => {
+      const pIdx = top6.indexOf(f.properties.province ?? '')
+      const bIdx = batchKeys.indexOf(f.properties.batch ?? '')
+      if (pIdx < 0 || bIdx < 0) return
+      const key = `${bIdx}-${pIdx}`
+      cnt.set(key, (cnt.get(key) ?? 0) + 1)
+    })
+    const values = shortBatches.flatMap((_, bi) =>
+      shortProvs.map((_, pi) => ({ row: shortBatches[bi], col: shortProvs[pi], value: cnt.get(`${bi}-${pi}`) ?? 0 })),
+    )
+    return { values, rows: shortBatches, cols: shortProvs }
+  }, [geojson, timelineData])
 
   const hudStats = useMemo(() => {
     if (activeStep === 0) {
@@ -541,6 +663,43 @@ export default function Chapter1() {
                     <svg ref={chartRef} style={{ width: '100%', height: '240px' }} />
                   </div>
                 )}
+
+                {index === 3 && dynastyTypeHeatmap.length > 0 && timelineData && (
+                  <div className="viz-grid viz-grid--single" style={{ marginTop: '1.1rem' }}>
+                    <ChartCard
+                      eyebrow="Missing History"
+                      title="缺席并不均匀：早期朝代首先从不同建筑类型中退场"
+                      description="把朝代与建筑类型压到同一矩阵后可以看到，越早时代越不是“整体消失”，而是先从民居与桥梁等类型中快速变薄。"
+                      accent="var(--accent-red)"
+                    >
+                      <HeatmapChart
+                        rows={timelineData.timeline.map((item) => item.dynasty)}
+                        cols={['皇宫', '官府', '民居', '桥梁']}
+                        values={dynastyTypeHeatmap}
+                        height={430}
+                      />
+                    </ChartCard>
+                  </div>
+                )}
+
+                {index === 4 && batchTimelineItems.length > 0 && (
+                  <div className="viz-grid viz-grid--single" style={{ marginTop: '1.1rem' }}>
+                    <ChartCard
+                      eyebrow="Institutional Naming"
+                      title="被看见，也意味着被制度命名"
+                      description="进入全国重点文物保护单位名单的样本，并不是一次性完成命名，而是沿着 1961 至 2019 的八次制度发布逐步进入现代保护视野。"
+                      accent="var(--accent-gold)"
+                    >
+                      <LollipopChart
+                        items={batchTimelineItems}
+                        color="#c9a84c"
+                        height={330}
+                        valueFormatter={(value) => `${value} 座`}
+                      />
+                      <p className="viz-note">批次年份依据全国重点文物保护单位历次公布时间整理，用来表达“现代命名”进入保护语境的节奏。</p>
+                    </ChartCard>
+                  </div>
+                )}
               </div>
             </article>
           ))}
@@ -559,6 +718,140 @@ export default function Chapter1() {
           </div>
         </div>
       </div>
+
+      {dynastyTrendSeries.length > 0 && (
+        <section style={{ padding: '0 6% 4rem' }}>
+          <div className="viz-grid">
+            <ChartCard
+              eyebrow="Type Trend Over Time"
+              title="四类建筑随朝代的留存曲线：越晚越密集，越早越稀薄"
+              description="把四类建筑的留存样本量分别投影到时间轴上，可以看到民居和桥梁在早期时代已几乎清零，而皇宫类则呈现更集中的明清峰值。"
+              accent="var(--accent-red)"
+            >
+              <MultiLineChart series={dynastyTrendSeries} xLabel="朝代年份" yLabel="留存数量（座）" height={280} />
+              <p className="viz-note">x 轴以朝代纪年表示，负值为公元前；各线颜色与建筑类型对应，可直观对比不同类型的历史留存节奏。</p>
+            </ChartCard>
+
+            <ChartCard
+              eyebrow="Survival Bubble"
+              title="朝代时间 × 留存数量气泡图：时间筛选压力的视觉化"
+              description="每个气泡代表一个朝代，x 轴为朝代年份，y 轴为该朝代当前留存样本数，气泡面积近似样本体量。靠左靠下的气泡是时间筛选压力最大的早期王朝。"
+              accent="var(--accent-red)"
+            >
+              <ScatterPlotChart
+                data={dynastySurvivalScatter}
+                xLabel="朝代年份"
+                yLabel="留存数量（座）"
+                height={280}
+              />
+              <p className="viz-note">蓝色气泡代表早期王朝，棕色为中期，金色为明清。气泡越大、越靠右上，说明该朝代样本留存能力越强。</p>
+            </ChartCard>
+          </div>
+        </section>
+      )}
+
+      {materialLollipop.length > 0 && (
+        <section style={{ padding: '0 6% 4rem' }}>
+          <div className="viz-grid">
+            <ChartCard
+              eyebrow="Material Breakdown"
+              title="建材总量分布：砖木构主导明清，木构历朝皆有"
+              description="将全部 861 座样本按建材类型分类统计。砖木构数量最多，反映明清大建制度下的广泛应用；木构分布最广，说明它贯穿了更长的历史跨度。"
+              accent="var(--accent-brown)"
+            >
+              <LollipopChart items={materialLollipop} color="#9c7a4f" height={220} valueFormatter={(v) => `${v} 座`} />
+              <p className="viz-note">建材字段由规则引擎推断，不含原始记录中的直接建材信息，仅供参考性统计对比。</p>
+            </ChartCard>
+
+            {provinceTypeStack.length > 0 && (
+              <ChartCard
+                eyebrow="Province × Type Composition"
+                title="头部省份的四类建筑构成：不同省份有截然不同的类型偏好"
+                description="将各省样本按四类建筑标准化为百分比，可以直观看到山西以官府/民居为主、浙江桥梁密集、而北京/天津则皇宫类占比显著偏高。"
+                accent="var(--accent-brown)"
+              >
+                <StackedBarChart
+                  groups={provinceTypeStack}
+                  keys={['皇宫', '官府', '民居', '桥梁']}
+                  colors={{ 皇宫: '#C9A84C', 官府: '#2D5F8A', 民居: '#6B8E6B', 桥梁: '#B8472A' }}
+                  normalized
+                  height={260}
+                  yLabel="类型占比"
+                />
+                <p className="viz-note">纵轴为标准化比例，各省样本量参见省域排行榜；颜色与四类建筑一一对应。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
+      {batchProvinceData && (
+        <section style={{ padding: '0 6% 4rem' }}>
+          <div className="viz-grid viz-grid--single">
+            <ChartCard
+              eyebrow="Batch × Province Heatmap"
+              title="哪些省份最早被制度看见：批次 × 省份热力矩阵"
+              description="纵轴是国保单位公布批次（一至八批），横轴是留存样本最多的六个省份。颜色越深，说明该省在对应批次中被制度性命名的古建筑数量越多，也越早进入现代保护视野。"
+              accent="var(--accent-gold)"
+            >
+              <HeatmapChart
+                rows={batchProvinceData.rows}
+                cols={batchProvinceData.cols}
+                values={batchProvinceData.values}
+                height={260}
+                minColor="#f4ead6"
+                maxColor="#8B6914"
+              />
+              <p className="viz-note">颜色深浅仅反映各省在该批次中被命名的绝对数量，未做省域面积或总量标准化。</p>
+            </ChartCard>
+          </div>
+        </section>
+      )}
+
+      {provinceRanking.length > 0 && (
+        <section style={{ padding: '4rem 6%' }}>
+          <div className="viz-grid">
+            <ChartCard
+              eyebrow="Geographic Concentration"
+              title="省域留存密度排行：哪些省份成了古建筑的集中避难所"
+              description="以省为单位统计现存样本数量，排名越靠前意味着该省在历史演变、地理屏蔽与修缮传统方面综合形成了更高的留存密度。"
+              accent="var(--accent-red)"
+            >
+              <HorizontalBarRankChart
+                items={provinceRanking}
+                accent="#b8472a"
+                valueFormatter={(v) => `${v} 座`}
+              />
+              <p className="viz-note">数据来源：全国重点文物保护单位名录（八批，1961–2019），仅统计古建筑类中的四类建筑。</p>
+            </ChartCard>
+
+            {dynastyMaterialStack.length > 0 && (
+              <ChartCard
+                eyebrow="Material × Dynasty"
+                title="朝代推进中的材料结构演变：砖木构如何逐步替代纯木构"
+                description="将各朝代的建材构成叠加为堆积图，可以直观看到建筑材料技术的历史迭代节奏——木构占主导的时代，以及砖木混合结构逐渐崛起的转折点。"
+                accent="var(--accent-brown)"
+              >
+                <StackedBarChart
+                  groups={dynastyMaterialStack}
+                  keys={['木构', '砖木构', '石构', '土砖构', '土构']}
+                  colors={{
+                    '木构': '#9C7A4F',
+                    '砖木构': '#B8472A',
+                    '石构': '#8B98A8',
+                    '土砖构': '#D4A373',
+                    '土构': '#c8a87e',
+                  }}
+                  height={300}
+                  yLabel="样本数量"
+                  valueFormatter={(v) => `${v}`}
+                />
+                <p className="viz-note">朝代顺序从先秦到清，每段颜色代表一种建材类型，高度为该朝代现存样本数量。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
     </section>
   )
 }

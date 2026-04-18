@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import mapboxgl from 'mapbox-gl'
@@ -26,6 +26,7 @@ import {
 } from '../utils/dataLoader'
 import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
 import ChapterGuidePanel from '../components/ui/ChapterGuidePanel'
+import { ChartCard, DataTable, HorizontalBarRankChart, LollipopChart, MultiLineChart, ScatterPlotChart, StackedBarChart } from '../components/visualizations/DenseCharts'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -42,6 +43,47 @@ const CH5_STEPS = [
   { id: 'fate-cases', label: '命运样本', sublabel: '跨章节情感锚点' },
   { id: 'decision-framework', label: '决策框架', sublabel: '先保护谁的可执行规则' },
 ]
+
+const RISK_LANDSCAPE_STAGES = [
+  { label: '全量样本', description: '保留完整风险底图，先理解全国样本的整体地理背景。' },
+  { label: '中高风险浮现', description: '弱化背景样本，让中高风险点位成为主视觉层。' },
+  { label: '极高风险聚焦', description: '进一步聚焦高风险核心区，观察最紧迫的集中区域。' },
+  { label: '高风险 × 高不可替代', description: '锁定“既高风险又高不可替代”的第一优先保护对象。' },
+] as const
+
+function clamp01(value: number) {
+  return Math.max(0, Math.min(1, value))
+}
+
+function segmentProgress(value: number, start: number, end: number) {
+  if (end <= start) return value >= end ? 1 : 0
+  return clamp01((value - start) / (end - start))
+}
+
+function lerp(start: number, end: number, t: number) {
+  return start + (end - start) * t
+}
+
+function mixHexColor(from: string, to: string, t: number) {
+  const p = clamp01(t)
+  const toRgb = (hex: string) => {
+    const normalized = hex.replace('#', '')
+    const safe = normalized.length === 3
+      ? normalized.split('').map((ch) => `${ch}${ch}`).join('')
+      : normalized
+    return {
+      r: parseInt(safe.slice(0, 2), 16),
+      g: parseInt(safe.slice(2, 4), 16),
+      b: parseInt(safe.slice(4, 6), 16),
+    }
+  }
+  const a = toRgb(from)
+  const b = toRgb(to)
+  const r = Math.round(lerp(a.r, b.r, p))
+  const g = Math.round(lerp(a.g, b.g, p))
+  const bb = Math.round(lerp(a.b, b.b, p))
+  return `rgb(${r}, ${g}, ${bb})`
+}
 
 const chapterMeta = CHAPTER_DEFINITIONS.find((chapter) => chapter.id === 'chapter5')
 
@@ -111,6 +153,16 @@ export default function Chapter5() {
   const [irreplaceability, setIrreplaceability] = useState<IrreplaceabilityData | null>(null)
   const [memoryLoss, setMemoryLoss] = useState<MemoryLossData | null>(null)
   const [caseStudies, setCaseStudies] = useState<CaseStudyData | null>(null)
+  const [riskStageProgress, setRiskStageProgress] = useState(0)
+
+  const riskLandscapeStage = useMemo(() => {
+    if (riskStageProgress < 25) return 0
+    if (riskStageProgress < 50) return 1
+    if (riskStageProgress < 75) return 2
+    return 3
+  }, [riskStageProgress])
+
+  const activeRiskStage = RISK_LANDSCAPE_STAGES[riskLandscapeStage]
 
   useEffect(() => {
     registerSteps(CH5_STEPS, (n) => {
@@ -194,6 +246,84 @@ export default function Chapter5() {
 
     return () => ctx.revert()
   }, [setCtxStep])
+
+  const applyRiskLandscapeProgress = useCallback((map: mapboxgl.Map, progress: number) => {
+    const setLayerPaint = (layerId: string, prop: string, value: unknown) => {
+      if (!map.getLayer(layerId)) return
+      map.setPaintProperty(layerId, prop as never, value as never)
+    }
+
+    const t = clamp01(progress / 100)
+    const revealRisk = segmentProgress(t, 0.08, 0.5)
+    const focusBoost = segmentProgress(t, 0.28, 0.85)
+    const irreplaceableFocus = segmentProgress(t, 0.72, 1)
+
+    const clusterOpacity = lerp(0.88, 0.06, revealRisk)
+    const clusterTextOpacity = lerp(1, 0.1, revealRisk)
+    const contextOpacityBase = lerp(0.18, 0.02, focusBoost)
+    const contextOpacityGuobao = lerp(0.28, 0.06, focusBoost)
+    const mediumOpacity = clamp01(lerp(0.34, 0.56, revealRisk) - 0.4 * irreplaceableFocus)
+    const mediumRadiusStart = lerp(4, 5.2, focusBoost)
+    const mediumRadiusEnd = lerp(8, 10.2, focusBoost)
+    const haloOpacity = lerp(0.1, 0.3, focusBoost)
+    const haloRadiusStart = lerp(13, 18, focusBoost)
+    const haloRadiusEnd = lerp(28, 38, focusBoost)
+    const focusOpacityBase = lerp(0.68, 0.95, focusBoost)
+    const focusRadiusStart = lerp(6.8, 10.4, focusBoost)
+    const focusRadiusEnd = lerp(21, 30, focusBoost)
+    const strokeWidth = lerp(1.2, 2, focusBoost)
+    const irreplaceableDimFloor = lerp(1, 0.34, irreplaceableFocus)
+    const focusColor = mixHexColor(COLOR_HIGH, COLOR_CRITICAL, segmentProgress(t, 0.58, 1))
+
+    setLayerPaint('risk-clusters', 'circle-opacity', clusterOpacity)
+    setLayerPaint('risk-cluster-count', 'text-opacity', clusterTextOpacity)
+    setLayerPaint('risk-context', 'circle-opacity', ['case', ['==', ['get', 'is_guobao'], true], contextOpacityGuobao, contextOpacityBase] as unknown as mapboxgl.Expression)
+    setLayerPaint('risk-medium', 'circle-opacity', mediumOpacity)
+    setLayerPaint(
+      'risk-medium',
+      'circle-radius',
+      ['interpolate', ['linear'], ['get', 'risk_score'], 50, mediumRadiusStart, 69.9, mediumRadiusEnd] as unknown as mapboxgl.Expression,
+    )
+
+    setLayerPaint('risk-focus-halo', 'circle-opacity', haloOpacity)
+    setLayerPaint(
+      'risk-focus-halo',
+      'circle-radius',
+      ['interpolate', ['linear'], ['get', 'risk_score'], 70, haloRadiusStart, 100, haloRadiusEnd] as unknown as mapboxgl.Expression,
+    )
+    setLayerPaint('risk-focus-halo', 'circle-color', focusColor)
+    setLayerPaint('risk-focus-halo', 'circle-blur', lerp(0.68, 0.84, focusBoost))
+
+    setLayerPaint(
+      'risk-focus',
+      'circle-opacity',
+      [
+        '*',
+        focusOpacityBase,
+        [
+          'interpolate',
+          ['linear'],
+          ['coalesce', ['to-number', ['get', 'irreplaceability_score']], 0],
+          0,
+          irreplaceableDimFloor,
+          70,
+          1,
+        ],
+      ] as unknown as mapboxgl.Expression,
+    )
+    setLayerPaint(
+      'risk-focus',
+      'circle-radius',
+      ['interpolate', ['linear'], ['get', 'risk_score'], 70, focusRadiusStart, 100, focusRadiusEnd] as unknown as mapboxgl.Expression,
+    )
+    setLayerPaint(
+      'risk-focus',
+      'circle-color',
+      ['interpolate', ['linear'], ['get', 'risk_score'], 70, focusColor, 100, COLOR_CRITICAL] as unknown as mapboxgl.Expression,
+    )
+    setLayerPaint('risk-focus', 'circle-stroke-width', strokeWidth)
+    setLayerPaint('risk-focus', 'circle-stroke-color', 'rgba(255, 248, 238, 0.95)')
+  }, [])
 
   useEffect(() => {
     if (!mapContainerRef.current || !geojson || mapRef.current) return
@@ -389,6 +519,8 @@ export default function Chapter5() {
           })
         })
       })
+
+      applyRiskLandscapeProgress(map, riskStageProgress)
     })
 
     return () => {
@@ -397,7 +529,13 @@ export default function Chapter5() {
       map.remove()
       mapRef.current = null
     }
-  }, [geojson])
+  }, [applyRiskLandscapeProgress, geojson])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !map.isStyleLoaded()) return
+    applyRiskLandscapeProgress(map, riskStageProgress)
+  }, [applyRiskLandscapeProgress, riskStageProgress])
 
   const highRiskCount = useMemo(() => {
     return (summary?.level_counts?.['高风险'] ?? 0) + (summary?.level_counts?.['极高风险'] ?? 0)
@@ -409,6 +547,18 @@ export default function Chapter5() {
       .map((level) => ({ level, count: summary.level_counts?.[level] ?? 0 }))
       .filter((item) => item.count > 0)
   }, [summary])
+
+  const provinceHighRiskRank = useMemo(() => {
+    if (!geojson) return []
+    const cnt: Record<string, number> = {}
+    geojson.features.forEach((f) => {
+      if ((f.properties.risk_score ?? 0) >= 60) {
+        const prov = (f.properties.province ?? '').replace('省', '').replace('市', '').replace('自治区', '')
+        if (prov) cnt[prov] = (cnt[prov] ?? 0) + 1
+      }
+    })
+    return Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([label, value]) => ({ label, value }))
+  }, [geojson])
 
   const matrixPoints = useMemo(() => {
     if (priorityMatrix?.points?.length) return priorityMatrix.points
@@ -443,7 +593,83 @@ export default function Chapter5() {
       .slice(0, 8)
   }, [matrixPoints, priorityMatrix])
 
+  const riskIrrScatter = useMemo(() => {
+    return matrixPoints.slice(0, 300).map((point) => ({
+      x: point.risk_score,
+      y: point.irreplaceability_score,
+      r: 4.5,
+      fill: getRiskTone(point.risk_level ?? ''),
+      opacity: 0.55,
+      label: `${point.name} · 风险${point.risk_score.toFixed(1)} · 不可替代${point.irreplaceability_score.toFixed(1)}`,
+    }))
+  }, [matrixPoints])
+
+  const riskLevelLollipop = useMemo(() => {
+    const cnt: Record<string, number> = {}
+    matrixPoints.forEach((p) => { const l = p.risk_level ?? '未知'; cnt[l] = (cnt[l] ?? 0) + 1 })
+    return Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value }))
+  }, [matrixPoints])
+
+  const typeRiskStack = useMemo(() => {
+    const types = ['皇宫', '官府', '民居', '桥梁']
+    const levels = ['极高风险', '高风险', '中风险', '低风险']
+    const cnt: Record<string, Record<string, number>> = {}
+    types.forEach((t) => { cnt[t] = {} })
+    matrixPoints.forEach((p) => {
+      const type = p.bld_type ?? ''
+      const level = p.risk_level ?? ''
+      if (!types.includes(type)) return
+      cnt[type][level] = (cnt[type][level] ?? 0) + 1
+    })
+    return types.map((t) => ({ label: t, values: Object.fromEntries(levels.map((l) => [l, cnt[t][l] ?? 0])) }))
+  }, [matrixPoints])
+
+  const irreplaceabilityEcdf = useMemo(() => {
+    const types = ['皇宫', '官府', '民居', '桥梁']
+    const typeColors = ['#C9A84C', '#2D5F8A', '#6B8E6B', '#B8472A']
+    return types
+      .map((type, i) => {
+        const scores = matrixPoints
+          .filter((p) => p.bld_type === type)
+          .map((p) => p.irreplaceability_score)
+          .sort((a, b) => a - b)
+        const n = scores.length
+        if (n === 0) return null
+        const step = Math.max(1, Math.floor(n / 20))
+        const points = scores
+          .filter((_, idx) => idx % step === 0 || idx === n - 1)
+          .map((score, idx, arr) => ({ x: score, y: parseFloat(((idx + 1) / arr.length).toFixed(3)) }))
+        return { label: type, color: typeColors[i], points }
+      })
+      .filter((s): s is NonNullable<typeof s> => s !== null && s.points.length > 0)
+  }, [matrixPoints])
+
   const memoryScenarios = useMemo(() => memoryLoss?.scenarios ?? [], [memoryLoss])
+  const memoryStressSeries = useMemo(() => {
+    if (!memoryLoss?.stress_curve?.length) return []
+    return [
+      {
+        label: '朝代维度',
+        color: '#b8472a',
+        points: memoryLoss.stress_curve.map((item) => ({ x: item.n_removed, y: item.active_dynasty_count })),
+      },
+      {
+        label: '类型维度',
+        color: '#c9a84c',
+        points: memoryLoss.stress_curve.map((item) => ({ x: item.n_removed, y: item.active_type_count })),
+      },
+      {
+        label: '材料维度',
+        color: '#5c7a8d',
+        points: memoryLoss.stress_curve.map((item) => ({ x: item.n_removed, y: item.active_material_count })),
+      },
+      {
+        label: '省域维度',
+        color: '#6f9d7a',
+        points: memoryLoss.stress_curve.map((item) => ({ x: item.n_removed, y: item.active_province_count })),
+      },
+    ]
+  }, [memoryLoss])
 
   return (
     <div ref={containerRef} style={{ background: 'var(--bg-base)', position: 'relative', borderTop: '1px solid var(--border)' }}>
@@ -475,6 +701,43 @@ export default function Chapter5() {
                     <span className="map-legend-swatch" style={{ background: COLOR_HIGH }} />
                     <span>高 / 极高风险样本放大强调</span>
                   </div>
+                </div>
+              </div>
+
+              <div
+                className="ch5-evolution-control glass-card"
+                style={{ '--progress': `${Math.round(riskStageProgress)}%` } as React.CSSProperties}
+              >
+                <div className="ch5-evolution-head">
+                  <span>地图演变控制</span>
+                  <strong>{activeRiskStage.label}</strong>
+                </div>
+                <input
+                  className="ch5-evolution-slider"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(riskStageProgress)}
+                  aria-label="第五章风险地图演变进度"
+                  onChange={(event) => setRiskStageProgress(Number(event.target.value))}
+                />
+                <div className="ch5-evolution-stages">
+                  {RISK_LANDSCAPE_STAGES.map((stage, index) => (
+                    <button
+                      key={stage.label}
+                      type="button"
+                      className={`ch5-evolution-stage ${index === riskLandscapeStage ? 'is-active' : ''}`}
+                      onClick={() => setRiskStageProgress(index * (100 / (RISK_LANDSCAPE_STAGES.length - 1)))}
+                    >
+                      {stage.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="ch5-evolution-description">{activeRiskStage.description}</p>
+                <div className="ch5-evolution-meta">
+                  <span>拖动进度条可连续预览演变</span>
+                  <strong>{Math.round(riskStageProgress)}%</strong>
                 </div>
               </div>
 
@@ -624,6 +887,19 @@ export default function Chapter5() {
           <p>我们不做复杂动态模拟，只做可解释的静态场景：按风险排序移除样本，观察朝代、类型、材料与省域记忆缺口。</p>
         </div>
 
+        {memoryStressSeries.length > 0 && (
+          <div className="viz-grid viz-grid--single" style={{ marginTop: '1rem' }}>
+            <ChartCard
+              eyebrow="Stress Curve"
+              title="高风险样本被移除后，文化记忆不是等比例缩小，而是分层断裂"
+              description="横轴是被移除的高风险样本数量，纵轴是仍然保持活跃的记忆维度数量。朝代维度先塌缩，说明早期历史会先从全国记忆中消失。"
+              accent="var(--accent-gold)"
+            >
+              <MultiLineChart series={memoryStressSeries} xLabel="被移除的高风险样本数" yLabel="仍然活跃的记忆维度数量" />
+            </ChartCard>
+          </div>
+        )}
+
         {memoryLoss ? (
           <div className="ch5-memory-grid">
             <div className="ch5-memory-baseline">
@@ -719,9 +995,135 @@ export default function Chapter5() {
                 </div>
               ))}
             </div>
+
+            <div className="viz-grid viz-grid--single" style={{ marginTop: '1rem' }}>
+              <ChartCard
+                eyebrow="Priority Table"
+                title="重点保护对象清单"
+                description="把风险、不可替代性和最终优先级放进同一张表后，决策逻辑会比单纯的排行榜更清晰。"
+                accent="var(--accent-gold)"
+              >
+                <DataTable
+                  columns={[
+                    { key: 'rank', label: 'Rank' },
+                    { key: 'name', label: '建筑' },
+                    { key: 'province', label: '省份' },
+                    { key: 'dynasty', label: '朝代' },
+                    { key: 'risk', label: '风险分', align: 'right' },
+                    { key: 'irreplaceability', label: '不可替代', align: 'right' },
+                    { key: 'priority', label: '优先级', align: 'right' },
+                  ]}
+                  rows={topPriority.map((item, index) => ({
+                    rank: index + 1 < 10 ? `0${index + 1}` : `${index + 1}`,
+                    name: <strong>{item.name}</strong>,
+                    province: item.province,
+                    dynasty: item.dynasty,
+                    risk: item.risk_score.toFixed(1),
+                    irreplaceability: item.irreplaceability_score.toFixed(1),
+                    priority: <strong style={{ color: index < 3 ? COLOR_HIGH : 'var(--title-gold)' }}>{item.priority_score.toFixed(1)}</strong>,
+                  }))}
+                />
+              </ChartCard>
+            </div>
           </div>
         )}
       </section>
+
+      {(riskIrrScatter.length > 0 || riskLevelLollipop.length > 0) && (
+        <section className="ch5-content-section" style={{ padding: '3rem 6% 0' }}>
+          <div className="ch5-content-header">
+            <span>延伸分析 · 风险结构解剖</span>
+            <h3>风险与不可替代性的分布形态</h3>
+            <p>以下图表从多个维度拆解风险数据结构，帮助理解保护资源应如何分层投放。</p>
+          </div>
+
+          <div className="viz-grid">
+            {riskIrrScatter.length > 0 && (
+              <ChartCard
+                eyebrow="Risk × Irreplaceability Scatter"
+                title="风险 × 不可替代性散点图：四象限的现实分布"
+                description="每个点代表一座建筑，x 轴是风险分（越右越危险），y 轴是不可替代性评分（越上越珍稀）。右上角是最紧迫的保护对象，左下角是相对安全的背景样本。颜色编码风险等级。"
+                accent="var(--accent-gold)"
+              >
+                <ScatterPlotChart
+                  data={riskIrrScatter}
+                  xLabel="风险评分"
+                  yLabel="不可替代性评分"
+                  xDomain={[0, 100]}
+                  yDomain={[0, 100]}
+                  height={320}
+                />
+                <p className="viz-note">点位颜色：朱红 = 高/极高风险，金黄 = 中风险，苍绿 = 低风险；最多显示 300 个点，完整数据见优先级矩阵。</p>
+              </ChartCard>
+            )}
+
+            {riskLevelLollipop.length > 0 && (
+              <ChartCard
+                eyebrow="Risk Tier Distribution"
+                title="风险等级数量分布：大多数样本处于中低风险区"
+                description="将全部样本按风险等级分类计数。高/极高风险样本虽然数量少，但它们的优先级在保护决策中最高；了解各等级的样本体量，有助于合理规划资源预算。"
+                accent="var(--accent-gold)"
+              >
+                <LollipopChart items={riskLevelLollipop} color="#b8472a" height={220} valueFormatter={(v) => `${v} 座`} />
+                <p className="viz-note">风险等级来自多因子综合风险模型输出；具体因子权重见第五章技术说明。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
+      {(provinceHighRiskRank.length > 0 || typeRiskStack.length > 0) && (
+        <section className="ch5-content-section" style={{ padding: '3rem 6% 0' }}>
+          <div className="viz-grid">
+            {provinceHighRiskRank.length > 0 && (
+              <ChartCard
+                eyebrow="High-Risk Province Ranking"
+                title="高风险样本省域排行：哪些省份最需要集中关注"
+                description="统计各省风险分不低于 60 分的建筑数量并排序。该排行不代表这些省份的古建筑整体质量差，而是说明这些地区同时存在较多的风险暴露点，需要优先分配巡查与干预资源。"
+                accent="var(--accent-gold)"
+              >
+                <HorizontalBarRankChart items={provinceHighRiskRank} accent="#b8472a" valueFormatter={(v) => `${v} 座`} />
+                <p className="viz-note">风险分阈值设为 60 分；样本未经省域面积标准化，绝对数量与省域规模相关。</p>
+              </ChartCard>
+            )}
+
+            {typeRiskStack.length > 0 && (
+              <ChartCard
+                eyebrow="Type × Risk Distribution"
+                title="各建筑类型的风险分布结构：民居极高风险占比最大"
+                description="对四类建筑分别统计各风险等级的比例。民居因缺乏制度性维护兜底，极高/高风险比例往往最高；皇宫类受持续制度保护，风险等级整体偏低。"
+                accent="var(--accent-gold)"
+              >
+                <StackedBarChart
+                  groups={typeRiskStack}
+                  keys={['极高风险', '高风险', '中风险', '低风险']}
+                  colors={{ 极高风险: '#7A1A0A', 高风险: '#B8472A', 中风险: '#D4A373', 低风险: '#6B8E6B' }}
+                  normalized
+                  height={280}
+                  yLabel="风险占比"
+                />
+                <p className="viz-note">纵轴标准化为 100%，便于横向对比四类建筑的风险结构差异，而非总量差异。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
+      {irreplaceabilityEcdf.length > 0 && (
+        <section className="ch5-content-section" style={{ padding: '3rem 6% 4rem' }}>
+          <div className="viz-grid viz-grid--single">
+            <ChartCard
+              eyebrow="Irreplaceability ECDF by Type"
+              title="各类型建筑不可替代性评分的累积分布：皇宫类分布集中，民居分化最剧"
+              description="ECDF 曲线展示每类建筑不可替代性评分从低到高的累积比例。曲线越陡说明评分越集中，曲线越平缓说明高不可替代性样本比例越高。这一分布与风险分布结合，才能确定真正的第一优先级。"
+              accent="var(--accent-gold)"
+            >
+              <MultiLineChart series={irreplaceabilityEcdf} xLabel="不可替代性评分" yLabel="累积比例" height={300} />
+              <p className="viz-note">横轴为不可替代性评分（0–100）；各类型颜色与全章保持一致；评分计算结合朝代稀缺性、类型独特性、省域孤例性等多个维度。</p>
+            </ChartCard>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

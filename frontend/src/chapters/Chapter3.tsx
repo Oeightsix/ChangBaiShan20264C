@@ -7,6 +7,7 @@ import type { BuildingPointProperties, CaseStudyData, EcdfGroup, GeoJsonFeatureC
 import { useChapterStepContext } from '../contexts/ChapterStepContext'
 import ChapterGuidePanel from '../components/ui/ChapterGuidePanel'
 import { loadCaseStudies, loadEcdfData, loadBuildingsGeoJson } from '../utils/dataLoader'
+import { ChartCard, DataTable, HeatmapChart, HorizontalBarRankChart, LollipopChart, MultiLineChart, RidgelineChart, ScatterPlotChart, ViolinLiteChart } from '../components/visualizations/DenseCharts'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -82,6 +83,126 @@ export default function Chapter3() {
         : Math.round(ecdfData[keys[0]]?.median_age ?? 0)
       return { mat, count: totalCount, mean, ...MAT_META[mat] }
     })
+  }, [ecdfData])
+
+  const climateRidgelineSeries = React.useMemo(() => {
+    if (!ecdfData) return []
+    return Object.entries(ecdfData)
+      .filter(([key, group]) => key.includes('_') && !key.startsWith('土砖构') && group.count >= 5 && Array.isArray(group.ages))
+      .sort((a, b) => b[1].count - a[1].count)
+      .slice(0, 6)
+      .map(([key, group]) => {
+        const [material, climate] = key.split('_')
+        return {
+          label: `${material} · ${climate}`,
+          values: (group.ages as number[]) ?? [],
+          color: C_COLORS[material] ?? '#9C7A4F',
+        }
+      })
+  }, [ecdfData])
+
+  const materialViolinSeries = React.useMemo(() => {
+    if (!ecdfData) return []
+    return ['木构', '砖木构', '石构'].map((mat) => {
+      const keys = Object.keys(ecdfData).filter((k) => k.startsWith(mat + '_'))
+      const allAges: number[] = []
+      keys.forEach((k) => {
+        const ages = ecdfData[k].ages as number[] | undefined
+        if (ages) allAges.push(...ages)
+      })
+      return { label: mat, values: allAges, color: C_COLORS[mat] ?? '#9C7A4F' }
+    }).filter((s) => s.values.length > 0)
+  }, [ecdfData])
+
+  const materialSummaryRows = React.useMemo(() => {
+    return materialStats.map((item) => {
+      const sorted = (() => {
+        if (!ecdfData) return []
+        const keys = Object.keys(ecdfData).filter((k) => k.startsWith(item.mat + '_'))
+        const ages: number[] = []
+        keys.forEach((k) => { const a = ecdfData[k].ages as number[] | undefined; if (a) ages.push(...a) })
+        return [...ages].sort((a, b) => a - b)
+      })()
+      const q1 = sorted[Math.floor(sorted.length * 0.25)] ?? 0
+      const q3 = sorted[Math.floor(sorted.length * 0.75)] ?? 0
+      const pct200 = sorted.length > 0 ? Math.round((sorted.filter((v) => v > 200).length / sorted.length) * 100) : 0
+      return {
+        mat: item.mat,
+        count: `${item.count}`,
+        mean: `${item.mean} 年`,
+        q1: `${Math.round(q1)} 年`,
+        q3: `${Math.round(q3)} 年`,
+        pct200: `${pct200}%`,
+        insight: item.insight,
+      }
+    })
+  }, [materialStats, ecdfData])
+
+  const materialClimateHeatmap = React.useMemo(() => {
+    if (!ecdfData) return null
+    const mats = ['木构', '砖木构', '石构', '土砖构']
+    const all = Object.entries(ecdfData).map(([key, g]) => {
+      const [mat, ...rest] = key.split('_')
+      const cli = rest.join('_').replace('与半干旱', '/半干旱')
+      return { row: mat, col: cli, value: Math.round(g.median_age) }
+    }).filter((v) => mats.includes(v.row) && v.value > 0)
+    const rows = [...new Set(all.map((v) => v.row))]
+    const cols = [...new Set(all.map((v) => v.col))]
+    return { values: all, rows, cols }
+  }, [ecdfData])
+
+  const groupScatterData = React.useMemo(() => {
+    if (!ecdfData) return []
+    return Object.entries(ecdfData).map(([key, group]) => {
+      const mat = key.split('_')[0]
+      return {
+        x: group.count,
+        y: group.median_age,
+        r: Math.max(4, Math.min(10, Math.sqrt(group.count) * 1.2)),
+        fill: C_COLORS[mat] ?? '#9C7A4F',
+        opacity: 0.72,
+        label: `${key} · n=${group.count} · 中位${Math.round(group.median_age)}年`,
+      }
+    })
+  }, [ecdfData])
+
+  const woodClimateLines = React.useMemo(() => {
+    if (!ecdfData) return []
+    const climateColors: Record<string, string> = {
+      '干旱与半干旱区': '#5C7A8D', '温带季风区': '#C9A84C', '温润区': '#6F9D7A', '湿热区': '#B8472A',
+    }
+    return Object.entries(ecdfData)
+      .filter(([k]) => k.startsWith('木构_'))
+      .map(([key, group]) => {
+        const climate = key.replace('木构_', '')
+        const sorted = [...((group.ages as number[]) ?? [])].sort((a, b) => a - b)
+        const n = sorted.length
+        if (n === 0) return null
+        const step = Math.max(1, Math.floor(n / 25))
+        const sampled = sorted.filter((_, i) => i % step === 0 || i === n - 1)
+        const points = sampled.map((age) => ({ x: age, y: parseFloat(((sorted.indexOf(age) + 1) / n).toFixed(3)) }))
+        return { label: climate, color: climateColors[climate] ?? '#9C7A4F', points }
+      })
+      .filter((s): s is NonNullable<typeof s> => s !== null && s.points.length > 0)
+  }, [ecdfData])
+
+  const climateCountRank = React.useMemo(() => {
+    if (!ecdfData) return []
+    const m: Record<string, number> = {}
+    Object.entries(ecdfData).forEach(([key, group]) => {
+      const climate = key.split('_').slice(1).join('_')
+      m[climate] = (m[climate] ?? 0) + group.count
+    })
+    return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value }))
+  }, [ecdfData])
+
+  const groupMedAgeRank = React.useMemo(() => {
+    if (!ecdfData) return []
+    return Object.entries(ecdfData)
+      .filter(([, g]) => g.count >= 5)
+      .sort((a, b) => b[1].median_age - a[1].median_age)
+      .slice(0, 8)
+      .map(([key, g]) => ({ label: key.replace('_', ' · '), value: Math.round(g.median_age) }))
   }, [ecdfData])
 
   // 绘制 ECDF 曲线
@@ -334,15 +455,6 @@ export default function Chapter3() {
         opacity: 0, y: 30, duration: 1, ease: 'power2.out',
         scrollTrigger: { trigger: '.ch3-header', start: 'top 80%' },
       })
-
-      // 图表绘制进度驱动
-      ScrollTrigger.create({
-        trigger: '.ch3-ecdf-container',
-        start: 'top 75%',
-        end: 'bottom 40%',
-        scrub: 1,
-        onUpdate: (self) => setDrawProgress(self.progress),
-      })
       
       // 矩阵图淡入
       gsap.from('.ch3-matrix', {
@@ -363,6 +475,8 @@ export default function Chapter3() {
     }, containerRef)
     return () => ctx.revert()
   }, [bldData, setCtxStep])
+
+  const ecdfProgressPercent = Math.round(drawProgress * 100)
 
   return (
     <div ref={containerRef} style={{ background: 'var(--bg-base)', position: 'relative', borderTop: '1px solid var(--border)', paddingBottom: '6rem' }}>
@@ -424,6 +538,32 @@ export default function Chapter3() {
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>经验累积分布函数（ECDF）分析 · 不同建材质地对比</span>
           </div>
           <svg ref={ecdfRef} style={{ width: '100%', height: 'auto', display: 'block', overflow: 'visible' }} />
+
+          <div
+            className="chapter-progress-card"
+            style={{ '--progress': `${ecdfProgressPercent}%` } as React.CSSProperties}
+          >
+            <div className="chapter-progress-header">
+              <span>曲线演变进度</span>
+              <strong>{ecdfProgressPercent}%</strong>
+            </div>
+            <input
+              className="chapter-progress-slider"
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={ecdfProgressPercent}
+              aria-label="第三章 ECDF 曲线演变进度"
+              onChange={(event) => setDrawProgress(Number(event.target.value) / 100)}
+            />
+            <div className="chapter-progress-markers">
+              <span>起始</span>
+              <span>木构显影</span>
+              <span>石构拉开</span>
+              <span>完整对比</span>
+            </div>
+          </div>
         </div>
         
         <p style={{ marginTop: '1.5rem', fontSize: '0.95rem', color: 'var(--text-muted)', fontFamily: 'var(--font-serif)', maxWidth: '800px', textAlign: 'center', lineHeight: 1.8 }}>
@@ -454,6 +594,48 @@ export default function Chapter3() {
         </div>
       )}
 
+      {materialViolinSeries.length > 0 && (
+        <section style={{ margin: '3rem auto 0', maxWidth: '1000px', padding: '0 1.5rem' }}>
+          <div className="viz-grid">
+            <ChartCard
+              eyebrow="Age Distribution · Violin"
+              title="三种材料的年龄分布形态：木构扁平，石构拉伸，砖木居中"
+              description="小提琴图将每种材料的年龄概率密度直观呈现。中间的矩形为四分位区间（Q1–Q3），竖线为中位数，空心圆为均值。"
+              accent="var(--accent-brown)"
+            >
+              <ViolinLiteChart
+                series={materialViolinSeries}
+                height={300}
+                xLabel="建筑年龄（年）"
+              />
+              <p className="viz-note">年龄来自建材分组的估算年龄原始数组；各组样本数量参见右侧汇总表。</p>
+            </ChartCard>
+
+            {materialSummaryRows.length > 0 && (
+              <ChartCard
+                eyebrow="Statistical Summary"
+                title="三材料核心统计量对照"
+                description="汇总各建材的样本量、平均年龄、四分位区间，以及超过 200 年的高龄样本占比——这一比例直接反映材料在极端时间尺度上的留存能力。"
+                accent="var(--accent-brown)"
+              >
+                <DataTable
+                  columns={[
+                    { key: 'mat', label: '建材类型', align: 'left' },
+                    { key: 'count', label: '样本数', align: 'right' },
+                    { key: 'mean', label: '平均年龄', align: 'right' },
+                    { key: 'q1', label: 'Q1', align: 'right' },
+                    { key: 'q3', label: 'Q3', align: 'right' },
+                    { key: 'pct200', label: '超200年占比', align: 'right' },
+                  ]}
+                  rows={materialSummaryRows}
+                />
+                <p className="viz-note">Q1/Q3 为四分位数；超200年占比越高，表明该建材在长时间尺度的留存概率越大。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* 辅助图表：气候区 x 建材 矩阵 */}
       <div className="ch3-matrix" style={{ margin: '4rem auto 0', maxWidth: '800px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <h4 style={{ color: 'var(--title-gold)', fontFamily: 'var(--font-serif)', fontSize: '1.2rem', marginBottom: '2rem' }}>
@@ -470,6 +652,101 @@ export default function Chapter3() {
           </div>
         </div>
       </div>
+
+      {materialClimateHeatmap && (
+        <section style={{ margin: '3.2rem auto 0', maxWidth: '1000px', padding: '0 1.5rem' }}>
+          <div className="viz-grid viz-grid--single">
+            <ChartCard
+              eyebrow="Material × Climate Heatmap"
+              title="气候区 × 建材 中位年龄矩阵：哪种组合能活得最久"
+              description="横轴是气候分区，纵轴是建材类型，颜色深浅对应该材候组合的现存建筑中位年龄。颜色越深代表中位寿命越长，说明这种材料与气候的组合历史上有更高的留存概率。"
+              accent="var(--accent-brown)"
+            >
+              <HeatmapChart
+                rows={materialClimateHeatmap.rows}
+                cols={materialClimateHeatmap.cols}
+                values={materialClimateHeatmap.values}
+                height={240}
+                minColor="#f8f0e4"
+                maxColor="#7A5C2E"
+                valueFormatter={(v) => `${v}年`}
+              />
+              <p className="viz-note">中位年龄越高不代表"更好的建材"，而是表明该组合在过去的环境中更难被淘汰——幸存者偏差的空间化呈现。</p>
+            </ChartCard>
+          </div>
+        </section>
+      )}
+
+      {groupScatterData.length > 0 && (
+        <section style={{ margin: '3.2rem auto 0', maxWidth: '1000px', padding: '0 1.5rem' }}>
+          <div className="viz-grid">
+            <ChartCard
+              eyebrow="Group Scatter · Count vs Age"
+              title="材候分组散点：样本越多的组合，中位年龄反而越集中"
+              description="每个点代表一个「建材 × 气候区」分组，x 轴是该组样本数量，y 轴是中位年龄，点的大小也与样本数相关。可以观察到大样本组中位年龄往往趋中，小样本组则呈现极端值。"
+              accent="var(--accent-brown)"
+            >
+              <ScatterPlotChart data={groupScatterData} xLabel="组内样本数量" yLabel="中位年龄（年）" height={280} />
+              <p className="viz-note">颜色编码与建材类型一致；悬停工具提示显示完整组标签。</p>
+            </ChartCard>
+
+            {climateCountRank.length > 0 && (
+              <ChartCard
+                eyebrow="Climate Zone Distribution"
+                title="各气候区的样本量分布：温带季风区贡献最多遗存"
+                description="按气候分区统计所有 ecdf 分析组的样本总量。温带季风区因地域广阔且历史上人口密集，在现存古建中占据主导份额；干旱区虽样本少，但保存年代普遍更久远。"
+                accent="var(--accent-brown)"
+              >
+                <HorizontalBarRankChart items={climateCountRank} accent="#9C7A4F" valueFormatter={(v) => `${v} 座`} />
+                <p className="viz-note">样本量基于 ecdf_analysis.json 中各材候分组 count 字段的气候维度加总。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
+      {woodClimateLines.length > 0 && (
+        <section style={{ margin: '3.2rem auto 0', maxWidth: '1000px', padding: '0 1.5rem' }}>
+          <div className="viz-grid">
+            <ChartCard
+              eyebrow="Wood × Climate · ECDF"
+              title="木构建筑在不同气候区的年龄 ECDF：气候决定木构的命运速率"
+              description="将木构建筑在各气候区的年龄单独绘制成 ECDF 曲线。曲线越陡说明年龄越集中在较短区间（被快速淘汰），越平缓说明高龄样本更多（气候保护更好）。"
+              accent="var(--accent-brown)"
+            >
+              <MultiLineChart series={woodClimateLines} xLabel="建筑年龄（年）" yLabel="累积比例" height={300} />
+              <p className="viz-note">ECDF 曲线以原始年龄数组排序后等步长采样绘制，每条线代表一个气候区内全部木构建筑。</p>
+            </ChartCard>
+
+            {groupMedAgeRank.length > 0 && (
+              <ChartCard
+                eyebrow="Top Groups by Median Age"
+                title="材候组合中位年龄排行：哪种材料在哪种气候下活得最久"
+                description="取样本量不少于 5 座的材候分组，按中位年龄降序排列，展示前 8 名。排名越靠前，说明该材料与气候的历史组合具有更高的时间穿透力。"
+                accent="var(--accent-brown)"
+              >
+                <LollipopChart items={groupMedAgeRank} color="#9C7A4F" height={280} valueFormatter={(v) => `${v} 年`} />
+                <p className="viz-note">中位年龄越高表明该组合留存的时间跨度更大；但也需结合样本量判断，小样本组的中位值波动更大。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
+      {climateRidgelineSeries.length > 0 && (
+        <section style={{ margin: '3.6rem auto 0', maxWidth: '1000px', padding: '0 1.5rem' }}>
+          <div className="viz-grid viz-grid--single">
+            <ChartCard
+              eyebrow="Material × Climate"
+              title="同一材料在不同气候中的寿命分布，会长成不同地形"
+              description="山脊图把多个材候组合的年龄分布压入同一坐标中。峰越高，说明样本越集中在某一寿命区间；峰越平，说明留存跨度越长。"
+              accent="var(--accent-brown)"
+            >
+              <RidgelineChart series={climateRidgelineSeries} xLabel="建筑年龄（年）" />
+            </ChartCard>
+          </div>
+        </section>
+      )}
 
       <section className="ch3-cases" style={{ margin: '4.2rem auto 0', maxWidth: '1000px', padding: '0 1.5rem' }}>
         <h4 style={{ color: 'var(--title-gold)', fontFamily: 'var(--font-serif)', fontSize: '1.2rem', marginBottom: '1.2rem' }}>

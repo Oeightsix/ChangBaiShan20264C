@@ -11,6 +11,7 @@ import type { BuildingPointProperties, GeoJsonFeatureCollection } from '../types
 import { loadBuildingsGeoJson, loadSankeyPayload } from '../utils/dataLoader'
 import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
 import ChapterGuidePanel from '../components/ui/ChapterGuidePanel'
+import { ChartCard, HeatmapChart, HorizontalBarRankChart, LollipopChart, MultiLineChart, RidgelineChart, StackedBarChart, ViolinLiteChart } from '../components/visualizations/DenseCharts'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -123,6 +124,166 @@ export default function Chapter4() {
       counts[type] = (counts[type] || 0) + 1
     })
     return counts
+  }, [geojson])
+
+  const batchTypeHeatmap = useMemo(() => {
+    if (!geojson) return []
+    const orderedBatches = ['第一批', '第二批', '第三批', '第四批', '第五批', '第六批', '第七批', '第八批']
+    const orderedTypes = [TYPE_VALUE.imperial, TYPE_VALUE.official, TYPE_VALUE.residential, TYPE_VALUE.bridge]
+    const counts = new Map<string, number>()
+
+    geojson.features.forEach((feature) => {
+      const batch = feature.properties.batch
+      const type = feature.properties.bld_type
+      if (!batch || !orderedBatches.includes(batch) || !orderedTypes.includes(type)) return
+      const key = `${batch}-${type}`
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    })
+
+    return orderedBatches.flatMap((batch) =>
+      orderedTypes.map((type) => ({
+        row: batch.replace('第', '').replace('批', ''),
+        col: type,
+        value: counts.get(`${batch}-${type}`) ?? 0,
+      })),
+    )
+  }, [geojson])
+
+  const BATCH_YEAR_MAP4: Record<string, number> = {
+    第一批: 1961, 第二批: 1982, 第三批: 1988, 第四批: 1996,
+    第五批: 2001, 第六批: 2006, 第七批: 2013, 第八批: 2019,
+  }
+
+  const TYPE_ACCENT_MAP: Record<string, string> = {
+    [TYPE_VALUE.imperial]: '#C9A84C',
+    [TYPE_VALUE.official]: '#2D5F8A',
+    [TYPE_VALUE.residential]: '#6B8E6B',
+    [TYPE_VALUE.bridge]: '#B8472A',
+  }
+
+  const typeAgeViolin = useMemo(() => {
+    if (!geojson) return []
+    const typeMap: Record<string, number[]> = {}
+    geojson.features.forEach((f) => {
+      const type = f.properties.bld_type
+      const ys = f.properties.year_start
+      const ye = f.properties.year_end
+      if (!type || !ys || !ye) return
+      const age = 2026 - (ys + ye) / 2
+      if (age <= 0 || age > 2500) return
+      if (!typeMap[type]) typeMap[type] = []
+      typeMap[type].push(age)
+    })
+    return [TYPE_VALUE.imperial, TYPE_VALUE.official, TYPE_VALUE.residential, TYPE_VALUE.bridge]
+      .filter((t) => typeMap[t] && typeMap[t].length > 2)
+      .map((t) => ({ label: t, values: typeMap[t], color: TYPE_ACCENT_MAP[t] ?? '#9C7A4F' }))
+  }, [geojson])
+
+  const provinceTypeRanking = useMemo(() => {
+    if (!geojson) return []
+    const counts: Record<string, number> = {}
+    geojson.features.forEach((f) => {
+      const prov = f.properties.province?.replace('省', '').replace('市', '').replace('自治区', '') ?? '未知'
+      counts[prov] = (counts[prov] ?? 0) + 1
+    })
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([label, value]) => ({ label, value }))
+  }, [geojson])
+
+  const typeBatchTrend = useMemo(() => {
+    if (!geojson) return []
+    const allTypes = [TYPE_VALUE.imperial, TYPE_VALUE.official, TYPE_VALUE.residential, TYPE_VALUE.bridge]
+    const cnt = new Map<string, number>()
+    geojson.features.forEach((f) => {
+      const b = f.properties.batch
+      const t = f.properties.bld_type
+      if (!b || !t || !BATCH_YEAR_MAP4[b]) return
+      cnt.set(`${b}|${t}`, (cnt.get(`${b}|${t}`) ?? 0) + 1)
+    })
+    return allTypes.map((type) => ({
+      label: type,
+      color: TYPE_ACCENT_MAP[type] ?? '#9C7A4F',
+      points: Object.entries(BATCH_YEAR_MAP4)
+        .map(([batch, year]) => ({ x: year, y: cnt.get(`${batch}|${type}`) ?? 0 }))
+        .sort((a, b) => a.x - b.x),
+    }))
+  }, [geojson])
+
+  const provinceTypeHeatmap4 = useMemo(() => {
+    if (!geojson) return null
+    const types = [TYPE_VALUE.imperial, TYPE_VALUE.official, TYPE_VALUE.residential, TYPE_VALUE.bridge]
+    const provCounts: Record<string, number> = {}
+    geojson.features.forEach((f) => { const p = f.properties.province ?? ''; provCounts[p] = (provCounts[p] ?? 0) + 1 })
+    const top8 = Object.entries(provCounts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([p]) => p)
+    const short8 = top8.map((p) => p.replace('省', '').replace('市', '').replace('自治区', ''))
+    const cnt = new Map<string, number>()
+    geojson.features.forEach((f) => {
+      const pi = top8.indexOf(f.properties.province ?? '')
+      const ti = types.indexOf(f.properties.bld_type ?? '')
+      if (pi < 0 || ti < 0) return
+      cnt.set(`${pi}-${ti}`, (cnt.get(`${pi}-${ti}`) ?? 0) + 1)
+    })
+    const values = short8.flatMap((_, pi) => types.map((_, ti) => ({ row: short8[pi], col: types[ti], value: cnt.get(`${pi}-${ti}`) ?? 0 })))
+    return { values, rows: short8, cols: types }
+  }, [geojson])
+
+  const typeMeanAgeItems = useMemo(() => {
+    if (!geojson) return []
+    const types = [TYPE_VALUE.imperial, TYPE_VALUE.official, TYPE_VALUE.residential, TYPE_VALUE.bridge]
+    const ageMap: Record<string, number[]> = {}
+    types.forEach((t) => { ageMap[t] = [] })
+    geojson.features.forEach((f) => {
+      const type = f.properties.bld_type
+      const ys = f.properties.year_start
+      const ye = f.properties.year_end
+      if (!type || !ys || !ye || !ageMap[type]) return
+      const age = 2026 - (ys + ye) / 2
+      if (age > 0 && age < 2500) ageMap[type].push(age)
+    })
+    return types
+      .filter((t) => ageMap[t].length > 0)
+      .map((t) => {
+        const ages = ageMap[t]
+        const mean = Math.round(ages.reduce((s, v) => s + v, 0) / ages.length)
+        return { label: t, value: mean, sublabel: `样本 ${ages.length} 座` }
+      })
+      .sort((a, b) => b.value - a.value)
+  }, [geojson])
+
+  const typeMatStack = useMemo(() => {
+    if (!geojson) return []
+    const types = [TYPE_VALUE.imperial, TYPE_VALUE.official, TYPE_VALUE.residential, TYPE_VALUE.bridge]
+    const mats = ['木构', '砖木构', '石构', '其他']
+    const cnt: Record<string, Record<string, number>> = {}
+    types.forEach((t) => { cnt[t] = {} })
+    geojson.features.forEach((f) => {
+      const type = f.properties.bld_type ?? ''
+      const mat = f.properties.material ?? ''
+      if (!types.includes(type)) return
+      const key = ['木构', '砖木构', '石构'].find((m) => mat.includes(m)) ?? '其他'
+      cnt[type][key] = (cnt[type][key] ?? 0) + 1
+    })
+    return types.map((t) => ({ label: t, values: Object.fromEntries(mats.map((m) => [m, cnt[t][m] ?? 0])) }))
+  }, [geojson])
+
+  const typeAgeRidge = useMemo(() => {
+    if (!geojson) return []
+    const types = [TYPE_VALUE.imperial, TYPE_VALUE.official, TYPE_VALUE.residential, TYPE_VALUE.bridge]
+    const ageMap: Record<string, number[]> = {}
+    types.forEach((t) => { ageMap[t] = [] })
+    geojson.features.forEach((f) => {
+      const type = f.properties.bld_type ?? ''
+      const ys = f.properties.year_start
+      const ye = f.properties.year_end
+      if (!types.includes(type) || !ys || !ye) return
+      const age = 2026 - (ys + ye) / 2
+      if (age > 0 && age < 2500) ageMap[type].push(age)
+    })
+    return types
+      .filter((t) => ageMap[t].length > 0)
+      .map((t) => ({ label: t, values: ageMap[t], color: TYPE_ACCENT_MAP[t] ?? '#9C7A4F' }))
   }, [geojson])
 
   useEffect(() => {
@@ -420,6 +581,29 @@ export default function Chapter4() {
         </div>
       )}
 
+      {batchTypeHeatmap.length > 0 && (
+        <section style={{ padding: '0 6% 2.6rem' }}>
+          <div className="viz-grid viz-grid--single">
+            <ChartCard
+              eyebrow="Institutional Bias"
+              title="保护批次并不均匀：哪些类型更早被制度优先看见"
+              description="纵轴是全国重点文物保护单位的公布批次，横轴是建筑类型。热力越高，说明该类型在对应批次中进入制度保护视野的数量越多。"
+              accent="var(--accent-green)"
+            >
+              <HeatmapChart
+                rows={['一', '二', '三', '四', '五', '六', '七', '八']}
+                cols={[TYPE_VALUE.imperial, TYPE_VALUE.official, TYPE_VALUE.residential, TYPE_VALUE.bridge]}
+                values={batchTypeHeatmap}
+                height={340}
+                minColor="#efe4d2"
+                maxColor="#52734d"
+              />
+              <p className="viz-note">如果某一类型持续在早期批次中占优，通常意味着它更早进入国家制度性维护资源网络。</p>
+            </ChartCard>
+          </div>
+        </section>
+      )}
+
       <div style={{ display: 'flex', minHeight: `${STEP_NARRATIVE.length * 80}vh`, position: 'relative' }}>
         <div
           style={{
@@ -573,6 +757,132 @@ export default function Chapter4() {
           ))}
         </div>
       </div>
+
+      {typeBatchTrend.length > 0 && (
+        <section style={{ padding: '3rem 6% 0' }}>
+          <div className="viz-grid">
+            <ChartCard
+              eyebrow="Type × Batch Timeline"
+              title="四类建筑进入制度保护的节奏各不相同"
+              description="以每一批次的命名年份为 x 轴，四类建筑的入选数量为 y 轴，折线的走势揭示了制度目光何时开始关注不同类型。民居在近期批次中持续增加，而皇宫类早期就已趋于饱和。"
+              accent="var(--accent-green)"
+            >
+              <MultiLineChart series={typeBatchTrend} xLabel="批次年份" yLabel="入选数量（座）" height={280} />
+              <p className="viz-note">x 轴使用实际公布年份（1961–2019）；各类型颜色与空间地图保持一致。</p>
+            </ChartCard>
+
+            {typeMeanAgeItems.length > 0 && (
+              <ChartCard
+                eyebrow="Type Average Age"
+                title="四类建筑的平均估算年龄：皇宫类高龄集中，民居跨度最大"
+                description="将各类型建筑的估算年龄求均值后排序比较。皇宫类平均年龄通常最高，但这是制度优先保护的结果而非自然选择，理解这一区别是解读功率权力结构的关键。"
+                accent="var(--accent-green)"
+              >
+                <LollipopChart items={typeMeanAgeItems} color="#6B8E6B" height={220} valueFormatter={(v) => `${v} 年`} />
+                <p className="viz-note">子标签显示各类型样本数量；年龄以 2026 减去朝代年中点估算。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
+      {(provinceTypeHeatmap4 || typeMatStack.length > 0) && (
+        <section style={{ padding: '3rem 6% 0' }}>
+          <div className="viz-grid">
+            {provinceTypeHeatmap4 && (
+              <ChartCard
+                eyebrow="Province × Type Heatmap"
+                title="省域 × 类型热力矩阵：权力结构在地理上的投影"
+                description="纵轴是样本量前八名省份，横轴是四类建筑。北京/天津的皇宫热力最高，山西的官府与民居均衡偏高，浙江桥梁密集——这些差异不是随机的，而是历史政治与经济中心地位的空间印记。"
+                accent="var(--accent-green)"
+              >
+                <HeatmapChart
+                  rows={provinceTypeHeatmap4.rows}
+                  cols={provinceTypeHeatmap4.cols}
+                  values={provinceTypeHeatmap4.values}
+                  height={320}
+                  minColor="#e8f0e8"
+                  maxColor="#3d6b3d"
+                />
+                <p className="viz-note">颜色为绝对数量；各省总量差异较大，如需相对比较请参考标准化版本。</p>
+              </ChartCard>
+            )}
+
+            {typeMatStack.length > 0 && (
+              <ChartCard
+                eyebrow="Type × Material Composition"
+                title="四类建筑的建材构成：皇宫砖石化，民居木构为主"
+                description="对四类建筑分别统计建材比例。皇宫类砖木构比例明显更高，这与其高等级营造规范相符；民居类木构最多，体现传统建造的经济性选择。"
+                accent="var(--accent-green)"
+              >
+                <StackedBarChart
+                  groups={typeMatStack}
+                  keys={['木构', '砖木构', '石构', '其他']}
+                  colors={{ 木构: '#9C7A4F', 砖木构: '#B8472A', 石构: '#8B98A8', 其他: '#D4A373' }}
+                  normalized
+                  height={280}
+                  yLabel="建材占比"
+                />
+                <p className="viz-note">建材字段由规则引擎辅助推断；"其他"包含土构、土砖构等无法归入三大类的样本。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
+
+      {typeAgeRidge.length > 0 && (
+        <section style={{ padding: '3rem 6% 0' }}>
+          <div className="viz-grid viz-grid--single">
+            <ChartCard
+              eyebrow="Type × Age Ridgeline"
+              title="四类建筑的年龄分布山脊图：制度保护如何改变年龄地形"
+              description="山脊图把四类建筑的年龄概率密度叠加呈现。峰值靠右（高龄区）的类型，在历史上具有更强的留存韧性；峰值集中在近代的类型，则说明早期样本已被大量淘汰。"
+              accent="var(--accent-green)"
+            >
+              <RidgelineChart series={typeAgeRidge} xLabel="建筑年龄（年）" height={320} />
+              <p className="viz-note">年龄来自建筑 year_start/year_end 字段的朝代中点估算；山脊图使用 KDE 平滑处理，样本量少于 10 的类型不显示。</p>
+            </ChartCard>
+          </div>
+        </section>
+      )}
+
+      {(typeAgeViolin.length > 0 || provinceTypeRanking.length > 0) && (
+        <section style={{ padding: '4rem 6%' }}>
+          <div className="viz-grid">
+            {typeAgeViolin.length > 0 && (
+              <ChartCard
+                eyebrow="Type × Age Distribution"
+                title="四类建筑的年龄分布形态：皇宫集中高龄，民居跨度最大"
+                description="小提琴图呈现各建筑类型的估算年龄分布。皇宫类高度集中于高龄区间，印证制度维护的持久效力；民居的分布最为分散，反映地方自养能力的高度差异性。"
+                accent="var(--accent-green)"
+              >
+                <ViolinLiteChart
+                  series={typeAgeViolin}
+                  height={320}
+                  xLabel="建筑年龄（年）"
+                />
+                <p className="viz-note">年龄以 2026 减去朝代年中点估算；仅含 year_start / year_end 字段有效、年龄在 1–2500 年范围内的样本。</p>
+              </ChartCard>
+            )}
+
+            {provinceTypeRanking.length > 0 && (
+              <ChartCard
+                eyebrow="Provincial Density"
+                title="省域建筑留存密度：区域聚集效应的实证截面"
+                description="以省为单位统计四类建筑的现存数量，揭示哪些区域在历史与地理双重作用下形成了高密度的古建筑聚集。"
+                accent="var(--accent-green)"
+              >
+                <HorizontalBarRankChart
+                  items={provinceTypeRanking}
+                  accent="#6B8E6B"
+                  valueFormatter={(v) => `${v} 座`}
+                />
+                <p className="viz-note">仅统计国保单位中古建筑类四类建筑，按省级行政区归并后排序。</p>
+              </ChartCard>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
