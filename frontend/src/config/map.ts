@@ -1,7 +1,11 @@
+import mapboxgl from 'mapbox-gl'
+
 // Mapbox access token
 export const MAPBOX_TOKEN =
   import.meta.env.VITE_MAPBOX_TOKEN?.trim() ||
   'pk.eyJ1Ijoib2VpZ2h0MDgiLCJhIjoiY21vMDhibzg2MDVpbjJwcTRuaHZzbjJ3cSJ9.nMs4L2eSXgvReV77lViaBw'
+
+export const MAPBOX_STYLE_URL = import.meta.env.VITE_MAPBOX_STYLE_URL?.trim() || ''
 
 // 地图初始视角：中国全景
 export const CHINA_CENTER: [number, number] = [104.5, 35.0]
@@ -57,9 +61,9 @@ export const DYNASTY_CONFIG: { dynasty: string; color: string }[] = [
 ]
 
 // 古纸地图样式
-export const MAP_STYLE: mapboxgl.Style = {
+export const FALLBACK_MAP_STYLE: mapboxgl.StyleSpecification = {
   version: 8,
-  name: 'standard-light',
+  name: 'antique-paper-fallback',
   sources: {
     'osm-tiles': {
       type: 'raster',
@@ -75,19 +79,25 @@ export const MAP_STYLE: mapboxgl.Style = {
     {
       id: 'background',
       type: 'background',
-      paint: { 'background-color': '#DCEAF7' },
+      paint: { 'background-color': '#EDE6D3' },
     },
     {
       id: 'osm-layer',
       type: 'raster',
       source: 'osm-tiles',
       paint: {
-        'raster-opacity': 0.78,
-        'raster-saturation': -0.18,
-        'raster-contrast': 0.12,
-        'raster-brightness-min': 0.18,
-        'raster-brightness-max': 0.96,
+        'raster-opacity': 0.38,
+        'raster-saturation': -1,
+        'raster-contrast': 0.06,
+        'raster-brightness-min': 0.28,
+        'raster-brightness-max': 0.98,
       },
     },
   ],
 }
+
+export const MAP_STYLE: string | mapboxgl.StyleSpecification = MAPBOX_STYLE_URL || FALLBACK_MAP_STYLE
+
+export const MAP_SOURCE_NOTE = MAPBOX_STYLE_URL
+  ? '底图：Mapbox Studio 自定义样式'
+  : '底图：Mapbox GL + OSM 低噪音古纸底图'

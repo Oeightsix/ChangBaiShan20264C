@@ -4,10 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as d3 from 'd3'
 import { sankey as d3Sankey, sankeyLinkHorizontal, sankeyCenter } from 'd3-sankey'
 import mapboxgl from 'mapbox-gl'
-import { MAPBOX_TOKEN, CHINA_CENTER, CHINA_ZOOM, MAP_STYLE, TYPE_COLORS } from '../config/map'
+import { CHINA_CENTER, CHINA_ZOOM, MAP_SOURCE_NOTE, TYPE_COLORS } from '../config/map'
+import { loadBuildingsGeoJson, loadSankeyPayload } from '../utils/dataLoader'
+import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
 
 gsap.registerPlugin(ScrollTrigger)
-mapboxgl.accessToken = MAPBOX_TOKEN
 
 // Mapbox flyTo configs for different clusters
 const FOCUS_ZONES: Record<string, { center: [number, number], zoom: number }> = {
@@ -34,8 +35,8 @@ export default function Chapter4() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/data/buildings_points.geojson').then(r => r.json()),
-      fetch('/data/chapter4/sankey_data.json').then(r => r.json())
+      loadBuildingsGeoJson(),
+      loadSankeyPayload(),
     ]).then(([g, s]) => {
       setGeojson(g)
 
@@ -60,17 +61,16 @@ export default function Chapter4() {
   useEffect(() => {
     if (!mapContainerRef.current || !geojson || mapRef.current) return
 
-    const map = new mapboxgl.Map({
+    const map = createStageMap({
       container: mapContainerRef.current,
-      style: MAP_STYLE as mapboxgl.StyleSpecification,
       center: CHINA_CENTER,
       zoom: CHINA_ZOOM,
       interactive: false,
-      attributionControl: false,
     })
 
     map.on('load', () => {
       mapRef.current = map
+      ensurePaperOverlay(map)
       map.addSource('buildings', { type: 'geojson', data: geojson })
 
       map.addLayer({
@@ -78,7 +78,7 @@ export default function Chapter4() {
         type: 'circle',
         source: 'buildings',
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 3.5, 8, 7],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 4.2, 8, 8],
           'circle-color': [
             'match', ['get', 'bld_type'],
             '皇宫', TYPE_COLORS['皇宫'],
@@ -87,9 +87,9 @@ export default function Chapter4() {
             '桥梁', TYPE_COLORS['桥梁'],
             '#9C7A4F'
           ],
-          'circle-opacity': 0.85,
-          'circle-stroke-width': 0.5,
-          'circle-stroke-color': 'rgba(255,255,255,0.4)',
+          'circle-opacity': 0.92,
+          'circle-stroke-width': 0.8,
+          'circle-stroke-color': 'rgba(255,248,238,0.72)',
         },
       })
     })
@@ -251,16 +251,16 @@ export default function Chapter4() {
       <div style={{ padding: '6rem 6% 3rem', borderBottom: '1px solid var(--border)' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '1.5rem', marginBottom: '1rem' }}>
           <span style={{
-            fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-red)',
-            letterSpacing: '0.2em', borderLeft: '3px solid var(--accent-red)', paddingLeft: '0.75rem',
+            fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-green)',
+            letterSpacing: '0.2em', borderLeft: '3px solid var(--accent-green)', paddingLeft: '0.75rem',
           }}>第四章</span>
           <h2 className="ch4-title" style={{ fontFamily: 'var(--font-serif)', color: 'var(--title-gold)' }}>
             权力的印记
           </h2>
         </div>
         <p style={{
-          maxWidth: '520px', color: 'var(--text-secondary)', lineHeight: 1.9,
-          fontFamily: 'var(--font-serif)', fontSize: '0.9rem',
+          maxWidth: '560px', color: 'var(--text-secondary)', lineHeight: 1.95,
+          fontFamily: 'var(--font-serif)', fontSize: '0.98rem',
         }}>
           除了自然演化，封建礼制更是古建筑等级森严的规尺。<br />
           皇权的集中与民间宗族的繁衍，深刻在地表留下了独特的空间印记。
@@ -276,8 +276,28 @@ export default function Chapter4() {
           <div style={{
             width: '100%', height: '85vh', position: 'relative',
             borderRadius: 'var(--radius)', overflow: 'hidden', boxShadow: 'var(--shadow-lg)',
-            background: 'var(--bg-card)', border: '1px solid var(--border)'
+            background: 'var(--bg-card)', border: '1px solid rgba(201,168,76,0.16)'
           }}>
+
+            <div className="glass-card" style={{
+              position: 'absolute', top: '1.5rem', left: '1.5rem', zIndex: 4,
+              maxWidth: '300px', padding: '1rem 1.1rem'
+            }}>
+              <div style={{
+                fontFamily: 'var(--font-mono)', fontSize: '0.68rem', letterSpacing: '0.16em',
+                color: 'var(--accent-green)', marginBottom: '0.35rem', textTransform: 'uppercase'
+              }}>
+                {activeStep < 4 ? '空间视角' : '流向视角'}
+              </div>
+              <h4 style={{ marginBottom: '0.45rem', color: 'var(--text-primary)' }}>
+                {STEPS[Math.min(activeStep, STEPS.length - 1)]?.title}
+              </h4>
+              <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.7 }}>
+                {activeStep < 4
+                  ? '当前地图仅保留单一建筑类型，强调空间聚集与权力结构的关系。'
+                  : '地图视角切换为桑基图，用流向解释类型、材料与气候之间的耦合。'}
+              </p>
+            </div>
 
             {/* 地图图层 */}
             <div ref={mapContainerRef} style={{
@@ -295,6 +315,8 @@ export default function Chapter4() {
               <svg ref={sankeyContainerRef} style={{ width: '90%', height: '90%', maxWidth: '700px' }} />
             </div>
 
+            <div className="map-credit" style={{ left: 'auto', right: '0.9rem' }}>{MAP_SOURCE_NOTE}</div>
+
           </div>
         </div>
 
@@ -309,11 +331,11 @@ export default function Chapter4() {
             }}>
               <h3 style={{
                 fontFamily: 'var(--font-serif)', color: 'var(--title-gold)',
-                marginBottom: '0.8rem', fontSize: '1.25rem',
+                marginBottom: '0.8rem', fontSize: '1.45rem',
               }}>{step.title}</h3>
               <p style={{
                 color: 'var(--text-secondary)', lineHeight: 1.9,
-                fontFamily: 'var(--font-serif)', fontSize: '0.9rem',
+                fontFamily: 'var(--font-serif)', fontSize: '0.98rem',
               }}>{step.text}</p>
             </div>
           ))}

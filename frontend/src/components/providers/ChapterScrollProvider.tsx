@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -10,7 +11,18 @@ interface ChapterScrollProviderProps {
 }
 
 export default function ChapterScrollProvider({ children }: ChapterScrollProviderProps) {
+  const prefersReducedMotion = usePrefersReducedMotion()
+
   useEffect(() => {
+    if (prefersReducedMotion) {
+      window.scrollTo(0, 0)
+      window.requestAnimationFrame(() => ScrollTrigger.refresh())
+
+      return () => {
+        window.scrollTo(0, 0)
+      }
+    }
+
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -37,7 +49,7 @@ export default function ChapterScrollProvider({ children }: ChapterScrollProvide
       lenis.destroy()
       window.scrollTo(0, 0)
     }
-  }, [])
+  }, [prefersReducedMotion])
 
   return <>{children}</>
 }

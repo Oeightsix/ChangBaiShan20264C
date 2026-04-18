@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import '../../styles/carousel3d.css'
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion'
 
 interface ChapterEntry {
   id: string
@@ -14,19 +15,13 @@ interface ChapterEntry {
 
 interface Carousel3DProps {
   chapters: ChapterEntry[]
+  onActiveChange?: (index: number) => void
   onEnterChapter?: (chapterRoute: string) => void
 }
 
-const WHEEL_COOLDOWN = 760
-
-// All cards at z=0 — spread in x/y only so z-index controls stacking & hit-testing
-const NODE_POSITIONS = [
-  { x: 0, y: 0 },
-  { x: 360, y: -100 },
-  { x: -380, y: 100 },
-  { x: 460, y: 160 },
-  { x: -480, y: -140 },
-]
+const WHEEL_COOLDOWN = 280
+const WHEEL_TRIGGER_DELTA = 72
+const WHEEL_IDLE_RESET_MS = 180
 
 function wrapIndex(index: number, total: number) {
   return (index + total) % total
@@ -40,45 +35,58 @@ function getCircularDelta(index: number, activeIndex: number, total: number) {
   return raw
 }
 
-export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps) {
+function getCardPose(index: number, activeIndex: number, total: number) {
+  const delta = getCircularDelta(index, activeIndex, total)
+  const distance = Math.abs(delta)
+  const direction = delta === 0 ? 0 : delta > 0 ? 1 : -1
+
+  return {
+    x: delta * 228,
+    y: delta === 0 ? 0 : direction * (18 + distance * 16),
+    z: delta === 0 ? 180 : -distance * 220,
+    rotateY: delta * -24,
+    rotateX: delta === 0 ? 0 : direction * 5,
+    scale: delta === 0 ? 1.04 : Math.max(0.72, 0.95 - distance * 0.12),
+    opacity: delta === 0 ? 1 : Math.max(0.18, 0.74 - distance * 0.16),
+    zIndex: delta === 0 ? 80 : Math.max(10, 55 - distance * 10),
+    blur: delta === 0 ? 0 : Math.min(2.8, distance * 0.8),
+  }
+}
+
+export default function Carousel3D({ chapters, onActiveChange, onEnterChapter }: Carousel3DProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const wheelLockRef = useRef(false)
+  const wheelAccumulatorRef = useRef(0)
+  const wheelResetTimerRef = useRef<number | null>(null)
+  const lastStepAtRef = useRef(0)
   const [activeIndex, setActiveIndex] = useState(0)
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   const animateToIndex = (nextIndex: number, immediate = false) => {
-    const duration = immediate ? 0 : 1.2
-    const target = NODE_POSITIONS[nextIndex] ?? NODE_POSITIONS[0]
-
-    // Move the stage so the active card is centered
-    gsap.to(stageRef.current, {
-      x: -target.x,
-      y: -target.y,
-      duration,
-      ease: 'power3.inOut',
-      overwrite: true,
-    })
+    const duration = immediate ? 0 : prefersReducedMotion ? 0.25 : 1.05
 
     cardRefs.current.forEach((card, index) => {
       if (!card) return
-      const isActive = index === nextIndex
-      const distance = Math.abs(getCircularDelta(index, nextIndex, chapters.length))
-      // Active card always on top; closer cards have higher z-index
-      const zOrder = isActive ? 50 : Math.max(5, 40 - distance * 10)
+      const pose = getCardPose(index, nextIndex, chapters.length)
 
       gsap.to(card, {
-        scale: isActive ? 1.12 : Math.max(0.78, 0.92 - distance * 0.08),
-        opacity: isActive ? 1 : Math.max(0.32, 0.7 - distance * 0.12),
-        filter: `blur(${isActive ? 0 : Math.min(6, 1.5 + distance * 1.4)}px) saturate(${isActive ? 1.08 : 0.84})`,
-        zIndex: zOrder,
+        x: pose.x,
+        y: pose.y,
+        z: pose.z,
+        rotateY: pose.rotateY,
+        rotateX: pose.rotateX,
+        scale: pose.scale,
+        opacity: pose.opacity,
+        filter: `blur(${pose.blur}px) saturate(${pose.z > 0 ? 1.04 : 0.86})`,
+        zIndex: pose.zIndex,
         duration,
-        ease: 'power3.inOut',
+        ease: prefersReducedMotion ? 'power1.out' : 'power3.inOut',
         overwrite: true,
       })
 
       gsap.to(card.querySelector('.carousel3d-card-glow'), {
-        opacity: isActive ? 0.94 : 0.18,
+        opacity: pose.z > 0 ? 0.94 : Math.max(0.12, 0.35 - Math.abs(getCircularDelta(index, nextIndex, chapters.length)) * 0.06),
         duration,
         ease: 'power2.out',
         overwrite: true,
@@ -91,12 +99,10 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
   }
 
   const goStep = (direction: 1 | -1) => {
-    if (wheelLockRef.current) return
-    wheelLockRef.current = true
-    goToIndex(activeIndex + direction)
-    window.setTimeout(() => {
-      wheelLockRef.current = false
-    }, WHEEL_COOLDOWN)
+    const now = Date.now()
+    if (now - lastStepAtRef.current < WHEEL_COOLDOWN) return
+    lastStepAtRef.current = now
+    setActiveIndex((current) => wrapIndex(current + direction, chapters.length))
   }
 
   const handleCardClick = (index: number) => {
@@ -113,31 +119,40 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
     if (!rootRef.current) return
 
     const ctx = gsap.context(() => {
-      // Initial card placement — start off-screen (scaled down, transparent)
+      gsap.set(stageRef.current, {
+        transformStyle: 'preserve-3d',
+      })
+
       cardRefs.current.forEach((card, index) => {
         if (!card) return
-        const position = NODE_POSITIONS[index] ?? NODE_POSITIONS[0]
+        const pose = getCardPose(index, activeIndex, chapters.length)
 
         gsap.set(card, {
           xPercent: -50,
           yPercent: -50,
           left: '50%',
           top: '50%',
-          x: position.x,
-          y: position.y,
-          rotateY: position.x * 0.02,
-          rotateX: position.y * -0.008,
-          opacity: 0,
-          scale: 0.7,
-          zIndex: 10,
+          transformStyle: 'preserve-3d',
+          x: pose.x,
+          y: prefersReducedMotion ? pose.y : pose.y + 40,
+          z: prefersReducedMotion ? pose.z : pose.z - 260,
+          rotateY: pose.rotateY,
+          rotateX: pose.rotateX,
+          opacity: prefersReducedMotion ? pose.opacity : 0,
+          scale: prefersReducedMotion ? pose.scale : 0.78,
+          zIndex: pose.zIndex,
         })
       })
 
-      // Entrance animation
+      if (prefersReducedMotion) {
+        animateToIndex(activeIndex, true)
+        return
+      }
+
       gsap.to(cardRefs.current.filter(Boolean), {
         opacity: 1,
-        scale: 0.9,
-        duration: 1.5,
+        scale: 0.92,
+        duration: 1.35,
         ease: 'power3.out',
         stagger: 0.08,
         onComplete: () => animateToIndex(activeIndex, true),
@@ -145,30 +160,73 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
     }, rootRef)
 
     return () => ctx.revert()
-  }, [])
+  }, [activeIndex, chapters.length, prefersReducedMotion])
 
   useEffect(() => {
     animateToIndex(activeIndex)
-  }, [activeIndex])
+  }, [activeIndex, prefersReducedMotion])
+
+  useEffect(() => {
+    onActiveChange?.(activeIndex)
+  }, [activeIndex, onActiveChange])
 
   useEffect(() => {
     const node = rootRef.current
     if (!node) return
 
     const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaY) < 10) return
+      if (event.ctrlKey) return
       event.preventDefault()
-      goStep(event.deltaY > 0 ? 1 : -1)
+
+      wheelAccumulatorRef.current += event.deltaY
+      if (wheelResetTimerRef.current) {
+        window.clearTimeout(wheelResetTimerRef.current)
+      }
+      wheelResetTimerRef.current = window.setTimeout(() => {
+        wheelAccumulatorRef.current = 0
+      }, WHEEL_IDLE_RESET_MS)
+
+      if (Math.abs(wheelAccumulatorRef.current) < WHEEL_TRIGGER_DELTA) return
+      const direction: 1 | -1 = wheelAccumulatorRef.current > 0 ? 1 : -1
+      wheelAccumulatorRef.current = 0
+      goStep(direction)
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault()
+        goStep(1)
+      }
+
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        goStep(-1)
+      }
+
+      if ((event.key === 'Enter' || event.key === ' ') && chapters[activeIndex]) {
+        event.preventDefault()
+        onEnterChapter?.(chapters[activeIndex].route)
+      }
     }
 
     node.addEventListener('wheel', onWheel, { passive: false })
-    return () => node.removeEventListener('wheel', onWheel)
-  }, [activeIndex])
-
-  const activeChapter = chapters[activeIndex]
+    node.addEventListener('keydown', onKeyDown)
+    return () => {
+      node.removeEventListener('wheel', onWheel)
+      node.removeEventListener('keydown', onKeyDown)
+      if (wheelResetTimerRef.current) {
+        window.clearTimeout(wheelResetTimerRef.current)
+      }
+    }
+  }, [activeIndex, chapters, onEnterChapter])
 
   return (
-    <div className="carousel3d-shell" ref={rootRef} aria-label="五章叙事入口">
+    <div
+      className="carousel3d-shell"
+      ref={rootRef}
+      aria-label="五章叙事入口"
+      tabIndex={0}
+    >
       <div className="carousel3d-viewport">
         <div className="carousel3d-stage" ref={stageRef}>
           {chapters.map((chapter, index) => (
@@ -185,6 +243,7 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
               <div className="carousel3d-card-plane">
                 <div className="carousel3d-card-frame" />
                 <div className="carousel3d-card-glow" />
+                <div className="carousel3d-card-shadow" />
                 <div className="carousel3d-card-inner">
                   <span className="carousel3d-card-roman">{chapter.roman}</span>
                   <h3>{chapter.title}</h3>
@@ -210,11 +269,6 @@ export default function Carousel3D({ chapters, onEnterChapter }: Carousel3DProps
         ))}
       </nav>
 
-      <div className="carousel3d-meta">
-        <span className="carousel3d-meta-kicker">{activeChapter.roman}</span>
-        <strong>{activeChapter.title}</strong>
-        <p>{activeChapter.summary}</p>
-      </div>
     </div>
   )
 }

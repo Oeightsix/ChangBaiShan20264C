@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import mapboxgl from 'mapbox-gl'
-import { MAPBOX_TOKEN, CHINA_CENTER, CHINA_ZOOM, MAP_STYLE, TYPE_COLORS } from '../config/map'
+import { CHINA_CENTER, CHINA_ZOOM, MAP_SOURCE_NOTE, TYPE_COLORS } from '../config/map'
 import type { BuildingPointProperties, GeoJsonFeatureCollection, HexbinProperties } from '../types/data'
+import { loadBuildingsGeoJson, loadHexbinGeoJson, loadSpatialSummary } from '../utils/dataLoader'
+import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
 
 gsap.registerPlugin(ScrollTrigger)
-mapboxgl.accessToken = MAPBOX_TOKEN
 
 interface SpatialSummary {
   spatial_autocorrelation: { morans_i: number; p_value: number; conclusion: string }
@@ -27,7 +28,7 @@ export default function Chapter2() {
   const [hexbinJson, setHexbinJson] = useState<GeoJsonFeatureCollection<HexbinProperties> | null>(null)
 
   // 层透明度状态
-  const [pointOpacity, setPointOpacity] = useState(0.85)
+  const [pointOpacity, setPointOpacity] = useState(0.92)
   const [heatOpacity, setHeatOpacity] = useState(0)
   const [hexbinOpacity, setHexbinOpacity] = useState(0)
   const [clusterOpacity, setClusterOpacity] = useState(0)
@@ -35,11 +36,9 @@ export default function Chapter2() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/data/chapter2/spatial_summary.json').then(r => r.json()),
-      fetch('/data/buildings_points.geojson').then(r => r.json()),
-      fetch('/data/chapter2/hexbin_gwr.geojson')
-        .then(r => r.json() as Promise<GeoJsonFeatureCollection<HexbinProperties>>)
-        .catch(() => null),
+      loadSpatialSummary<SpatialSummary>(),
+      loadBuildingsGeoJson(),
+      loadHexbinGeoJson().catch(() => null),
     ]).then(([s, g, h]) => {
       setSummary(s)
       setGeojson(g)
@@ -51,17 +50,16 @@ export default function Chapter2() {
   useEffect(() => {
     if (!mapContainerRef.current || !geojson || mapRef.current) return
 
-    const map = new mapboxgl.Map({
+    const map = createStageMap({
       container: mapContainerRef.current,
-      style: MAP_STYLE as mapboxgl.StyleSpecification,
       center: CHINA_CENTER,
       zoom: CHINA_ZOOM,
       interactive: false,
-      attributionControl: false,
     })
 
     map.on('load', () => {
       mapRef.current = map
+      ensurePaperOverlay(map)
 
       // 建筑点数据源 (支持聚类)
       map.addSource('buildings', { 
@@ -140,13 +138,13 @@ export default function Chapter2() {
           'circle-radius': [
             'step',
             ['get', 'point_count'],
-            15, 10,
-            25, 30,
-            35
+            18, 12,
+            28, 36,
+            40
           ],
           'circle-opacity': 0,
           'circle-stroke-width': 2,
-          'circle-stroke-color': '#fff'
+          'circle-stroke-color': 'rgba(255,248,238,0.9)'
         }
       })
 
@@ -173,7 +171,7 @@ export default function Chapter2() {
         source: 'buildings',
         filter: ['!', ['has', 'point_count']],
         paint: {
-          'circle-radius': 3.5,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.8, 8, 6.8],
           'circle-color': [
             'match', ['get', 'bld_type'],
             '皇宫', TYPE_COLORS['皇宫'],
@@ -182,9 +180,9 @@ export default function Chapter2() {
             '桥梁', TYPE_COLORS['桥梁'],
             '#C9A84C',
           ],
-          'circle-opacity': 0.85,
-          'circle-stroke-width': 0.5,
-          'circle-stroke-color': 'rgba(61,43,31,0.3)',
+          'circle-opacity': 0.92,
+          'circle-stroke-width': 0.8,
+          'circle-stroke-color': 'rgba(255,248,238,0.7)',
         },
       })
     })
@@ -246,9 +244,9 @@ export default function Chapter2() {
     setActiveStep(i)
     // 0: 散点, 1: 散点+水系蓝色, 2: 热力图赭石色, 3: 聚类中心, 4: Hexbin(GWR)
     if (i === 0) { 
-      setPointOpacity(0.85); setHeatOpacity(0); setHexbinOpacity(0); setClusterOpacity(0); setWaterColor('rgba(156,168,184,0.1)') 
+      setPointOpacity(0.92); setHeatOpacity(0); setHexbinOpacity(0); setClusterOpacity(0); setWaterColor('rgba(156,168,184,0.1)') 
     } else if (i === 1) { 
-      setPointOpacity(0.85); setHeatOpacity(0); setHexbinOpacity(0); setClusterOpacity(0); setWaterColor('#4B749F') 
+      setPointOpacity(0.92); setHeatOpacity(0); setHexbinOpacity(0); setClusterOpacity(0); setWaterColor('#4B749F') 
     } else if (i === 2) { 
       setPointOpacity(0.1); setHeatOpacity(0.85); setHexbinOpacity(0); setClusterOpacity(0); setWaterColor('rgba(156,168,184,0.1)') 
     } else if (i === 3) {
@@ -299,8 +297,8 @@ export default function Chapter2() {
           </h2>
         </div>
         <p style={{
-          maxWidth: '520px', color: 'var(--text-secondary)', lineHeight: 1.9,
-          fontFamily: 'var(--font-serif)', fontSize: '0.9rem',
+          maxWidth: '560px', color: 'var(--text-secondary)', lineHeight: 1.95,
+          fontFamily: 'var(--font-serif)', fontSize: '0.98rem',
         }}>
           地理环境如何塑造建筑的生存？河流、山脉、气候<br/>
           ——山河不语，却为古建筑的命运写下了注脚。
@@ -310,7 +308,7 @@ export default function Chapter2() {
       {/* 主体 */}
       <div style={{ display: 'flex', minHeight: `${STEPS.length * 80}vh`, position: 'relative' }}>
         {/* 左侧叙事 */}
-        <div style={{ width: '35%', padding: '3rem 3% 3rem 6%', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ width: '38%', padding: '3rem 3% 3rem 6%', display: 'flex', flexDirection: 'column' }}>
           {STEPS.map((step, i) => (
             <div key={i} className="ch2-step" style={{
               minHeight: '75vh', display: 'flex', flexDirection: 'column',
@@ -320,11 +318,11 @@ export default function Chapter2() {
             }}>
               <h3 style={{
                 fontFamily: 'var(--font-serif)', color: 'var(--title-gold)',
-                marginBottom: '0.8rem', fontSize: '1.25rem',
+                marginBottom: '0.8rem', fontSize: '1.45rem',
               }}>{step.title}</h3>
               <p style={{
                 color: 'var(--text-secondary)', lineHeight: 1.9,
-                fontFamily: 'var(--font-serif)', fontSize: '0.9rem',
+                fontFamily: 'var(--font-serif)', fontSize: '0.98rem',
               }}>{step.text}</p>
             </div>
           ))}
@@ -332,20 +330,24 @@ export default function Chapter2() {
 
         {/* 右侧固定地图 */}
         <div style={{
-          width: '65%', position: 'sticky', top: 0, height: '100vh',
+          width: '62%', position: 'sticky', top: 0, height: '100vh',
           display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem',
         }}>
           <div style={{
             width: '100%', height: '85vh', position: 'relative',
             borderRadius: 'var(--radius)', overflow: 'hidden', boxShadow: 'var(--shadow-lg)',
+            border: '1px solid rgba(201,168,76,0.16)',
+            background: 'var(--bg-card)',
           }}>
             <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
-            <div className="map-credit">底图审图号：GS(2024)0650 · 数据来源：自然资源部</div>
+            <div className="map-credit" style={{ left: 'auto', right: '0.8rem' }}>{MAP_SOURCE_NOTE}</div>
             {/* 图例 */}
             <div style={{
               position: 'absolute', bottom: '2rem', left: '0.8rem',
               background: 'rgba(245,239,224,0.92)', borderRadius: 'var(--radius-sm)',
-              padding: '0.5rem 0.7rem', fontSize: '0.65rem', color: 'var(--text-secondary)',
+              padding: '0.6rem 0.8rem', fontSize: '0.68rem', color: 'var(--text-secondary)',
+              border: '1px solid rgba(201,168,76,0.14)',
+              boxShadow: 'var(--shadow-sm)',
             }}>
               <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '0.3rem' }}>
                 {Object.entries(TYPE_COLORS).map(([t, c]) => (

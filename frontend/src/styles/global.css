@@ -170,8 +170,23 @@ p:last-child { margin-bottom: 0; }
   /* 只提亮一点点即可，不要过度改变色相以保留原本底色 */
   filter: contrast(1.02);
 }
-.mapboxgl-ctrl-logo { display: none !important; }
-.mapboxgl-ctrl-attrib { font-size: 10px; opacity: 0.5; }
+.mapboxgl-ctrl-attrib {
+  font-size: 10px;
+  opacity: 0.72;
+  background: rgba(250, 246, 236, 0.78) !important;
+  backdrop-filter: blur(8px);
+}
+
+.map-stage-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url('/assets/paper-noise.svg') repeat;
+  background-size: 220px 220px;
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+  z-index: 2;
+}
 
 /* D3 SVG 基础样式 */
 svg text {
@@ -364,6 +379,20 @@ svg text {
 
 .unfold-animation {
   animation: unfoldScroll 2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* 响应式（最低 1280px） */

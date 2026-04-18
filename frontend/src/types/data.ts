@@ -1,18 +1,8 @@
-export interface GeoJsonGeometry {
-  type: string
-  coordinates: unknown
-}
+export type GeoJsonGeometry = GeoJSON.Geometry
 
-export interface GeoJsonFeature<P extends Record<string, unknown>> {
-  type: 'Feature'
-  geometry: GeoJsonGeometry
-  properties: P
-}
+export type GeoJsonFeature<P extends object = Record<string, unknown>> = GeoJSON.Feature<GeoJsonGeometry, P>
 
-export interface GeoJsonFeatureCollection<P extends Record<string, unknown>> {
-  type: 'FeatureCollection'
-  features: GeoJsonFeature<P>[]
-}
+export type GeoJsonFeatureCollection<P extends object = Record<string, unknown>> = GeoJSON.FeatureCollection<GeoJsonGeometry, P>
 
 export interface BuildingPointProperties {
   batch?: string
@@ -48,11 +38,25 @@ export interface HexbinProperties {
 export interface TimelineItem {
   dynasty: string
   count: number
+  year?: number
+  cumulative?: number
+  type_breakdown?: Record<string, number>
+  material_breakdown?: Record<string, number>
 }
 
 export interface TimelineData {
   total: number
   timeline: TimelineItem[]
+  type_total?: Record<string, number>
+  material_total?: Record<string, number>
+  batch_distribution?: Record<string, number>
+  province_top10?: Record<string, number>
+}
+
+export interface EcdfGroup {
+  count: number
+  median_age: number
+  [key: string]: unknown
 }
 
 export interface SankeyLinkRow {
@@ -79,6 +83,7 @@ export interface RiskMapProperties {
 
 export interface RiskSummary {
   avg_risk: number
+  max_risk_building?: string
   level_counts: Record<string, number>
   top_10_risk: { name: string; risk_score: number; province: string }[]
 }

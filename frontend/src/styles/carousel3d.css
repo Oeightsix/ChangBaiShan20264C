@@ -1,6 +1,7 @@
 .carousel3d-shell {
   position: absolute;
   inset: 0;
+  outline: none;
 }
 
 /* Flat viewport — perspective gives visual depth but hit-testing stays 2D */
@@ -8,14 +9,14 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  perspective: 1200px;
+  perspective: 1800px;
   perspective-origin: 50% 48%;
 }
 
 .carousel3d-stage {
   position: absolute;
   inset: 0;
-  /* No preserve-3d: cards stay in flat stacking context, z-index works for clicks */
+  transform-style: preserve-3d;
 }
 
 /* ── Cards ── */
@@ -29,6 +30,9 @@
   cursor: pointer;
   will-change: transform, opacity, filter;
   transition: box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  backface-visibility: hidden;
 }
 
 .carousel3d-card:focus-visible {
@@ -40,9 +44,11 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  transform-style: preserve-3d;
 }
 
 .carousel3d-card-frame,
+.carousel3d-card-shadow,
 .carousel3d-card-glow,
 .carousel3d-card-inner {
   position: absolute;
@@ -52,6 +58,7 @@
 }
 
 .carousel3d-card-frame {
+  transform: translateZ(12px);
   border: 1px solid rgba(201, 168, 76, 0.5);
   background:
     linear-gradient(160deg, rgba(255, 252, 245, 0.84), rgba(245, 239, 224, 0.48)),
@@ -64,12 +71,23 @@
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
+.carousel3d-card-shadow {
+  inset: auto 12% -8%;
+  height: 18%;
+  transform: translateZ(-48px);
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(61, 43, 31, 0.28), transparent 70%);
+  filter: blur(16px);
+  opacity: 0.56;
+}
+
 .carousel3d-card-glow {
   inset: 12%;
   border-radius: 36px;
   background: radial-gradient(circle at 35% 30%, rgba(201, 168, 76, 0.26), transparent 68%);
   filter: blur(20px);
   opacity: 0.26;
+  transform: translateZ(-24px);
 }
 
 .carousel3d-card-inner {
@@ -79,6 +97,7 @@
   justify-content: flex-end;
   padding: 1.5rem 1.35rem;
   overflow: hidden;
+  transform: translateZ(48px);
 }
 
 .carousel3d-card-inner::before {
@@ -231,6 +250,10 @@
 
   .carousel3d-viewport {
     perspective-origin: 50% 45%;
+  }
+
+  .carousel3d-card-shadow {
+    opacity: 0.42;
   }
 
   .carousel3d-dots {

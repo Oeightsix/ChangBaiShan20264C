@@ -1,12 +1,62 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import Carousel3D from '../components/ui/Carousel3D'
 import { CHAPTER_DEFINITIONS } from '../content/chapters'
+import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
+import { loadBuildingsGeoJson, loadRiskSummary, loadTimelineData } from '../utils/dataLoader'
+import { FALLBACK_HOME_STATS, buildHomeStats, formatHomeStatValue, type HomeStat } from '../utils/homeStats'
+
+interface HomeStatCardProps {
+  stat: HomeStat
+  index: number
+}
+
+function HomeStatCard({ stat, index }: HomeStatCardProps) {
+  const prefersReducedMotion = usePrefersReducedMotion()
+  const [displayValue, setDisplayValue] = useState(
+    prefersReducedMotion ? formatHomeStatValue(stat) : formatHomeStatValue(stat, 0),
+  )
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setDisplayValue(formatHomeStatValue(stat))
+      return
+    }
+
+    const proxy = { value: 0 }
+    const tween = gsap.to(proxy, {
+      value: stat.value,
+      duration: 1.2 + index * 0.12,
+      delay: 0.2 + index * 0.06,
+      ease: 'power3.out',
+      onUpdate: () => {
+        setDisplayValue(formatHomeStatValue(stat, proxy.value))
+      },
+    })
+
+    return () => {
+      tween.kill()
+    }
+  }, [index, prefersReducedMotion, stat])
+
+  return (
+    <article className="home-stat-card" style={{ '--stat-accent': stat.accent } as React.CSSProperties}>
+      <strong>{displayValue}</strong>
+      <span>{stat.label}</span>
+      <p>{stat.description}</p>
+    </article>
+  )
+}
 
 export default function HomePage() {
   const navigate = useNavigate()
   const rootRef = useRef<HTMLDivElement>(null)
+  const prefersReducedMotion = usePrefersReducedMotion()
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [stats, setStats] = useState<HomeStat[]>(FALLBACK_HOME_STATS)
+
+  const activeChapter = CHAPTER_DEFINITIONS[activeIndex] ?? CHAPTER_DEFINITIONS[0]
 
   useEffect(() => {
     const previousHtmlOverflow = document.documentElement.style.overflow
@@ -24,9 +74,32 @@ export default function HomePage() {
   }, [])
 
   useEffect(() => {
+    let isMounted = true
+
+    Promise.all([loadBuildingsGeoJson(), loadTimelineData(), loadRiskSummary()])
+      .then(([buildings, timeline, riskSummary]) => {
+        if (!isMounted) return
+        setStats(buildHomeStats(buildings, timeline, riskSummary))
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setStats(FALLBACK_HOME_STATS)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  useEffect(() => {
     if (!rootRef.current) return
 
     const ctx = gsap.context(() => {
+      if (prefersReducedMotion) {
+        gsap.set('.home-hero-block', { opacity: 1, y: 0 })
+        return
+      }
+
       gsap.from('.home-hero-block', {
         opacity: 0,
         y: 24,
@@ -46,7 +119,7 @@ export default function HomePage() {
     }, rootRef)
 
     return () => ctx.revert()
-  }, [])
+  }, [prefersReducedMotion])
 
   return (
     <main className="home-layout" ref={rootRef}>
@@ -61,38 +134,26 @@ export default function HomePage() {
           </p>
 
           <div className="home-stats-grid home-hero-block">
-            <article className="home-stat-card">
-              <strong>861</strong>
-              <span>古建筑数量</span>
-              <p>覆盖全国多个省份，构成完整遗存样本。</p>
-            </article>
-            <article className="home-stat-card">
-              <strong>22+</strong>
-              <span>朝代分布</span>
-              <p>从秦汉至明清，时间跨度超过两千年。</p>
-            </article>
-            <article className="home-stat-card">
-              <strong>4 类</strong>
-              <span>建材分布</span>
-              <p>木、砖木、石、土构的留存轨迹彼此分化。</p>
-            </article>
-            <article className="home-stat-card">
-              <strong>4 区</strong>
-              <span>气候分布</span>
-              <p>湿热与温带季风区构成最主要的保存背景。</p>
-            </article>
+            {stats.map((stat, index) => (
+              <HomeStatCard key={stat.id} stat={stat} index={index} />
+            ))}
           </div>
         </div>
       </section>
 
       <section className="home-stage-pane">
-        <div className="home-stage-label home-hero-block">
-          <span>五章叙事入口</span>
-          <p>滚轮驱动镜头飞行，点击卡片进入章节。</p>
+        <div
+          className="home-stage-label home-hero-block"
+          style={{ '--stage-accent': activeChapter.accent } as React.CSSProperties}
+        >
+          <span>当前聚焦 · {activeChapter.roman}</span>
+          <strong>{activeChapter.title}</strong>
+          <p>{activeChapter.subtitle}</p>
         </div>
 
         <Carousel3D
           chapters={CHAPTER_DEFINITIONS}
+          onActiveChange={setActiveIndex}
           onEnterChapter={(chapterRoute) => {
             navigate(chapterRoute)
           }}
