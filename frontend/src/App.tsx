@@ -1,10 +1,14 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import LoadingScreen from './components/ui/LoadingScreen'
-import HomePage from './pages/HomePage'
-import ChapterPage from './pages/ChapterPage'
+import PlatformLayout from './components/platform/PlatformLayout'
+import LegacyChapterRedirect from './pages/LegacyChapterRedirect'
+import PlatformArticlePage from './pages/PlatformArticlePage'
+import PlatformHomePage from './pages/PlatformHomePage'
+import PlatformSectionPage from './pages/PlatformSectionPage'
 import './styles/app-shell.css'
 import './styles/chapter-nav.css'
+import './styles/platform-shell.css'
 
 export default function App() {
   const [loaded, setLoaded] = useState(false)
@@ -19,10 +23,15 @@ export default function App() {
       {!loaded && <LoadingScreen />}
       <Suspense fallback={null}>
         <Routes>
-          <Route path="/" element={<Navigate to="/home" replace />} />
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/chapter/:id" element={<ChapterPage />} />
-          <Route path="*" element={<Navigate to="/home" replace />} />
+          <Route path="/" element={<Navigate to="/platform" replace />} />
+          <Route path="/home" element={<Navigate to="/platform" replace />} />
+          <Route path="/platform" element={<PlatformLayout />}>
+            <Route index element={<PlatformHomePage />} />
+            <Route path=":groupSlug" element={<PlatformSectionPage />} />
+            <Route path=":groupSlug/:pageSlug" element={<PlatformArticlePage />} />
+          </Route>
+          <Route path="/chapter/:id" element={<LegacyChapterRedirect />} />
+          <Route path="*" element={<Navigate to="/platform" replace />} />
         </Routes>
       </Suspense>
     </>

@@ -224,7 +224,7 @@ export default function Carousel3D({ chapters, onActiveChange, onEnterChapter }:
     <div
       className="carousel3d-shell"
       ref={rootRef}
-      aria-label="五章叙事入口"
+      aria-label={`${chapters.length}章主题入口`}
       tabIndex={0}
     >
       <div className="carousel3d-viewport">

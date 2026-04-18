@@ -16,92 +16,74 @@ export interface HomeStat {
   accent: string
 }
 
+const THEME_CHAPTER_COUNT = 10
+
 export const FALLBACK_HOME_STATS: HomeStat[] = [
   {
-    id: 'sample',
-    value: 861,
-    label: '现存国家重点样本',
-    description: '今天被看见的遗存，来自这 861 座样本。',
+    id: 'chapter-count',
+    value: THEME_CHAPTER_COUNT,
+    label: '细分主题章节',
+    description: '从题界到守护，整套叙事被拆成更适合深化展示的 10 章。',
     accent: CHAPTER_COLORS.gold,
   },
   {
-    id: 'timespan',
-    value: 2796,
-    suffix: ' 年',
-    label: '可追溯时间跨度',
-    description: '从春秋至今，跨越近三千年营造史。',
+    id: 'theme-types',
+    value: 4,
+    label: '核心建筑类型',
+    description: '民居、官府、皇宫、桥梁共同构成比赛主题的主体范围。',
     accent: CHAPTER_COLORS.red,
   },
   {
-    id: 'ming-qing',
-    value: 82.5,
-    suffix: '%',
-    decimals: 1,
-    label: '明清留存占比',
-    description: '时间筛选使样本高度集中在晚期王朝。',
+    id: 'sample',
+    value: 861,
+    label: '研究样本基座',
+    description: '现阶段前端叙事仍以这批古建筑样本作为证据底盘。',
     accent: CHAPTER_COLORS.blue,
   },
   {
-    id: 'risk',
-    value: 166,
-    label: '高 / 极高风险样本',
-    description: '这批样本最可能在下一轮流失中消失。',
+    id: 'dynasties',
+    value: 18,
+    label: '朝代纵深层次',
+    description: '从先秦到清末的长时段演化，为章节细分提供时间深度。',
     accent: CHAPTER_COLORS.red,
   },
 ]
 
-function sumLevelCounts(summary: RiskSummary, targets: string[]) {
-  return targets.reduce((total, level) => total + (summary.level_counts?.[level] ?? 0), 0)
-}
-
 export function buildHomeStats(
   buildings: GeoJsonFeatureCollection<BuildingPointProperties>,
   timeline: TimelineData,
-  riskSummary: RiskSummary,
+  _riskSummary: RiskSummary,
 ): HomeStat[] {
   const total = buildings.features.length
-  const minYear = buildings.features.reduce((earliest, feature) => {
-    const current = feature.properties.year_start
-    if (typeof current !== 'number') return earliest
-    return Math.min(earliest, current)
-  }, Number.POSITIVE_INFINITY)
-
-  const timespan = Number.isFinite(minYear) ? new Date().getFullYear() - minYear : FALLBACK_HOME_STATS[1].value
-  const mingQingCount = timeline.timeline.reduce((count, item) => {
-    return item.dynasty === '明' || item.dynasty === '清' ? count + item.count : count
-  }, 0)
-  const highRiskCount = sumLevelCounts(riskSummary, ['高风险', '极高风险'])
+  const dynastyCount = timeline.timeline.length
 
   return [
     {
-      id: 'sample',
-      value: total,
-      label: '现存国家重点样本',
-      description: '当前可被直接观测与决策的样本总量。',
+      id: 'chapter-count',
+      value: THEME_CHAPTER_COUNT,
+      label: '细分主题章节',
+      description: '章节结构已经拆细，后续更适合继续扩写图表、案例和专题页面。',
       accent: CHAPTER_COLORS.gold,
     },
     {
-      id: 'timespan',
-      value: timespan,
-      suffix: ' 年',
-      label: '可追溯时间跨度',
-      description: '最早样本始于春秋，时间断面被压缩在同一视野。',
+      id: 'theme-types',
+      value: 4,
+      label: '核心建筑类型',
+      description: '作品内容严格限定在民居、官府、皇宫、桥梁四类古代建筑中。',
       accent: CHAPTER_COLORS.red,
     },
     {
-      id: 'ming-qing',
-      value: total === 0 ? 0 : (mingQingCount / total) * 100,
-      suffix: '%',
-      decimals: 1,
-      label: '明清留存占比',
-      description: '晚期王朝样本占优，提示历史记忆存在缺席层。',
+      id: 'sample',
+      value: total,
+      label: '研究样本基座',
+      description: '现有样本会继续作为后续专题章节的数据底盘和案例池。',
       accent: CHAPTER_COLORS.blue,
     },
     {
-      id: 'risk',
-      value: highRiskCount,
-      label: '高 / 极高风险样本',
-      description: '第五章将对这批样本建立优先保护次序。',
+      id: 'dynasties',
+      value: dynastyCount,
+      label: '朝代纵深层次',
+      description: '覆盖多朝代营造演化，为细分章节提供时间上的连续性。',
       accent: CHAPTER_COLORS.red,
     },
   ]

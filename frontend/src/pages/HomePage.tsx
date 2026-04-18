@@ -125,12 +125,14 @@ export default function HomePage() {
     <main className="home-layout" ref={rootRef}>
       <section className="home-info-pane">
         <div className="home-info-inner">
-          <span className="home-kicker home-hero-block">CORE THESIS</span>
-          <h1 className="home-title home-hero-block home-breathing">被看见的幸存者</h1>
-          <p className="home-subtitle home-hero-block">Seen Heritage, Filtered Memory</p>
+          <span className="home-kicker home-hero-block">2026 COMPETITION THEME</span>
+          <h1 className="home-title home-hero-block home-breathing">中国古代建筑成就</h1>
+          <p className="home-subtitle home-hero-block">民居 · 官府 · 皇宫 · 桥梁</p>
           <p className="home-description home-hero-block">
-            今天被看见的古建筑，并不等于历史全貌。它们是经历战乱、气候、材料老化与制度分配后仍被留下的样本。
-            本项目以 861 座国家重点保护古建筑为证据库，回答谁被留下、为什么被留下，以及我们现在该先保护谁。
+            项目主体现在围绕 2026 年大赛主题重新展开，并把内容细分为 10 个专题章节。
+            我们会先建立主题边界和总体图谱，再分别进入民居、官府、皇宫、桥梁四类建筑，
+            然后上升到营造科学、人物匠作、著作传播，最后才回到“存续与守护”这一终章升华。
+            这样的结构更适合后续继续插入高密度图表、案例卡片和专题分析。
           </p>
 
           <div className="home-stats-grid home-hero-block">
@@ -146,7 +148,7 @@ export default function HomePage() {
           className="home-stage-label home-hero-block"
           style={{ '--stage-accent': activeChapter.accent } as React.CSSProperties}
         >
-          <span>当前论证 · {activeChapter.roman}</span>
+          <span>当前章节 · {activeChapter.roman}</span>
           <strong>{activeChapter.title}</strong>
           <p>{activeChapter.question}</p>
         </div>
