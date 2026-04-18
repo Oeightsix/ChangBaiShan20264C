@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as d3 from 'd3'
 import type { BuildingPointProperties, EcdfGroup, GeoJsonFeatureCollection } from '../types/data'
+import { useChapterStepContext } from '../contexts/ChapterStepContext'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -15,7 +16,15 @@ const C_COLORS: Record<string, string> = {
   '土砖构': '#D4A373',
 }
 
+const CH3_SECTIONS = [
+  { label: '材料导读', sublabel: '木石砖土之争' },
+  { label: '寿命曲线', sublabel: 'ECDF 分析' },
+  { label: '气候交叉', sublabel: '气候×建材矩阵' },
+]
+const CH3_SELECTORS = ['.ch3-header', '.ch3-ecdf-container', '.ch3-matrix']
+
 export default function Chapter3() {
+  const { registerSteps, setActiveStep: setCtxStep } = useChapterStepContext()
   const containerRef = useRef<HTMLDivElement>(null)
   const ecdfRef = useRef<SVGSVGElement>(null)
   const matrixRef = useRef<SVGSVGElement>(null)
@@ -27,6 +36,12 @@ export default function Chapter3() {
   const [hoverInfo, setHoverInfo] = useState<{ x: number, y: number, name: string, age: number, material: string } | null>(null)
 
   useEffect(() => {
+    registerSteps(CH3_SECTIONS, (n) => {
+      document.querySelector(CH3_SELECTORS[n])?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     Promise.all([
       fetch('/data/chapter3/ecdf_analysis.json').then(r => r.json() as Promise<Record<string, EcdfGroup>>),
       fetch('/data/buildings_points.geojson').then(r => r.json() as Promise<GeoJsonFeatureCollection<BuildingPointProperties>>),
@@ -36,6 +51,29 @@ export default function Chapter3() {
       setBldData(features)
     }).catch(console.error)
   }, [])
+
+  const materialStats = React.useMemo(() => {
+    if (!ecdfData) return []
+    const MAT_META: Record<string, { color: string; insight: string }> = {
+      '木构': { color: '#9C7A4F', insight: '受潮湿气候与虫蛀侵害，保存期限受限于修缮频率' },
+      '石构': { color: '#8B98A8', insight: '耐候性最强，唐宋以前的石桥、石阙至今屹立不倒' },
+      '砖木构': { color: '#B8472A', insight: '砖石包裹木结构，寿命介于两者之间，明清大量采用' },
+    }
+    return ['木构', '石构', '砖木构'].map(mat => {
+      const keys = Object.keys(ecdfData).filter(k => k.startsWith(mat + '_'))
+      let totalCount = 0
+      const allAges: number[] = []
+      keys.forEach(k => {
+        totalCount += ecdfData[k].count
+        const ages = ecdfData[k].ages as number[] | undefined
+        if (ages) allAges.push(...ages)
+      })
+      const mean = allAges.length > 0
+        ? Math.round(allAges.reduce((a, b) => a + b, 0) / allAges.length)
+        : Math.round(ecdfData[keys[0]]?.median_age ?? 0)
+      return { mat, count: totalCount, mean, ...MAT_META[mat] }
+    })
+  }, [ecdfData])
 
   // 绘制 ECDF 曲线
   const drawEcdf = useCallback(() => {
@@ -302,9 +340,20 @@ export default function Chapter3() {
         opacity: 0, y: 50, duration: 1,
         scrollTrigger: { trigger: '.ch3-matrix', start: 'top 85%' }
       })
+
+      // 侧边栏/导航 section 追踪
+      CH3_SELECTORS.forEach((sel, i) => {
+        ScrollTrigger.create({
+          trigger: sel,
+          start: 'top 60%',
+          end: 'bottom 40%',
+          onEnter: () => setCtxStep(i),
+          onEnterBack: () => setCtxStep(i),
+        })
+      })
     }, containerRef)
     return () => ctx.revert()
-  }, [bldData])
+  }, [bldData, setCtxStep])
 
   return (
     <div ref={containerRef} style={{ background: 'var(--bg-base)', position: 'relative', borderTop: '1px solid var(--border)', paddingBottom: '6rem' }}>
@@ -360,8 +409,31 @@ export default function Chapter3() {
         </p>
       </div>
 
+      {/* 三建材对比洞察卡片 */}
+      {materialStats.length > 0 && (
+        <div className="ch3-insight-strip">
+          {materialStats.map(item => (
+            <div
+              key={item.mat}
+              className="ch3-insight-card"
+              style={{ '--card-accent': item.color } as React.CSSProperties}
+            >
+              <span className="ch3-card-mat-name">{item.mat}</span>
+              <strong className="ch3-card-age">{item.mean}</strong>
+              <span className="ch3-card-age-label">年 · 平均估算年龄</span>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
+                {item.insight}
+              </p>
+              <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border)', paddingTop: '0.75rem' }}>
+                <span className="ch3-card-count">样本量 {item.count} 座</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* 辅助图表：气候区 x 建材 矩阵 */}
-      <div className="ch3-matrix" style={{ margin: '6rem auto 0', maxWidth: '800px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div className="ch3-matrix" style={{ margin: '4rem auto 0', maxWidth: '800px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <h4 style={{ color: 'var(--title-gold)', fontFamily: 'var(--font-serif)', fontSize: '1.2rem', marginBottom: '2rem' }}>
           气候变量的隐秘影响
         </h4>

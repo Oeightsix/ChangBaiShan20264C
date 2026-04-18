@@ -565,22 +565,16 @@
   font-size: 0.94rem;
 }
 
-.chapter-page-footer button,
 .chapter-page-empty button {
   border: 1px solid rgba(201, 168, 76, 0.36);
   background: rgba(255, 251, 240, 0.84);
   color: var(--text-primary);
   border-radius: 999px;
   cursor: pointer;
+  padding: 0.8rem 1.1rem;
   transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
 }
 
-.chapter-page-footer button,
-.chapter-page-empty button {
-  padding: 0.8rem 1.1rem;
-}
-
-.chapter-page-footer button:hover,
 .chapter-page-empty button:hover {
   transform: translateY(-2px);
   border-color: rgba(201, 168, 76, 0.72);
@@ -588,21 +582,6 @@
 
 .chapter-page-main {
   position: relative;
-}
-
-.chapter-page-footer {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 120;
-  display: flex;
-  gap: 0.75rem;
-}
-
-.chapter-page-footer button:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-  transform: none;
 }
 
 .chapter-page-empty {
@@ -705,16 +684,260 @@
   .home-stage-pane {
     min-height: 560px;
   }
+}
 
-  .chapter-page-footer {
-    bottom: 0.75rem;
-    left: 0.75rem;
-    right: 0.75rem;
-    gap: 0.5rem;
+
+/* ═══════════════════════════════════════════
+   Chapter 2 — 全幅数据导读条 + 内联统计卡片
+   ═══════════════════════════════════════════ */
+
+.ch2-data-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.ch2-data-card {
+  padding: 2.5rem 7%;
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+
+.ch2-data-card:last-child {
+  border-right: none;
+}
+
+.ch2-data-card--accent {
+  background: rgba(45, 95, 138, 0.04);
+}
+
+.ch2-data-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--accent-blue);
+  text-transform: uppercase;
+  margin-bottom: 0.7rem;
+}
+
+.ch2-data-num {
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  color: var(--title-gold);
+  line-height: 1;
+  font-weight: 700;
+}
+
+.ch2-data-unit {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-left: 0.3rem;
+  font-family: var(--font-sans);
+  vertical-align: bottom;
+  line-height: 2;
+}
+
+.ch2-data-desc {
+  margin-top: 0.75rem !important;
+  font-size: 0.84rem !important;
+  line-height: 1.7 !important;
+  color: var(--text-muted) !important;
+  font-family: var(--font-serif) !important;
+  margin-bottom: 0 !important;
+}
+
+/* 步骤内联统计面板 */
+.ch2-inline-stat {
+  display: flex;
+  gap: 1.8rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.2rem;
+  background: rgba(45, 95, 138, 0.06);
+  border: 1px solid rgba(45, 95, 138, 0.18);
+  border-radius: 12px;
+}
+
+.ch2-inline-stat > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.ch2-inline-stat span {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.ch2-inline-stat strong {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--text-primary);
+}
+
+@media (max-width: 1100px) {
+  .ch2-data-strip {
+    grid-template-columns: 1fr;
   }
+  .ch2-data-card {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 1.8rem 6%;
+  }
+}
 
-  .chapter-page-footer button {
-    flex: 1;
-    padding: 0.78rem 0.6rem;
+
+/* ═══════════════════════════════════════════
+   Chapter 3 — 三建材洞察卡片条
+   ═══════════════════════════════════════════ */
+
+.ch3-insight-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 5rem auto 0;
+  padding: 0 1.5rem;
+}
+
+.ch3-insight-card {
+  padding: 1.8rem 1.6rem;
+  border-top: 4px solid var(--card-accent, var(--accent-brown));
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
+  background: rgba(250, 246, 236, 0.72);
+  box-shadow: 0 4px 16px rgba(61, 43, 31, 0.06);
+}
+
+.ch3-card-mat-name {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--card-accent, var(--accent-brown));
+  margin-bottom: 0.6rem;
+  letter-spacing: 0.06em;
+}
+
+.ch3-card-age {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  color: var(--title-gold);
+  line-height: 1;
+  margin-bottom: 0.2rem;
+}
+
+.ch3-card-age-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  margin-bottom: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+.ch3-card-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 1100px) {
+  .ch3-insight-strip {
+    grid-template-columns: 1fr;
+    max-width: 600px;
+  }
+}
+
+
+/* ═══════════════════════════════════════════
+   Chapter 4 — 四类建筑总览网格
+   ═══════════════════════════════════════════ */
+
+.ch4-type-intro {
+  padding: 3rem 6% 3.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ch4-type-intro-heading {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+.ch4-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  max-width: 860px;
+}
+
+.ch4-type-card {
+  padding: 2rem 2rem 1.75rem;
+  background: rgba(250, 246, 236, 0.62);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--type-accent, var(--accent-gold));
+  border-radius: 0 12px 12px 0;
+  box-shadow: 0 2px 10px rgba(61, 43, 31, 0.05);
+  transition: box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.ch4-type-card:hover {
+  box-shadow: 0 6px 22px rgba(61, 43, 31, 0.09);
+  transform: translateY(-2px);
+}
+
+.ch4-type-name {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--type-accent, var(--accent-gold));
+  margin-bottom: 0.2rem;
+  letter-spacing: 0.12em;
+}
+
+.ch4-type-count {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.8rem;
+}
+
+.ch4-type-desc {
+  font-family: var(--font-serif) !important;
+  font-size: 0.88rem !important;
+  color: var(--text-secondary) !important;
+  line-height: 1.8 !important;
+  margin-bottom: 0.8rem !important;
+}
+
+.ch4-type-region {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--type-accent, var(--accent-gold));
+  border: 1px solid var(--type-accent, var(--accent-gold));
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  opacity: 0.75;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 1100px) {
+  .ch4-type-grid {
+    grid-template-columns: 1fr;
   }
 }

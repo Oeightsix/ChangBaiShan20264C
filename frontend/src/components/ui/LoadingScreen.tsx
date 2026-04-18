@@ -6,7 +6,7 @@ export default function LoadingScreen() {
 
   useEffect(() => {
     if (!ref.current) return
-    // 逐字出现动画
+
     gsap.from('.loading-char', {
       opacity: 0,
       y: 20,
@@ -15,7 +15,7 @@ export default function LoadingScreen() {
       ease: 'power2.out',
       delay: 0.3,
     })
-    // 1.6s 后整体淡出
+
     gsap.to(ref.current, {
       opacity: 0,
       duration: 0.4,
@@ -49,7 +49,6 @@ export default function LoadingScreen() {
       >
         中国古建筑存亡密码
       </p>
-      {/* 加载进度线 */}
       <div
         style={{
           width: '120px',

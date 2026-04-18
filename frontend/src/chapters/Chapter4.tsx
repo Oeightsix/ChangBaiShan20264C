@@ -7,6 +7,7 @@ import mapboxgl from 'mapbox-gl'
 import { CHINA_CENTER, CHINA_ZOOM, MAP_SOURCE_NOTE, TYPE_COLORS } from '../config/map'
 import { loadBuildingsGeoJson, loadSankeyPayload } from '../utils/dataLoader'
 import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
+import { useChapterStepContext } from '../contexts/ChapterStepContext'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -19,7 +20,16 @@ const FOCUS_ZONES: Record<string, { center: [number, number], zoom: number }> = 
   '全景': { center: CHINA_CENTER, zoom: CHINA_ZOOM }
 }
 
+const CH4_STEPS = [
+  { label: '皇宫威严', sublabel: '北京及周边' },
+  { label: '官府星网', sublabel: '中原辐射' },
+  { label: '民居底色', sublabel: '东南丘陵' },
+  { label: '桥梁纽带', sublabel: '江南石桥' },
+  { label: '权力流向', sublabel: '桑基图耦合' },
+]
+
 export default function Chapter4() {
+  const { registerSteps, setActiveStep: setCtxStep } = useChapterStepContext()
   const containerRef = useRef<HTMLDivElement>(null)
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const sankeyContainerRef = useRef<SVGSVGElement>(null)
@@ -29,9 +39,25 @@ export default function Chapter4() {
   const [geojson, setGeojson] = useState<any>(null)
   const [sankeyData, setSankeyData] = useState<{ nodes: any[], links: any[] } | null>(null)
 
-  // States to transition map vs sankey
   const [mapOpacity, setMapOpacity] = useState(1)
   const [sankeyOpacity, setSankeyOpacity] = useState(0)
+
+  const typeCounts = React.useMemo(() => {
+    if (!geojson) return {} as Record<string, number>
+    const counts: Record<string, number> = {}
+    geojson.features.forEach((f: any) => {
+      const t: string = f.properties?.bld_type || '未知'
+      counts[t] = (counts[t] || 0) + 1
+    })
+    return counts
+  }, [geojson])
+
+  useEffect(() => {
+    registerSteps(CH4_STEPS, (n) => {
+      const els = document.querySelectorAll('.ch4-step')
+      els[n]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     Promise.all([
@@ -208,11 +234,13 @@ export default function Chapter4() {
           end: 'bottom 50%',
           onEnter: () => {
             setActiveStep(i)
+            setCtxStep(i)
             if (i === 4) { setMapOpacity(0); setSankeyOpacity(1) }
             else { setMapOpacity(1); setSankeyOpacity(0) }
           },
           onEnterBack: () => {
             setActiveStep(i)
+            setCtxStep(i)
             if (i === 4) { setMapOpacity(0); setSankeyOpacity(1) }
             else { setMapOpacity(1); setSankeyOpacity(0) }
           },
@@ -266,6 +294,34 @@ export default function Chapter4() {
           皇权的集中与民间宗族的繁衍，深刻在地表留下了独特的空间印记。
         </p>
       </div>
+
+      {/* 四类建筑总览网格 */}
+      {geojson && (
+        <div className="ch4-type-intro">
+          <p className="ch4-type-intro-heading">四类建筑 · 空间格局总览</p>
+          <div className="ch4-type-grid">
+            {([
+              { type: '皇宫', desc: '帝国权力的空间结晶，营造规制登峰造极，随王朝更替而聚散', region: '集中于北京及华北' },
+              { type: '官府', desc: '国家行政的网络枢纽，书院与府衙织成覆盖全国的治理星网', region: '辐射中原各州府' },
+              { type: '民居', desc: '宗族记忆的聚落遗迹，借地理屏障躲过历史动荡而幸存', region: '密集于江南东南' },
+              { type: '桥梁', desc: '商贸往来的石构纽带，耐久材质使其跨越千年水流冲刷', region: '分布于江南水乡' },
+            ] as const).map(({ type, desc, region }) => (
+              <div
+                key={type}
+                className="ch4-type-card"
+                style={{ '--type-accent': TYPE_COLORS[type] } as React.CSSProperties}
+              >
+                <span className="ch4-type-name">{type}</span>
+                <span className="ch4-type-count">
+                  {typeCounts[type] ? `${typeCounts[type]} 座` : '—'}
+                </span>
+                <p className="ch4-type-desc">{desc}</p>
+                <span className="ch4-type-region">{region}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div style={{ display: 'flex', minHeight: `${STEPS.length * 80}vh`, position: 'relative' }}>
         {/* 左侧固定可视化区域 */}

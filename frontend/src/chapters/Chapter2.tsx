@@ -6,6 +6,7 @@ import { CHINA_CENTER, CHINA_ZOOM, MAP_SOURCE_NOTE, TYPE_COLORS } from '../confi
 import type { BuildingPointProperties, GeoJsonFeatureCollection, HexbinProperties } from '../types/data'
 import { loadBuildingsGeoJson, loadHexbinGeoJson, loadSpatialSummary } from '../utils/dataLoader'
 import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
+import { useChapterStepContext } from '../contexts/ChapterStepContext'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -18,7 +19,16 @@ interface SpatialSummary {
   gwr_model?: { global_r2: number; bandwidth: number }
 }
 
+const CH2_STEPS = [
+  { label: '全国概览', sublabel: '861座古建分布' },
+  { label: '依水而建', sublabel: '水系网络关联' },
+  { label: '热力密度', sublabel: '核密度感知' },
+  { label: '空间聚类', sublabel: "Moran's I" },
+  { label: '气候博弈', sublabel: 'GWR 地理加权' },
+]
+
 export default function Chapter2() {
+  const { registerSteps, setActiveStep: setCtxStep } = useChapterStepContext()
   const containerRef = useRef<HTMLDivElement>(null)
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
@@ -33,6 +43,13 @@ export default function Chapter2() {
   const [hexbinOpacity, setHexbinOpacity] = useState(0)
   const [clusterOpacity, setClusterOpacity] = useState(0)
   const [waterColor, setWaterColor] = useState('rgba(156,168,184,0)') // 默认水系不可见或很浅
+
+  useEffect(() => {
+    registerSteps(CH2_STEPS, (n) => {
+      const els = document.querySelectorAll('.ch2-step')
+      els[n]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     Promise.all([
@@ -242,6 +259,7 @@ export default function Chapter2() {
 
   const updateStep = (i: number) => {
     setActiveStep(i)
+    setCtxStep(i)
     // 0: 散点, 1: 散点+水系蓝色, 2: 热力图赭石色, 3: 聚类中心, 4: Hexbin(GWR)
     if (i === 0) { 
       setPointOpacity(0.92); setHeatOpacity(0); setHexbinOpacity(0); setClusterOpacity(0); setWaterColor('rgba(156,168,184,0.1)') 
@@ -258,8 +276,14 @@ export default function Chapter2() {
 
   const moranI = summary?.spatial_autocorrelation?.morans_i ?? 0
   const moranConc = summary?.spatial_autocorrelation?.conclusion ?? ''
-  
-  // 距河流 5km 内占比 (用 0-50km 替代示例，如果是 5km 需要从数据实际提取，这里格式化已有数据)
+
+  const provinceCount = React.useMemo(() => {
+    if (!geojson) return 0
+    return new Set(geojson.features.map(f => f.properties.province)).size
+  }, [geojson])
+
+  const totalCount = geojson?.features.length ?? 0
+
   const STEPS = [
     {
       title: '全国建筑分布概览',
@@ -305,6 +329,34 @@ export default function Chapter2() {
         </p>
       </div>
 
+      {/* 全幅数据导读条 */}
+      <div className="ch2-data-strip">
+        <div className="ch2-data-card">
+          <span className="ch2-data-eyebrow">遗存总量</span>
+          <div>
+            <strong className="ch2-data-num">{totalCount || 861}</strong>
+            <span className="ch2-data-unit">座</span>
+          </div>
+          <p className="ch2-data-desc">纳入本章空间分析的全国重点文物保护单位古建筑</p>
+        </div>
+        <div className="ch2-data-card ch2-data-card--accent">
+          <span className="ch2-data-eyebrow">空间自相关</span>
+          <div>
+            <strong className="ch2-data-num">{summary ? moranI.toFixed(3) : '—'}</strong>
+            <span className="ch2-data-unit">Moran's I</span>
+          </div>
+          <p className="ch2-data-desc">{moranConc || '正向显著聚集，p&lt;0.05，建筑分布非随机'}</p>
+        </div>
+        <div className="ch2-data-card">
+          <span className="ch2-data-eyebrow">省份覆盖</span>
+          <div>
+            <strong className="ch2-data-num">{provinceCount || '—'}</strong>
+            <span className="ch2-data-unit">个省市</span>
+          </div>
+          <p className="ch2-data-desc">从黄河流域到岭南，古建筑的地理疆域跨越华夏腹地</p>
+        </div>
+      </div>
+
       {/* 主体 */}
       <div style={{ display: 'flex', minHeight: `${STEPS.length * 80}vh`, position: 'relative' }}>
         {/* 左侧叙事 */}
@@ -324,6 +376,40 @@ export default function Chapter2() {
                 color: 'var(--text-secondary)', lineHeight: 1.9,
                 fontFamily: 'var(--font-serif)', fontSize: '0.98rem',
               }}>{step.text}</p>
+
+              {/* 步骤3：空间聚类数值面板 */}
+              {i === 3 && summary && (
+                <div className="ch2-inline-stat">
+                  <div>
+                    <span>Moran's I</span>
+                    <strong style={{ color: 'var(--accent-blue)' }}>{moranI.toFixed(3)}</strong>
+                  </div>
+                  <div>
+                    <span>显著性</span>
+                    <strong>p &lt; 0.05</strong>
+                  </div>
+                  <div>
+                    <span>模式</span>
+                    <strong>正向聚集</strong>
+                  </div>
+                </div>
+              )}
+
+              {/* 步骤4：GWR 数值面板 */}
+              {i === 4 && summary?.gwr_model && (
+                <div className="ch2-inline-stat">
+                  <div>
+                    <span>全局 R²</span>
+                    <strong style={{ color: 'var(--accent-blue)' }}>
+                      {summary.gwr_model.global_r2.toFixed(3)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>带宽</span>
+                    <strong>{Math.round(summary.gwr_model.bandwidth)} km</strong>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>

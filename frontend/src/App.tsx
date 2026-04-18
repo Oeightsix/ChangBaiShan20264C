@@ -4,6 +4,7 @@ import LoadingScreen from './components/ui/LoadingScreen'
 import HomePage from './pages/HomePage'
 import ChapterPage from './pages/ChapterPage'
 import './styles/app-shell.css'
+import './styles/chapter-nav.css'
 
 export default function App() {
   const [loaded, setLoaded] = useState(false)

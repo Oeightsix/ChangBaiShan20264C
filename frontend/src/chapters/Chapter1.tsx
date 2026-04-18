@@ -8,12 +8,22 @@ import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 import type { BuildingPointProperties, GeoJsonFeatureCollection, TimelineData } from '../types/data'
 import { loadBuildingsGeoJson, loadTimelineData } from '../utils/dataLoader'
 import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
+import { useChapterStepContext } from '../contexts/ChapterStepContext'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const MING_QING = ['明', '清']
 const SHANXI_CENTER: [number, number] = [112.0, 37.5]
 const MINI_TIMELINE = ['先秦', '汉唐', '宋元', '明', '清', '保护']
+
+const CH1_STEPS = [
+  { label: '起始视角', sublabel: '静默的空间舞台' },
+  { label: '朝代显影', sublabel: '18朝依次点亮' },
+  { label: '明清主体', sublabel: '留存结构分布' },
+  { label: '时间筛选', sublabel: '大面积熄灭' },
+  { label: '861 命名', sublabel: '数据基线' },
+  { label: '收束山西', sublabel: '空间分析引入' },
+] as const
 
 const STEP_CONFIG = [
   {
@@ -73,10 +83,18 @@ export default function Chapter1() {
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const dynastyTweenRef = useRef<gsap.core.Tween | null>(null)
 
+  const { registerSteps, setActiveStep: setCtxStep } = useChapterStepContext()
   const [activeStep, setActiveStep] = useState(0)
   const [timelineData, setTimelineData] = useState<TimelineData | null>(null)
   const [geojson, setGeojson] = useState<GeoJsonFeatureCollection<BuildingPointProperties> | null>(null)
   const prefersReducedMotion = usePrefersReducedMotion()
+
+  useEffect(() => {
+    registerSteps([...CH1_STEPS], (n) => {
+      const els = document.querySelectorAll('.ch1-step')
+      els[n]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let isMounted = true
@@ -247,6 +265,35 @@ export default function Chapter1() {
         },
         filter: ['==', ['get', 'name'], '__none__'],
       })
+
+      fetch('/data/shanxi.geojson')
+        .then(r => r.json())
+        .then(shanxiData => {
+          if (map.getSource('shanxi')) return
+          map.addSource('shanxi', { type: 'geojson', data: shanxiData })
+          map.addLayer({
+            id: 'shanxi-fill',
+            type: 'fill',
+            source: 'shanxi',
+            paint: {
+              'fill-color': '#C9A84C',
+              'fill-opacity': 0,
+              'fill-opacity-transition': { duration: 900, delay: 400 },
+            },
+          }, 'buildings-points')
+          map.addLayer({
+            id: 'shanxi-line',
+            type: 'line',
+            source: 'shanxi',
+            paint: {
+              'line-color': '#B8472A',
+              'line-width': 2.2,
+              'line-opacity': 0,
+              'line-opacity-transition': { duration: 900, delay: 400 },
+            },
+          }, 'buildings-points')
+        })
+        .catch(console.error)
     })
 
     return () => {
@@ -255,6 +302,15 @@ export default function Chapter1() {
       mapRef.current = null
     }
   }, [geojson])
+
+  // 山西轮廓显隐：仅在第6步（收束山西）亮起
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !map.isStyleLoaded()) return
+    const show = activeStep === 5
+    if (map.getLayer('shanxi-fill')) map.setPaintProperty('shanxi-fill', 'fill-opacity', show ? 0.10 : 0)
+    if (map.getLayer('shanxi-line')) map.setPaintProperty('shanxi-line', 'line-opacity', show ? 0.88 : 0)
+  }, [activeStep])
 
   useEffect(() => {
     if (!mapRef.current || !mapRef.current.isStyleLoaded() || !geojson) return
@@ -378,8 +434,8 @@ export default function Chapter1() {
           trigger: step,
           start: 'top 55%',
           end: 'bottom 45%',
-          onEnter: () => setActiveStep(index),
-          onEnterBack: () => setActiveStep(index),
+          onEnter: () => { setActiveStep(index); setCtxStep(index) },
+          onEnterBack: () => { setActiveStep(index); setCtxStep(index) },
         })
       })
     }, containerRef)

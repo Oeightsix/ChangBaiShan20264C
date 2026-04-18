@@ -338,8 +338,9 @@ svg text {
   z-index: 200;
 }
 
-/* 审图号标注 */
+/* 审图号标注（视觉上隐藏，保留 DOM 以备导出） */
 .map-credit {
+  display: none;
   position: absolute;
   bottom: 8px;
   left: 8px;

@@ -1,7 +1,107 @@
 import React, { Suspense, useEffect } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import ChapterScrollProvider from '../components/providers/ChapterScrollProvider'
+import ChapterSidebar from '../components/ui/ChapterSidebar'
+import { ChapterStepProvider, useChapterStepContext } from '../contexts/ChapterStepContext'
 import { CHAPTER_DEFINITIONS, getChapterByOrder } from '../content/chapters'
+import type { ChapterDefinition } from '../content/chapters'
+
+interface ChapterFooterProps {
+  previous: ChapterDefinition | null
+  next: ChapterDefinition | null
+  onPrev: () => void
+  onNext: () => void
+  onHome: () => void
+  accent: string
+}
+
+function ChapterFooter({ previous, next, onPrev, onNext, onHome, accent }: ChapterFooterProps) {
+  const { steps, activeStep, scrollToStep } = useChapterStepContext()
+  const hasSteps = steps.length > 1
+
+  return (
+    <footer
+      className="chapter-footer"
+      style={{ '--footer-accent': accent } as React.CSSProperties}
+    >
+      <div className="chapter-footer-pill">
+        <button
+          type="button"
+          className="chapter-footer-ch-btn"
+          onClick={onPrev}
+          disabled={!previous}
+          title={previous?.title}
+        >
+          ‹‹ 上一章
+        </button>
+
+        {hasSteps && <div className="chapter-footer-divider" />}
+
+        {hasSteps && (
+          <div className="chapter-footer-step-nav">
+            <button
+              type="button"
+              className="chapter-footer-step-btn"
+              onClick={() => scrollToStep(activeStep - 1)}
+              disabled={activeStep === 0}
+              title="上一节"
+            >
+              ‹
+            </button>
+
+            <div className="chapter-footer-dots">
+              {steps.map((step, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`chapter-footer-dot${i === activeStep ? ' is-active' : ''}${i < activeStep ? ' is-past' : ''}`}
+                  onClick={() => scrollToStep(i)}
+                  title={step.label}
+                />
+              ))}
+            </div>
+
+            <span className="chapter-footer-step-info">
+              {String(activeStep + 1).padStart(2, '0')}/{steps.length}
+            </span>
+
+            <button
+              type="button"
+              className="chapter-footer-step-btn"
+              onClick={() => scrollToStep(activeStep + 1)}
+              disabled={activeStep === steps.length - 1}
+              title="下一节"
+            >
+              ›
+            </button>
+          </div>
+        )}
+
+        <div className="chapter-footer-divider" />
+
+        <button
+          type="button"
+          className="chapter-footer-ch-btn chapter-footer-home-btn"
+          onClick={onHome}
+        >
+          主页
+        </button>
+
+        <div className="chapter-footer-divider" />
+
+        <button
+          type="button"
+          className="chapter-footer-ch-btn"
+          onClick={onNext}
+          disabled={!next}
+          title={next?.title}
+        >
+          下一章 ››
+        </button>
+      </div>
+    </footer>
+  )
+}
 
 export default function ChapterPage() {
   const navigate = useNavigate()
@@ -9,6 +109,7 @@ export default function ChapterPage() {
   const params = useParams<{ id: string }>()
   const chapterOrder = Number(params.id)
   const chapter = getChapterByOrder(chapterOrder)
+
   const scrollToPageTop = () => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
     document.documentElement.scrollTop = 0
@@ -19,10 +120,7 @@ export default function ChapterPage() {
     document.body.dataset.route = 'chapter'
     document.documentElement.style.overflow = ''
     document.body.style.overflow = ''
-
-    return () => {
-      delete document.body.dataset.route
-    }
+    return () => { delete document.body.dataset.route }
   }, [])
 
   useEffect(() => {
@@ -36,40 +134,34 @@ export default function ChapterPage() {
   const ChapterComponent = chapter.component
   const previous = CHAPTER_DEFINITIONS[chapter.order - 2] ?? null
   const next = CHAPTER_DEFINITIONS[chapter.order] ?? null
+
   const navigateWithTopReset = (route: string) => {
     scrollToPageTop()
     navigate(route)
   }
 
   return (
-    <div className="app-shell app-shell-chapter">
-      <ChapterScrollProvider key={chapter.id}>
-        <Suspense fallback={null}>
-          <main className="chapter-page-main">
-            <ChapterComponent />
-          </main>
-        </Suspense>
-      </ChapterScrollProvider>
+    <ChapterStepProvider key={chapter.id}>
+      <div className="app-shell app-shell-chapter">
+        <ChapterSidebar accent={chapter.accent} />
 
-      <footer className="chapter-page-footer">
-        <button
-          type="button"
-          onClick={() => previous && navigateWithTopReset(previous.route)}
-          disabled={!previous}
-        >
-          上一章
-        </button>
-        <button type="button" onClick={() => navigateWithTopReset('/home')}>
-          返回主页
-        </button>
-        <button
-          type="button"
-          onClick={() => next && navigateWithTopReset(next.route)}
-          disabled={!next}
-        >
-          下一章
-        </button>
-      </footer>
-    </div>
+        <ChapterScrollProvider key={chapter.id}>
+          <Suspense fallback={null}>
+            <main className="chapter-page-main">
+              <ChapterComponent />
+            </main>
+          </Suspense>
+        </ChapterScrollProvider>
+
+        <ChapterFooter
+          previous={previous}
+          next={next}
+          onPrev={() => previous && navigateWithTopReset(previous.route)}
+          onNext={() => next && navigateWithTopReset(next.route)}
+          onHome={() => navigateWithTopReset('/home')}
+          accent={chapter.accent}
+        />
+      </div>
+    </ChapterStepProvider>
   )
 }

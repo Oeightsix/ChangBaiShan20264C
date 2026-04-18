@@ -130,7 +130,7 @@ export default function HomePage() {
           <p className="home-subtitle home-hero-block">Ancient Architecture Data Story</p>
           <p className="home-description home-hero-block">
             以 861 座国家重点文物保护古建筑为样本，追索它们如何跨越朝代、气候与材料的长期博弈，
-            并在今天的地图与数据中重新显形。
+            并在今天的地图与数据中重新显影。
           </p>
 
           <div className="home-stats-grid home-hero-block">
