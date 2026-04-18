@@ -20,19 +20,10 @@ function ChapterFooter({ previous, next, onPrev, onNext, onHome, accent }: Chapt
   const hasSteps = steps.length > 1
 
   return (
-    <footer
-      className="chapter-footer"
-      style={{ '--footer-accent': accent } as React.CSSProperties}
-    >
+    <footer className="chapter-footer" style={{ '--footer-accent': accent } as React.CSSProperties}>
       <div className="chapter-footer-pill">
-        <button
-          type="button"
-          className="chapter-footer-ch-btn"
-          onClick={onPrev}
-          disabled={!previous}
-          title={previous?.title}
-        >
-          ‹‹ 上一章
+        <button type="button" className="chapter-footer-ch-btn" onClick={onPrev} disabled={!previous} title={previous?.title}>
+          上一章
         </button>
 
         {hasSteps && <div className="chapter-footer-divider" />}
@@ -46,13 +37,13 @@ function ChapterFooter({ previous, next, onPrev, onNext, onHome, accent }: Chapt
               disabled={activeStep === 0}
               title="上一节"
             >
-              ‹
+              {'<'}
             </button>
 
             <div className="chapter-footer-dots">
               {steps.map((step, i) => (
                 <button
-                  key={i}
+                  key={step.id ?? i}
                   type="button"
                   className={`chapter-footer-dot${i === activeStep ? ' is-active' : ''}${i < activeStep ? ' is-past' : ''}`}
                   onClick={() => scrollToStep(i)}
@@ -72,35 +63,65 @@ function ChapterFooter({ previous, next, onPrev, onNext, onHome, accent }: Chapt
               disabled={activeStep === steps.length - 1}
               title="下一节"
             >
-              ›
+              {'>'}
             </button>
           </div>
         )}
 
         <div className="chapter-footer-divider" />
 
-        <button
-          type="button"
-          className="chapter-footer-ch-btn chapter-footer-home-btn"
-          onClick={onHome}
-        >
-          主页
+        <button type="button" className="chapter-footer-ch-btn chapter-footer-home-btn" onClick={onHome}>
+          首页
         </button>
 
         <div className="chapter-footer-divider" />
 
-        <button
-          type="button"
-          className="chapter-footer-ch-btn"
-          onClick={onNext}
-          disabled={!next}
-          title={next?.title}
-        >
-          下一章 ››
+        <button type="button" className="chapter-footer-ch-btn" onClick={onNext} disabled={!next} title={next?.title}>
+          下一章
         </button>
       </div>
     </footer>
   )
+}
+
+function normalizeToken(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+function ChapterDeepLinkSync() {
+  const location = useLocation()
+  const { steps, scrollToStep } = useChapterStepContext()
+
+  useEffect(() => {
+    if (steps.length === 0) return
+
+    const hashToken = decodeURIComponent(location.hash.replace(/^#/, '')).trim()
+    const queryToken = new URLSearchParams(location.search).get('step')?.trim() ?? ''
+    const rawToken = hashToken || queryToken
+    if (!rawToken) return
+
+    const normalized = normalizeToken(rawToken)
+    const indexFromId = steps.findIndex((step) => step.id && normalizeToken(step.id) === normalized)
+    const indexFromLabel = indexFromId >= 0 ? indexFromId : steps.findIndex((step) => normalizeToken(step.label) === normalized)
+    const numericIndex = Number(rawToken)
+    const targetIndex = indexFromLabel >= 0 ? indexFromLabel : Number.isFinite(numericIndex) ? numericIndex - 1 : -1
+
+    if (targetIndex < 0 || targetIndex >= steps.length) return
+
+    const timer = window.setTimeout(() => {
+      scrollToStep(targetIndex)
+    }, 220)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [location.hash, location.search, scrollToStep, steps])
+
+  return null
 }
 
 export default function ChapterPage() {
@@ -120,7 +141,9 @@ export default function ChapterPage() {
     document.body.dataset.route = 'chapter'
     document.documentElement.style.overflow = ''
     document.body.style.overflow = ''
-    return () => { delete document.body.dataset.route }
+    return () => {
+      delete document.body.dataset.route
+    }
   }, [])
 
   useEffect(() => {
@@ -142,8 +165,14 @@ export default function ChapterPage() {
 
   return (
     <ChapterStepProvider key={chapter.id}>
-      <div className="app-shell app-shell-chapter">
-        <ChapterSidebar accent={chapter.accent} />
+      <div className={`app-shell app-shell-chapter nav-mode-${chapter.navMode}`}>
+        <ChapterSidebar
+          accent={chapter.accent}
+          mode={chapter.navMode}
+          chapterRoman={chapter.roman}
+          chapterTitle={chapter.title}
+        />
+        <ChapterDeepLinkSync />
 
         <ChapterScrollProvider key={chapter.id}>
           <Suspense fallback={null}>

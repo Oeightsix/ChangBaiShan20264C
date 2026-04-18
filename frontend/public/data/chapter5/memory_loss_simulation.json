@@ -1,0 +1,175 @@
+{
+  "generated_at": "2026-04-18T07:51:52.427986+00:00",
+  "baseline": {
+    "total_samples": 861,
+    "dynasty_count": 18,
+    "type_count": 4,
+    "material_count": 4,
+    "province_count": 31
+  },
+  "stress_curve": [
+    {
+      "n_removed": 0,
+      "surviving_samples": 861,
+      "active_dynasty_count": 18,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31
+    },
+    {
+      "n_removed": 10,
+      "surviving_samples": 851,
+      "active_dynasty_count": 17,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31
+    },
+    {
+      "n_removed": 30,
+      "surviving_samples": 831,
+      "active_dynasty_count": 16,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31
+    },
+    {
+      "n_removed": 50,
+      "surviving_samples": 811,
+      "active_dynasty_count": 16,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31
+    },
+    {
+      "n_removed": 100,
+      "surviving_samples": 761,
+      "active_dynasty_count": 15,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31
+    },
+    {
+      "n_removed": 150,
+      "surviving_samples": 711,
+      "active_dynasty_count": 13,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31
+    }
+  ],
+  "scenarios": [
+    {
+      "n_removed": 10,
+      "surviving_samples": 851,
+      "active_dynasty_count": 17,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31,
+      "removed_examples": [
+        "丰塘（芍陂）",
+        "湘桂古道永州段",
+        "通济堰",
+        "灵渠",
+        "渔梁坝"
+      ],
+      "extinct_dynasties": [
+        "南朝"
+      ],
+      "extinct_types": [],
+      "extinct_materials": [],
+      "extinct_provinces": []
+    },
+    {
+      "n_removed": 30,
+      "surviving_samples": 831,
+      "active_dynasty_count": 16,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31,
+      "removed_examples": [
+        "丰塘（芍陂）",
+        "湘桂古道永州段",
+        "通济堰",
+        "灵渠",
+        "渔梁坝"
+      ],
+      "extinct_dynasties": [
+        "南朝",
+        "春秋"
+      ],
+      "extinct_types": [],
+      "extinct_materials": [],
+      "extinct_provinces": []
+    },
+    {
+      "n_removed": 50,
+      "surviving_samples": 811,
+      "active_dynasty_count": 16,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31,
+      "removed_examples": [
+        "丰塘（芍陂）",
+        "湘桂古道永州段",
+        "通济堰",
+        "灵渠",
+        "渔梁坝"
+      ],
+      "extinct_dynasties": [
+        "南朝",
+        "春秋"
+      ],
+      "extinct_types": [],
+      "extinct_materials": [],
+      "extinct_provinces": []
+    },
+    {
+      "n_removed": 100,
+      "surviving_samples": 761,
+      "active_dynasty_count": 15,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31,
+      "removed_examples": [
+        "丰塘（芍陂）",
+        "湘桂古道永州段",
+        "通济堰",
+        "灵渠",
+        "渔梁坝"
+      ],
+      "extinct_dynasties": [
+        "南朝",
+        "春秋",
+        "秦"
+      ],
+      "extinct_types": [],
+      "extinct_materials": [],
+      "extinct_provinces": []
+    },
+    {
+      "n_removed": 150,
+      "surviving_samples": 711,
+      "active_dynasty_count": 13,
+      "active_type_count": 4,
+      "active_material_count": 4,
+      "active_province_count": 31,
+      "removed_examples": [
+        "丰塘（芍陂）",
+        "湘桂古道永州段",
+        "通济堰",
+        "灵渠",
+        "渔梁坝"
+      ],
+      "extinct_dynasties": [
+        "南朝",
+        "战国",
+        "春秋",
+        "汉",
+        "秦"
+      ],
+      "extinct_types": [],
+      "extinct_materials": [],
+      "extinct_provinces": []
+    }
+  ]
+}

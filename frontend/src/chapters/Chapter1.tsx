@@ -4,63 +4,72 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as d3 from 'd3'
 import mapboxgl from 'mapbox-gl'
 import { CHINA_CENTER, CHINA_ZOOM, DYNASTY_CONFIG, MAP_SOURCE_NOTE } from '../config/map'
+import { CHAPTER_DEFINITIONS } from '../content/chapters'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 import type { BuildingPointProperties, GeoJsonFeatureCollection, TimelineData } from '../types/data'
 import { loadBuildingsGeoJson, loadTimelineData } from '../utils/dataLoader'
 import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
 import { useChapterStepContext } from '../contexts/ChapterStepContext'
+import ChapterGuidePanel from '../components/ui/ChapterGuidePanel'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const MING_QING = ['明', '清']
 const SHANXI_CENTER: [number, number] = [112.0, 37.5]
 const MINI_TIMELINE = ['先秦', '汉唐', '宋元', '明', '清', '保护']
+const chapterMeta = CHAPTER_DEFINITIONS.find((chapter) => chapter.id === 'chapter1')
 
 const CH1_STEPS = [
-  { label: '起始视角', sublabel: '静默的空间舞台' },
-  { label: '朝代显影', sublabel: '18朝依次点亮' },
-  { label: '明清主体', sublabel: '留存结构分布' },
-  { label: '时间筛选', sublabel: '大面积熄灭' },
-  { label: '861 命名', sublabel: '数据基线' },
-  { label: '收束山西', sublabel: '空间分析引入' },
+  { id: 'time-baseline', label: '时间基线', sublabel: '幸存样本登场' },
+  { id: 'dynasty-reveal', label: '朝代显影', sublabel: '18 朝依次点亮' },
+  { id: 'ming-qing-dominance', label: '明清占比', sublabel: '留存集中于晚期' },
+  { id: 'missing-history', label: '缺席历史', sublabel: '早期样本急剧稀缺' },
+  { id: 'renamed-survivors', label: '现代命名', sublabel: '861 座进入保护语境' },
+  { id: 'handoff-shanxi', label: '交棒山西', sublabel: '转入地理解释' },
 ] as const
 
 const STEP_CONFIG = [
   {
     badge: '阶段 01',
-    title: '起始视角',
-    text: '公元前 206 年，西汉建立。此后两千年，这片土地上不断修筑新的建筑，但这张地图先保持沉默，只留下等待被点亮的空间舞台。',
-    note: '全国视角保持静默，先让“时间”而不是“点位”进入叙事。',
+    id: 'time-baseline',
+    title: '我们先看到“被留下来的样本”',
+    text: '这里展示的不是历史上曾经存在过的一切建筑，而是今天仍可被看见、被统计、被命名的幸存样本。',
+    note: '历史并未完整保留，当前视野天然带有筛选偏差。',
   },
   {
     badge: '阶段 02',
-    title: '朝代逐层显影',
-    text: '从秦汉到隋唐，从宋元到明清——建筑遗存并不是同时出现的，它们沿着王朝更替被一层层点亮，时间第一次在地图上拥有顺序。',
-    note: '颜色跟随朝代变化，地图开始从静态空间转向时间序列。',
+    id: 'dynasty-reveal',
+    title: '朝代顺序揭示留存断面',
+    text: '从先秦到明清，样本并非均匀分布在各时代。朝代推进越往后，留存在视野中的样本越密集。',
+    note: '时间轴不是陈列柜，而是筛选后的截面图。',
   },
   {
     badge: '阶段 03',
-    title: '明清成为主体',
-    text: '当镜头切换到留存结构，绝大多数建筑都压缩进明清两朝。不是因为更早的时代不曾宏大，而是因为时间筛掉了太多更古老的样本。',
-    note: '环图对比“明清 / 更早朝代”的比例，强化时间筛选的结果。',
+    id: 'ming-qing-dominance',
+    title: '明清占比不是“繁荣证明”，而是“筛选结果”',
+    text: '当前样本中，明清遗存占据绝对多数。这更像是时间淘汰后的留存结构，而非对历史建造规模的直接复写。',
+    note: '高占比意味着晚期样本更易留在今天的统计口径里。',
   },
   {
     badge: '阶段 04',
-    title: '时间开始淘汰',
-    text: '战火、洪水、地震与材料风化一起作用，很多建筑在时间中熄灭。地图不再展示全部样本，而是让“幸存”这件事本身可见。',
-    note: '画面不追求真实模拟，而是用稳定的抽样熄灭表达“存亡筛选”。',
+    id: 'missing-history',
+    title: '缺席的历史：早期样本为何稀缺',
+    text: '战乱、灾害、材料老化与修缮中断长期叠加，使更早时代样本大量消失。我们今天能指认的早期建筑，本身就是少数。',
+    note: '早期样本稀缺不是偶然噪声，而是长期筛选的结构性后果。',
   },
   {
     badge: '阶段 05',
-    title: '861 座重新被命名',
-    text: '今天，只剩 861 座古建筑进入国家重点保护样本库。它们不再只是朝代遗留物，而是被重新命名为需要被看见、被解释、被保护的对象。',
-    note: '所有样本重新回到前景，成为后续章节的统一数据基线。',
+    id: 'renamed-survivors',
+    title: '861 座样本：现代保护语境中的“被命名幸存者”',
+    text: '当样本进入国家重点保护名录，它们获得了新的身份：不仅是历史遗存，更是需要持续维护与决策分配的公共对象。',
+    note: '“被命名”意味着进入制度化保护链条，也意味着可被比较与排序。',
   },
   {
     badge: '阶段 06',
-    title: '叙事收束到山西',
-    text: '当镜头推近到山西，密集遗存开始显露出更具体的地理肌理。全国尺度的时间问题，在局部地区转化成可深入分析的空间问题。',
-    note: '以高密地区收束第一章，并把视线交给后续空间与风险章节。',
+    id: 'handoff-shanxi',
+    title: '问题交给地理：为什么它们集中在这些地方',
+    text: '镜头收束到山西后，时间筛选问题转化为地理分布问题。下一章将解释：为何某些区域更容易让样本留下。',
+    note: '从“谁留下”进入“为什么在这里留下”。',
   },
 ] as const
 
@@ -119,6 +128,7 @@ export default function Chapter1() {
       return item.dynasty === '明' || item.dynasty === '清' ? count + item.count : count
     }, 0)
   }, [timelineData])
+  const earlyDynastyCount = Math.max(totalCount - mingQingCount, 0)
 
   const shanxiCount = useMemo(() => {
     return geojson?.features.filter((feature) => feature.properties.province === '山西省').length ?? 0
@@ -154,15 +164,19 @@ export default function Chapter1() {
       return [
         { label: '明清主体', value: `${mingQingCount}`, detail: '两朝占据现存主体' },
         { label: '占比', value: `${totalCount === 0 ? 0 : ((mingQingCount / totalCount) * 100).toFixed(1)}%`, detail: '时间筛选后的留存结构' },
-        { label: '对比', value: `${Math.max(totalCount - mingQingCount, 0)}`, detail: '更早样本被压到少数' },
+        { label: '对比', value: `${earlyDynastyCount}`, detail: '更早样本被压缩到少数' },
       ]
     }
 
     if (activeStep === 3) {
       return [
-        { label: '幸存样本', value: `${survivingNames.length}`, detail: '稳定抽样模拟长期淘汰' },
-        { label: '画面状态', value: '大面积熄灭', detail: '红色强调“消失”而非“保留”' },
-        { label: '叙事重点', value: '筛选机制', detail: '把时间当成真正的过滤器' },
+        { label: '早期样本', value: `${earlyDynastyCount}`, detail: '早期时代在现存样本中占比偏低' },
+        {
+          label: '早期占比',
+          value: `${totalCount === 0 ? 0 : ((earlyDynastyCount / totalCount) * 100).toFixed(1)}%`,
+          detail: '缺席历史可被直接量化',
+        },
+        { label: '筛选演示', value: `${survivingNames.length}`, detail: '画面熄灭只用于强调长期淘汰过程' },
       ]
     }
 
@@ -179,7 +193,7 @@ export default function Chapter1() {
       { label: '样本密度', value: `${shanxiCount}`, detail: '高密遗存区域进入近景' },
       { label: '下一步', value: '空间分析', detail: '把时间问题交给地理解释' },
     ]
-  }, [activeStep, mingQingCount, shanxiCount, survivingNames.length, totalCount])
+  }, [activeStep, earlyDynastyCount, mingQingCount, shanxiCount, survivingNames.length, totalCount])
 
   const drawDonutChart = useCallback(() => {
     if (!chartRef.current) return
@@ -454,9 +468,9 @@ export default function Chapter1() {
           <div className="chapter-stage-scrim" />
 
           <div className="chapter-stage-topbar glass-card" style={{ '--eyebrow-accent': 'var(--accent-red)' } as React.CSSProperties}>
-            <span className="chapter-stage-eyebrow">Chapter I · 时间的沉淀</span>
-            <h2>时间的沉淀</h2>
-            <p>这一章不把地图当配角，而是让全国尺度的遗存分布直接承担时间叙事的主舞台。</p>
+            <span className="chapter-stage-eyebrow">Chapter I · 时间筛选</span>
+            <h2>时间筛选</h2>
+            <p>这一章回答的不是“哪里有古建筑”，而是“为什么今天只看见这些古建筑”。</p>
           </div>
 
           <div className="chapter-stage-hud glass-card">
@@ -496,6 +510,7 @@ export default function Chapter1() {
           {STEP_CONFIG.map((step, index) => (
             <article
               key={step.badge}
+              data-step-id={step.id}
               className={`chapter-stage-step ch1-step ${index === activeStep ? 'is-active' : ''}`}
             >
               <div className="chapter-stage-step-card glass-card">
@@ -509,6 +524,17 @@ export default function Chapter1() {
                 <h3 className="chapter-stage-step-title">{step.title}</h3>
                 <p>{step.text}</p>
                 <span className="chapter-stage-step-note">{step.note}</span>
+
+                {index === 0 && chapterMeta && (
+                  <ChapterGuidePanel
+                    question={chapterMeta.question}
+                    conclusion={chapterMeta.conclusion}
+                    handoff={chapterMeta.handoff}
+                    evidenceLines={chapterMeta.evidenceLines}
+                    readMinutes={chapterMeta.readMinutes}
+                    accent={chapterMeta.accent}
+                  />
+                )}
 
                 {index === 2 && (
                   <div className="chapter-donut-shell">

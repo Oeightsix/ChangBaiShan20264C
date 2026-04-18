@@ -1,10 +1,13 @@
 # 筑迹千年 —— 中国古建筑存亡密码
 
-> 2026 中国大学生计算机设计大赛（4C）· 信息可视化设计 · 数据可视化
+> 2026 中国大学生计算机设计大赛（4C）作品 · 文化记忆与保护决策证据系统
 
-交互式 scrollytelling 长卷网站。用户滚动页面，数据故事分五章展开，地图、图表、动画随叙事自然出现。借鉴中国传统长卷画的横向展开叙事，以 861 座国家重点文物保护古建筑为数据基础，探索中国古建筑千年存亡的密码。
+这不是一个“只展示图表”的可视化页面，而是一套面向公共解释与保护决策的证据系统。  
+项目以 861 座国家重点文物保护古建筑为样本，围绕同一个主命题展开：
 
-**核心问题**：中国历史上建造了无数建筑，为什么有些留存至今，有些消失了？是什么因素决定了一座古建筑能否穿越千年？
+**今天被看见的古建筑，是文明记忆被筛选后的幸存者。**
+
+五章叙事依次回答：谁被留下、为什么在这里留下、材料与气候如何共同塑造命运、权力如何制造可存续性、以及资源有限时我们该先保护谁。
 
 ## 预览
 
@@ -17,11 +20,11 @@ npm run build  # 生产构建
 
 | 章 | 标题 | 内容 | 核心可视化 |
 |----|------|------|-----------|
-| 1 | 时间的沉淀 | 各朝代建筑的建造与留存全景 | 动态时间轴 + 地图点亮/熄灭动画 |
+| 1 | 时间筛选 | 明清占比、早期样本稀缺与“现代命名样本”三层证据 | 动态时间轴 + 留存结构对比 |
 | 2 | 山河的选择 | 建筑分布与地理环境的空间相关性 | 核密度热力图、Moran's I |
-| 3 | 材料的博弈 | 木/石/砖构建筑的年龄分布对比 | ECDF 曲线 + 气候交叉 |
-| 4 | 权力的印记 | 四类建筑的空间分布与留存率差异 | 桑基图 + 分类地图 |
-| 5 | 守护的未来 | 保护现状分析与风险优先级建议 | 风险指数地图 + 保护建议 |
+| 3 | 命运的材候耦合 | 材料耐久性与气候压力的耦合关系 | ECDF 曲线 + 气候交叉矩阵 + 命运样本 |
+| 4 | 权力制造留存 | 权力等级、营造规格与维护资源如何形成制度筛选 | 类型聚焦地图 + 关系流向图 |
+| 5 | 先保护谁 | 风险识别升级为保护决策框架 | 风险地图 + 不可替代性指数 + 优先级矩阵 + 记忆收缩 |
 
 ## 技术栈
 
@@ -71,6 +74,11 @@ conda activate oeightone
 pip install -r analysis/requirements.txt
 python analysis/01_data_cleaning.py
 python analysis/02_data_enrichment.py
+python analysis/03_spatial_analysis.py
+python analysis/04_survival_analysis.py
+python analysis/05_irreplaceability.py
+python analysis/06_memory_loss_simulation.py
+python analysis/07_case_study_builder.py
 
 # 2. 前端
 cd frontend
@@ -105,7 +113,12 @@ ChangBaiShan20264C/
 │       ├── chapter2/spatial_summary.json + hexbin_gwr.geojson
 │       ├── chapter3/ecdf_analysis.json
 │       ├── chapter4/sankey_data.json
-│       └── chapter5/risk_map.geojson + risk_summary.json
+│       └── chapter5/
+│           ├── risk_map.geojson + risk_summary.json
+│           ├── irreplaceability_index.json
+│           ├── priority_matrix.json
+│           ├── memory_loss_simulation.json
+│           └── case_studies.json
 │
 ├── frontend/                     # React + GSAP + Mapbox + D3
 │   ├── package.json

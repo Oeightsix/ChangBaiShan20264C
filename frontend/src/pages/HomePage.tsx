@@ -125,12 +125,12 @@ export default function HomePage() {
     <main className="home-layout" ref={rootRef}>
       <section className="home-info-pane">
         <div className="home-info-inner">
-          <span className="home-kicker home-hero-block">DATA STORY EXPERIENCE</span>
-          <h1 className="home-title home-hero-block home-breathing">筑迹千年</h1>
-          <p className="home-subtitle home-hero-block">Ancient Architecture Data Story</p>
+          <span className="home-kicker home-hero-block">CORE THESIS</span>
+          <h1 className="home-title home-hero-block home-breathing">被看见的幸存者</h1>
+          <p className="home-subtitle home-hero-block">Seen Heritage, Filtered Memory</p>
           <p className="home-description home-hero-block">
-            以 861 座国家重点文物保护古建筑为样本，追索它们如何跨越朝代、气候与材料的长期博弈，
-            并在今天的地图与数据中重新显影。
+            今天被看见的古建筑，并不等于历史全貌。它们是经历战乱、气候、材料老化与制度分配后仍被留下的样本。
+            本项目以 861 座国家重点保护古建筑为证据库，回答谁被留下、为什么被留下，以及我们现在该先保护谁。
           </p>
 
           <div className="home-stats-grid home-hero-block">
@@ -146,9 +146,9 @@ export default function HomePage() {
           className="home-stage-label home-hero-block"
           style={{ '--stage-accent': activeChapter.accent } as React.CSSProperties}
         >
-          <span>当前聚焦 · {activeChapter.roman}</span>
+          <span>当前论证 · {activeChapter.roman}</span>
           <strong>{activeChapter.title}</strong>
-          <p>{activeChapter.subtitle}</p>
+          <p>{activeChapter.question}</p>
         </div>
 
         <Carousel3D

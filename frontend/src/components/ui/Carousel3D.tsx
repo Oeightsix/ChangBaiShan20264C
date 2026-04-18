@@ -248,7 +248,7 @@ export default function Carousel3D({ chapters, onActiveChange, onEnterChapter }:
                   <span className="carousel3d-card-roman">{chapter.roman}</span>
                   <h3>{chapter.title}</h3>
                   <div className="carousel3d-card-divider" style={{ background: chapter.accent }} />
-                  <p>{chapter.subtitle}</p>
+                  <p>{chapter.summary}</p>
                 </div>
               </div>
             </button>

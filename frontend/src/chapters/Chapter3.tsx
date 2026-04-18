@@ -2,8 +2,11 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as d3 from 'd3'
-import type { BuildingPointProperties, EcdfGroup, GeoJsonFeatureCollection } from '../types/data'
+import { CHAPTER_DEFINITIONS } from '../content/chapters'
+import type { BuildingPointProperties, CaseStudyData, EcdfGroup, GeoJsonFeatureCollection } from '../types/data'
 import { useChapterStepContext } from '../contexts/ChapterStepContext'
+import ChapterGuidePanel from '../components/ui/ChapterGuidePanel'
+import { loadCaseStudies, loadEcdfData, loadBuildingsGeoJson } from '../utils/dataLoader'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -16,12 +19,15 @@ const C_COLORS: Record<string, string> = {
   '土砖构': '#D4A373',
 }
 
+const chapterMeta = CHAPTER_DEFINITIONS.find((chapter) => chapter.id === 'chapter3')
+
 const CH3_SECTIONS = [
-  { label: '材料导读', sublabel: '木石砖土之争' },
-  { label: '寿命曲线', sublabel: 'ECDF 分析' },
-  { label: '气候交叉', sublabel: '气候×建材矩阵' },
+  { id: 'material-climate-claim', label: '命题导读', sublabel: '材候共同决定命运' },
+  { id: 'ecdf-evidence', label: '寿命曲线', sublabel: 'ECDF 证据' },
+  { id: 'matrix-evidence', label: '气候交叉', sublabel: '气候×建材矩阵' },
+  { id: 'fate-samples', label: '命运样本', sublabel: '跨章锚点' },
 ]
-const CH3_SELECTORS = ['.ch3-header', '.ch3-ecdf-container', '.ch3-matrix']
+const CH3_SELECTORS = ['.ch3-header', '.ch3-ecdf-container', '.ch3-matrix', '.ch3-cases']
 
 export default function Chapter3() {
   const { registerSteps, setActiveStep: setCtxStep } = useChapterStepContext()
@@ -30,6 +36,7 @@ export default function Chapter3() {
   const matrixRef = useRef<SVGSVGElement>(null)
   const [ecdfData, setEcdfData] = useState<Record<string, EcdfGroup> | null>(null)
   const [bldData, setBldData] = useState<BuildingPointProperties[] | null>(null)
+  const [caseStudies, setCaseStudies] = useState<CaseStudyData | null>(null)
   const [drawProgress, setDrawProgress] = useState(0)
 
   // Hover 状态用于 Tooltip
@@ -43,12 +50,14 @@ export default function Chapter3() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/data/chapter3/ecdf_analysis.json').then(r => r.json() as Promise<Record<string, EcdfGroup>>),
-      fetch('/data/buildings_points.geojson').then(r => r.json() as Promise<GeoJsonFeatureCollection<BuildingPointProperties>>),
-    ]).then(([ecdf, g]) => {
+      loadEcdfData(),
+      loadBuildingsGeoJson(),
+      loadCaseStudies().catch(() => null),
+    ]).then(([ecdf, g, cases]) => {
       setEcdfData(ecdf)
       const features = g.features.map((f) => f.properties)
       setBldData(features)
+      if (cases) setCaseStudies(cases)
     }).catch(console.error)
   }, [])
 
@@ -378,14 +387,27 @@ export default function Chapter3() {
           letterSpacing: '0.2em', display: 'block', marginBottom: '1rem'
         }}>第三章</span>
         <h2 className="ch3-title" style={{ fontFamily: 'var(--font-serif)', color: 'var(--title-gold)', fontSize: '2.8rem', marginBottom: '2rem' }}>
-          材料的博弈
+          材料与气候共同决定命运
         </h2>
         <div style={{
           color: 'var(--text-secondary)', lineHeight: 2, fontFamily: 'var(--font-serif)', fontSize: '1.2rem', textAlign: 'left', columnCount: 2, columnGap: '3rem'
         }}>
-          <p style={{ marginBottom: '1rem' }}>直觉告诉我们，石头比木头更耐久。但数据揭示的故事比这更复杂——材料的寿命不仅取决于自身，还受气候、地理、人为保护等多重因素影响。</p>
-          <p style={{ marginBottom: '1rem' }}>中国古建筑以木构为特色，但木构往往最脆弱。明清时期的木构建筑占据了绝大多数，而唐宋残留的木构则成了真正的奇迹。相较之下，石构建筑（石桥、石阙、石柱）展现了惊人的韧性，成为了与时间博弈的赢家。</p>
+          <p style={{ marginBottom: '1rem' }}>“石头更耐久”只是第一层答案。真正影响留存的，是材料性能与气候压力的持续耦合，以及是否有人、也有资源去长期修缮。</p>
+          <p style={{ marginBottom: '1rem' }}>同一种材料在不同气候区会走向完全不同的命运曲线；同一座建筑在不同时代的维护条件下，也会出现显著分化。材料不是单因变量，气候和制度把它变成了命运系统。</p>
         </div>
+
+        {chapterMeta && (
+          <div style={{ marginTop: '1.5rem' }}>
+            <ChapterGuidePanel
+              question={chapterMeta.question}
+              conclusion={chapterMeta.conclusion}
+              handoff={chapterMeta.handoff}
+              evidenceLines={chapterMeta.evidenceLines}
+              readMinutes={chapterMeta.readMinutes}
+              accent={chapterMeta.accent}
+            />
+          </div>
+        )}
       </div>
 
       {/* 中心嵌入图表：ECDF */}
@@ -443,10 +465,44 @@ export default function Chapter3() {
           </div>
           <div style={{ flex: '0 0 280px', color: 'var(--text-secondary)', lineHeight: 1.8, fontFamily: 'var(--font-serif)', fontSize: '0.95rem' }}>
             <p>同样是木构建筑，在湿热的南方和干燥的北方，其命运常常截然不同。</p>
-            <p style={{ marginTop: '1rem' }}>湿热气候加速了生物酶的腐蚀与结构解体，而干旱区的建筑反而更容易保存——这是材料与环境协同演化的结果，反映在左侧数据矩阵中：温带及气候偏干旱区域更易保存早期高危材质。</p>
+            <p style={{ marginTop: '1rem' }}>湿热气候会放大木构与土构脆弱性，干冷区则更可能延缓损耗。左侧矩阵显示的不是“谁更好”，而是“谁在什么环境下更容易活下来”。</p>
+            <p style={{ marginTop: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>结论：材料决定上限，气候决定速度，维护条件决定最终命运。</p>
           </div>
         </div>
       </div>
+
+      <section className="ch3-cases" style={{ margin: '4.2rem auto 0', maxWidth: '1000px', padding: '0 1.5rem' }}>
+        <h4 style={{ color: 'var(--title-gold)', fontFamily: 'var(--font-serif)', fontSize: '1.2rem', marginBottom: '1.2rem' }}>
+          命运样本库：同一批建筑，跨章重复出现
+        </h4>
+        {caseStudies && caseStudies.items.length > 0 ? (
+          <div className="ch3-cases-grid">
+            {caseStudies.items.slice(0, 3).map((item) => (
+              <article
+                key={item.name}
+                style={{
+                  border: '1px solid var(--border)',
+                  borderRadius: '12px',
+                  background: 'rgba(250, 246, 236, 0.72)',
+                  padding: '1rem 1rem 0.9rem',
+                }}
+              >
+                <strong style={{ display: 'block', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '0.45rem' }}>
+                  {item.name}
+                </strong>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.75 }}>
+                  {item.province} · {item.dynasty} · {item.material} · {item.climate_zone}
+                </p>
+                <p style={{ margin: '0.7rem 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.75 }}>
+                  {item.storyline.chapter3}
+                </p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>命运样本库加载中…</p>
+        )}
+      </section>
     </div>
   )
 }

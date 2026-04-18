@@ -1,7 +1,12 @@
 import type {
   BuildingPointProperties,
+  CaseStudyData,
+  EcdfGroup,
   GeoJsonFeatureCollection,
   HexbinProperties,
+  IrreplaceabilityData,
+  MemoryLossData,
+  PriorityMatrixData,
   RiskMapProperties,
   RiskSummary,
   SankeyPayload,
@@ -42,6 +47,10 @@ export function loadHexbinGeoJson() {
   return loadJson<GeoJsonFeatureCollection<HexbinProperties>>('/data/chapter2/hexbin_gwr.geojson')
 }
 
+export function loadEcdfData() {
+  return loadJson<Record<string, EcdfGroup>>('/data/chapter3/ecdf_analysis.json')
+}
+
 export function loadSankeyPayload() {
   return loadJson<SankeyPayload>('/data/chapter4/sankey_data.json')
 }
@@ -52,4 +61,20 @@ export function loadRiskSummary() {
 
 export function loadRiskMapGeoJson() {
   return loadJson<GeoJsonFeatureCollection<RiskMapProperties>>('/data/chapter5/risk_map.geojson')
+}
+
+export function loadIrreplaceabilityIndex() {
+  return loadJson<IrreplaceabilityData>('/data/chapter5/irreplaceability_index.json')
+}
+
+export function loadPriorityMatrix() {
+  return loadJson<PriorityMatrixData>('/data/chapter5/priority_matrix.json')
+}
+
+export function loadMemoryLossSimulation() {
+  return loadJson<MemoryLossData>('/data/chapter5/memory_loss_simulation.json')
+}
+
+export function loadCaseStudies() {
+  return loadJson<CaseStudyData>('/data/chapter5/case_studies.json')
 }

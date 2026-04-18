@@ -145,7 +145,7 @@ def run_spatial_analysis():
             "feature_importances": ["elevation", "precipitation"]
         }
     }
-    with open(SUMMARY_JSON, "w", encoding='utf=8') as f:
+    with open(SUMMARY_JSON, "w", encoding='utf-8') as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
         
     log.info(f"✅ GWR 空间决战完胜！图层输出至 {HEXBIN_JSON}")

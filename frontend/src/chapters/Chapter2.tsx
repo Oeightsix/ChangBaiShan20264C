@@ -3,10 +3,12 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import mapboxgl from 'mapbox-gl'
 import { CHINA_CENTER, CHINA_ZOOM, MAP_SOURCE_NOTE, TYPE_COLORS } from '../config/map'
+import { CHAPTER_DEFINITIONS } from '../content/chapters'
 import type { BuildingPointProperties, GeoJsonFeatureCollection, HexbinProperties } from '../types/data'
 import { loadBuildingsGeoJson, loadHexbinGeoJson, loadSpatialSummary } from '../utils/dataLoader'
 import { createStageMap, ensurePaperOverlay } from '../utils/mapScene'
 import { useChapterStepContext } from '../contexts/ChapterStepContext'
+import ChapterGuidePanel from '../components/ui/ChapterGuidePanel'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -20,12 +22,14 @@ interface SpatialSummary {
 }
 
 const CH2_STEPS = [
-  { label: '全国概览', sublabel: '861座古建分布' },
-  { label: '依水而建', sublabel: '水系网络关联' },
-  { label: '热力密度', sublabel: '核密度感知' },
-  { label: '空间聚类', sublabel: "Moran's I" },
-  { label: '气候博弈', sublabel: 'GWR 地理加权' },
+  { id: 'national-overview', label: '全国概览', sublabel: '861座古建分布' },
+  { id: 'river-access', label: '依水而建', sublabel: '水系网络关联' },
+  { id: 'density-pattern', label: '热力密度', sublabel: '核密度感知' },
+  { id: 'spatial-cluster', label: '空间聚类', sublabel: "Moran's I" },
+  { id: 'gwr-climate', label: '气候博弈', sublabel: 'GWR 地理加权' },
 ]
+
+const chapterMeta = CHAPTER_DEFINITIONS.find((chapter) => chapter.id === 'chapter2')
 
 export default function Chapter2() {
   const { registerSteps, setActiveStep: setCtxStep } = useChapterStepContext()
@@ -362,7 +366,7 @@ export default function Chapter2() {
         {/* 左侧叙事 */}
         <div style={{ width: '38%', padding: '3rem 3% 3rem 6%', display: 'flex', flexDirection: 'column' }}>
           {STEPS.map((step, i) => (
-            <div key={i} className="ch2-step" style={{
+            <div key={i} data-step-id={CH2_STEPS[i]?.id} className="ch2-step" style={{
               minHeight: '75vh', display: 'flex', flexDirection: 'column',
               justifyContent: 'center', padding: '2rem 0',
               transition: 'opacity 0.4s ease',
@@ -376,6 +380,17 @@ export default function Chapter2() {
                 color: 'var(--text-secondary)', lineHeight: 1.9,
                 fontFamily: 'var(--font-serif)', fontSize: '0.98rem',
               }}>{step.text}</p>
+
+              {i === 0 && chapterMeta && (
+                <ChapterGuidePanel
+                  question={chapterMeta.question}
+                  conclusion={chapterMeta.conclusion}
+                  handoff={chapterMeta.handoff}
+                  evidenceLines={chapterMeta.evidenceLines}
+                  readMinutes={chapterMeta.readMinutes}
+                  accent={chapterMeta.accent}
+                />
+              )}
 
               {/* 步骤3：空间聚类数值面板 */}
               {i === 3 && summary && (

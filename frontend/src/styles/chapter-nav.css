@@ -286,3 +286,192 @@
     height: 6px;
   }
 }
+
+.chapter-sidebar-curated {
+  position: fixed;
+  left: 1rem;
+  top: 5.8rem;
+  width: 228px;
+  z-index: 125;
+  border: 1px solid rgba(201, 168, 76, 0.18);
+  border-radius: 16px;
+  background: rgba(245, 239, 224, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px rgba(61, 43, 31, 0.12);
+  overflow: hidden;
+}
+
+.chapter-sidebar-curated__header {
+  padding: 1rem 1rem 0.9rem;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.16);
+}
+
+.chapter-sidebar-curated__header span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.chapter-sidebar-curated__header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--title-gold);
+}
+
+.chapter-sidebar-curated__list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+.chapter-sidebar-curated__item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0.66rem 0.65rem;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--text-secondary);
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.chapter-sidebar-curated__item:hover {
+  background: rgba(201, 168, 76, 0.11);
+  color: var(--text-primary);
+}
+
+.chapter-sidebar-curated__item.is-active {
+  background: rgba(201, 168, 76, 0.18);
+  color: var(--text-primary);
+}
+
+.chapter-sidebar-curated__icon {
+  width: 1.3rem;
+  flex-shrink: 0;
+  text-align: center;
+  color: var(--sidebar-accent, var(--accent-gold));
+  font-size: 0.92rem;
+}
+
+.chapter-sidebar-curated__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.chapter-sidebar-curated__text strong {
+  font-size: 0.88rem;
+  line-height: 1.25;
+  color: currentColor;
+}
+
+.chapter-sidebar-curated__text small {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  line-height: 1.32;
+}
+
+.chapter-guide-panel {
+  margin-top: 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  background: linear-gradient(140deg, rgba(255, 250, 242, 0.86), rgba(247, 238, 224, 0.82));
+  box-shadow: 0 10px 24px rgba(61, 43, 31, 0.11);
+  padding: 1rem 1rem 0.9rem;
+}
+
+.chapter-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+
+.chapter-guide-header span {
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.chapter-guide-header strong {
+  font-size: 0.75rem;
+  color: var(--guide-accent, var(--accent-gold));
+}
+
+.chapter-guide-main h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.chapter-guide-main p {
+  margin: 0;
+  line-height: 1.72;
+  color: var(--text-secondary);
+}
+
+.chapter-guide-evidence {
+  margin-top: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.chapter-guide-evidence span {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(201, 168, 76, 0.3);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.chapter-guide-jumps {
+  margin-top: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.chapter-guide-jumps button {
+  border: none;
+  background: rgba(201, 168, 76, 0.14);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 0.28rem 0.58rem;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.chapter-guide-jumps button:hover {
+  background: rgba(201, 168, 76, 0.26);
+}
+
+.chapter-guide-handoff {
+  margin-top: 0.8rem;
+  border-top: 1px dashed rgba(201, 168, 76, 0.34);
+  padding-top: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1280px) {
+  .chapter-sidebar-curated {
+    display: none;
+  }
+}
