@@ -1,69 +1,54 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { PLATFORM_GROUPS, getPlatformGroupBySlug, getPlatformPageBySlugs } from '../../content/platformSite'
+import { PLATFORM_GROUPS, getPlatformPageBySlug } from '../../content/platformSite'
+
+const CHAPTER_GROUP = PLATFORM_GROUPS[0]
+
+function formatChapterNumber(index: number) {
+  return String(index + 1).padStart(2, '0')
+}
 
 function PlatformSidebar() {
   const location = useLocation()
   const segments = location.pathname.split('/').filter(Boolean)
-  const activeGroup = getPlatformGroupBySlug(segments[1])
-  const activePage = getPlatformPageBySlugs(segments[1], segments[2])
-
-  if (!activeGroup) return null
+  const activePage = getPlatformPageBySlug(segments[2])
 
   return (
     <aside className="platform-sidebar">
-      <div className="platform-sidebar-card">
-        <span className="platform-sidebar-kicker">Current Section</span>
-        <h2>{activeGroup.title}</h2>
-        <p>{activeGroup.description}</p>
+      <div className="platform-sidebar-header">
+        <span className="platform-sidebar-kicker">Contents</span>
+        <h2>{activePage?.title ?? '六章'}</h2>
       </div>
 
-      <div className="platform-sidebar-tree">
-        {PLATFORM_GROUPS.map((group) => (
-          <section key={group.id} className="platform-sidebar-group">
-            <NavLink
-              to={`/platform/${group.slug}`}
-              className={({ isActive }) =>
-                `platform-sidebar-group-link${isActive || group.id === activeGroup.id ? ' is-active' : ''}`
-              }
+      <div className="platform-sidebar-pages">
+        {CHAPTER_GROUP.pages.map((page, index) => (
+          <NavLink
+            key={page.id}
+            to={page.route}
+            className={({ isActive }) => `platform-sidebar-page-link${isActive ? ' is-active' : ''}`}
+          >
+            <span
+              className="platform-sidebar-page-index"
+              style={{ '--page-accent': page.accent } as React.CSSProperties}
             >
-              <span className="platform-sidebar-accent" style={{ background: group.accent }} />
-              <div>
-                <strong>{group.title}</strong>
-                <small>{group.summary}</small>
-              </div>
-            </NavLink>
-
-            {group.id === activeGroup.id && (
-              <div className="platform-sidebar-pages">
-                {group.pages.map((page) => (
-                  <NavLink
-                    key={page.id}
-                    to={page.route}
-                    className={({ isActive }) =>
-                      `platform-sidebar-page-link${isActive || activePage?.id === page.id ? ' is-active' : ''}`
-                    }
-                  >
-                    <span style={{ color: page.accent }}>•</span>
-                    <div>
-                      <strong>{page.title}</strong>
-                      <small>{page.description}</small>
-                    </div>
-                  </NavLink>
-                ))}
-              </div>
-            )}
-          </section>
+              {formatChapterNumber(index)}
+            </span>
+            <span className="platform-sidebar-page-copy">
+              <strong>{page.title}</strong>
+            </span>
+          </NavLink>
         ))}
       </div>
+
+      <Link to="/platform" className="platform-sidebar-home">
+        首页
+      </Link>
     </aside>
   )
 }
 
 export default function PlatformLayout() {
   const location = useLocation()
-  const segments = location.pathname.split('/').filter(Boolean)
-  const activeGroup = useMemo(() => getPlatformGroupBySlug(segments[1]), [segments])
   const showSidebar = location.pathname !== '/platform'
 
   useEffect(() => {
@@ -80,22 +65,21 @@ export default function PlatformLayout() {
     <div className={`platform-shell${showSidebar ? ' platform-shell--nested' : ''}`}>
       <header className="platform-topbar">
         <Link to="/platform" className="platform-brand">
-          <span>Architectural Heritage Atlas</span>
-          <strong>中国古代建筑成就平台</strong>
+          <strong>筑迹千年</strong>
         </Link>
 
-        <nav className="platform-topnav" aria-label="平台主导航">
-          {PLATFORM_GROUPS.map((group) => (
-            <NavLink
-              key={group.id}
-              to={`/platform/${group.slug}`}
-              className={({ isActive }) =>
-                `platform-topnav-link${isActive || activeGroup?.id === group.id ? ' is-active' : ''}`
-              }
-            >
-              {group.navTitle}
-            </NavLink>
-          ))}
+        <nav className="platform-topnav" aria-label="平台导航">
+          <NavLink to="/platform" end className={({ isActive }) => `platform-topnav-link${isActive ? ' is-active' : ''}`}>
+            首页
+          </NavLink>
+          <NavLink
+            to={`/platform/${CHAPTER_GROUP.slug}`}
+            className={({ isActive }) =>
+              `platform-topnav-link${isActive || location.pathname.startsWith('/platform/chapters/') ? ' is-active' : ''}`
+            }
+          >
+            目录
+          </NavLink>
         </nav>
       </header>
 

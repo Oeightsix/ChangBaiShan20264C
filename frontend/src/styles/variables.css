@@ -18,14 +18,14 @@
 
   /* 标题 */
   --title-gold:  #8B6914;   /* 暗金，大标题 */
-  --border:      #D9CEBC;   /* 旧绢色，边框/分割线 */
+  --border:      #D9CEBC;   /* 描边与分割线 */
 
   /* 五章数据强调色 */
-  --accent-red:   #B8472A;  /* 朱红  — 第1章时间轴、高风险 */
+  --accent-red:   #B8472A;  /* 朱红  — 时间轴、关键强调 */
   --accent-blue:  #2D5F8A;  /* 藏蓝  — 第2章地理/河流 */
   --accent-brown: #9C7A4F;  /* 赭石  — 第3章材料 */
   --accent-green: #6B8E6B;  /* 苍绿  — 第4章民居/桥梁 */
-  --accent-gold:  #C9A84C;  /* 金色  — 第5章保护/重要标注 */
+  --accent-gold:  #C9A84C;  /* 金色  — 关键结论/重要标注 */
 
   /* 建筑类型色 */
   --color-palace:  #B8472A;  /* 皇宫 — 朱红 */
@@ -45,7 +45,7 @@
   --color-arid:     #C9A84C;  /* 干旱区 */
   --color-warm:     #9C7A4F;  /* 温润区 */
 
-  /* 风险等级色 */
+  /* 强度分层色 */
   --risk-low:    #6B8E6B;
   --risk-medium: #C9A84C;
   --risk-high:   #B8472A;

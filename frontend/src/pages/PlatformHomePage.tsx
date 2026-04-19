@@ -2,14 +2,17 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
-import { PlatformHomeEvidence } from '../components/platform/PlatformDataPanels'
-import { PLATFORM_GROUPS, PLATFORM_PAGES } from '../content/platformSite'
-import { loadBuildingsGeoJson, loadRiskSummary, loadTimelineData } from '../utils/dataLoader'
+import { PLATFORM_PAGES } from '../content/platformSite'
+import { loadBuildingsGeoJson, loadTimelineData } from '../utils/dataLoader'
 import { FALLBACK_HOME_STATS, buildHomeStats, formatHomeStatValue, type HomeStat } from '../utils/homeStats'
 
 interface HomeStatCardProps {
   stat: HomeStat
   index: number
+}
+
+function formatChapterNumber(index: number) {
+  return String(index + 1).padStart(2, '0')
 }
 
 function HomeStatCard({ stat, index }: HomeStatCardProps) {
@@ -42,7 +45,6 @@ function HomeStatCard({ stat, index }: HomeStatCardProps) {
     <article className="platform-stat-card" style={{ '--stat-accent': stat.accent } as React.CSSProperties}>
       <strong>{displayValue}</strong>
       <span>{stat.label}</span>
-      <p>{stat.description}</p>
     </article>
   )
 }
@@ -55,10 +57,10 @@ export default function PlatformHomePage() {
   useEffect(() => {
     let isMounted = true
 
-    Promise.all([loadBuildingsGeoJson(), loadTimelineData(), loadRiskSummary()])
-      .then(([buildings, timeline, riskSummary]) => {
+    Promise.all([loadBuildingsGeoJson(), loadTimelineData()])
+      .then(([buildings, timeline]) => {
         if (!isMounted) return
-        setStats(buildHomeStats(buildings, timeline, riskSummary))
+        setStats(buildHomeStats(buildings, timeline))
       })
       .catch(() => {
         if (!isMounted) return
@@ -95,68 +97,38 @@ export default function PlatformHomePage() {
     <div className="platform-home" ref={rootRef}>
       <section className="platform-home-hero platform-reveal">
         <div className="platform-home-copy">
-          <span className="platform-home-kicker">Platform Home</span>
-          <h1>先进入主站，再按地图、类型和知识库逐层浏览整个项目</h1>
-          <p>
-            这个版本不再要求观众顺着章节往下阅读，而是先进入平台首页，再从地图总览、建筑类型库、营造知识库和守护决策等栏目进入更深层的页面。
-            每个栏目页都可以继续嵌套到具体专题页，整体体验更接近一个可浏览、可跳转、可持续扩展的网站平台。
-          </p>
+          <h1>筑迹千年</h1>
           <div className="platform-home-actions">
-            <Link to="/platform/overview" className="platform-primary-link">
-              进入地图总览
+            <Link to={PLATFORM_PAGES[0]?.route ?? '/platform/chapters'} className="platform-primary-link">
+              进入首页
             </Link>
-            <Link to="/platform/typologies" className="platform-secondary-link">
-              浏览建筑类型库
+            <Link to="/platform/chapters" className="platform-secondary-link">
+              六章目录
             </Link>
           </div>
         </div>
 
-        <div className="platform-home-panel">
-          <span>Platform Structure</span>
-          <strong>{PLATFORM_GROUPS.length} 个栏目 / {PLATFORM_PAGES.length} 个专题页面</strong>
-          <p>主站负责入口和总览，栏目页负责承接导航，专题页负责容纳真正的图表、叙事和数据分析。</p>
+        <div className="platform-home-stage" aria-label="章节入口">
+          <div className="platform-home-stage-aura" />
+          <div className="platform-home-stage-grid">
+            {PLATFORM_PAGES.map((page, index) => (
+              <Link
+                key={page.id}
+                to={page.route}
+                className="platform-home-entry-card"
+                style={{ '--entry-accent': page.accent } as React.CSSProperties}
+              >
+                <span>{formatChapterNumber(index)}</span>
+                <strong>{page.title}</strong>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="platform-metrics platform-reveal">
         {stats.map((stat, index) => (
           <HomeStatCard key={stat.id} stat={stat} index={index} />
-        ))}
-      </section>
-
-      <PlatformHomeEvidence />
-
-      <section className="platform-group-grid platform-reveal">
-        {PLATFORM_GROUPS.map((group) => (
-          <article key={group.id} className="platform-group-card">
-            <span className="platform-card-kicker" style={{ color: group.accent }}>
-              {group.navTitle}
-            </span>
-            <h2>{group.title}</h2>
-            <p>{group.description}</p>
-            <div className="platform-card-meta">
-              <strong>{group.pages.length} 个专题入口</strong>
-              <span>{group.summary}</span>
-            </div>
-            <div className="platform-card-links">
-              <Link to={`/platform/${group.slug}`} className="platform-inline-link">
-                打开栏目
-              </Link>
-              <Link to={group.pages[0]?.route ?? `/platform/${group.slug}`} className="platform-inline-link platform-inline-link--muted">
-                直接进入第一个专题
-              </Link>
-            </div>
-          </article>
-        ))}
-      </section>
-
-      <section className="platform-feature-grid platform-reveal">
-        {PLATFORM_PAGES.slice(0, 6).map((page) => (
-          <Link key={page.id} to={page.route} className="platform-feature-card">
-            <span style={{ color: page.accent }}>{page.title}</span>
-            <strong>{page.description}</strong>
-            <p>{page.summary}</p>
-          </Link>
         ))}
       </section>
     </div>

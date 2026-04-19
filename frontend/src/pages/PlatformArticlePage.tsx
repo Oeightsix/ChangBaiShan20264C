@@ -4,7 +4,9 @@ import ChapterScrollProvider from '../components/providers/ChapterScrollProvider
 import ChapterSidebar from '../components/ui/ChapterSidebar'
 import { ChapterStepProvider, useChapterStepContext } from '../contexts/ChapterStepContext'
 import { CHAPTER_DEFINITIONS } from '../content/chapters'
-import { getPlatformGroupBySlug, getPlatformPageBySlugs } from '../content/platformSite'
+import { PLATFORM_GROUPS, getPlatformPageBySlug } from '../content/platformSite'
+
+const CHAPTER_GROUP = PLATFORM_GROUPS[0]
 
 function normalizeToken(value: string) {
   return value
@@ -46,54 +48,50 @@ function PlatformArticleDeepLinkSync() {
   return null
 }
 
+function formatChapterNumber(index: number) {
+  return String(index + 1).padStart(2, '0')
+}
+
 export default function PlatformArticlePage() {
-  const params = useParams<{ groupSlug: string; pageSlug: string }>()
-  const page = getPlatformPageBySlugs(params.groupSlug, params.pageSlug)
-  const group = getPlatformGroupBySlug(params.groupSlug)
+  const params = useParams<{ pageSlug: string }>()
+  const page = getPlatformPageBySlug(params.pageSlug)
   const chapter = CHAPTER_DEFINITIONS.find((item) => item.id === page?.chapterId)
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-  }, [params.groupSlug, params.pageSlug])
+  }, [params.pageSlug])
 
-  if (!page || !group || !chapter) {
+  if (!page || !chapter || !CHAPTER_GROUP) {
     return <Navigate to="/platform" replace />
   }
 
   const ArticleComponent = chapter.component
+  const chapterIndex = CHAPTER_GROUP.pages.findIndex((item) => item.id === page.id)
+  const chapterLabel = chapterIndex >= 0 ? `Chapter ${formatChapterNumber(chapterIndex)}` : 'Chapter'
 
   return (
     <ChapterStepProvider key={page.id}>
       <div className="platform-article-page">
-        <div className="platform-article-banner">
+        <section className="platform-article-banner">
           <div>
-            <nav className="platform-breadcrumb" aria-label="面包屑">
-              <Link to="/platform">平台首页</Link>
-              <span>/</span>
-              <Link to={`/platform/${group.slug}`}>{group.title}</Link>
-              <span>/</span>
-              <strong>{page.title}</strong>
-            </nav>
-            <p>{page.description}</p>
+            <span className="platform-section-kicker" style={{ color: page.accent }}>
+              {chapterLabel}
+            </span>
+            <h1>{page.title}</h1>
           </div>
 
           <div className="platform-article-actions">
-            <Link to={`/platform/${group.slug}`} className="platform-secondary-link">
-              返回栏目页
+            <Link to={`/platform/${CHAPTER_GROUP.slug}`} className="platform-secondary-link">
+              目录
             </Link>
             <Link to="/platform" className="platform-inline-link">
-              回到平台首页
+              首页
             </Link>
           </div>
-        </div>
+        </section>
 
         <PlatformArticleDeepLinkSync />
-        <ChapterSidebar
-          accent={chapter.accent}
-          mode={chapter.navMode}
-          chapterRoman={chapter.roman}
-          chapterTitle={chapter.title}
-        />
+        <ChapterSidebar accent={chapter.accent} mode="dot" />
 
         <ChapterScrollProvider key={page.id}>
           <Suspense fallback={null}>

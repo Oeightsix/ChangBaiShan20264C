@@ -16,12 +16,12 @@ export function ChartCard({
   accent?: string
   children: React.ReactNode
 }) {
+  void description
   return (
     <article className="viz-card" style={{ '--viz-accent': accent ?? 'var(--accent-gold)' } as React.CSSProperties}>
       <div className="viz-card__head">
         <span className="viz-card__eyebrow">{eyebrow}</span>
         <h4 className="viz-card__title">{title}</h4>
-        {description ? <p className="viz-card__desc">{description}</p> : null}
       </div>
       <div className="viz-card__body">{children}</div>
     </article>

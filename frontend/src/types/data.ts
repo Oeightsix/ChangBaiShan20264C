@@ -24,17 +24,6 @@ export interface BuildingPointProperties {
   year_start?: number
 }
 
-export interface HexbinProperties {
-  hex_id?: number
-  bld_count?: number
-  avg_temp?: number
-  avg_precip?: number
-  avg_elev?: number
-  coef_elevation?: number
-  coef_precipitation?: number
-  local_r2?: number
-}
-
 export interface TimelineItem {
   dynasty: string
   count: number
@@ -53,146 +42,106 @@ export interface TimelineData {
   province_top10?: Record<string, number>
 }
 
-export interface EcdfGroup {
-  count: number
-  median_age: number
-  [key: string]: unknown
+export interface ScienceEngineeringItem {
+  id: number
+  buildingTypes: string[]
+  dynasty: string
+  structuralElement: string
+  parameterName: string
+  typicalValue: string
+  numericValue: number | null
+  unit: string
+  modulus: string
+  example: string
+  note: string
 }
 
-export interface SankeyLinkRow {
+export interface ScienceTechTagItem {
+  id: number
+  category: string
+  tag: string
+  description: string
+  buildingTypes: string[]
+  dynastyRange: string
+  climateNote: string
+}
+
+export interface ScienceClimateStrategyItem {
+  id: number
+  dynasty: string
+  climateZone: string
+  buildingTypes: string[]
+  primaryMaterial: string
+  secondaryMaterial: string
+  reason: string
+  example: string
   source: string
-  target: string
-  value: number
 }
 
-export interface SankeyPayload {
-  links: SankeyLinkRow[]
+export interface ScienceGlossaryItem {
+  id: number
+  term: string
+  pinyin: string
+  english: string
+  definition: string
+  usage: string
+  dynastyRange: string
+  example: string
 }
 
-export interface RiskMapProperties {
+export interface ScienceKnowledgeData {
+  generatedAt: string
+  engineering: ScienceEngineeringItem[]
+  techTags: ScienceTechTagItem[]
+  climateStrategies: ScienceClimateStrategyItem[]
+  glossary: ScienceGlossaryItem[]
+}
+
+export interface ScientistItem {
+  id: number
   name: string
   dynasty: string
-  bld_type: string
-  material?: string
-  climate_zone?: string
-  risk_score: number
-  risk_level: string
-  batch?: string
-  is_guobao?: boolean
-  irreplaceability_score?: number
-  priority_score?: number
-  priority_level?: string
-  province?: string
-  year_start?: number
-  year_end?: number
+  chronologyText: string
+  startYear: number | null
+  endYear: number | null
+  origin: string
+  originProvince: string
+  role: string
+  roleTags: string[]
+  achievement: string
+  projects: string[]
+  works: string[]
+  status: string
+  source: string
+  focusTypes: string[]
 }
 
-export interface RiskSummary {
-  avg_risk: number
-  max_risk_building?: string
-  level_counts: Record<string, number>
-  top_10_risk: { name: string; risk_score: number; province: string }[]
+export interface ScientistData {
+  generatedAt: string
+  scientists: ScientistItem[]
 }
 
-export interface IrreplaceabilityItem {
-  name: string
-  province: string
+export interface BookItem {
+  id: number
+  title: string
+  era: string
   dynasty: string
-  bld_type: string
-  material: string
-  risk_score: number
-  risk_level: string
-  irreplaceability_raw: number
-  irreplaceability_score: number
-  priority_score: number
-  priority_level: string
-  same_type_dynasty_province_count: number
+  yearStart: number | null
+  author: string
+  category: string
+  typeDivision: string
+  focusTypes: string[]
+  coreContent: string
+  status: string
+  versionLineage: string
+  volumeCatalog: string
+  keywords: string[]
+  officialUrl: string
+  database: string
+  scholarlyStatus: string
 }
 
-export interface IrreplaceabilityData {
-  formula: string
-  generated_at: string
-  count: number
-  items: IrreplaceabilityItem[]
-}
-
-export interface PriorityMatrixPoint {
-  name: string
-  province: string
-  dynasty: string
-  bld_type: string
-  material: string
-  risk_score: number
-  risk_level: string
-  irreplaceability_score: number
-  priority_score: number
-  priority_level: string
-}
-
-export interface PriorityMatrixData {
-  generated_at: string
-  count: number
-  quadrants: Record<string, number>
-  points: PriorityMatrixPoint[]
-  top_priority: PriorityMatrixPoint[]
-}
-
-export interface MemoryLossScenario {
-  n_removed: number
-  removed_examples: string[]
-  surviving_samples: number
-  extinct_dynasties: string[]
-  extinct_types: string[]
-  extinct_materials: string[]
-  extinct_provinces: string[]
-  active_dynasty_count: number
-  active_type_count: number
-  active_material_count: number
-  active_province_count: number
-}
-
-export interface MemoryLossData {
-  generated_at: string
-  baseline: {
-    total_samples: number
-    dynasty_count: number
-    type_count: number
-    material_count: number
-    province_count: number
-  }
-  stress_curve: Array<{
-    n_removed: number
-    surviving_samples: number
-    active_dynasty_count: number
-    active_type_count: number
-    active_material_count: number
-    active_province_count: number
-  }>
-  scenarios: MemoryLossScenario[]
-}
-
-export interface CaseStudyItem {
-  name: string
-  province: string
-  dynasty: string
-  bld_type: string
-  material: string
-  climate_zone: string
-  risk_score: number
-  risk_level: string
-  irreplaceability_score: number
-  priority_score: number
-  priority_level: string
-  storyline: {
-    chapter1: string
-    chapter3: string
-    chapter4: string
-    chapter5: string
-  }
-}
-
-export interface CaseStudyData {
-  generated_at: string
-  count: number
-  items: CaseStudyItem[]
+export interface BookData {
+  generatedAt: string
+  books: BookItem[]
 }

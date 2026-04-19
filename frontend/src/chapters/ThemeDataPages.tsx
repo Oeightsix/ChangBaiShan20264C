@@ -1,13 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import ChapterGuidePanel from '../components/ui/ChapterGuidePanel'
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ChartCard,
   DataTable,
-  HeatmapChart,
   HorizontalBarRankChart,
   LollipopChart,
   ScatterPlotChart,
-  StackedBarChart,
   ViolinLiteChart,
 } from '../components/visualizations/DenseCharts'
 import { CHAPTER_DEFINITIONS } from '../content/chapters'
@@ -15,67 +12,22 @@ import { useChapterStepContext } from '../contexts/ChapterStepContext'
 import type {
   BuildingPointProperties,
   GeoJsonFeatureCollection,
-  TimelineData,
 } from '../types/data'
-import {
-  loadBuildingsGeoJson,
-  loadSpatialSummary,
-  loadTimelineData,
-} from '../utils/dataLoader'
-
-const TYPE_COLORS: Record<string, string> = {
-  民居: '#6B8E6B',
-  官府: '#2D5F8A',
-  皇宫: '#B8472A',
-  桥梁: '#9C7A4F',
-}
+import { loadBuildingsGeoJson } from '../utils/dataLoader'
 
 const MATERIAL_COLORS: Record<string, string> = {
-  木构: '#8B6914',
-  砖木构: '#9C7A4F',
-  石构: '#7A5C8A',
-  土砖构: '#B8472A',
-}
-
-const CLIMATE_COLORS: Record<string, string> = {
-  温带季风区: '#2D5F8A',
-  湿热区: '#B8472A',
-  干旱与半干旱区: '#9C7A4F',
-  温润区: '#6B8E6B',
+  鏈ㄦ瀯: '#8B6914',
+  鐮栨湪鏋? '#9C7A4F',
+  鐭虫瀯: '#7A5C8A',
+  鍦熺爾鏋? '#B8472A',
 }
 
 const CURRENT_YEAR = new Date().getFullYear()
 
-interface SpatialSummaryPayload {
-  active_hubs_count: number
-  spatial_autocorrelation?: {
-    morans_i?: number
-    p_value?: number
-    conclusion?: string
-  }
-  gwr_model?: {
-    global_r2?: number
-    bandwidth?: number
-    feature_importances?: string[]
-  }
-  river_distance_distribution?: Record<string, number>
-  elevation_distribution?: Record<string, number>
-  elevation_stats?: {
-    mean?: number
-    median?: number
-    q25?: number
-    q75?: number
-  }
-  precip_stats?: {
-    mean?: number
-    median?: number
-  }
-}
-
 interface StatItem {
   label: string
   value: string
-  note: string
+  note?: string
 }
 
 interface NarrativeSection {
@@ -84,7 +36,7 @@ interface NarrativeSection {
   sublabel: string
   kicker: string
   title: string
-  summary: string
+  summary?: string
   content: React.ReactNode
 }
 
@@ -98,7 +50,7 @@ function formatNumber(value: number) {
 }
 
 function formatAverage(value: number) {
-  return Number.isFinite(value) ? value.toFixed(1) : '—'
+  return Number.isFinite(value) ? value.toFixed(1) : '鈥?
 }
 
 function averageBy<T>(items: T[], getter: (item: T) => number | undefined) {
@@ -113,78 +65,13 @@ function averageBy<T>(items: T[], getter: (item: T) => number | undefined) {
 function countBy<T>(items: T[], getKey: (item: T) => string | undefined) {
   const counts = new Map<string, number>()
   items.forEach((item) => {
-    const key = (getKey(item) ?? '未标注').trim() || '未标注'
+    const key = (getKey(item) ?? '鏈爣娉?).trim() || '鏈爣娉?
     counts.set(key, (counts.get(key) ?? 0) + 1)
   })
 
   return Array.from(counts.entries())
     .map(([label, value]) => ({ label, value }))
     .sort((a, b) => b.value - a.value)
-}
-
-function buildTimelineHeatmapData(timeline: TimelineData) {
-  const cols = Object.keys(timeline.type_total ?? {})
-  const rows = timeline.timeline.map((item) => item.dynasty)
-  const values = timeline.timeline.flatMap((item) =>
-    cols.map((col) => ({
-      row: item.dynasty,
-      col,
-      value: item.type_breakdown?.[col] ?? 0,
-    })),
-  )
-
-  return { rows, cols, values }
-}
-
-function buildTimelineGroups(timeline: TimelineData, limit = 8) {
-  return [...timeline.timeline]
-    .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
-    .slice(0, limit)
-    .map((item) => ({
-      label: item.dynasty,
-      values: item.type_breakdown ?? {},
-    }))
-}
-
-function buildProvinceTypeGroups(
-  collection: GeoJsonFeatureCollection<BuildingPointProperties>,
-  maxGroups = 8,
-) {
-  const provinceMap = new Map<string, Record<string, number>>()
-
-  collection.features.forEach((feature) => {
-    const province = feature.properties.province || '未标注'
-    const type = feature.properties.bld_type || '未标注'
-    const bucket = provinceMap.get(province) ?? {}
-    bucket[type] = (bucket[type] ?? 0) + 1
-    provinceMap.set(province, bucket)
-  })
-
-  return Array.from(provinceMap.entries())
-    .map(([label, values]) => ({
-      label,
-      total: Object.values(values).reduce((sum, value) => sum + value, 0),
-      values,
-    }))
-    .sort((a, b) => b.total - a.total)
-    .slice(0, maxGroups)
-    .map(({ label, values }) => ({ label, values }))
-}
-
-function buildTypeMaterialGroups(
-  collection: GeoJsonFeatureCollection<BuildingPointProperties>,
-) {
-  const typeMap = new Map<string, Record<string, number>>()
-
-  collection.features.forEach((feature) => {
-    const type = feature.properties.bld_type || '未标注'
-    const material = feature.properties.material || '未标注'
-    const bucket = typeMap.get(type) ?? {}
-    bucket[material] = (bucket[material] ?? 0) + 1
-    typeMap.set(type, bucket)
-  })
-
-  return Array.from(typeMap.entries()).map(([label, values]) => ({ label, values }))
 }
 
 function filterBuildingsByType(
@@ -212,7 +99,7 @@ function buildScatterPoints(items: BuildingPointProperties[]) {
       r: Math.max(3.5, Math.min(7, 3 + (Number(item.build_century) || 0) / 6)),
       fill: MATERIAL_COLORS[item.material ?? ''] ?? '#9C7A4F',
       opacity: 0.58,
-      label: `${item.name}｜${item.province ?? '未知地区'}｜${item.material ?? '材料未标注'}`,
+      label: `${item.name}锝?{item.province ?? '鏈煡鍦板尯'}锝?{item.material ?? '鏉愭枡鏈爣娉?}`,
     }))
 }
 
@@ -228,7 +115,7 @@ function buildAgeSeriesByMaterial(items: BuildingPointProperties[], limit = 4) {
     .map((entry) => ({
       label: entry.label,
       values: items
-        .filter((item) => (item.material || '未标注') === entry.label)
+        .filter((item) => (item.material || '鏈爣娉?) === entry.label)
         .map(approximateAge)
         .filter((value): value is number => typeof value === 'number' && value > 0),
       color: MATERIAL_COLORS[entry.label] ?? '#9C7A4F',
@@ -242,89 +129,11 @@ function buildRepresentativeRows(items: BuildingPointProperties[], limit = 8) {
     .slice(0, limit)
 }
 
-function buildTypeProfileRows(collection: GeoJsonFeatureCollection<BuildingPointProperties>) {
-  const all = collection.features.map((feature) => feature.properties)
-  const total = all.length
-  const types = ['民居', '官府', '皇宫', '桥梁']
-  const roleCopy: Record<string, string> = {
-    民居: '承接日常生活、聚落记忆与地方营造经验',
-    官府: '承接治理秩序、行政等级与城市公共空间',
-    皇宫: '承接国家礼制、权力中心与总体工程组织',
-    桥梁: '承接水陆交通、跨越技术与区域连接能力',
-  }
-
-  return types.map((type) => {
-    const items = all.filter((item) => item.bld_type === type)
-    const provinces = countBy(items, (item) => item.province)
-    const dynasties = countBy(items, (item) => item.dynasty)
-    const materials = countBy(items, (item) => item.material)
-
-    return {
-      type,
-      count: items.length,
-      share: formatPercent(items.length, total),
-      province: provinces[0]?.label ?? '—',
-      dynasty: dynasties[0]?.label ?? '—',
-      material: materials[0]?.label ?? '—',
-      role: roleCopy[type],
-    }
-  })
-}
-
-function buildMethodRows() {
-  return [
-    {
-      field: <strong>空间位置</strong>,
-      meaning: '记录建筑所在省域与坐标，帮助观众从全国到地方逐层钻取。',
-    },
-    {
-      field: <strong>朝代与年代</strong>,
-      meaning: '说明样本出现于何时，哪些时期留存最集中，哪些时期几乎失语。',
-    },
-    {
-      field: <strong>建筑类型</strong>,
-      meaning: '把民居、官府、皇宫、桥梁区分为四条并行又可比较的文明线索。',
-    },
-    {
-      field: <strong>材料与结构</strong>,
-      meaning: '用来观察砖木构、木构、石构等营造逻辑如何随环境与功能变化。',
-    },
-    {
-      field: <strong>气候与地形</strong>,
-      meaning: '把降水、温度、海拔引入页面，解释地域分布背后的自然条件。',
-    },
-    {
-      field: <strong>保护批次</strong>,
-      meaning: '展示这些古建筑是在什么时间进入今天的公共保护与命名体系。',
-    },
-  ]
-}
-
-function buildScopeRows() {
-  return [
-    {
-      range: <strong>纳入本届主题</strong>,
-      content: '民居、官府、皇宫、桥梁',
-      note: '它们共同构成“中华优秀传统文化系列之六”在建筑主题下的主体。',
-    },
-    {
-      range: <strong>时间边界</strong>,
-      content: '1911 年以前',
-      note: '将研究对象稳定在古代建筑成就的历史范围内，避免现代建筑混入。',
-    },
-    {
-      range: <strong>不纳入本页讨论</strong>,
-      content: '庙宇、宝塔、祠堂、帝王陵寝等',
-      note: '这些建筑重要，但不在本次比赛限定主题范围内，因此需要主动剔除。',
-    },
-  ]
-}
-
-function buildLoadingState() {
+function LoadingState() {
   return (
     <div className="theme-story-loading">
       <span>Loading Data</span>
-      <strong>正在载入本页的图表与样本信息</strong>
+      <strong>姝ｅ湪杞藉叆鏈〉鐨勫浘琛ㄤ笌鏍锋湰淇℃伅</strong>
     </div>
   )
 }
@@ -352,8 +161,8 @@ function NarrativeChapterFrame({
     () => [
       {
         id: `${chapterId}-intro`,
-        label: '本页导览',
-        sublabel: chapterMeta?.question ?? '',
+        label: '姒傝',
+        sublabel: '',
         icon: '00',
       },
       ...sections.map((section, index) => ({
@@ -363,7 +172,7 @@ function NarrativeChapterFrame({
         icon: `0${index + 1}`.slice(-2),
       })),
     ],
-    [chapterId, chapterMeta?.question, sections],
+    [chapterId, sections],
   )
 
   useEffect(() => {
@@ -418,18 +227,6 @@ function NarrativeChapterFrame({
         <div className="theme-story-copy">
           <span className="theme-story-kicker">Current Topic</span>
           <h2>{chapterMeta.title}</h2>
-          <p>{intro}</p>
-        </div>
-
-        <div className="theme-story-guide">
-          <ChapterGuidePanel
-            question={chapterMeta.question}
-            conclusion={chapterMeta.conclusion}
-            handoff={chapterMeta.handoff}
-            evidenceLines={chapterMeta.evidenceLines}
-            readMinutes={chapterMeta.readMinutes}
-            accent={chapterMeta.accent}
-          />
         </div>
 
         <div className="theme-story-stats">
@@ -437,7 +234,7 @@ function NarrativeChapterFrame({
             <article key={item.label} className="theme-story-stat">
               <span>{item.label}</span>
               <strong>{item.value}</strong>
-              <small>{item.note}</small>
+              {item.note ? <small>{item.note}</small> : null}
             </article>
           ))}
         </div>
@@ -454,7 +251,7 @@ function NarrativeChapterFrame({
           <div className="theme-story-section__head">
             <span>{section.kicker}</span>
             <h3>{section.title}</h3>
-            <p>{section.summary}</p>
+            {section.summary ? <p>{section.summary}</p> : null}
           </div>
           {section.content}
         </section>
@@ -463,23 +260,20 @@ function NarrativeChapterFrame({
   )
 }
 
-function useBuildingsAndTimeline() {
+function useBuildings() {
   const [buildings, setBuildings] = useState<GeoJsonFeatureCollection<BuildingPointProperties> | null>(null)
-  const [timeline, setTimeline] = useState<TimelineData | null>(null)
 
   useEffect(() => {
     let isMounted = true
 
-    Promise.all([loadBuildingsGeoJson(), loadTimelineData()])
-      .then(([buildingsData, timelineData]) => {
+    loadBuildingsGeoJson()
+      .then((data) => {
         if (!isMounted) return
-        setBuildings(buildingsData)
-        setTimeline(timelineData)
+        setBuildings(data)
       })
       .catch(() => {
         if (!isMounted) return
         setBuildings(null)
-        setTimeline(null)
       })
 
     return () => {
@@ -487,481 +281,12 @@ function useBuildingsAndTimeline() {
     }
   }, [])
 
-  return { buildings, timeline }
-}
-
-function ScopeMethodPage() {
-  const { buildings, timeline } = useBuildingsAndTimeline()
-
-  const content = useMemo(() => {
-    if (!buildings || !timeline) return null
-
-    const heatmap = buildTimelineHeatmapData(timeline)
-    const typeTotals = Object.entries(timeline.type_total ?? {}).map(([label, value]) => ({ label, value }))
-    const materialTotals = Object.entries(timeline.material_total ?? {}).map(([label, value]) => ({ label, value }))
-    const provinceRank = Object.entries(timeline.province_top10 ?? {}).map(([label, value]) => ({ label, value }))
-    const batchRank = Object.entries(timeline.batch_distribution ?? {}).map(([label, value]) => ({ label, value }))
-    const total = buildings.features.length
-    const dynastyCount = timeline.timeline.length
-    const batchCount = Object.keys(timeline.batch_distribution ?? {}).length
-
-    const stats: StatItem[] = [
-      {
-        label: '样本总量',
-        value: formatNumber(total),
-        note: '当前平台用于展示的古建筑样本数',
-      },
-      {
-        label: '主题类型',
-        value: '4 类',
-        note: '民居、官府、皇宫、桥梁',
-      },
-      {
-        label: '时间层级',
-        value: `${dynastyCount} 段`,
-        note: '从春秋到清代的历史序列',
-      },
-      {
-        label: '保护批次',
-        value: `${batchCount} 批`,
-        note: '现存样本如何进入今天的公共视野',
-      },
-    ]
-
-    const sections: NarrativeSection[] = [
-      {
-        id: 'scope',
-        label: '题界边界',
-        sublabel: '明确纳入与排除范围',
-        kicker: 'Scope',
-        title: '我们讲述的是哪一部分古代建筑成就',
-        summary:
-          '本页先把作品边界立稳：不是泛泛谈“中国古代建筑”，而是在比赛主题限定下，只讨论民居、官府、皇宫与桥梁，并把时间稳定在 1911 年以前。',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Theme Boundary"
-              title="主题范围与排除项"
-              description="先交代清楚讨论对象，后续所有图表与案例才有明确的解释范围。"
-              accent="var(--accent-red)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'range', label: '范围' },
-                  { key: 'content', label: '内容' },
-                  { key: 'note', label: '说明' },
-                ]}
-                rows={buildScopeRows()}
-              />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Core Composition"
-              title="四类建筑与材料底座"
-              description="在进入具体章节之前，先看到整个样本库最基础的构成比例。"
-              accent="var(--accent-gold)"
-            >
-              <div className="viz-grid viz-grid--single">
-                <HorizontalBarRankChart items={typeTotals} accent="#B8472A" />
-                <HorizontalBarRankChart items={materialTotals} accent="#9C7A4F" />
-              </div>
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'time',
-        label: '时间边界',
-        sublabel: '样本在哪些朝代最集中',
-        kicker: 'Time',
-        title: '今天被看见的样本，本身已经历过时间筛选',
-        summary:
-          '从时间矩阵看，现存样本显著向明清两代集中，而更早时期的样本稀少得多。这意味着观众今天看到的“古代建筑全貌”，其实已经被留存条件和现代保护制度筛选过一次。',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Dynasty × Type"
-              title="朝代与类型的时间矩阵"
-              description="一眼看出哪些类型在哪些历史阶段最集中，哪些时期只剩极少数幸存样本。"
-              accent="var(--accent-red)"
-            >
-              <HeatmapChart rows={heatmap.rows} cols={heatmap.cols} values={heatmap.values} height={430} />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Batch Timeline"
-              title="进入公共保护体系的批次分布"
-              description="这不是古建筑本身的年代，而是它们何时被今天重新命名、重新看见。"
-              accent="var(--accent-blue)"
-            >
-              <HorizontalBarRankChart items={batchRank} accent="#2D5F8A" />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'structure',
-        label: '样本结构',
-        sublabel: '省域分布与空间重心',
-        kicker: 'Structure',
-        title: '样本并不是平均铺开，而是明显集中在少数省域',
-        summary:
-          '山西、浙江、河南、四川、江苏等地构成了当前样本的主要空间重心。它们共同决定了平台首页地图和后续专题页最值得优先打开的区域。',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Province Rank"
-              title="样本最多的重点省份"
-              description="这些省份构成了平台地图钻取与类型分析的核心落点。"
-              accent="var(--accent-blue)"
-            >
-              <LollipopChart items={provinceRank} color="#2D5F8A" height={420} />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Interpretation"
-              title="本页的基本结论"
-              description="题界与方法不是形式步骤，而是整个平台可信度的基础。"
-              accent="var(--accent-gold)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'item', label: '结论' },
-                  { key: 'detail', label: '说明' },
-                ]}
-                rows={[
-                  {
-                    item: <strong>主题必须先收紧</strong>,
-                    detail: '只有先收紧到四类建筑与 1911 年以前，后续页面才不会偏离比赛主题。',
-                  },
-                  {
-                    item: <strong>明清占据最大可见面</strong>,
-                    detail: '今天最容易被观众看见的样本，主要来自明清，而更早时期留存明显稀少。',
-                  },
-                  {
-                    item: <strong>少数省份构成重心</strong>,
-                    detail: '山西、浙江、河南等地决定了全站地图、类型库与案例页的空间焦点。',
-                  },
-                ]}
-              />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'method',
-        label: '方法说明',
-        sublabel: '每条记录如何支持叙事',
-        kicker: 'Method',
-        title: '数据并不是背景，而是讲述建筑成就的观察坐标',
-        summary:
-          '这套平台不是单纯展示建筑图片，而是用位置、年代、类型、材料、环境与保护信息，把每一座建筑放回可比较、可解释的证据网络里。',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard
-              eyebrow="Data Fields"
-              title="观众在平台中实际看到的六类信息"
-              description="这些字段共同支撑地图页、类型页与专题页之间的联动。"
-              accent="var(--accent-red)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'field', label: '信息层' },
-                  { key: 'meaning', label: '它帮助解释什么' },
-                ]}
-                rows={buildMethodRows()}
-              />
-            </ChartCard>
-          </div>
-        ),
-      },
-    ]
-
-    return {
-      intro:
-        '这一页不是“开场白”，而是整个平台的边界说明书。它先告诉观众：我们究竟在看哪一批古建筑、为什么只看这四类、以及今天可见的样本其实已经被历史存续和现代命名共同筛选过。',
-      stats,
-      sections,
-    }
-  }, [buildings, timeline])
-
-  if (!content) return buildLoadingState()
-
-  return (
-    <NarrativeChapterFrame
-      chapterId="chapter1"
-      intro={content.intro}
-      stats={content.stats}
-      sections={content.sections}
-    />
-  )
-}
-
-function FourTypeOverviewPage() {
-  const { buildings, timeline } = useBuildingsAndTimeline()
-  const [spatial, setSpatial] = useState<SpatialSummaryPayload | null>(null)
-
-  useEffect(() => {
-    let isMounted = true
-
-    loadSpatialSummary<SpatialSummaryPayload>()
-      .then((data) => {
-        if (!isMounted) return
-        setSpatial(data)
-      })
-      .catch(() => {
-        if (!isMounted) return
-        setSpatial(null)
-      })
-
-    return () => {
-      isMounted = false
-    }
-  }, [])
-
-  const content = useMemo(() => {
-    if (!buildings || !timeline || !spatial) return null
-
-    const profiles = buildTypeProfileRows(buildings)
-    const timelineGroups = buildTimelineGroups(timeline)
-    const provinceGroups = buildProvinceTypeGroups(buildings, 8)
-    const typeMaterialGroups = buildTypeMaterialGroups(buildings)
-    const materialKeys = Array.from(new Set(typeMaterialGroups.flatMap((group) => Object.keys(group.values))))
-    const scatterPoints = buildings.features
-      .map((feature) => feature.properties)
-      .filter(
-        (item) =>
-          typeof item.precipitation === 'number' &&
-          typeof item.elevation === 'number',
-      )
-      .map((item) => ({
-        x: item.precipitation as number,
-        y: item.elevation as number,
-        r: 4,
-        fill: TYPE_COLORS[item.bld_type] ?? '#9C7A4F',
-        opacity: 0.34,
-        label: `${item.name}｜${item.bld_type}｜${item.province ?? '未知地区'}`,
-      }))
-
-    const riverItems = Object.entries(spatial.river_distance_distribution ?? {}).map(([label, value]) => ({ label, value }))
-
-    const stats: StatItem[] = [
-      {
-        label: '四类总样本',
-        value: formatNumber(buildings.features.length),
-        note: '民居、官府、皇宫、桥梁共同构成平台主体',
-      },
-      {
-        label: '空间热点',
-        value: formatNumber(spatial.active_hubs_count),
-        note: '空间分析识别出的重点聚集单元',
-      },
-      {
-        label: "Moran's I",
-        value: spatial.spatial_autocorrelation?.morans_i?.toFixed(3) ?? '—',
-        note: spatial.spatial_autocorrelation?.conclusion ?? '用于说明是否存在空间聚集',
-      },
-      {
-        label: '全局 R²',
-        value: spatial.gwr_model?.global_r2?.toFixed(3) ?? '—',
-        note: '高程与降水对空间分布的解释力度',
-      },
-    ]
-
-    const sections: NarrativeSection[] = [
-      {
-        id: 'roles',
-        label: '四类角色',
-        sublabel: '各自服务于怎样的社会空间',
-        kicker: 'Roles',
-        title: '四类建筑并不是并列目录，而是四种社会空间角色',
-        summary:
-          '民居对应日常生活，官府对应治理秩序，皇宫对应国家礼制，桥梁对应交通工程。只有把它们放在一起比较，后面的单类专题页才真正有参照系。',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard
-              eyebrow="Type Profiles"
-              title="四类建筑的体量、重心与主导材料"
-              description="这张表让观众先建立一个总体坐标，再进入单类页面阅读细节。"
-              accent="var(--accent-blue)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'type', label: '类型' },
-                  { key: 'count', label: '样本数', align: 'right' },
-                  { key: 'share', label: '占比', align: 'right' },
-                  { key: 'province', label: '主导省份' },
-                  { key: 'dynasty', label: '主导朝代' },
-                  { key: 'material', label: '主导材料' },
-                  { key: 'role', label: '角色' },
-                ]}
-                rows={profiles.map((item) => ({
-                  type: <strong>{item.type}</strong>,
-                  count: item.count,
-                  share: item.share,
-                  province: item.province,
-                  dynasty: item.dynasty,
-                  material: item.material,
-                  role: item.role,
-                }))}
-              />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'timeline',
-        label: '时间结构',
-        sublabel: '哪些朝代构成主体可见面',
-        kicker: 'Timeline',
-        title: '样本的可见面，主要由明清两代和少数核心省份共同塑造',
-        summary:
-          '时间结构告诉我们今天“最容易被看见”的建筑成就主要来自哪些朝代；地域结构则说明这种可见面并不是全国平均展开，而是由少数省域集中托起。',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Dynasty Composition"
-              title="高样本朝代的类型构成"
-              description="把体量最大的朝代拿出来比较，四类建筑之间的重心差异会更直观。"
-              accent="var(--accent-red)"
-            >
-              <StackedBarChart groups={timelineGroups} keys={Object.keys(TYPE_COLORS)} colors={TYPE_COLORS} yLabel="样本数量" />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Province Composition"
-              title="重点省份的四类建筑结构"
-              description="同样是样本高地，不同省份的四类构成差异很大，这决定了后续专题页的地域气质。"
-              accent="var(--accent-blue)"
-            >
-              <StackedBarChart groups={provinceGroups} keys={Object.keys(TYPE_COLORS)} colors={TYPE_COLORS} yLabel="样本数量" />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'space',
-        label: '空间条件',
-        sublabel: '类型如何落在不同自然环境中',
-        kicker: 'Space',
-        title: '四类建筑既有功能分工，也落在不同的自然条件里',
-        summary:
-          '从高程、降水、水系距离等维度看，古建筑分布并不是随机点状散落，而是和地形、气候、交通可达性共同作用的结果。',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Environment Scatter"
-              title="降水与海拔中的类型分布"
-              description="不同类型建筑在环境坐标中的落点并不一致，桥梁更贴近湿润交通走廊，官府与民居更明显嵌入稳定聚居区。"
-              accent="var(--accent-gold)"
-            >
-              <ScatterPlotChart
-                data={scatterPoints}
-                xLabel="年降水量 (mm)"
-                yLabel="海拔 (m)"
-                height={360}
-              />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="River Distance"
-              title="距主要河流水系的样本分布"
-              description="空间分析说明，大量建筑样本并不远离水系与交通条件。"
-              accent="var(--accent-blue)"
-            >
-              <LollipopChart items={riverItems} color="#2D5F8A" height={360} />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'evidence',
-        label: '空间证据',
-        sublabel: '统计模型给出的结论',
-        kicker: 'Evidence',
-        title: '从空间统计上看，分布并不是偶然，而是存在明确聚集',
-        summary:
-          'Moran’s I 指向显著聚集，高程与降水是当前数据里最能解释古建筑空间差异的两个环境因子。这为地图页和类型页提供了可靠的底层解释。',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Type × Material"
-              title="四类建筑与主要材料的对应关系"
-              description="类型与材料并不是一一固定，但已经出现非常清晰的偏好。"
-              accent="var(--accent-brown)"
-            >
-              <StackedBarChart groups={typeMaterialGroups} keys={materialKeys} colors={MATERIAL_COLORS} yLabel="样本数量" />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Spatial Summary"
-              title="空间统计摘要"
-              description="把模型结果集中在一张卡片上，便于观众把地图直觉和数据判断对上。"
-              accent="var(--accent-gold)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'metric', label: '指标' },
-                  { key: 'value', label: '数值', align: 'right' },
-                  { key: 'note', label: '解释' },
-                ]}
-                rows={[
-                  {
-                    metric: <strong>空间自相关</strong>,
-                    value: spatial.spatial_autocorrelation?.morans_i?.toFixed(3) ?? '—',
-                    note: spatial.spatial_autocorrelation?.conclusion ?? '—',
-                  },
-                  {
-                    metric: <strong>显著性 p 值</strong>,
-                    value: spatial.spatial_autocorrelation?.p_value?.toFixed(3) ?? '—',
-                    note: '用于判断聚集是否显著',
-                  },
-                  {
-                    metric: <strong>GWR 全局 R²</strong>,
-                    value: spatial.gwr_model?.global_r2?.toFixed(3) ?? '—',
-                    note: `主要解释因子：${(spatial.gwr_model?.feature_importances ?? []).join('、') || '—'}`,
-                  },
-                  {
-                    metric: <strong>平均海拔</strong>,
-                    value: spatial.elevation_stats?.mean?.toFixed(1) ?? '—',
-                    note: `中位数 ${spatial.elevation_stats?.median?.toFixed(1) ?? '—'} 米`,
-                  },
-                  {
-                    metric: <strong>平均降水</strong>,
-                    value: spatial.precip_stats?.mean?.toFixed(1) ?? '—',
-                    note: `中位数 ${spatial.precip_stats?.median?.toFixed(1) ?? '—'} 毫米`,
-                  },
-                ]}
-              />
-            </ChartCard>
-          </div>
-        ),
-      },
-    ]
-
-    return {
-      intro:
-        '这一页不是简单地把四类建筑排成列表，而是要先建立一个总览坐标：它们分别服务于什么社会空间、最集中出现在哪些朝代和省份、以及自然环境如何影响它们的分布格局。',
-      stats,
-      sections,
-    }
-  }, [buildings, spatial, timeline])
-
-  if (!content) return buildLoadingState()
-
-  return (
-    <NarrativeChapterFrame
-      chapterId="chapter2"
-      intro={content.intro}
-      stats={content.stats}
-      sections={content.sections}
-    />
-  )
+  return buildings
 }
 
 interface CategoryPageConfig {
   chapterId: string
-  buildingType: '民居' | '官府' | '皇宫' | '桥梁'
+  buildingType: '姘戝眳' | '瀹樺簻' | '鐨囧' | '妗ユ'
   intro: string
   roleNote: string
   timeNote: string
@@ -978,7 +303,7 @@ function CategoryPage({
   environmentNote,
   sampleNote,
 }: CategoryPageConfig) {
-  const { buildings } = useBuildingsAndTimeline()
+  const buildings = useBuildings()
 
   const content = useMemo(() => {
     if (!buildings) return null
@@ -1002,41 +327,41 @@ function CategoryPage({
 
     const stats: StatItem[] = [
       {
-        label: '样本数',
+        label: '鏍锋湰鏁?,
         value: formatNumber(items.length),
-        note: `占全部样本的 ${formatPercent(items.length, total)}`,
+        note: `鍗犲叏閮ㄦ牱鏈殑 ${formatPercent(items.length, total)}`,
       },
       {
-        label: '主导省份',
-        value: dominantProvince?.label ?? '—',
-        note: `${dominantProvince?.value ?? 0} 处样本集中于此`,
+        label: '涓诲鐪佷唤',
+        value: dominantProvince?.label ?? '鈥?,
+        note: `${dominantProvince?.value ?? 0} 澶勬牱鏈泦涓簬姝,
       },
       {
-        label: '主导朝代',
-        value: dominantDynasty?.label ?? '—',
-        note: `${dominantDynasty?.value ?? 0} 处样本属于这一时段`,
+        label: '涓诲鏈濅唬',
+        value: dominantDynasty?.label ?? '鈥?,
+        note: `${dominantDynasty?.value ?? 0} 澶勬牱鏈睘浜庤繖涓€鏃舵`,
       },
       {
-        label: '主导材料',
-        value: dominantMaterial?.label ?? '—',
-        note: `${dominantMaterial?.value ?? 0} 处样本采用这一材料体系`,
+        label: '涓诲鏉愭枡',
+        value: dominantMaterial?.label ?? '鈥?,
+        note: `${dominantMaterial?.value ?? 0} 澶勬牱鏈噰鐢ㄨ繖涓€鏉愭枡浣撶郴`,
       },
     ]
 
     const sections: NarrativeSection[] = [
       {
         id: 'role',
-        label: '角色与规模',
-        sublabel: '它在四类建筑中的位置',
+        label: '瑙掕壊涓庤妯?,
+        sublabel: '瀹冨湪鍥涚被寤虹瓚涓殑浣嶇疆',
         kicker: 'Position',
-        title: `${buildingType}在四类建筑中处于怎样的位置`,
+        title: `${buildingType}鍦ㄥ洓绫诲缓绛戜腑澶勪簬鎬庢牱鐨勪綅缃甡,
         summary: roleNote,
         content: (
           <div className="viz-grid">
             <ChartCard
               eyebrow="Temporal Rank"
-              title="朝代分布"
-              description="先看这一类建筑在哪些历史阶段最集中，便于判断它的主要可见面来自何时。"
+              title="鏈濅唬鍒嗗竷"
+              description="鍏堢湅杩欎竴绫诲缓绛戝湪鍝簺鍘嗗彶闃舵鏈€闆嗕腑锛屼究浜庡垽鏂畠鐨勪富瑕佸彲瑙侀潰鏉ヨ嚜浣曟椂銆?
               accent="var(--accent-red)"
             >
               <HorizontalBarRankChart items={dynastyCounts.slice(0, 8)} accent="#B8472A" />
@@ -1044,8 +369,8 @@ function CategoryPage({
 
             <ChartCard
               eyebrow="Province Rank"
-              title="重点省份"
-              description="省域高地决定了这一类建筑在地图页与案例页中的主场景。"
+              title="閲嶇偣鐪佷唤"
+              description="鐪佸煙楂樺湴鍐冲畾浜嗚繖涓€绫诲缓绛戝湪鍦板浘椤典笌妗堜緥椤典腑鐨勪富鍦烘櫙銆?
               accent="var(--accent-blue)"
             >
               <LollipopChart items={provinceCounts.slice(0, 8)} color="#2D5F8A" height={360} />
@@ -1055,17 +380,17 @@ function CategoryPage({
       },
       {
         id: 'time-space',
-        label: '时间与地域',
-        sublabel: '高峰朝代与空间重心',
+        label: '鏃堕棿涓庡湴鍩?,
+        sublabel: '楂樺嘲鏈濅唬涓庣┖闂撮噸蹇?,
         kicker: 'Pattern',
-        title: `${buildingType}的历史高峰与地域重心如何形成`,
+        title: `${buildingType}鐨勫巻鍙查珮宄颁笌鍦板煙閲嶅績濡備綍褰㈡垚`,
         summary: timeNote,
         content: (
           <div className="viz-grid">
             <ChartCard
               eyebrow="Material Composition"
-              title="主要材料构成"
-              description="材料偏好能够帮助观众快速理解这一类建筑的营造逻辑。"
+              title="涓昏鏉愭枡鏋勬垚"
+              description="鏉愭枡鍋忓ソ鑳藉甯姪瑙備紬蹇€熺悊瑙ｈ繖涓€绫诲缓绛戠殑钀ラ€犻€昏緫銆?
               accent="var(--accent-brown)"
             >
               <HorizontalBarRankChart items={materialCounts.slice(0, 6)} accent="#9C7A4F" />
@@ -1073,8 +398,8 @@ function CategoryPage({
 
             <ChartCard
               eyebrow="Climate Spread"
-              title="主要气候带分布"
-              description="不同类型的建筑会落在不同的气候背景里，这是理解地域差异的重要线索。"
+              title="涓昏姘斿€欏甫鍒嗗竷"
+              description="涓嶅悓绫诲瀷鐨勫缓绛戜細钀藉湪涓嶅悓鐨勬皵鍊欒儗鏅噷锛岃繖鏄悊瑙ｅ湴鍩熷樊寮傜殑閲嶈绾跨储銆?
               accent="var(--accent-green)"
             >
               <HorizontalBarRankChart items={climateCounts.slice(0, 6)} accent="#6B8E6B" />
@@ -1084,103 +409,103 @@ function CategoryPage({
       },
       {
         id: 'environment',
-        label: '环境与材料',
-        sublabel: '自然条件如何塑造分布',
+        label: '鐜涓庢潗鏂?,
+        sublabel: '鑷劧鏉′欢濡備綍濉戦€犲垎甯?,
         kicker: 'Environment',
-        title: `${buildingType}如何落在不同海拔与降水条件之中`,
+        title: `${buildingType}濡備綍钀藉湪涓嶅悓娴锋嫈涓庨檷姘存潯浠朵箣涓璥,
         summary: environmentNote,
         content: (
           <div className="viz-grid">
             <ChartCard
-              eyebrow="Elevation × Precipitation"
-              title="海拔与降水中的样本散点"
-              description="每个点是一处样本，颜色对应材料体系，帮助观众把环境条件和营造选择联系起来。"
+              eyebrow="Elevation 脳 Precipitation"
+              title="娴锋嫈涓庨檷姘翠腑鐨勬牱鏈暎鐐?
+              description="姣忎釜鐐规槸涓€澶勬牱鏈紝棰滆壊瀵瑰簲鏉愭枡浣撶郴锛屽府鍔╄浼楁妸鐜鏉′欢鍜岃惀閫犻€夋嫨鑱旂郴璧锋潵銆?
               accent="var(--accent-gold)"
             >
               <ScatterPlotChart
                 data={scatterPoints}
-                xLabel="年降水量 (mm)"
-                yLabel="海拔 (m)"
+                xLabel="骞撮檷姘撮噺 (mm)"
+                yLabel="娴锋嫈 (m)"
                 height={360}
               />
             </ChartCard>
 
             <ChartCard
               eyebrow="Age Distribution"
-              title="按材料观察样本年代分布"
-              description="用不同材料的年代分布，观察哪种体系支撑了这一类建筑的长期留存。"
+              title="鎸夋潗鏂欒瀵熸牱鏈勾浠ｅ垎甯?
+              description="鐢ㄤ笉鍚屾潗鏂欑殑骞翠唬鍒嗗竷锛岃瀵熷摢绉嶄綋绯绘敮鎾戜簡杩欎竴绫诲缓绛戠殑闀挎湡鐣欏瓨銆?
               accent="var(--accent-blue)"
             >
-              <ViolinLiteChart series={ageSeries} xLabel="距今约多少年" height={360} />
+              <ViolinLiteChart series={ageSeries} xLabel="璺濅粖绾﹀灏戝勾" height={360} />
             </ChartCard>
           </div>
         ),
       },
       {
         id: 'samples',
-        label: '代表样本',
-        sublabel: '从抽象统计回到具体建筑',
+        label: '浠ｈ〃鏍锋湰',
+        sublabel: '浠庢娊璞＄粺璁″洖鍒板叿浣撳缓绛?,
         kicker: 'Samples',
-        title: `${buildingType}的代表样本与观察线索`,
+        title: `${buildingType}鐨勪唬琛ㄦ牱鏈笌瑙傚療绾跨储`,
         summary: sampleNote,
         content: (
           <div className="viz-grid">
             <ChartCard
               eyebrow="Sample Table"
-              title="较早且具有辨识度的样本"
-              description="这些样本可以继续被调用到地图页、案例页与答辩说明中。"
+              title="杈冩棭涓斿叿鏈夎鲸璇嗗害鐨勬牱鏈?
+              description="杩欎簺鏍锋湰鍙互缁х画琚皟鐢ㄥ埌鍦板浘椤点€佹渚嬮〉涓庣瓟杈╄鏄庝腑銆?
               accent="var(--accent-red)"
             >
               <DataTable
                 columns={[
-                  { key: 'name', label: '建筑' },
-                  { key: 'province', label: '省份' },
-                  { key: 'dynasty', label: '朝代' },
-                  { key: 'material', label: '材料' },
-                  { key: 'year', label: '起始年代', align: 'right' },
+                  { key: 'name', label: '寤虹瓚' },
+                  { key: 'province', label: '鐪佷唤' },
+                  { key: 'dynasty', label: '鏈濅唬' },
+                  { key: 'material', label: '鏉愭枡' },
+                  { key: 'year', label: '璧峰骞翠唬', align: 'right' },
                 ]}
                 rows={representativeRows.map((item) => ({
                   name: <strong>{item.name}</strong>,
-                  province: item.province ?? '—',
+                  province: item.province ?? '鈥?,
                   dynasty: item.dynasty,
-                  material: item.material ?? '—',
-                  year: typeof item.year_start === 'number' ? Math.round(item.year_start) : '—',
+                  material: item.material ?? '鈥?,
+                  year: typeof item.year_start === 'number' ? Math.round(item.year_start) : '鈥?,
                 }))}
               />
             </ChartCard>
 
             <ChartCard
               eyebrow="Reading Notes"
-              title="这一页最值得带走的四个数字"
-              description="把复杂页面压缩成四条最重要的观察结论，方便观众记住。"
+              title="杩欎竴椤垫渶鍊煎緱甯﹁蛋鐨勫洓涓暟瀛?
+              description="鎶婂鏉傞〉闈㈠帇缂╂垚鍥涙潯鏈€閲嶈鐨勮瀵熺粨璁猴紝鏂逛究瑙備紬璁颁綇銆?
               accent="var(--accent-gold)"
             >
               <DataTable
                 columns={[
-                  { key: 'item', label: '指标' },
-                  { key: 'value', label: '结果', align: 'right' },
-                  { key: 'note', label: '含义' },
+                  { key: 'item', label: '鎸囨爣' },
+                  { key: 'value', label: '缁撴灉', align: 'right' },
+                  { key: 'note', label: '鍚箟' },
                 ]}
                 rows={[
                   {
-                    item: <strong>样本规模</strong>,
+                    item: <strong>鏍锋湰瑙勬ā</strong>,
                     value: items.length,
-                    note: `占全部样本的 ${formatPercent(items.length, total)}`,
+                    note: `鍗犲叏閮ㄦ牱鏈殑 ${formatPercent(items.length, total)}`,
                   },
                   {
-                    item: <strong>主导省份</strong>,
-                    value: dominantProvince?.value ?? '—',
-                    note: dominantProvince?.label ?? '—',
+                    item: <strong>涓诲鐪佷唤</strong>,
+                    value: dominantProvince?.value ?? '鈥?,
+                    note: dominantProvince?.label ?? '鈥?,
                   },
                   {
-                    item: <strong>平均海拔</strong>,
+                    item: <strong>骞冲潎娴锋嫈</strong>,
                     value: formatAverage(avgElevation),
-                    note: '用来判断它更常见于高地、山地还是平原',
+                    note: '鐢ㄦ潵鍒ゆ柇瀹冩洿甯歌浜庨珮鍦般€佸北鍦拌繕鏄钩鍘?,
                   },
                   {
-                    item: <strong>平均降水</strong>,
+                    item: <strong>骞冲潎闄嶆按</strong>,
                     value: formatAverage(avgPrecipitation),
-                    note: '用来观察它与湿润区、干旱区的关系',
+                    note: '鐢ㄦ潵瑙傚療瀹冧笌婀挎鼎鍖恒€佸共鏃卞尯鐨勫叧绯?,
                   },
                 ]}
               />
@@ -1193,7 +518,7 @@ function CategoryPage({
     return { stats, sections }
   }, [buildingType, buildings, environmentNote, roleNote, sampleNote, timeNote])
 
-  if (!content) return buildLoadingState()
+  if (!content) return <LoadingState />
 
   return (
     <NarrativeChapterFrame
@@ -1205,24 +530,16 @@ function CategoryPage({
   )
 }
 
-export function ThemeScopeMethodPage() {
-  return <ScopeMethodPage />
-}
-
-export function ThemeFourTypeOverviewPage() {
-  return <FourTypeOverviewPage />
-}
-
 export function ThemeResidencePage() {
   return (
     <CategoryPage
-      chapterId="chapter3"
-      buildingType="民居"
-      intro="民居不是古代建筑体系中的背景板，而是它最宽广的底座。它记录着普通人的居住秩序、地方社会的聚落结构，也最直接地把材料、气候和生活方式沉淀成可见空间。"
-      roleNote="民居是四类建筑中体量最大的类型，构成当前样本库最宽广的日常生活层。它的高峰主要落在明清两代，同时在山西、江浙与西南地区形成若干具有鲜明地方性的密集样本带。"
-      timeNote="从时间上看，民居样本的绝大多数集中于明清；从地域上看，它并不是在全国平均分布，而是明显受地方聚落传统和区域文化带牵引。"
-      environmentNote="民居比其他类型更强烈地暴露出地方适应性：它既跟随气候与材料，也跟随宗族组织、生活方式和聚落尺度，因而会在不同环境区形成截然不同的样貌。"
-      sampleNote="代表样本并不是为了罗列名单，而是为了让观众看到：宏观统计背后，每一处民居都是地方生活世界的具体沉淀。"
+      chapterId="chapter2"
+      buildingType="姘戝眳"
+      intro="姘戝眳涓嶆槸鍙や唬寤虹瓚浣撶郴涓殑鑳屾櫙鏉匡紝鑰屾槸瀹冩渶瀹藉箍鐨勫簳搴с€傚畠璁板綍鐫€鏅€氫汉鐨勫眳浣忕З搴忋€佸湴鏂圭ぞ浼氱殑鑱氳惤缁撴瀯锛屼篃鏈€鐩存帴鍦版妸鏉愭枡銆佹皵鍊欏拰鐢熸椿鏂瑰紡娌夋穩鎴愬彲瑙佺┖闂淬€?
+      roleNote="姘戝眳鏄洓绫诲缓绛戜腑浣撻噺鏈€澶х殑绫诲瀷锛屾瀯鎴愬綋鍓嶆牱鏈簱鏈€瀹藉箍鐨勬棩甯哥敓娲诲眰銆傚畠鐨勯珮宄颁富瑕佽惤鍦ㄦ槑娓呬袱浠ｏ紝鍚屾椂鍦ㄥ北瑗裤€佹睙娴欎笌瑗垮崡鍦板尯褰㈡垚鑻ュ共鍏锋湁椴滄槑鍦版柟鎬х殑瀵嗛泦鏍锋湰甯︺€?
+      timeNote="浠庢椂闂翠笂鐪嬶紝姘戝眳鏍锋湰鐨勭粷澶у鏁伴泦涓簬鏄庢竻锛涗粠鍦板煙涓婄湅锛屽畠骞朵笉鏄湪鍏ㄥ浗骞冲潎鍒嗗竷锛岃€屾槸鏄庢樉鍙楀湴鏂硅仛钀戒紶缁熷拰鍖哄煙鏂囧寲甯︾壍寮曘€?
+      environmentNote="姘戝眳姣斿叾浠栫被鍨嬫洿寮虹儓鍦版毚闇插嚭鍦版柟閫傚簲鎬э細瀹冩棦璺熼殢姘斿€欎笌鏉愭枡锛屼篃璺熼殢瀹楁棌缁勭粐銆佺敓娲绘柟寮忓拰鑱氳惤灏哄害锛屽洜鑰屼細鍦ㄤ笉鍚岀幆澧冨尯褰㈡垚鎴劧涓嶅悓鐨勬牱璨屻€?
+      sampleNote="浠ｈ〃鏍锋湰骞朵笉鏄负浜嗙綏鍒楀悕鍗曪紝鑰屾槸涓轰簡璁╄浼楃湅鍒帮細瀹忚缁熻鑳屽悗锛屾瘡涓€澶勬皯灞呴兘鏄湴鏂圭敓娲讳笘鐣岀殑鍏蜂綋娌夋穩銆?
     />
   )
 }
@@ -1230,13 +547,13 @@ export function ThemeResidencePage() {
 export function ThemeGovernmentPage() {
   return (
     <CategoryPage
-      chapterId="chapter4"
-      buildingType="官府"
-      intro="官府建筑把治理秩序写进了空间。它们不仅是办公地点，更是行政等级、礼制边界和地方秩序的可见界面，因此特别适合从时间结构、地域节点和材料体系三个层面同时观看。"
-      roleNote="官府是四类建筑中第二大的类型，体量仅次于民居。现有样本明显集中在明清，并在山西、河南、四川、河北等地形成重要治理节点带。"
-      timeNote="官府样本的高峰并不平均分布于整个古代，而是强烈集中在制度更成熟、建造与维护更系统的时期。这种时间偏移，直接影响了今天观众看到的“官式建筑印象”。"
-      environmentNote="官府虽然以制度逻辑为核心，但仍然要落在现实的地形与气候条件中。它们往往出现在稳定聚居区与交通节点附近，因此环境分布相对更收束。"
-      sampleNote="当抽象的治理结构回到具体样本，观众才能真正理解“秩序”不是概念，而是被建筑一层层组织出来的空间现实。"
+      chapterId="chapter3"
+      buildingType="瀹樺簻"
+      intro="瀹樺簻寤虹瓚鎶婃不鐞嗙З搴忓啓杩涗簡绌洪棿銆傚畠浠笉浠呮槸鍔炲叕鍦扮偣锛屾洿鏄鏀跨瓑绾с€佺ぜ鍒惰竟鐣屽拰鍦版柟绉╁簭鐨勫彲瑙佺晫闈紝鍥犳鐗瑰埆閫傚悎浠庢椂闂寸粨鏋勩€佸湴鍩熻妭鐐瑰拰鏉愭枡浣撶郴涓変釜灞傞潰鍚屾椂瑙傜湅銆?
+      roleNote="瀹樺簻鏄洓绫诲缓绛戜腑绗簩澶х殑绫诲瀷锛屼綋閲忎粎娆′簬姘戝眳銆傜幇鏈夋牱鏈槑鏄鹃泦涓湪鏄庢竻锛屽苟鍦ㄥ北瑗裤€佹渤鍗椼€佸洓宸濄€佹渤鍖楃瓑鍦板舰鎴愰噸瑕佹不鐞嗚妭鐐瑰甫銆?
+      timeNote="瀹樺簻鏍锋湰鐨勯珮宄板苟涓嶅钩鍧囧垎甯冧簬鏁翠釜鍙や唬锛岃€屾槸寮虹儓闆嗕腑鍦ㄥ埗搴︽洿鎴愮啛銆佸缓閫犱笌缁存姢鏇寸郴缁熺殑鏃舵湡銆傝繖绉嶆椂闂村亸绉伙紝鐩存帴褰卞搷浜嗕粖澶╄浼楃湅鍒扮殑鈥滃畼寮忓缓绛戝嵃璞♀€濄€?
+      environmentNote="瀹樺簻铏界劧浠ュ埗搴﹂€昏緫涓烘牳蹇冿紝浣嗕粛鐒惰钀藉湪鐜板疄鐨勫湴褰笌姘斿€欐潯浠朵腑銆傚畠浠線寰€鍑虹幇鍦ㄧǔ瀹氳仛灞呭尯涓庝氦閫氳妭鐐归檮杩戯紝鍥犳鐜鍒嗗竷鐩稿鏇存敹鏉熴€?
+      sampleNote="褰撴娊璞＄殑娌荤悊缁撴瀯鍥炲埌鍏蜂綋鏍锋湰锛岃浼楁墠鑳界湡姝ｇ悊瑙ｂ€滅З搴忊€濅笉鏄蹇碉紝鑰屾槸琚缓绛戜竴灞傚眰缁勭粐鍑烘潵鐨勭┖闂寸幇瀹炪€?
     />
   )
 }
@@ -1244,13 +561,13 @@ export function ThemeGovernmentPage() {
 export function ThemePalacePage() {
   return (
     <CategoryPage
-      chapterId="chapter5"
-      buildingType="皇宫"
-      intro="皇宫样本在数量上最少，却拥有最强的集中度与象征性。它们把国家礼制、权力中心和总体工程能力压缩在极少数空间中，因此不宜只做“大图好看”，更要让观众读出它的高度集中与高度制度化。"
-      roleNote="皇宫在样本库中只占很小比例，但北京及少数国家级中心几乎垄断了它的可见面。数量少，恰恰意味着每一个样本都承载着更高密度的历史信息。"
-      timeNote="从时间上看，皇宫样本主要集中于明清，并向更早时期留下少量极具辨识度的节点。这种稀缺性决定了它更适合做精品案例型专题，而不是大样本平均叙事。"
-      environmentNote="虽然皇宫深受礼制与总体布局支配，但它们同样落在具体地理环境里。北京高集中、西藏高海拔等特征，让这类建筑具有非常鲜明的地理象征性。"
-      sampleNote="皇宫样本少而重，每一处都可以成为跨页面反复出现的核心案例，用来承接礼制、权力、景观与工程能力。"
+      chapterId="chapter4"
+      buildingType="鐨囧"
+      intro="鐨囧鏍锋湰鍦ㄦ暟閲忎笂鏈€灏戯紝鍗存嫢鏈夋渶寮虹殑闆嗕腑搴︿笌璞″緛鎬с€傚畠浠妸鍥藉绀煎埗銆佹潈鍔涗腑蹇冨拰鎬讳綋宸ョ▼鑳藉姏鍘嬬缉鍦ㄦ瀬灏戞暟绌洪棿涓紝鍥犳涓嶅疁鍙仛鈥滃ぇ鍥惧ソ鐪嬧€濓紝鏇磋璁╄浼楄鍑哄畠鐨勯珮搴﹂泦涓笌楂樺害鍒跺害鍖栥€?
+      roleNote="鐨囧鍦ㄦ牱鏈簱涓彧鍗犲緢灏忔瘮渚嬶紝浣嗗寳浜強灏戞暟鍥藉绾т腑蹇冨嚑涔庡瀯鏂簡瀹冪殑鍙闈€傛暟閲忓皯锛屾伆鎭版剰鍛崇潃姣忎竴涓牱鏈兘鎵胯浇鐫€鏇撮珮瀵嗗害鐨勫巻鍙蹭俊鎭€?
+      timeNote="浠庢椂闂翠笂鐪嬶紝鐨囧鏍锋湰涓昏闆嗕腑浜庢槑娓咃紝骞跺悜鏇存棭鏃舵湡鐣欎笅灏戦噺鏋佸叿杈ㄨ瘑搴︾殑鑺傜偣銆傝繖绉嶇█缂烘€у喅瀹氫簡瀹冩洿閫傚悎鍋氱簿鍝佹渚嬪瀷涓撻锛岃€屼笉鏄ぇ鏍锋湰骞冲潎鍙欎簨銆?
+      environmentNote="铏界劧鐨囧娣卞彈绀煎埗涓庢€讳綋甯冨眬鏀厤锛屼絾瀹冧滑鍚屾牱钀藉湪鍏蜂綋鍦扮悊鐜閲屻€傚寳浜珮闆嗕腑銆佽タ钘忛珮娴锋嫈绛夌壒寰侊紝璁╄繖绫诲缓绛戝叿鏈夐潪甯搁矞鏄庣殑鍦扮悊璞″緛鎬с€?
+      sampleNote="鐨囧鏍锋湰灏戣€岄噸锛屾瘡涓€澶勯兘鍙互鎴愪负璺ㄩ〉闈㈠弽澶嶅嚭鐜扮殑鏍稿績妗堜緥锛岀敤鏉ユ壙鎺ョぜ鍒躲€佹潈鍔涖€佹櫙瑙備笌宸ョ▼鑳藉姏銆?
     />
   )
 }
@@ -1258,13 +575,14 @@ export function ThemePalacePage() {
 export function ThemeBridgePage() {
   return (
     <CategoryPage
-      chapterId="chapter6"
-      buildingType="桥梁"
-      intro="桥梁把古代建筑成就直接推进到工程与交通网络层面。相比民居、官府和皇宫，它更容易把结构、选材、跨越能力和地域交通条件压缩进同一张图里，因此特别适合做“硬核”可视化。"
-      roleNote="桥梁样本数量不如民居和官府庞大，却在四类建筑中最能直观呈现工程逻辑。浙江、福建、河北、江西等地构成当前样本的主要区域高地。"
-      timeNote="桥梁的时间结构相对更长，除了明清高峰，也保留了宋代及更早时期的关键节点。这让它成为观察长期工程传统的极佳入口。"
-      environmentNote="桥梁与水系、地形和交通联系最紧密，因此它在降水更高、河网更密的区域明显更活跃，同时石构材料也更容易在这些区域形成稳定留存。"
-      sampleNote="桥梁专题最适合把具体样本重新放回河流、通道与区域联系中看，这样它就不只是单体建筑，而是整个交通文明的支点。"
+      chapterId="chapter5"
+      buildingType="妗ユ"
+      intro="妗ユ鎶婂彜浠ｅ缓绛戞垚灏辩洿鎺ユ帹杩涘埌宸ョ▼涓庝氦閫氱綉缁滃眰闈€傜浉姣旀皯灞呫€佸畼搴滃拰鐨囧锛屽畠鏇村鏄撴妸缁撴瀯銆侀€夋潗銆佽法瓒婅兘鍔涘拰鍦板煙浜ら€氭潯浠跺帇缂╄繘鍚屼竴寮犲浘閲岋紝鍥犳鐗瑰埆閫傚悎鍋氣€滅‖鏍糕€濆彲瑙嗗寲銆?
+      roleNote="妗ユ鏍锋湰鏁伴噺涓嶅姘戝眳鍜屽畼搴滃簽澶э紝鍗村湪鍥涚被寤虹瓚涓渶鑳界洿瑙傚憟鐜板伐绋嬮€昏緫銆傛禉姹熴€佺寤恒€佹渤鍖椼€佹睙瑗跨瓑鍦版瀯鎴愬綋鍓嶆牱鏈殑涓昏鍖哄煙楂樺湴銆?
+      timeNote="妗ユ鐨勬椂闂寸粨鏋勭浉瀵规洿闀匡紝闄や簡鏄庢竻楂樺嘲锛屼篃淇濈暀浜嗗畫浠ｅ強鏇存棭鏃舵湡鐨勫叧閿妭鐐广€傝繖璁╁畠鎴愪负瑙傚療闀挎湡宸ョ▼浼犵粺鐨勬瀬浣冲叆鍙ｃ€?
+      environmentNote="妗ユ涓庢按绯汇€佸湴褰㈠拰浜ら€氳仈绯绘渶绱у瘑锛屽洜姝ゅ畠鍦ㄩ檷姘存洿楂樸€佹渤缃戞洿瀵嗙殑鍖哄煙鏄庢樉鏇存椿璺冿紝鍚屾椂鐭虫瀯鏉愭枡涔熸洿瀹规槗鍦ㄨ繖浜涘尯鍩熷舰鎴愮ǔ瀹氱暀瀛樸€?
+      sampleNote="妗ユ涓撻鏈€閫傚悎鎶婂叿浣撴牱鏈噸鏂版斁鍥炴渤娴併€侀€氶亾涓庡尯鍩熻仈绯讳腑鐪嬶紝杩欐牱瀹冨氨涓嶅彧鏄崟浣撳缓绛戯紝鑰屾槸鏁翠釜浜ら€氭枃鏄庣殑鏀偣銆?
     />
   )
 }
+

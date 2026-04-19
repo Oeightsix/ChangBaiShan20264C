@@ -1,365 +1,213 @@
-/* ── Chapter Sidebar — floating dot rail ─────────────────────────── */
+/* ═══════════════════════════════════════════════════
+   章节导读 · 浮动点阵 + 左侧索引 + 导读面板
+   ═══════════════════════════════════════════════════ */
 
+/* —— 浮动点阵（右侧） —— */
 .chapter-sidebar {
   position: fixed;
   right: 1.4rem;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 110;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
 }
 
 .chapter-sidebar-track {
   position: relative;
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.5rem 0;
+  gap: 18px;
+  padding: 16px 10px;
+  background: rgba(250, 246, 236, 0.72);
+  border: 1px solid rgba(217, 206, 188, 0.55);
+  border-radius: 999px;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 14px 34px -22px rgba(61, 43, 31, 0.3);
 }
 
-/* Background rail line */
 .chapter-sidebar-rail {
   position: absolute;
-  top: 0;
-  bottom: 0;
   left: 50%;
-  width: 1.5px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
   transform: translateX(-50%);
-  background: rgba(201, 168, 76, 0.14);
-  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, rgba(139, 105, 20, 0.18), transparent);
+  pointer-events: none;
 }
 
-/* Animated progress line */
 .chapter-sidebar-rail--progress {
+  top: 16px;
   bottom: auto;
+  height: 0;
   background: linear-gradient(
-    to bottom,
-    var(--sidebar-accent, var(--accent-gold)) 0%,
-    rgba(201, 168, 76, 0.35) 100%
+    180deg,
+    var(--sidebar-accent, var(--accent-gold)),
+    color-mix(in srgb, var(--sidebar-accent, var(--accent-gold)) 50%, transparent)
   );
-  transition: height 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  border-radius: 2px;
+  transition: height 300ms ease-out;
+  z-index: 1;
 }
 
-/* Each dot button */
 .chapter-sidebar-item {
   position: relative;
-  z-index: 2;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 42px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
+  border-radius: 50%;
+  transition: transform 200ms ease;
+  z-index: 2;
 }
 
-/* Tooltip via CSS attr() */
-.chapter-sidebar-item::before {
-  content: attr(data-label);
-  position: absolute;
-  right: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 0.28rem 0.62rem;
-  background: rgba(250, 246, 236, 0.97);
-  border: 1px solid rgba(201, 168, 76, 0.22);
-  border-radius: 8px;
-  font-family: var(--font-serif);
-  font-size: 0.78rem;
-  color: var(--text-primary);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  box-shadow: 0 4px 14px rgba(61, 43, 31, 0.09);
-  line-height: 1.5;
+.chapter-sidebar-item:hover {
+  transform: scale(1.1);
 }
 
-.chapter-sidebar-item:hover::before {
-  opacity: 1;
-}
-
-/* The dot itself */
 .chapter-sidebar-dot {
-  display: block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(201, 168, 76, 0.16);
-  border: 1.5px solid rgba(201, 168, 76, 0.40);
-  transition: width 0.25s ease, height 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
-}
-
-.chapter-sidebar-item:hover .chapter-sidebar-dot {
-  background: rgba(201, 168, 76, 0.35);
-  border-color: rgba(201, 168, 76, 0.65);
+  background: rgba(217, 206, 188, 0.95);
+  box-shadow: 0 0 0 3px rgba(250, 246, 236, 0.72);
+  transition: all 300ms ease;
 }
 
 .chapter-sidebar-item.is-past .chapter-sidebar-dot {
-  background: rgba(201, 168, 76, 0.38);
-  border-color: rgba(201, 168, 76, 0.58);
+  background: color-mix(in srgb, var(--sidebar-accent, var(--accent-gold)) 70%, white);
 }
 
 .chapter-sidebar-item.is-active .chapter-sidebar-dot {
-  width: 12px;
-  height: 12px;
   background: var(--sidebar-accent, var(--accent-gold));
-  border-color: var(--sidebar-accent, var(--accent-gold));
-  box-shadow: 0 0 10px rgba(201, 168, 76, 0.55);
-}
-
-
-/* ── Chapter Footer Pager ────────────────────────────────────────── */
-
-.chapter-footer {
-  position: fixed;
-  bottom: 1.35rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 120;
-}
-
-.chapter-footer-pill {
-  display: flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 0.2rem;
-  background: rgba(250, 246, 236, 0.93);
-  border: 1px solid rgba(201, 168, 76, 0.20);
-  border-radius: 999px;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  width: 10px;
+  height: 10px;
   box-shadow:
-    0 8px 28px rgba(61, 43, 31, 0.10),
-    0 1px 0 rgba(255, 255, 255, 0.72) inset;
-  white-space: nowrap;
+    0 0 0 3px rgba(250, 246, 236, 0.95),
+    0 0 0 7px color-mix(in srgb, var(--sidebar-accent, var(--accent-gold)) 32%, transparent);
 }
 
-/* Chapter prev/next/home buttons */
-.chapter-footer-ch-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0 0.88rem;
-  height: 100%;
-  background: none;
-  border: none;
-  cursor: pointer;
+.chapter-sidebar-item::after {
+  content: attr(data-label);
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(61, 43, 31, 0.94);
+  color: var(--bg-base);
+  padding: 6px 12px;
+  border-radius: 6px;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  letter-spacing: 0.02em;
-  transition: color 0.18s;
-  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
 }
 
-.chapter-footer-ch-btn:hover:not(:disabled) {
-  color: var(--text-primary);
+.chapter-sidebar-item:hover::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(-2px);
 }
 
-.chapter-footer-ch-btn:disabled {
-  opacity: 0.36;
-  cursor: not-allowed;
-}
-
-.chapter-footer-home-btn {
-  padding: 0 0.7rem;
-}
-
-/* Divider */
-.chapter-footer-divider {
-  flex-shrink: 0;
-  width: 1px;
-  height: 18px;
-  background: rgba(201, 168, 76, 0.2);
-  margin: 0 0.1rem;
-}
-
-/* Step navigation block */
-.chapter-footer-step-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0 0.9rem;
-  height: 100%;
-}
-
-/* Prev / Next step arrows */
-.chapter-footer-step-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 1.05rem;
-  line-height: 1;
-  color: var(--text-muted);
-  border-radius: 50%;
-  transition: color 0.18s, background 0.18s;
-}
-
-.chapter-footer-step-btn:hover:not(:disabled) {
-  color: var(--footer-accent, var(--accent-gold));
-  background: rgba(201, 168, 76, 0.10);
-}
-
-.chapter-footer-step-btn:disabled {
-  opacity: 0.28;
-  cursor: not-allowed;
-}
-
-/* Dot cluster */
-.chapter-footer-dots {
-  display: flex;
-  align-items: center;
-  gap: 0.38rem;
-}
-
-.chapter-footer-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(201, 168, 76, 0.38);
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
-  flex-shrink: 0;
-  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
-}
-
-.chapter-footer-dot.is-past {
-  background: rgba(201, 168, 76, 0.32);
-  border-color: rgba(201, 168, 76, 0.52);
-}
-
-.chapter-footer-dot.is-active {
-  background: var(--footer-accent, var(--accent-gold));
-  border-color: var(--footer-accent, var(--accent-gold));
-  transform: scale(1.38);
-}
-
-.chapter-footer-dot:hover:not(.is-active) {
-  transform: scale(1.2);
-  background: rgba(201, 168, 76, 0.32);
-}
-
-/* Step counter label e.g. "02/06" */
-.chapter-footer-step-info {
-  font-family: var(--font-mono);
-  font-size: 0.70rem;
-  color: var(--text-muted);
-  letter-spacing: 0.06em;
-  min-width: 38px;
-  text-align: center;
-}
-
-/* ── Responsive ──────────────────────────────────────────────────── */
-
-@media (max-width: 1100px) {
-  .chapter-sidebar {
-    display: none;
-  }
-
-  .chapter-footer-step-info {
-    display: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .chapter-footer-ch-btn {
-    font-size: 0.72rem;
-    padding: 0 0.55rem;
-  }
-
-  .chapter-footer-step-nav {
-    padding: 0 0.55rem;
-    gap: 0.38rem;
-  }
-
-  .chapter-footer-dot {
-    width: 6px;
-    height: 6px;
-  }
-}
-
+/* —— 左侧 curated 索引 —— */
 .chapter-sidebar-curated {
   position: fixed;
-  left: 1rem;
-  top: 5.8rem;
-  width: 228px;
-  z-index: 125;
-  border: 1px solid rgba(201, 168, 76, 0.18);
+  left: 1.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 240px;
+  padding: 1.4rem 1.2rem;
+  background: rgba(250, 246, 236, 0.88);
+  border: 1px solid rgba(217, 206, 188, 0.7);
   border-radius: 16px;
-  background: rgba(245, 239, 224, 0.92);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 30px rgba(61, 43, 31, 0.12);
-  overflow: hidden;
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: 0 20px 42px -28px rgba(61, 43, 31, 0.35);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .chapter-sidebar-curated__header {
-  padding: 1rem 1rem 0.9rem;
-  border-bottom: 1px solid rgba(201, 168, 76, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px dashed rgba(217, 206, 188, 0.8);
 }
 
 .chapter-sidebar-curated__header span {
-  display: block;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.15em;
-  color: var(--text-muted);
-  margin-bottom: 0.3rem;
+  font-size: 0.7rem;
+  color: var(--sidebar-accent, var(--title-gold));
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
 }
 
 .chapter-sidebar-curated__header h3 {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--text-primary);
   margin: 0;
-  font-size: 1.05rem;
-  color: var(--title-gold);
+  letter-spacing: 0.04em;
+  font-weight: 600;
 }
 
 .chapter-sidebar-curated__list {
   display: flex;
   flex-direction: column;
-  padding: 0.5rem;
-  max-height: calc(100vh - 180px);
-  overflow-y: auto;
+  gap: 0.25rem;
 }
 
 .chapter-sidebar-curated__item {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 28px 1fr;
   gap: 0.65rem;
-  width: 100%;
-  border: none;
+  align-items: start;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
   background: transparent;
   cursor: pointer;
-  padding: 0.66rem 0.65rem;
-  border-radius: 10px;
   text-align: left;
-  color: var(--text-secondary);
-  transition: background 0.22s ease, color 0.22s ease;
+  transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+  color: inherit;
+  font: inherit;
 }
 
 .chapter-sidebar-curated__item:hover {
-  background: rgba(201, 168, 76, 0.11);
-  color: var(--text-primary);
+  background: rgba(245, 239, 224, 0.7);
+  border-color: rgba(217, 206, 188, 0.7);
+  transform: translateX(2px);
 }
 
 .chapter-sidebar-curated__item.is-active {
-  background: rgba(201, 168, 76, 0.18);
-  color: var(--text-primary);
+  background: rgba(255, 252, 244, 0.95);
+  border-color: color-mix(in srgb, var(--sidebar-accent, var(--accent-gold)) 40%, transparent);
+  box-shadow: inset 3px 0 0 var(--sidebar-accent, var(--accent-gold));
 }
 
 .chapter-sidebar-curated__icon {
-  width: 1.3rem;
-  flex-shrink: 0;
-  text-align: center;
-  color: var(--sidebar-accent, var(--accent-gold));
-  font-size: 0.92rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sidebar-accent, var(--title-gold));
+  letter-spacing: 0.08em;
+  padding-top: 2px;
 }
 
 .chapter-sidebar-curated__text {
@@ -370,108 +218,144 @@
 }
 
 .chapter-sidebar-curated__text strong {
+  font-family: var(--font-serif);
   font-size: 0.88rem;
-  line-height: 1.25;
-  color: currentColor;
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .chapter-sidebar-curated__text small {
-  font-size: 0.73rem;
   color: var(--text-muted);
-  line-height: 1.32;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
 }
 
+/* —— 章节导读面板（hero 右栏） —— */
 .chapter-guide-panel {
-  margin-top: 1rem;
-  border-radius: 14px;
-  border: 1px solid rgba(201, 168, 76, 0.25);
-  background: linear-gradient(140deg, rgba(255, 250, 242, 0.86), rgba(247, 238, 224, 0.82));
-  box-shadow: 0 10px 24px rgba(61, 43, 31, 0.11);
-  padding: 1rem 1rem 0.9rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.6rem 1.6rem 1.55rem;
+  background:
+    radial-gradient(100% 80% at 0% 0%, color-mix(in srgb, var(--guide-accent, var(--accent-gold)) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(255, 252, 244, 0.92), rgba(245, 239, 224, 0.9));
+  border: 1px solid color-mix(in srgb, var(--guide-accent, var(--accent-gold)) 35%, rgba(217, 206, 188, 0.7));
+  border-radius: 16px;
+  box-shadow: 0 18px 44px -30px rgba(61, 43, 31, 0.32);
+  overflow: hidden;
+}
+
+.chapter-guide-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--guide-accent, var(--accent-gold)),
+    color-mix(in srgb, var(--guide-accent, var(--accent-gold)) 40%, transparent)
+  );
 }
 
 .chapter-guide-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.7rem;
+  gap: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px dashed rgba(217, 206, 188, 0.75);
 }
 
 .chapter-guide-header span {
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
+  color: var(--guide-accent, var(--title-gold));
 }
 
 .chapter-guide-header strong {
-  font-size: 0.75rem;
-  color: var(--guide-accent, var(--accent-gold));
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+.chapter-guide-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }
 
 .chapter-guide-main h4 {
-  margin: 0 0 0.35rem;
-  font-size: 1.02rem;
-  line-height: 1.45;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
   color: var(--text-primary);
+  margin: 0;
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .chapter-guide-main p {
-  margin: 0;
-  line-height: 1.72;
   color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.78;
+  margin: 0;
 }
 
 .chapter-guide-evidence {
-  margin-top: 0.8rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.42rem;
+  gap: 0.4rem;
 }
 
 .chapter-guide-evidence span {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid rgba(201, 168, 76, 0.3);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  padding: 0.3rem 0.65rem;
+  background: rgba(255, 252, 244, 0.92);
+  border: 1px solid rgba(217, 206, 188, 0.78);
   border-radius: 999px;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.72rem;
   color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.6);
 }
 
 .chapter-guide-jumps {
-  margin-top: 0.8rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.42rem;
+  gap: 0.4rem;
 }
 
 .chapter-guide-jumps button {
-  border: none;
-  background: rgba(201, 168, 76, 0.14);
-  color: var(--text-primary);
-  border-radius: 8px;
-  padding: 0.28rem 0.58rem;
+  font-family: var(--font-sans);
   font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  padding: 0.38rem 0.75rem;
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--guide-accent, var(--accent-gold)) 55%, rgba(217, 206, 188, 0.9));
+  color: color-mix(in srgb, var(--guide-accent, var(--text-secondary)) 75%, var(--text-secondary));
+  border-radius: 999px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
 }
 
 .chapter-guide-jumps button:hover {
-  background: rgba(201, 168, 76, 0.26);
+  background: color-mix(in srgb, var(--guide-accent, var(--accent-gold)) 14%, transparent);
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--guide-accent, var(--accent-gold)) 70%, transparent);
+  transform: translateY(-1px);
 }
 
 .chapter-guide-handoff {
-  margin-top: 0.8rem;
-  border-top: 1px dashed rgba(201, 168, 76, 0.34);
-  padding-top: 0.6rem;
-  font-size: 0.78rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed rgba(217, 206, 188, 0.75);
   color: var(--text-muted);
-}
-
-@media (max-width: 1280px) {
-  .chapter-sidebar-curated {
-    display: none;
-  }
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  line-height: 1.65;
 }
