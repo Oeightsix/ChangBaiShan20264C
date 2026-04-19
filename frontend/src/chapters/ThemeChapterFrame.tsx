@@ -105,7 +105,7 @@ export default function ThemeChapterFrame({
     <div className="theme-story-page">
       <section ref={headerRef} className="theme-story-hero">
         <div className="theme-story-copy">
-          <span className="theme-story-kicker">Current Topic</span>
+
           <h2>{chapterMeta.title}</h2>
         </div>
 
