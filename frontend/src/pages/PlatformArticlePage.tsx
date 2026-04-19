@@ -72,23 +72,7 @@ export default function PlatformArticlePage() {
   return (
     <ChapterStepProvider key={page.id}>
       <div className="platform-article-page">
-        <section className="platform-article-banner">
-          <div>
-            <span className="platform-section-kicker" style={{ color: page.accent }}>
-              {chapterLabel}
-            </span>
-            <h1>{page.title}</h1>
-          </div>
 
-          <div className="platform-article-actions">
-            <Link to={`/platform/${CHAPTER_GROUP.slug}`} className="platform-secondary-link">
-              目录
-            </Link>
-            <Link to="/platform" className="platform-inline-link">
-              首页
-            </Link>
-          </div>
-        </section>
 
         <PlatformArticleDeepLinkSync />
         <ChapterSidebar accent={chapter.accent} mode="dot" />

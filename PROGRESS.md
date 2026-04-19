@@ -1,5 +1,19 @@
 # Progress Log (Newest First)
 
+## 2026-04-19 - 15
+- Removed the redundant top banner box ("Chapter XX" and chapter title) from `PlatformArticlePage.tsx` to stop it from rendering duplicate headers at the beginning of each chapter page.
+
+## 2026-04-19 - 14
+- Updated chapter titles and roman indices in `chapters.ts` and `platformSite.ts` to exactly match the new V3 structural specifications ("居·栖居之智", "政·治理之序", "极·礼制之巅", etc.).
+
+## 2026-04-19 - 13
+- Nav bar title updates: replaced chapter sub-descriptions (e.g. "时间的沉淀", "栖居的智慧") with exact chapter names ("千年木石", "栖居之境", etc.) in `platformSite.ts`.
+- Removed "Current Topic" label from page headers in `ThemeChapterFrame.tsx` and `ThemeDataPages.tsx`.
+- Optimized the navigation bar position (`top: 5rem` in `.platform-sidebar`) in `platform-shell.css` for better visual alignment.
+
+## 2026-04-19 - 12
+- Removed legacy "阅读路径" (reading route), "阅读导览" (reading guide), and all original "Ch1" and "Ch2" references from `ThemeChapterPrelude.tsx` to completely separate it from the previous version of the project.
+
 ## 2026-04-19 - 11
 - Replaced remaining legacy wording in chapter text blocks (`ThemeChapterPrelude.tsx`, `ThemeChapterTradition.tsx`, `ThemeDataPages.tsx`) with neutral, standalone phrasing.
 
