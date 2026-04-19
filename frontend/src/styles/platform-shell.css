@@ -372,6 +372,12 @@
   gap: 1rem;
 }
 
+.platform-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
 .platform-group-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -804,6 +810,7 @@
   .platform-section-hero,
   .platform-article-banner,
   .platform-metrics,
+  .platform-evidence-grid,
   .platform-group-grid,
   .platform-feature-grid,
   .platform-section-summary,

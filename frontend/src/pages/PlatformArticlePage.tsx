@@ -88,7 +88,12 @@ export default function PlatformArticlePage() {
         </div>
 
         <PlatformArticleDeepLinkSync />
-        <ChapterSidebar accent={chapter.accent} mode="dot" />
+        <ChapterSidebar
+          accent={chapter.accent}
+          mode={chapter.navMode}
+          chapterRoman={chapter.roman}
+          chapterTitle={chapter.title}
+        />
 
         <ChapterScrollProvider key={page.id}>
           <Suspense fallback={null}>

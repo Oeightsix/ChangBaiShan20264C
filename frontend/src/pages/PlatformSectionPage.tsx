@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { PlatformSectionAnalytics } from '../components/platform/PlatformDataPanels'
 import PlatformOverviewExplorer from '../components/platform/PlatformOverviewExplorer'
 import { getPlatformGroupBySlug } from '../content/platformSite'
 
@@ -30,6 +31,8 @@ export default function PlatformSectionPage() {
         </section>
 
         <PlatformOverviewExplorer />
+
+        <PlatformSectionAnalytics groupSlug={group.slug} />
 
         <section className="platform-section-grid">
           {group.pages.map((page) => (
@@ -76,6 +79,8 @@ export default function PlatformSectionPage() {
           <strong>栏目页 → 专题页 → 页内步骤</strong>
         </div>
       </section>
+
+      <PlatformSectionAnalytics groupSlug={group.slug} />
 
       <section className="platform-section-grid">
         {group.pages.map((page) => (

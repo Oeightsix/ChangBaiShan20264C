@@ -1,6 +1,6 @@
 import React from 'react'
-import ThemeChapterScaffold from './ThemeChapterScaffold'
+import { ThemeScopeMethodPage } from './ThemeDataPages'
 
 export default function ThemeChapter1() {
-  return <ThemeChapterScaffold chapterId="chapter1" />
+  return <ThemeScopeMethodPage />
 }

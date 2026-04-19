@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
+import { PlatformHomeEvidence } from '../components/platform/PlatformDataPanels'
 import { PLATFORM_GROUPS, PLATFORM_PAGES } from '../content/platformSite'
 import { loadBuildingsGeoJson, loadRiskSummary, loadTimelineData } from '../utils/dataLoader'
 import { FALLBACK_HOME_STATS, buildHomeStats, formatHomeStatValue, type HomeStat } from '../utils/homeStats'
@@ -122,6 +123,8 @@ export default function PlatformHomePage() {
           <HomeStatCard key={stat.id} stat={stat} index={index} />
         ))}
       </section>
+
+      <PlatformHomeEvidence />
 
       <section className="platform-group-grid platform-reveal">
         {PLATFORM_GROUPS.map((group) => (
