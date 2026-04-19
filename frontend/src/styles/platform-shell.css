@@ -98,7 +98,7 @@
 
 .platform-sidebar {
   position: sticky;
-  top: 6.25rem;
+  top: 5rem;
   align-self: start;
   display: grid;
   gap: 1rem;
