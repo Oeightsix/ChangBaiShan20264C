@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
 import * as d3 from 'd3'
+import { DESIGN_TOKENS } from '../../theme/tokens'
 
 type Point = { x: number; y: number }
 
@@ -33,8 +34,8 @@ export function HeatmapChart({
   cols,
   values,
   height = 260,
-  minColor = '#f4ead6',
-  maxColor = '#9b5d33',
+  minColor = DESIGN_TOKENS.colors.paper[100],
+  maxColor = DESIGN_TOKENS.colors.accents.vermilion,
   valueFormatter,
 }: {
   rows: string[]
@@ -75,7 +76,7 @@ export function HeatmapChart({
           const cellX = x(cell.col) ?? 0
           const cellY = y(cell.row) ?? 0
           const fill = color(cell.value)
-          const textColor = cell.value > maxValue * 0.45 ? '#fffaf0' : '#6d5039'
+          const textColor = cell.value > maxValue * 0.45 ? DESIGN_TOKENS.colors.paper[100] : DESIGN_TOKENS.colors.ink[700]
           return (
             <g key={`${cell.row}-${cell.col}`} transform={`translate(${cellX},${cellY})`}>
               <rect
@@ -83,7 +84,7 @@ export function HeatmapChart({
                 height={y.bandwidth()}
                 rx={8}
                 fill={fill}
-                stroke="rgba(122,92,62,0.08)"
+                stroke={DESIGN_TOKENS.colors.semantic.borderRule}
               />
               <text
                 x={x.bandwidth() / 2}
@@ -105,7 +106,7 @@ export function HeatmapChart({
 
 export function LollipopChart({
   items,
-  color = '#b8472a',
+  color = DESIGN_TOKENS.colors.accents.vermilion,
   height = 300,
   valueFormatter,
 }: {
@@ -134,7 +135,7 @@ export function LollipopChart({
               <text x={-12} y={cy + 4} textAnchor="end" className="viz-axis-text">
                 {item.label}
               </text>
-              <line x1={0} x2={cx} y1={cy} y2={cy} stroke="rgba(184,71,42,0.22)" strokeWidth="2.2" />
+              <line x1={0} x2={cx} y1={cy} y2={cy} stroke={DESIGN_TOKENS.colors.semantic.highlightWash} strokeWidth="2.2" />
               <circle cx={cx} cy={cy} r="6.5" fill={color} />
               <text x={cx + 12} y={cy + 4} className="viz-value-text">
                 {valueFormatter ? valueFormatter(item.value) : item.value}
@@ -182,7 +183,7 @@ export function ScatterPlotChart({
       <g transform={`translate(${margin.left},${margin.top})`}>
         {xTicks.map((tick) => (
           <g key={tick} transform={`translate(${x(tick)},0)`}>
-            <line y1={0} y2={innerH} stroke="rgba(122,92,62,0.09)" strokeDasharray="3 6" />
+            <line y1={0} y2={innerH} stroke={DESIGN_TOKENS.colors.semantic.borderRule} strokeDasharray="3 6" />
             <text y={innerH + 18} textAnchor="middle" className="viz-axis-text">
               {tick}
             </text>
@@ -190,15 +191,15 @@ export function ScatterPlotChart({
         ))}
         {yTicks.map((tick) => (
           <g key={tick} transform={`translate(0,${y(tick)})`}>
-            <line x1={0} x2={innerW} stroke="rgba(122,92,62,0.09)" strokeDasharray="3 6" />
+            <line x1={0} x2={innerW} stroke={DESIGN_TOKENS.colors.semantic.borderRule} strokeDasharray="3 6" />
             <text x={-10} y={4} textAnchor="end" className="viz-axis-text">
               {tick}
             </text>
           </g>
         ))}
 
-        <line x1={0} x2={innerW} y1={innerH} y2={innerH} stroke="rgba(122,92,62,0.2)" />
-        <line x1={0} x2={0} y1={0} y2={innerH} stroke="rgba(122,92,62,0.2)" />
+        <line x1={0} x2={innerW} y1={innerH} y2={innerH} stroke={DESIGN_TOKENS.colors.semantic.borderRule} />
+        <line x1={0} x2={0} y1={0} y2={innerH} stroke={DESIGN_TOKENS.colors.semantic.borderRule} />
 
         {data.map((point, index) => (
           <circle
@@ -208,7 +209,7 @@ export function ScatterPlotChart({
             r={point.r}
             fill={point.fill}
             fillOpacity={point.opacity ?? 0.62}
-            stroke="rgba(255,248,238,0.72)"
+            stroke={DESIGN_TOKENS.colors.paper[200]}
             strokeWidth="0.8"
           >
             {point.label ? <title>{point.label}</title> : null}
@@ -254,7 +255,7 @@ export function MultiLineChart({
       <g transform={`translate(${margin.left},${margin.top})`}>
         {xTicks.map((tick) => (
           <g key={tick} transform={`translate(${x(tick)},0)`}>
-            <line y1={0} y2={innerH} stroke="rgba(122,92,62,0.09)" strokeDasharray="3 6" />
+            <line y1={0} y2={innerH} stroke={DESIGN_TOKENS.colors.semantic.borderRule} strokeDasharray="3 6" />
             <text y={innerH + 18} textAnchor="middle" className="viz-axis-text">
               {tick}
             </text>
@@ -262,7 +263,7 @@ export function MultiLineChart({
         ))}
         {yTicks.map((tick) => (
           <g key={tick} transform={`translate(0,${y(tick)})`}>
-            <line x1={0} x2={innerW} stroke="rgba(122,92,62,0.09)" strokeDasharray="3 6" />
+            <line x1={0} x2={innerW} stroke={DESIGN_TOKENS.colors.semantic.borderRule} strokeDasharray="3 6" />
             <text x={-10} y={4} textAnchor="end" className="viz-axis-text">
               {tick}
             </text>
@@ -352,7 +353,7 @@ export function RidgelineChart({
       <g transform={`translate(${margin.left},${margin.top})`}>
         {x.ticks(6).map((tick) => (
           <g key={tick} transform={`translate(${x(tick)},0)`}>
-            <line y1={0} y2={innerH + 4} stroke="rgba(122,92,62,0.09)" strokeDasharray="3 6" />
+            <line y1={0} y2={innerH + 4} stroke={DESIGN_TOKENS.colors.semantic.borderRule} strokeDasharray="3 6" />
             <text y={innerH + 20} textAnchor="middle" className="viz-axis-text">
               {tick}
             </text>
@@ -363,7 +364,7 @@ export function RidgelineChart({
           const baseY = y(item.label) ?? 0
           return (
             <g key={item.label}>
-              <line x1={0} x2={innerW} y1={baseY} y2={baseY} stroke="rgba(122,92,62,0.12)" />
+              <line x1={0} x2={innerW} y1={baseY} y2={baseY} stroke={DESIGN_TOKENS.colors.semantic.borderRule} />
               <path d={item.path} fill={item.color} fillOpacity="0.72" stroke={item.color} strokeWidth="1.2" />
               <text x={-12} y={baseY + 4} textAnchor="end" className="viz-axis-text">
                 {item.label}
@@ -417,7 +418,7 @@ export function DataTable({
 
 export function HorizontalBarRankChart({
   items,
-  accent = '#c9a84c',
+  accent = DESIGN_TOKENS.colors.accents.imperial,
   height,
   valueFormatter,
 }: {
@@ -459,7 +460,7 @@ export function HorizontalBarRankChart({
               <text x={-12} y={cy} dy="0.35em" textAnchor="end" className="viz-axis-text">
                 {item.label}
               </text>
-              <rect x={0} y={cy - 8} width={innerW} height={16} rx={3} fill="rgba(122,92,62,0.06)" />
+              <rect x={0} y={cy - 8} width={innerW} height={16} rx={3} fill={DESIGN_TOKENS.colors.semantic.borderRule} />
               <rect x={0} y={cy - 8} width={bw} height={16} rx={3} fill={accent} fillOpacity={alpha} />
               <text x={bw + 9} y={cy} dy="0.35em" className="viz-value-text">
                 {valueFormatter ? valueFormatter(item.value) : item.value}
@@ -528,14 +529,14 @@ export function StackedBarChart({
       <g transform={`translate(${margin.left},${margin.top})`}>
         {yTicks.map((tick) => (
           <g key={tick} transform={`translate(0,${y(tick)})`}>
-            <line x1={0} x2={innerW} stroke="rgba(122,92,62,0.09)" strokeDasharray="3 6" />
+            <line x1={0} x2={innerW} stroke={DESIGN_TOKENS.colors.semantic.borderRule} strokeDasharray="3 6" />
             <text x={-8} y={4} textAnchor="end" className="viz-axis-text">
               {normalized ? `${(tick * 100).toFixed(0)}%` : (valueFormatter ? valueFormatter(tick) : tick)}
             </text>
           </g>
         ))}
 
-        <line x1={0} x2={innerW} y1={innerH} y2={innerH} stroke="rgba(122,92,62,0.2)" />
+        <line x1={0} x2={innerW} y1={innerH} y2={innerH} stroke={DESIGN_TOKENS.colors.semantic.borderRule} />
 
         {processed.map((g) => (
           <g key={g.label} transform={`translate(${x(g.label) ?? 0},0)`}>
@@ -546,7 +547,7 @@ export function StackedBarChart({
                 y={y(seg.y1)}
                 width={x.bandwidth()}
                 height={Math.max(0, y(seg.y0) - y(seg.y1))}
-                fill={colors[seg.key] ?? '#9C7A4F'}
+                fill={colors[seg.key] ?? DESIGN_TOKENS.colors.accents.earth}
                 rx={2}
               />
             ))}
@@ -569,7 +570,7 @@ export function StackedBarChart({
         <g transform={`translate(${innerW + 12},0)`}>
           {keys.map((k, i) => (
             <g key={k} transform={`translate(0,${i * 18})`}>
-              <rect x={0} y={-7} width={12} height={12} rx={2} fill={colors[k] ?? '#9C7A4F'} />
+              <rect x={0} y={-7} width={12} height={12} rx={2} fill={colors[k] ?? DESIGN_TOKENS.colors.accents.earth} />
               <text x={16} y={4} className="viz-meta-text">
                 {k}
               </text>
@@ -635,7 +636,7 @@ export function ViolinLiteChart({
       <g transform={`translate(${margin.left},${margin.top})`}>
         {xTicks.map((tick) => (
           <g key={tick} transform={`translate(${x(tick)},0)`}>
-            <line y1={0} y2={innerH} stroke="rgba(122,92,62,0.08)" strokeDasharray="3 6" />
+            <line y1={0} y2={innerH} stroke={DESIGN_TOKENS.colors.semantic.borderRule} strokeDasharray="3 6" />
             <text y={innerH + 18} textAnchor="middle" className="viz-axis-text">
               {tick}
             </text>
@@ -665,7 +666,7 @@ export function ViolinLiteChart({
               stroke={s.color}
               strokeWidth="2.2"
             />
-            <circle cx={x(s.mean)} cy={s.cy} r="3" fill="rgba(255,248,238,0.9)" stroke={s.color} strokeWidth="1.5" />
+            <circle cx={x(s.mean)} cy={s.cy} r="3" fill={DESIGN_TOKENS.colors.paper[100]} stroke={s.color} strokeWidth="1.5" />
           </g>
         ))}
 

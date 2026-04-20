@@ -6,6 +6,7 @@ import {
   LollipopChart,
   StackedBarChart,
 } from '../components/visualizations/DenseCharts'
+import TraditionKnowledgeNetwork from '../components/visualizations/TraditionKnowledgeNetwork'
 import type {
   BookData,
   ScienceKnowledgeData,
@@ -151,6 +152,21 @@ export default function ThemeChapterTradition() {
     ]
 
     const sections: ChapterFrameSection[] = [
+      {
+        id: 'knowledge-network',
+        label: '知识网络图',
+        sublabel: 'People · Books · Buildings',
+        kicker: 'Primary Visual',
+        title: '主视觉：传承知识网络（d3-force）',
+        summary:
+          '三类节点分别代表著作、人物与代表建筑。通过“参编 / 指导 / 总结”三种关系，把营造知识从人到书、从书到工程案例的传播链直接可视化。',
+        content: (
+          <TraditionKnowledgeNetwork
+            scientists={scientists.scientists}
+            books={books.books}
+          />
+        ),
+      },
       {
         id: 'science',
         label: '营造科学',

@@ -67,3 +67,11 @@ docker-compose.override.yml
 *.bak
 .aidesigner/*
 !.aidesigner/.gitkeep
+# 忽略巨大的数据源文件和压缩包
+data/source_assets/
+*.tif
+*.ovr
+*.zip
+*.shp
+*.dbf
+*.shx

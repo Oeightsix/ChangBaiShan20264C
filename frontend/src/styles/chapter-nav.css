@@ -52,7 +52,7 @@
     color-mix(in srgb, var(--sidebar-accent, var(--accent-gold)) 50%, transparent)
   );
   border-radius: 2px;
-  transition: height 300ms ease-out;
+  transition: height var(--transition-base);
   z-index: 1;
 }
 
@@ -68,7 +68,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: transform 200ms ease;
+  transition: transform var(--transition-base);
   z-index: 2;
 }
 
@@ -82,7 +82,7 @@
   border-radius: 50%;
   background: rgba(217, 206, 188, 0.95);
   box-shadow: 0 0 0 3px rgba(250, 246, 236, 0.72);
-  transition: all 300ms ease;
+  transition: all var(--transition-base);
 }
 
 .chapter-sidebar-item.is-past .chapter-sidebar-dot {
@@ -114,7 +114,7 @@
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease, transform 200ms ease;
+  transition: opacity var(--transition-base), transform var(--transition-base);
 }
 
 .chapter-sidebar-item:hover::after {
@@ -184,7 +184,7 @@
   background: transparent;
   cursor: pointer;
   text-align: left;
-  transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+  transition: background var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
   color: inherit;
   font: inherit;
 }
@@ -341,7 +341,7 @@
   color: color-mix(in srgb, var(--guide-accent, var(--text-secondary)) 75%, var(--text-secondary));
   border-radius: 999px;
   cursor: pointer;
-  transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+  transition: background var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
 }
 
 .chapter-guide-jumps button:hover {

@@ -1,6 +1,3 @@
-/* ═══════════════════════════════════════════════════
-   全局样式
-   ═══════════════════════════════════════════════════ */
 @import './variables.css';
 
 *, *::before, *::after {
@@ -16,165 +13,185 @@ html {
 }
 
 body {
-  font-family: var(--font-sans);
-  background-color: var(--bg-base);
+  min-height: 100vh;
+  background: var(--bg-base);
   color: var(--text-primary);
-  line-height: 1.75;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-/* 纸纹理叠加 */
-body::before {
+body.has-paper-texture::before {
   content: '';
   position: fixed;
   inset: 0;
   background-image: url('/assets/paper-noise.svg');
-  background-size: 200px 200px;
-  /* 移除 multiply 以保留地图原始 30% 以上底色亮度 */
-  opacity: 0.035;
+  background-size: 220px 220px;
+  opacity: 0.055;
   pointer-events: none;
-  z-index: 9999;
+  z-index: 999;
 }
 
-/* 选中色 */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
 ::selection {
-  background: var(--accent-gold);
-  color: var(--bg-base);
+  background: rgba(193, 75, 58, 0.18);
+  color: var(--ink-900);
 }
 
-/* 滚动条 */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
+  height: 8px;
 }
+
 ::-webkit-scrollbar-track {
-  background: var(--bg-map);
+  background: rgba(217, 203, 165, 0.28);
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: rgba(61, 51, 41, 0.24);
+  border-radius: 999px;
 }
 
-/* 排版 */
-h1, h2, h3, h4 {
+.t-display {
   font-family: var(--font-serif);
-  color: var(--title-gold);
+  font-size: clamp(64px, 9vw, 112px);
+  line-height: 1.04;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+}
+
+.t-h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 4.8vw, 64px);
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.t-h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.8vw, 36px);
+  line-height: 1.32;
   font-weight: 700;
-  line-height: 1.3;
 }
 
-h1 { font-size: 3.5rem; letter-spacing: 0.05em; }
-h2 { font-size: 2.25rem; letter-spacing: 0.04em; }
-h3 { font-size: 1.5rem; letter-spacing: 0.02em; }
-h4 { font-size: 1.125rem; }
-
-p {
-  color: var(--text-secondary);
-  font-size: clamp(0.95rem, 1.8vw, 1.1rem);
-  line-height: 1.85;
-  margin-bottom: var(--spacing-md, 1.5rem);
+.t-h3 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.5;
+  font-weight: 600;
 }
 
-p:last-child { margin-bottom: 0; }
-
-/* 数字 */
-.num, .data-value {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum';
+.t-body {
+  font-size: 16px;
+  line-height: 1.9;
+  letter-spacing: 0.025em;
+  color: var(--ink-700);
 }
 
-/* 竖排文字（章节标注用） */
+.t-small {
+  font-size: 14px;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  color: var(--ink-500);
+}
+
+.t-caption {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-500);
+}
+
+.t-over {
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.t-num {
+  font-family: var(--font-display);
+  font-style: normal;
+}
+
+.t-label {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.rx {
+  animation: museum-rise var(--transition-slow) both;
+}
+
+.rx.d1 {
+  animation-delay: 120ms;
+}
+
+.rx.d2 {
+  animation-delay: 220ms;
+}
+
+.rx.d3 {
+  animation-delay: 320ms;
+}
+
+.rx.d4 {
+  animation-delay: 420ms;
+}
+
+@keyframes museum-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .vertical-text {
   writing-mode: vertical-rl;
   text-orientation: mixed;
 }
 
-/* 卡片 */
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-  padding: 1.5rem;
-}
-
-/* 高级毛玻璃卡片 (Glassmorphism) */
-.glass-card {
-  background: rgba(245, 239, 224, 0.7);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid rgba(217, 206, 188, 0.5);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 12px 32px rgba(61, 43, 31, 0.12);
-  border-radius: var(--radius);
-}
-
-/* 数据金属渐变特效 */
-.data-gold-gradient {
-  background: linear-gradient(135deg, #8B6914 0%, #C9A84C 40%, #E3CD84 60%, #C9A84C 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-
-.data-red-gradient {
-  background: linear-gradient(135deg, #96351B 0%, #B8472A 40%, #D85D3B 60%, #B8472A 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
-
-/* 点睛小印章 */
-.stamp-icon {
-  display: inline-block;
-  font-family: 'Kaiti', 'STKaiti', var(--font-serif);
-  color: var(--accent-red);
-  border: 1.5px solid var(--accent-red);
-  border-radius: 4px;
-  padding: 0.1em 0.25em 0.05em;
-  font-size: 0.65em;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  background: rgba(184, 71, 42, 0.05);
-  transform: rotate(-4deg);
-  opacity: 0.85;
-  box-shadow: inset 0 0 2px rgba(184, 71, 42, 0.2);
-  vertical-align: middle;
-  line-height: 1;
-}
-
-/* 涟漪发光扩散动效 (Ripple Hover) */
-@keyframes ripple-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.4); }
-  70% { box-shadow: 0 0 0 10px rgba(201, 168, 76, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0); }
-}
-
-.ripple-hover {
-  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-}
-.ripple-hover:hover {
-  transform: scale(1.02);
-  animation: ripple-pulse 1.5s infinite;
-}
-
-/* Mapbox GL 容器 */
-.mapboxgl-canvas {
-  outline: none;
-  /* 只提亮一点点即可，不要过度改变色相以保留原本底色 */
-  filter: contrast(1.02);
-}
-.mapboxgl-ctrl-attrib {
-  font-size: 10px;
-  opacity: 0.72;
-  background: rgba(250, 246, 236, 0.78) !important;
-  backdrop-filter: blur(8px);
+.num,
+.data-value {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .map-stage-paper {
@@ -184,202 +201,12 @@ p:last-child { margin-bottom: 0; }
   background: url('/assets/paper-noise.svg') repeat;
   background-size: 220px 220px;
   opacity: 0.08;
-  mix-blend-mode: multiply;
   z-index: 2;
 }
 
-/* D3 SVG 基础样式 */
 svg text {
   font-family: var(--font-sans);
   fill: var(--text-secondary);
-}
-
-/* 章节容器 */
-.chapter {
-  position: relative;
-  min-height: 100vh;
-}
-
-/* 叙事侧栏 */
-.narrative-sidebar {
-  position: relative;
-  z-index: 10;
-  padding: 2rem;
-  max-width: var(--sidebar-width);
-}
-
-.narrative-step {
-  min-height: 60vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 2rem 0;
-}
-
-/* 标签/徽章 */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 500;
-  padding: 0.25rem 0.625rem;
-  border-radius: 100px;
-  letter-spacing: 0.03em;
-}
-
-/* 分割线 */
-.divider {
-  width: 100%;
-  height: 1px;
-  background: var(--border);
-  margin: 2rem 0;
-}
-
-.divider-ornament {
-  position: relative;
-  text-align: center;
-  margin: 2rem 0;
-}
-.divider-ornament::before,
-.divider-ornament::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: calc(50% - 24px);
-  height: 1px;
-  background: var(--border);
-}
-.divider-ornament::before { left: 0; }
-.divider-ornament::after  { right: 0; }
-
-/* 印章样式 */
-.seal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border: 2px solid var(--accent-red);
-  border-radius: 4px;
-  color: var(--accent-red);
-  font-family: var(--font-serif);
-  font-size: 0.8rem;
-  writing-mode: vertical-rl;
-  transform: rotate(-8deg);
-  opacity: 0.85;
-  flex-shrink: 0;
-}
-
-/* 进度条 */
-.progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--accent-red), var(--accent-gold));
-  z-index: 1000;
-  transition: width var(--transition-fast);
-}
-
-/* 章节导航 */
-.chapter-nav {
-  position: fixed;
-  right: 1.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.chapter-nav-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--border);
-  cursor: pointer;
-  transition: all var(--transition-base);
-  position: relative;
-}
-.chapter-nav-dot:hover,
-.chapter-nav-dot.active {
-  background: var(--accent-gold);
-  transform: scale(1.4);
-}
-
-/* 加载状态 */
-.loading-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--bg-base);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 9998;
-  gap: 1.5rem;
-}
-
-/* 工具提示 */
-.tooltip {
-  position: absolute;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-lg);
-  padding: 0.75rem 1rem;
-  pointer-events: none;
-  font-size: 0.875rem;
-  min-width: 160px;
-  max-width: 280px;
-  z-index: 200;
-}
-
-/* 审图号标注（视觉上隐藏，保留 DOM 以备导出） */
-.map-credit {
-  display: none;
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  font-size: 10px;
-  color: var(--text-muted);
-  z-index: 10;
-  pointer-events: none;
-  background: rgba(245, 239, 224, 0.85);
-  padding: 2px 6px;
-  border-radius: 3px;
-}
-
-/* 动画工具类 */
-.fade-in {
-  animation: fadeIn var(--transition-slow) ease-out both;
-}
-
-.slide-up {
-  animation: slideUp var(--transition-slow) ease-out both;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* 长卷展开动画（封面用） */
-@keyframes unfoldScroll {
-  from { clip-path: inset(0 45% 0 45%); opacity: 0; }
-  to   { clip-path: inset(0 0% 0 0%); opacity: 1; }
-}
-
-.unfold-animation {
-  animation: unfoldScroll 2s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -393,11 +220,6 @@ svg text {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-}
-
-/* 响应式（最低 1280px） */
-@media (max-width: 1279px) {
-  html { font-size: 14px; }
-  .chapter-nav { display: none; }
 }

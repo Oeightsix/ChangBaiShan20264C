@@ -1,0 +1,234 @@
+import React, { useMemo, useState } from 'react'
+import type { BuildingPointProperties } from '../../types/data'
+
+interface ResidenceClimateMatrixProps {
+  items: BuildingPointProperties[]
+}
+
+type ClimateKey = 'humid' | 'mild' | 'temperate' | 'arid' | 'highland'
+type FormKey = 'deep-eave' | 'courtyard' | 'thick-wall' | 'raised-base' | 'corridor'
+
+interface MatrixCell {
+  climate: ClimateKey
+  form: FormKey
+  count: number
+  samples: BuildingPointProperties[]
+}
+
+const CLIMATE_ROWS: Array<{ key: ClimateKey; label: string }> = [
+  { key: 'humid', label: '湿热区' },
+  { key: 'mild', label: '温润区' },
+  { key: 'temperate', label: '温带季风区' },
+  { key: 'arid', label: '干旱半干旱区' },
+  { key: 'highland', label: '高原寒冷区' },
+]
+
+const FORM_COLUMNS: Array<{ key: FormKey; label: string; note: string }> = [
+  { key: 'deep-eave', label: '深檐陡坡', note: '排水优先' },
+  { key: 'courtyard', label: '围合院落', note: '中轴围合' },
+  { key: 'thick-wall', label: '厚墙小窗', note: '保温抗风' },
+  { key: 'raised-base', label: '高台抬升', note: '防潮防洪' },
+  { key: 'corridor', label: '通廊连房', note: '遮阳通风' },
+]
+
+function classifyClimate(item: BuildingPointProperties): ClimateKey {
+  const elevation = typeof item.elevation === 'number' ? item.elevation : null
+  if (typeof elevation === 'number' && elevation >= 2400) return 'highland'
+
+  const climate = item.climate_zone ?? ''
+  if (climate.includes('湿热')) return 'humid'
+  if (climate.includes('温润')) return 'mild'
+  if (climate.includes('温带')) return 'temperate'
+  if (climate.includes('干旱')) return 'arid'
+  return 'mild'
+}
+
+function classifyForm(item: BuildingPointProperties): FormKey {
+  const precipitation = typeof item.precipitation === 'number' ? item.precipitation : 0
+  const elevation = typeof item.elevation === 'number' ? item.elevation : 0
+  const material = item.material ?? ''
+
+  if (precipitation >= 920) return 'deep-eave'
+  if (elevation >= 1600) return 'raised-base'
+  if (precipitation <= 430) return 'thick-wall'
+  if (material.includes('木')) return 'corridor'
+  return 'courtyard'
+}
+
+function getTopProvinces(items: BuildingPointProperties[], limit = 4) {
+  const countMap = new Map<string, number>()
+  items.forEach((item) => {
+    const province = item.province ?? '未知地区'
+    countMap.set(province, (countMap.get(province) ?? 0) + 1)
+  })
+
+  return Array.from(countMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+}
+
+function FormSketch({ formKey }: { formKey: FormKey }) {
+  const strokeColor = 'var(--ch-1)'
+  const strokeWidth = 1.5
+
+  if (formKey === 'deep-eave') {
+    return (
+      <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
+        <path d="M6 24 L20 10 L44 10 L58 24" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <path d="M14 24 L24 16 L40 16 L50 24" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <line x1="10" y1="26" x2="54" y2="26" stroke={strokeColor} strokeWidth={strokeWidth} />
+      </svg>
+    )
+  }
+
+  if (formKey === 'courtyard') {
+    return (
+      <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
+        <rect x="8" y="8" width="48" height="20" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <rect x="24" y="14" width="16" height="8" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+      </svg>
+    )
+  }
+
+  if (formKey === 'thick-wall') {
+    return (
+      <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
+        <rect x="10" y="8" width="44" height="20" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <line x1="18" y1="8" x2="18" y2="28" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <line x1="46" y1="8" x2="46" y2="28" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <line x1="28" y1="18" x2="36" y2="18" stroke={strokeColor} strokeWidth={strokeWidth} />
+      </svg>
+    )
+  }
+
+  if (formKey === 'raised-base') {
+    return (
+      <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
+        <rect x="10" y="16" width="44" height="10" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <path d="M8 16 L20 8 L44 8 L56 16" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <line x1="18" y1="28" x2="46" y2="28" stroke={strokeColor} strokeWidth={strokeWidth} />
+      </svg>
+    )
+  }
+
+  return (
+    <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
+      <path d="M8 24 L20 12 L44 12 L56 24" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+      <line x1="14" y1="24" x2="14" y2="30" stroke={strokeColor} strokeWidth={strokeWidth} />
+      <line x1="50" y1="24" x2="50" y2="30" stroke={strokeColor} strokeWidth={strokeWidth} />
+      <line x1="18" y1="30" x2="46" y2="30" stroke={strokeColor} strokeWidth={strokeWidth} />
+    </svg>
+  )
+}
+
+export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrixProps) {
+  const [hoveredCell, setHoveredCell] = useState<{ row: ClimateKey; col: FormKey } | null>(null)
+  const [selectedCell, setSelectedCell] = useState<{ row: ClimateKey; col: FormKey } | null>(null)
+
+  const matrix = useMemo(() => {
+    const cellMap = new Map<string, MatrixCell>()
+    CLIMATE_ROWS.forEach((row) => {
+      FORM_COLUMNS.forEach((col) => {
+        const key = `${row.key}:${col.key}`
+        cellMap.set(key, {
+          climate: row.key,
+          form: col.key,
+          count: 0,
+          samples: [],
+        })
+      })
+    })
+
+    items.forEach((item) => {
+      const climate = classifyClimate(item)
+      const form = classifyForm(item)
+      const key = `${climate}:${form}`
+      const cell = cellMap.get(key)
+      if (!cell) return
+      cell.count += 1
+      cell.samples.push(item)
+    })
+
+    return cellMap
+  }, [items])
+
+  const selectedData = useMemo(() => {
+    if (!selectedCell) return null
+    const key = `${selectedCell.row}:${selectedCell.col}`
+    const cell = matrix.get(key)
+    if (!cell) return null
+    const provinces = getTopProvinces(cell.samples)
+    const samples = cell.samples.slice(0, 3)
+    const rowLabel = CLIMATE_ROWS.find((row) => row.key === selectedCell.row)?.label ?? selectedCell.row
+    const colLabel = FORM_COLUMNS.find((col) => col.key === selectedCell.col)?.label ?? selectedCell.col
+    return { rowLabel, colLabel, cell, provinces, samples }
+  }, [matrix, selectedCell])
+
+  return (
+    <div className="res-matrix-wrap">
+      <div className="res-matrix-grid">
+        <div className="res-matrix-corner">气候带 × 形制组合</div>
+        {FORM_COLUMNS.map((column) => (
+          <div key={column.key} className="res-matrix-col-head">
+            <strong>{column.label}</strong>
+            <span>{column.note}</span>
+          </div>
+        ))}
+
+        {CLIMATE_ROWS.map((row) => (
+          <React.Fragment key={row.key}>
+            <div className="res-matrix-row-head">{row.label}</div>
+            {FORM_COLUMNS.map((column) => {
+              const key = `${row.key}:${column.key}`
+              const cell = matrix.get(key)
+              const isHovered = Boolean(
+                hoveredCell &&
+                (hoveredCell.row === row.key || hoveredCell.col === column.key),
+              )
+              const isSelected = selectedCell?.row === row.key && selectedCell?.col === column.key
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={`res-matrix-cell${isHovered ? ' is-hovered' : ''}${isSelected ? ' is-selected' : ''}`}
+                  onMouseEnter={() => setHoveredCell({ row: row.key, col: column.key })}
+                  onMouseLeave={() => setHoveredCell(null)}
+                  onClick={() => setSelectedCell({ row: row.key, col: column.key })}
+                >
+                  <div className="res-matrix-cell__tag">
+                    {row.label} × {column.label}
+                  </div>
+                  <FormSketch formKey={column.key} />
+                  <div className="res-matrix-cell__value">{cell?.count ?? 0}</div>
+                </button>
+              )
+            })}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <div className="res-matrix-detail">
+        {selectedData ? (
+          <div className="res-detail-card">
+            <div className="res-detail-card__title">
+              {selectedData.rowLabel} × {selectedData.colLabel}
+            </div>
+            <div className="res-detail-card__meta">
+              样本数：{selectedData.cell.count}
+            </div>
+            <div className="res-detail-card__meta">
+              重点省份：{selectedData.provinces.map(([name, count]) => `${name}(${count})`).join(' / ') || '暂无'}
+            </div>
+            <div className="res-detail-card__meta">
+              代表样本：{selectedData.samples.map((sample) => sample.name).join('、') || '暂无'}
+            </div>
+          </div>
+        ) : (
+          <div className="res-detail-placeholder">
+            点击矩阵中的任一格，展开该气候形制组合的细节。
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

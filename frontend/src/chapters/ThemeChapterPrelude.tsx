@@ -15,18 +15,9 @@ import type {
 } from '../types/data'
 import { loadBuildingsGeoJson, loadSpatialSummary, loadTimelineData } from '../utils/dataLoader'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
+import TemporalPanorama from '../components/visualizations/TemporalPanorama'
 
 interface SpatialSummaryPayload {
-  active_hubs_count?: number
-  spatial_autocorrelation?: {
-    morans_i?: number
-    p_value?: number
-    conclusion?: string
-  }
-  gwr_model?: {
-    global_r2?: number
-    feature_importances?: string[]
-  }
   elevation_stats?: {
     mean?: number
     median?: number
@@ -163,7 +154,11 @@ export default function ThemeChapterPrelude() {
         summary:
           '序章首先交代样本边界，再进入图谱，先回答我们的研究问题。',
         content: (
-          <div className="viz-grid">
+          <>
+            <div style={{ marginBottom: '2rem' }}>
+              <TemporalPanorama data={buildings} />
+            </div>
+            <div className="viz-grid">
             <ChartCard
               eyebrow="Theme Boundary"
               title="各章结构的边界说明"
@@ -189,6 +184,7 @@ export default function ThemeChapterPrelude() {
               <HorizontalBarRankChart items={typeTotals} accent="#B8472A" />
             </ChartCard>
           </div>
+          </>
         ),
       },
       {
@@ -233,12 +229,12 @@ export default function ThemeChapterPrelude() {
       },
       {
         id: 'spatial',
-        label: '空间线索',
+        label: '地理分布总览',
         sublabel: '把总览落到地理尺度',
-        kicker: 'Spatial',
-        title: '序章的第三幕是把全局印象落到省域与空间统计上',
+        kicker: 'Geography',
+        title: '序章的第三幕是把全局印象落到省域与地形气候上',
         summary:
-          '总览不是纯粹的时间叙事。省域密度、聚集特征和环境统计一起决定了后面哪些地区、哪些类型最值得继续深化。',
+          '总览不是纯粹的时间叙事。省域密度、海拔降水特征决定了这些古代建筑的空间底色。',
         content: (
           <div className="viz-grid">
             <ChartCard
@@ -263,21 +259,6 @@ export default function ThemeChapterPrelude() {
                   { key: 'note', label: '解释' },
                 ]}
                 rows={[
-                  {
-                    metric: <strong>活动聚集核心</strong>,
-                    value: spatial.active_hubs_count ?? '—',
-                    note: '空间分析识别出的主要聚集单元数量。',
-                  },
-                  {
-                    metric: <strong>Moran&apos;s I</strong>,
-                    value: spatial.spatial_autocorrelation?.morans_i?.toFixed(3) ?? '—',
-                    note: spatial.spatial_autocorrelation?.conclusion ?? '空间自相关结论待补充。',
-                  },
-                  {
-                    metric: <strong>GWR 全局 R²</strong>,
-                    value: spatial.gwr_model?.global_r2?.toFixed(3) ?? '—',
-                    note: (spatial.gwr_model?.feature_importances ?? []).join(' / ') || '主要影响因子待补充。',
-                  },
                   {
                     metric: <strong>平均海拔</strong>,
                     value: spatial.elevation_stats?.mean?.toFixed(1) ?? '—',

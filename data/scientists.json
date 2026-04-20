@@ -1,0 +1,202 @@
+[
+  {
+    "id": "李春",
+    "name": "李春",
+    "dynasty": "隋",
+    "born_year": "约565",
+    "died_year": "约630",
+    "role": "匠师",
+    "specialty": "桥梁工程",
+    "description": "中国隋代著名桥梁工匠，其设计的敞肩石拱桥技术领先欧洲千年。"
+  },
+  {
+    "id": "宇文恺",
+    "name": "宇文恺",
+    "dynasty": "隋",
+    "born_year": "555",
+    "died_year": "612",
+    "role": "都城规划师",
+    "specialty": "城市规划",
+    "description": "隋代大建筑学家，主持建造了大兴城（唐长安城）和东都洛阳，奠定了中国中古时期都城的宏大格局。"
+  },
+  {
+    "id": "喻皓",
+    "name": "喻皓",
+    "dynasty": "五代/北宋",
+    "born_year": "940",
+    "died_year": "1000",
+    "role": "都料匠",
+    "specialty": "木构楼阁",
+    "description": "北宋初年著名建筑师，著有中国第一部建筑专著《木经》（已佚）。"
+  },
+  {
+    "id": "蔡襄",
+    "name": "蔡襄",
+    "dynasty": "北宋",
+    "born_year": "1012",
+    "died_year": "1067",
+    "role": "官员/书法家",
+    "specialty": "大型石桥统筹",
+    "description": "北宋名臣，主持建造了中国第一座跨海大石桥洛阳桥，首创“筏型基础”。"
+  },
+  {
+    "id": "李诫",
+    "name": "李诫",
+    "dynasty": "北宋",
+    "born_year": "1065",
+    "died_year": "1110",
+    "role": "将作监丞",
+    "specialty": "官式建筑规范",
+    "description": "北宋官方建筑巨匠，主持编纂《营造法式》，奠定了中国古代建筑模数制基础。"
+  },
+  {
+    "id": "郭守敬",
+    "name": "郭守敬",
+    "dynasty": "元",
+    "born_year": "1231",
+    "died_year": "1316",
+    "role": "科学家/水利家",
+    "specialty": "天文台/水利规划",
+    "description": "元代天文学家与水利专家，主持选址并规划了全国系列天文观测台。"
+  },
+  {
+    "id": "蒯祥",
+    "name": "蒯祥",
+    "dynasty": "明",
+    "born_year": "1398",
+    "died_year": "1481",
+    "role": "木工首领",
+    "specialty": "皇家宫殿",
+    "description": "世称“蒯鲁班”，官至工部左侍郎，是北京故宫初建时期的核心督造者。"
+  },
+  {
+    "id": "午荣",
+    "name": "午荣",
+    "dynasty": "明",
+    "born_year": "约1420",
+    "died_year": "约1490",
+    "role": "北京匠师",
+    "specialty": "民间木作",
+    "description": "明代匠师，编纂整理了流传极广的民间木作与风水指南《鲁班经》。"
+  },
+  {
+    "id": "计成",
+    "name": "计成",
+    "dynasty": "明",
+    "born_year": "1582",
+    "died_year": "1642",
+    "role": "造园家",
+    "specialty": "园林设计/叠山",
+    "description": "明代杰出造园家，著有中国现存最早的造园专著《园冶》。"
+  },
+  {
+    "id": "文震亨",
+    "name": "文震亨",
+    "dynasty": "明",
+    "born_year": "1585",
+    "died_year": "1645",
+    "role": "文人学者",
+    "specialty": "人居美学",
+    "description": "明代江南文人代表，文徵明曾孙，其著作《长物志》确立了江南私家园林的极简美学品味。"
+  },
+  {
+    "id": "宋应星",
+    "name": "宋应星",
+    "dynasty": "明",
+    "born_year": "1587",
+    "died_year": "1666",
+    "role": "科学家",
+    "specialty": "工艺百科/建筑材料",
+    "description": "明末著名科学家，巨著《天工开物》记录了砖瓦烧造等建筑底层材料工艺。"
+  },
+  {
+    "id": "李渔",
+    "name": "李渔",
+    "dynasty": "清",
+    "born_year": "1611",
+    "died_year": "1680",
+    "role": "文学家/戏剧家",
+    "specialty": "居室装潢",
+    "description": "清代文学家，其《闲情偶寄》中的居室部对传统建筑内部空间划分与门窗设计有独到见解。"
+  },
+  {
+    "id": "样式雷·雷金玉",
+    "name": "样式雷·雷金玉",
+    "dynasty": "清",
+    "born_year": "1659",
+    "died_year": "1729",
+    "role": "御用建筑师",
+    "specialty": "皇家建筑设计",
+    "description": "清代“样式雷”家族第二代传人，督造太和殿重建，获康熙御赐“都料匠”。"
+  },
+  {
+    "id": "样式雷·雷廷昌",
+    "name": "样式雷·雷廷昌",
+    "dynasty": "清",
+    "born_year": "1845",
+    "died_year": "1907",
+    "role": "御用建筑师",
+    "specialty": "皇家园林修缮",
+    "description": "“样式雷”家族第七代传人，主持了颐和园、天坛的重大重建工程。"
+  },
+  {
+    "id": "朱启钤",
+    "name": "朱启钤",
+    "dynasty": "近现代",
+    "born_year": "1871",
+    "died_year": "1964",
+    "role": "学者/实业家",
+    "specialty": "古建保护倡导",
+    "description": "中国营造学社创办人，发掘了大量古代匠人史料，为中国古建研究奠定组织基础。"
+  },
+  {
+    "id": "梁思成",
+    "name": "梁思成",
+    "dynasty": "近现代",
+    "born_year": "1901",
+    "died_year": "1972",
+    "role": "建筑史学家",
+    "specialty": "中国建筑史/古建测绘",
+    "description": "中国现代建筑史研究奠基人，破译了《营造法式》这本“天书”。"
+  },
+  {
+    "id": "林徽因",
+    "name": "林徽因",
+    "dynasty": "近现代",
+    "born_year": "1904",
+    "died_year": "1955",
+    "role": "建筑学家",
+    "specialty": "建筑历史/美学",
+    "description": "中国第一位女性建筑学家，在清代建筑做法词解及测绘图纸表达上贡献卓著。"
+  },
+  {
+    "id": "刘敦桢",
+    "name": "刘敦桢",
+    "dynasty": "近现代",
+    "born_year": "1897",
+    "died_year": "1968",
+    "role": "建筑史学家",
+    "specialty": "中国古典园林/民居",
+    "description": "中国建筑教育开拓者，为江南古典园林与传统民居的学术化奠定基础。"
+  },
+  {
+    "id": "陈从周",
+    "name": "陈从周",
+    "dynasty": "近现代",
+    "born_year": "1918",
+    "died_year": "2000",
+    "role": "园林大家",
+    "specialty": "江南园林修复",
+    "description": "中国现代园林艺术大家，主持修复了豫园、退思园等多处江南名园。"
+  },
+  {
+    "id": "茅以升",
+    "name": "茅以升",
+    "dynasty": "近现代",
+    "born_year": "1896",
+    "died_year": "1989",
+    "role": "桥梁专家",
+    "specialty": "古桥技术研究",
+    "description": "中国桥梁之父，对中国古代石拱桥与名桥技术演变有着极其权威的学术论述。"
+  }
+]
