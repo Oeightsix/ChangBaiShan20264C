@@ -13,6 +13,8 @@ interface HierarchyLevel {
   width: number
   halls: string[]
   note: string
+  sourceKind: 'measured' | 'proxy'
+  sampleCount: number
 }
 
 function average(values: number[]) {
@@ -53,24 +55,30 @@ export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps)
         width: countyWidth,
         halls: countyReference?.main_halls ?? ['大门', '仪门', '大堂', '二堂', '内宅'],
         note: countyReference?.note ?? '以县级样本平均尺度作为底层参考。',
+        sourceKind: 'measured',
+        sampleCount: countyRecords.length,
       },
       {
         key: 'prefecture',
         levelLabel: '府级',
-        title: '府级衙署（尺度插值）',
+        title: '府级对照层',
         length: interpolate(countyLength, governorLength, 1 / 3),
         width: interpolate(countyWidth, governorWidth, 1 / 3),
         halls: ['大门', '仪门', '大堂', '二堂', '后署'],
-        note: '依据县级与督抚级真实尺度做一阶插值，用于府级比例对照。',
+        note: '依据县级与督抚级实测尺度做一阶插值，仅用于比例参照。',
+        sourceKind: 'proxy',
+        sampleCount: 0,
       },
       {
         key: 'province',
         levelLabel: '省级',
-        title: '省级官署（尺度插值）',
+        title: '省级对照层',
         length: interpolate(countyLength, governorLength, 2 / 3),
         width: interpolate(countyWidth, governorWidth, 2 / 3),
         halls: ['辕门', '仪门', '正堂', '签押房', '后署'],
-        note: '依据县级与督抚级真实尺度做二阶插值，用于省级比例对照。',
+        note: '依据县级与督抚级实测尺度做二阶插值，仅用于比例参照。',
+        sourceKind: 'proxy',
+        sampleCount: 0,
       },
       {
         key: 'governor',
@@ -80,6 +88,8 @@ export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps)
         width: governorWidth,
         halls: governorReference?.main_halls ?? ['大门', '仪门', '大堂', '二堂', '官邸'],
         note: governorReference?.note ?? '以督抚级样本平均尺度作为上层参考。',
+        sourceKind: 'measured',
+        sampleCount: governorRecords.length,
       },
     ]
 
@@ -125,9 +135,10 @@ export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps)
                 y={rectY}
                 width={rectWidth}
                 height={rectHeight}
-                fill="none"
+                fill={level.sourceKind === 'proxy' ? 'rgba(107,142,107,0.05)' : 'rgba(107,142,107,0.02)'}
                 stroke="var(--ch-2)"
                 strokeWidth={1.5}
+                strokeDasharray={level.sourceKind === 'proxy' ? '6 5' : undefined}
               />
 
               {level.halls.map((hall, hallIndex) => {
@@ -148,6 +159,7 @@ export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps)
                       fill={isActive ? 'rgba(107,142,107,0.18)' : 'transparent'}
                       stroke="var(--ch-2)"
                       strokeWidth={1}
+                      strokeDasharray={level.sourceKind === 'proxy' ? '5 4' : undefined}
                       onMouseEnter={() => setHoveredZone({ levelIndex: index, zoneIndex: hallIndex })}
                       onMouseLeave={() => setHoveredZone(null)}
                     />
@@ -176,6 +188,9 @@ export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps)
               <text x={rectX} y={rectY - 12} className="yamen-footprint-title">
                 {level.title}
               </text>
+              <text x={rectX + rectWidth} y={rectY - 12} textAnchor="end" className={`yamen-source-badge yamen-source-badge--${level.sourceKind}`}>
+                {level.sourceKind === 'measured' ? `实测样本 ${level.sampleCount}` : '比例参照'}
+              </text>
               <text x={rectX} y={rectY + rectHeight + 18} className="yamen-footprint-meta">
                 {`footprint ${formatMeters(level.length)} × ${formatMeters(level.width)}`}
               </text>
@@ -186,6 +201,11 @@ export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps)
           )
         })}
       </svg>
+
+      <div className="yamen-axis-note">
+        <p>说明：当前图中县级与督抚级使用现有 JSON 的实测案例均值，府级与省级为依据两端尺度推导出的比例参照层。</p>
+        <p>阅读重点是体量梯度、分区节奏与轴线秩序，不应把府级、省级两层当作已经补齐的独立实测案例。</p>
+      </div>
     </div>
   )
 }

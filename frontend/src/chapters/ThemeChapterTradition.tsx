@@ -158,7 +158,7 @@ export default function ThemeChapterTradition() {
         sublabel: 'People · Books · Buildings',
         kicker: 'Primary Visual',
         title: '主视觉：传承知识网络（d3-force）',
-        summary: '三类节点以三种墨色区分，并由朝代滑块逐步过滤到当前时代。',
+        summary: '三类节点以三种墨色区分，并可按朝代与关系强度切换阅读，关系线来自现有人物、著作与项目字段的推导。',
         content: (
           <TraditionKnowledgeNetwork
             scientists={scientists.scientists}
@@ -337,7 +337,7 @@ export default function ThemeChapterTradition() {
   return (
     <ThemeChapterFrame
       chapterId="chapter6"
-      intro="「传·营造之道」以压缩后的知识网络图串联技术、人物与著作。"
+      intro="「传·营造之道」以压缩后的知识网络图串联技术、人物与著作，并把关系强度拆成“参编 / 指导 / 总结”三层来阅读。"
       stats={content.stats}
       sections={content.sections}
     />

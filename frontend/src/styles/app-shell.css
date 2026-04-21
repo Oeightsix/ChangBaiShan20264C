@@ -908,6 +908,19 @@
   font-size: 11px;
 }
 
+.yamen-source-badge {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.yamen-source-badge--measured {
+  fill: var(--ch-2);
+}
+
+.yamen-source-badge--proxy {
+  fill: var(--ink-500);
+}
+
 .yamen-hall-label {
   fill: var(--ink-700);
   font-size: 11px;
@@ -917,6 +930,20 @@
 
 .yamen-hall-label.is-active {
   fill: var(--ch-2);
+}
+
+.yamen-axis-note {
+  margin-top: 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.yamen-axis-note p {
+  color: var(--ink-500);
+  font-size: 12px;
+  line-height: 1.7;
 }
 
 .palace-axis-wrap {
@@ -1413,6 +1440,41 @@
   gap: 16px;
 }
 
+.bridge-evolution-toolbar {
+  border: 1px solid var(--rule);
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.24);
+  display: grid;
+  gap: 10px;
+}
+
+.bridge-evolution-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bridge-evolution-mode__button {
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.26);
+  color: var(--ink-700);
+  font-size: 12px;
+  transition: background var(--transition-base), border-color var(--transition-base), color var(--transition-base);
+}
+
+.bridge-evolution-mode__button.is-active {
+  background: rgba(46, 82, 102, 0.12);
+  border-color: rgba(46, 82, 102, 0.28);
+  color: var(--ch-4);
+}
+
+.bridge-evolution-toolbar__meta {
+  color: var(--ink-500);
+  font-size: 12px;
+  line-height: 1.72;
+}
+
 .bridge-evolution-stage {
   border: 1px solid var(--rule);
   min-height: min(88vh, 920px);
@@ -1648,6 +1710,39 @@
 
 .tradition-filter-ticks span.is-active {
   color: var(--ink-900);
+}
+
+.tradition-relation-mode {
+  display: grid;
+  gap: 8px;
+}
+
+.tradition-relation-mode__label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.tradition-relation-mode__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tradition-relation-mode__button {
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.26);
+  color: var(--ink-700);
+  font-size: 12px;
+  transition: background var(--transition-base), border-color var(--transition-base), color var(--transition-base);
+}
+
+.tradition-relation-mode__button.is-active {
+  background: rgba(61, 51, 41, 0.12);
+  border-color: rgba(61, 51, 41, 0.24);
+  color: var(--ch-5);
 }
 
 .tradition-network-stage {

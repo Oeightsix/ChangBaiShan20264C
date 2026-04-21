@@ -5,7 +5,12 @@ interface ResidenceClimateMatrixProps {
   items: BuildingPointProperties[]
 }
 
-type ClimateKey = 'temperate' | 'subtropical' | 'arid'
+type ClimateKey =
+  | 'cold-highland'
+  | 'arid'
+  | 'cool-temperate'
+  | 'warm-temperate'
+  | 'humid-subtropical'
 type FormKey = 'deep-eave' | 'courtyard' | 'thick-wall' | 'raised-base' | 'corridor'
 
 interface MatrixCell {
@@ -21,9 +26,11 @@ interface MatrixCell {
 }
 
 const CLIMATE_ROWS: Array<{ key: ClimateKey; label: string; note: string }> = [
-  { key: 'temperate', label: '温带', note: '院落与围合逻辑最稳定' },
-  { key: 'subtropical', label: '亚热带', note: '深檐与连廊适应湿热' },
-  { key: 'arid', label: '干旱带', note: '厚墙小窗应对少雨大风' },
+  { key: 'cold-highland', label: '寒冷高地', note: '高海拔与低温并存，抬基与厚护结构更重要' },
+  { key: 'arid', label: '干旱边地', note: '少雨大风，厚墙小窗与围合更突出' },
+  { key: 'cool-temperate', label: '冷凉温带', note: '院落保温与秩序性空间最稳定' },
+  { key: 'warm-temperate', label: '温润暖带', note: '庭院、抬基与过渡空间并重' },
+  { key: 'humid-subtropical', label: '湿热亚热带', note: '深檐、连廊与通风策略更常见' },
 ]
 
 const FORM_COLUMNS: Array<{ key: FormKey; label: string; note: string }> = [
@@ -49,10 +56,17 @@ function average(values: number[]) {
 
 function classifyClimate(item: BuildingPointProperties): ClimateKey {
   const climate = item.climate_zone ?? ''
+  const precipitation = typeof item.precipitation === 'number' ? item.precipitation : 800
+  const elevation = typeof item.elevation === 'number' ? item.elevation : 240
+  const temperature = typeof item.temperature === 'number' ? item.temperature : 16
 
-  if (climate.includes('干旱')) return 'arid'
-  if (climate.includes('温带')) return 'temperate'
-  return 'subtropical'
+  if (elevation >= 1500 || temperature < 8) return 'cold-highland'
+  if (climate.includes('干旱') || precipitation < 450) return 'arid'
+  if (climate.includes('温带') && temperature < 13) return 'cool-temperate'
+  if (climate.includes('温润') || ((temperature >= 13 && temperature < 17) && precipitation < 1100)) {
+    return 'warm-temperate'
+  }
+  return 'humid-subtropical'
 }
 
 function getFormScore(item: BuildingPointProperties, form: FormKey) {
@@ -160,7 +174,7 @@ function FormSketch({ formKey }: { formKey: FormKey }) {
 export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrixProps) {
   const [hoveredCell, setHoveredCell] = useState<{ row: ClimateKey; col: FormKey } | null>(null)
   const [selectedCell, setSelectedCell] = useState<{ row: ClimateKey; col: FormKey } | null>({
-    row: 'subtropical',
+    row: 'humid-subtropical',
     col: 'deep-eave',
   })
 
@@ -225,7 +239,7 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
   return (
     <div className="res-matrix-wrap">
       <div className="res-matrix-grid">
-        <div className="res-matrix-corner">3 个核心气候带 × 5 个形制变量</div>
+        <div className="res-matrix-corner">5 个环境带 × 5 个形制变量</div>
         {FORM_COLUMNS.map((column) => (
           <div key={column.key} className="res-matrix-col-head">
             <strong>{column.label}</strong>
@@ -276,7 +290,7 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
               {selectedData.rowLabel} × {selectedData.colLabel}
             </div>
             <div className="res-detail-card__meta">
-              环境适配指数：{selectedData.cell.score}/100，{selectedData.rowNote}；{selectedData.colNote}。
+              环境拟合指数：{selectedData.cell.score}/100，{selectedData.rowNote}；{selectedData.colNote}。
             </div>
             <div className="res-detail-card__meta">
               样本触发：{selectedData.cell.triggerCount}/{selectedData.cell.sampleCount}，说明该气候带内有多少民居更强烈地指向这一形制策略。
@@ -289,6 +303,9 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
             </div>
             <div className="res-detail-card__meta">
               代表样本：{selectedData.samples.map((sample) => sample.name).join('、') || '暂无'}
+            </div>
+            <div className="res-detail-card__meta">
+              说明：当前矩阵基于现有降水、气温、海拔与材料字段推导“形制倾向”，用于比较环境约束，不等同于对屋顶坡度、开窗率等构造细节的实测标注。
             </div>
           </div>
         ) : (

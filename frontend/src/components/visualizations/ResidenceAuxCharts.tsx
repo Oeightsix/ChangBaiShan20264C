@@ -169,8 +169,8 @@ export default function ResidenceAuxCharts({ items }: ResidenceAuxChartsProps) {
 
       <div className="res-aux-panel">
         <div className="res-aux-panel__head">
-          <strong>省份分布迷你地图</strong>
-          <span>按省份重心坐标聚合样本密度</span>
+          <strong>省域重心分布图</strong>
+          <span>按省级样本重心聚合，不直接等同于真实省界热区</span>
         </div>
         <svg viewBox={`0 0 ${mapSize.width} ${mapSize.height}`} className="res-aux-svg">
           <g transform={`translate(${mapSize.margin.left}, ${mapSize.margin.top})`}>

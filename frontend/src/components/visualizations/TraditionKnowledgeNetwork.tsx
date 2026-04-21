@@ -18,6 +18,7 @@ type DynastyKey =
 
 type NodeKind = 'book' | 'person' | 'building'
 type RelationType = '参编' | '指导' | '总结'
+type RelationMode = 'all' | 'evidence' | 'direct'
 
 interface KnowledgeNodeDatum {
   id: string
@@ -414,6 +415,7 @@ export default function TraditionKnowledgeNetwork({
 }) {
   const [wrapWidth, setWrapWidth] = useState(980)
   const [sliderIndex, setSliderIndex] = useState(SLIDER_ORDER.length - 1)
+  const [relationMode, setRelationMode] = useState<RelationMode>('evidence')
   const [hoverNodeId, setHoverNodeId] = useState<string | null>(null)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [simNodes, setSimNodes] = useState<SimNode[]>([])
@@ -422,14 +424,28 @@ export default function TraditionKnowledgeNetwork({
   const { nodes: allNodes, links: allLinks } = useMemo(() => buildGraph(scientists, books), [books, scientists])
 
   const filtered = useMemo(() => {
-    const filteredNodes = allNodes.filter((node) => sliderOrderValue(node.dynastyKey) <= sliderIndex)
-    const filteredIds = new Set(filteredNodes.map((item) => item.id))
-    const filteredLinks = allLinks.filter(
-      (link) => filteredIds.has(link.source) && filteredIds.has(link.target),
-    )
+    const baseNodes = allNodes.filter((node) => sliderOrderValue(node.dynastyKey) <= sliderIndex)
+    const filteredIds = new Set(baseNodes.map((item) => item.id))
+    const relationFilteredLinks = allLinks.filter((link) => {
+      if (!filteredIds.has(link.source) || !filteredIds.has(link.target)) return false
+      if (relationMode === 'direct') return link.relation === '参编'
+      if (relationMode === 'evidence') return link.relation === '参编' || link.relation === '指导'
+      return true
+    })
 
-    return { nodes: filteredNodes, links: filteredLinks }
-  }, [allLinks, allNodes, sliderIndex])
+    const connectedIds = new Set<string>()
+    relationFilteredLinks.forEach((link) => {
+      connectedIds.add(link.source)
+      connectedIds.add(link.target)
+    })
+
+    const filteredNodes =
+      relationMode === 'all'
+        ? baseNodes
+        : baseNodes.filter((node) => connectedIds.has(node.id))
+
+    return { nodes: filteredNodes, links: relationFilteredLinks }
+  }, [allLinks, allNodes, relationMode, sliderIndex])
 
   const adjacency = useMemo(() => {
     const map = new Map<string, Set<string>>()
@@ -554,6 +570,12 @@ export default function TraditionKnowledgeNetwork({
   const width = Math.max(780, wrapWidth - 8)
   const height = 660
   const currentDynasty = SLIDER_ORDER[sliderIndex]
+  const relationModeLabel =
+    relationMode === 'direct'
+      ? '仅参编'
+      : relationMode === 'evidence'
+        ? '参编 + 指导'
+        : '全部关系'
 
   return (
     <div className="tradition-network-wrap">
@@ -576,6 +598,33 @@ export default function TraditionKnowledgeNetwork({
               {dynasty}
             </span>
           ))}
+        </div>
+
+        <div className="tradition-relation-mode">
+          <span className="tradition-relation-mode__label">关系强度</span>
+          <div className="tradition-relation-mode__buttons">
+            <button
+              type="button"
+              className={`tradition-relation-mode__button${relationMode === 'direct' ? ' is-active' : ''}`}
+              onClick={() => setRelationMode('direct')}
+            >
+              仅参编
+            </button>
+            <button
+              type="button"
+              className={`tradition-relation-mode__button${relationMode === 'evidence' ? ' is-active' : ''}`}
+              onClick={() => setRelationMode('evidence')}
+            >
+              参编 + 指导
+            </button>
+            <button
+              type="button"
+              className={`tradition-relation-mode__button${relationMode === 'all' ? ' is-active' : ''}`}
+              onClick={() => setRelationMode('all')}
+            >
+              全部关系
+            </button>
+          </div>
         </div>
       </div>
 
@@ -680,7 +729,7 @@ export default function TraditionKnowledgeNetwork({
               <p className="tradition-archive-cat">Node Archive</p>
               <h5>拖动朝代滑块，再点节点看档案</h5>
               <p className="tradition-archive-body">
-                人物为深墨圆，著作为中墨方，代表建筑为浅墨三角。线型对应“参编 / 指导 / 总结”，网络节点总量控制在 40 以内。
+                人物为深墨圆，著作为中墨方，代表建筑为浅墨三角。线型对应“参编 / 指导 / 总结”，并可切换到更严格的关系强度模式阅读。
               </p>
             </article>
           )}
@@ -697,7 +746,10 @@ export default function TraditionKnowledgeNetwork({
       </div>
 
       <p className="tradition-network-note t-small">
-        当前网络节点 {filtered.nodes.length} 个（全量压缩后 {allNodes.length} 个），时间过滤到 {currentDynasty}。
+        当前网络节点 {filtered.nodes.length} 个、关系 {filtered.links.length} 条（全量压缩后 {allNodes.length} 个节点），时间过滤到 {currentDynasty}，关系模式为“{relationModeLabel}”。
+      </p>
+      <p className="tradition-network-note t-small">
+        说明：当前关系依据现有人物、著作、项目、作者与 focusTypes 字段推导生成，其中“总结”强度最低，适合作为知识扩散线索而非直接证据。
       </p>
     </div>
   )

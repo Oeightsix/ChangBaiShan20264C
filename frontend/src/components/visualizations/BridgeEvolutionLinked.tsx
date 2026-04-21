@@ -3,6 +3,7 @@ import * as d3 from 'd3'
 import type { BridgeDetailItem, BuildingPointProperties } from '../../types/data'
 
 type StructureType = '梁' | '拱' | '浮' | '索'
+type ScatterMode = 'measured' | 'all' | 'estimated'
 
 interface BridgePoint {
   id: string
@@ -207,6 +208,7 @@ function intersects(setA: Set<string>, setB: Set<string>) {
 export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutionLinkedProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [chartWidth, setChartWidth] = useState(1120)
+  const [scatterMode, setScatterMode] = useState<ScatterMode>('measured')
   const [hoverBridgeId, setHoverBridgeId] = useState<string | null>(null)
   const [selectedBridgeId, setSelectedBridgeId] = useState<string | null>(null)
   const [hoverNodeId, setHoverNodeId] = useState<string | null>(null)
@@ -404,6 +406,18 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
   const activeNodeId = hoverNodeId ?? selectedNodeId
   const activeFilterBridgeSet = activeNodeId ? descendantBridgeMap.get(activeNodeId) ?? null : null
 
+  const modeFilteredScatter = useMemo(() => {
+    if (scatterMode === 'measured') {
+      return scatterPoints.filter((item) => item.sourceType === 'measured')
+    }
+
+    if (scatterMode === 'estimated') {
+      return scatterPoints.filter((item) => item.sourceType === 'estimated')
+    }
+
+    return scatterPoints
+  }, [scatterMode, scatterPoints])
+
   const activeBridgePathIds = useMemo(() => {
     if (!activeBridgeId) return null
     const leafId = leafNodeByBridgeId.get(activeBridgeId)
@@ -424,9 +438,19 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
   }, [activeBridgeId, bridgePathMap, leafNodeByBridgeId, treeNodes])
 
   const visibleScatter = useMemo(() => {
-    if (!activeFilterBridgeSet) return scatterPoints
-    return scatterPoints.filter((item) => activeFilterBridgeSet.has(item.id))
-  }, [activeFilterBridgeSet, scatterPoints])
+    if (!activeFilterBridgeSet) return modeFilteredScatter
+    return modeFilteredScatter.filter((item) => activeFilterBridgeSet.has(item.id))
+  }, [activeFilterBridgeSet, modeFilteredScatter])
+
+  useEffect(() => {
+    if (selectedBridgeId && !modeFilteredScatter.some((item) => item.id === selectedBridgeId)) {
+      setSelectedBridgeId(null)
+    }
+
+    if (hoverBridgeId && !modeFilteredScatter.some((item) => item.id === hoverBridgeId)) {
+      setHoverBridgeId(null)
+    }
+  }, [hoverBridgeId, modeFilteredScatter, selectedBridgeId])
 
   const scatter = useMemo(() => {
     const width = Math.max(840, chartWidth - 24)
@@ -454,9 +478,45 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
 
   const treeWidth = Math.max(860, chartWidth - 24)
   const treeHeight = 390
+  const scatterModeLabel =
+    scatterMode === 'measured'
+      ? '仅实测锚点'
+      : scatterMode === 'estimated'
+        ? '仅补点估算'
+        : '实测 + 补点'
 
   return (
     <div className="bridge-evolution-wrap" ref={containerRef}>
+      <div className="bridge-evolution-toolbar">
+        <div className="bridge-evolution-mode">
+          <button
+            type="button"
+            className={`bridge-evolution-mode__button${scatterMode === 'measured' ? ' is-active' : ''}`}
+            onClick={() => setScatterMode('measured')}
+          >
+            仅实测 {measuredCount}
+          </button>
+          <button
+            type="button"
+            className={`bridge-evolution-mode__button${scatterMode === 'all' ? ' is-active' : ''}`}
+            onClick={() => setScatterMode('all')}
+          >
+            全部对照 {scatterPoints.length}
+          </button>
+          <button
+            type="button"
+            className={`bridge-evolution-mode__button${scatterMode === 'estimated' ? ' is-active' : ''}`}
+            onClick={() => setScatterMode('estimated')}
+          >
+            仅补点 {estimatedCount}
+          </button>
+        </div>
+
+        <p className="bridge-evolution-toolbar__meta">
+          当前散点模式：{scatterModeLabel}。结构树维持完整技术路径，散点可切换证据层与补点层。
+        </p>
+      </div>
+
       <div className="bridge-evolution-stage">
         <section className="bridge-evolution-panel bridge-evolution-panel--tree">
           <div className="bridge-evolution-head">
@@ -559,7 +619,7 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
         <section className="bridge-evolution-panel bridge-evolution-panel--scatter">
           <div className="bridge-evolution-head">
             <p className="t-over">Span vs Time</p>
-            <h4>跨径年代散点：20 座实测锚点 + {estimatedCount} 处国保桥例补点</h4>
+            <h4>跨径年代散点：{scatterModeLabel}</h4>
           </div>
 
           <svg className="bridge-evolution-svg" viewBox={`0 0 ${scatter.width} ${scatter.height}`}>
@@ -640,7 +700,7 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
         交互提示：悬停散点可追踪树上技术路径；悬停或点击树节点可过滤散点。实心点为 {measuredCount} 座实测桥例，空心点为 {estimatedCount} 处国保桥例补点。
       </p>
       <p className="bridge-evolution-note t-small">
-        数据源：<code>data/chapter4_bridges_detail.json</code> + <code>data/buildings_points.geojson</code>。补点跨径依据桥名关键词、材料与年代区间估算，仅用于增强时间密度比较。
+        数据源：<code>data/chapter4_bridges_detail.json</code> + <code>data/buildings_points.geojson</code>。补点跨径依据桥名关键词、材料与年代区间估算，仅用于增强时间密度比较，不应与实测锚点等权解读。
       </p>
     </div>
   )

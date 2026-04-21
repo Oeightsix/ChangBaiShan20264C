@@ -529,19 +529,12 @@ export function ThemeResidencePage() {
 
     const residenceItems = filterBuildingsByType(buildings, '民居')
     const provinceCount = new Set(residenceItems.map((item) => item.province ?? '未知地区')).size
-    const climateBands = new Set(
-      residenceItems.map((item) => {
-        if ((item.climate_zone ?? '').includes('干旱')) return '干旱带'
-        if ((item.climate_zone ?? '').includes('温带')) return '温带'
-        return '亚热带'
-      }),
-    ).size
 
     const stats: ChapterFrameStat[] = [
       {
         label: '民居样本',
         value: formatNumber(residenceItems.length),
-        note: '以民居类型样本构建气候与形制关系矩阵。',
+        note: '以民居类型样本构建气候环境与形制倾向矩阵。',
       },
       {
         label: '覆盖省份',
@@ -549,14 +542,14 @@ export function ThemeResidencePage() {
         note: '用于识别地方样式与聚落体系的地域分布。',
       },
       {
-        label: '气候带',
-        value: formatNumber(Math.max(climateBands, 3)),
-        note: '矩阵聚焦温带 / 亚热带 / 干旱带三大核心带。',
+        label: '环境带',
+        value: '5',
+        note: '按温度、降水、海拔与现有 climate_zone 共同切分为五类环境带。',
       },
       {
         label: '矩阵单元',
-        value: '15',
-        note: '3×5 单元全部由真实样本计算得到，不做空格占位。',
+        value: '25',
+        note: '5×5 单元全部由现有样本字段计算得到，不做空格占位。',
       },
     ]
 
@@ -566,8 +559,8 @@ export function ThemeResidencePage() {
         label: '气候形制矩阵',
         sublabel: 'Climate × Form Matrix',
         kicker: 'Primary Visual',
-        title: '3×5 气候形制矩阵：三大气候带与五组形制变量的实证对照',
-        summary: '每格显示该气候带下该形制变量的真实适配指数与触发样本数。',
+        title: '5×5 气候形制矩阵：五类环境带与五组形制变量的对照',
+        summary: '每格显示基于现有环境与材料字段推导出的形制倾向指数，以及该单元触发样本数。',
         content: <ResidenceClimateMatrix items={residenceItems} />,
       },
       {
@@ -575,8 +568,8 @@ export function ThemeResidencePage() {
         label: '环境与地域',
         sublabel: 'Supporting Views',
         kicker: 'Supporting Charts',
-        title: '降水 × 海拔散点 + 省份分布迷你地图',
-        summary: '辅助图仅补充环境与地域证据。',
+        title: '降水 × 海拔散点 + 省域重心分布图',
+        summary: '辅助图补充环境梯度与省域聚集关系，并明确地图层为省级重心聚合而非省界热力。',
         content: <ResidenceAuxCharts items={residenceItems} />,
       },
     ]
@@ -589,7 +582,7 @@ export function ThemeResidencePage() {
   return (
     <NarrativeChapterFrame
       chapterId="chapter2"
-      intro="“居”章节以 3×5 气候形制矩阵为主视觉，散点与迷你地图为辅助证据。"
+      intro="“居”章节以 5×5 环境-形制矩阵为主视觉，利用现有降水、气温、海拔与材料字段推导民居形制倾向，散点与省域重心图作为辅助证据。"
       stats={content.stats}
       sections={content.sections}
     />
@@ -608,6 +601,7 @@ export function ThemeGovernmentPage() {
     const governorRecords = yamenHierarchy.filter((item) => item.level.includes('督抚'))
     const countyScale = averageBy(countyRecords, (item) => item.footprint_length_m)
     const governorScale = averageBy(governorRecords, (item) => item.footprint_length_m)
+    const measuredLevels = countyRecords.length > 0 && governorRecords.length > 0 ? 2 : 0
     const zoneCount =
       (countyRecords[0]?.main_halls.length ?? 5) +
       5 +
@@ -623,17 +617,22 @@ export function ThemeGovernmentPage() {
       {
         label: '展开层级',
         value: '4 级',
-        note: '县、府、省、督抚四级由下至上展开对照。',
+        note: '县、府、省、督抚四级由下至上展开，其中两端为实测层，中间两层为比例参照。',
       },
       {
-        label: '分区标注',
-        value: formatNumber(zoneCount),
-        note: '每级 footprint 均附功能分区标注并支持交互高亮。',
+        label: '实测层级',
+        value: `${measuredLevels} / 4`,
+        note: '当前仅县级与督抚级具备独立案例数据，府级与省级仍用于比例参照。',
       },
       {
         label: '尺度跨度',
         value: `${Math.round(countyScale)}m → ${Math.round(governorScale)}m`,
-        note: '按 chapter2_yamen_hierarchy 的真实尺度做比例缩放。',
+        note: '以 chapter2_yamen_hierarchy 的两端实测尺度做比例缩放。',
+      },
+      {
+        label: '分区标注',
+        value: formatNumber(zoneCount),
+        note: '各层 footprint 均附功能分区标注，并区分实测层与参照层。',
       },
     ]
 
@@ -644,7 +643,7 @@ export function ThemeGovernmentPage() {
         sublabel: 'Hierarchy Footprint Axis',
         kicker: 'Primary Visual',
         title: '四级行政建筑 footprint 纵向比例对照',
-        summary: '县、府、省、督抚四级官署按统一比例纵向展开。',
+        summary: '县级与督抚级使用现有实测案例尺度，府级与省级作为中间比例参照层，重点展示体量梯度与分区秩序。',
         content: <YamenHierarchyAxis records={yamenHierarchy} />,
       },
     ]
@@ -657,7 +656,7 @@ export function ThemeGovernmentPage() {
   return (
     <NarrativeChapterFrame
       chapterId="chapter3"
-      intro="“政”章节以衙署等级展开轴为主视觉，对照四级官署的尺度与分区。"
+      intro="“政”章节以衙署等级展开轴为主视觉：县级与督抚级来自现有案例，府级与省级作为比例参照层，用来呈现治理等级的体量差异与分区秩序。"
       stats={content.stats}
       sections={content.sections}
     />
@@ -785,7 +784,7 @@ export function ThemeBridgePage() {
       {
         label: '国保桥例',
         value: formatNumber(bridgeCatalog.length),
-        note: '从 buildings_points 过滤桥梁条目，用于散点增密到 50+。',
+        note: '从 buildings_points 过滤桥梁条目，作为可切换的补点层，不与实测锚点等权。',
       },
       {
         label: '跨径范围',
@@ -806,7 +805,7 @@ export function ThemeBridgePage() {
         sublabel: 'Evolution Tree + Span Scatter',
         kicker: 'Primary Visual',
         title: '主视觉：结构演化树 + 跨径年代散点（双联动）',
-        summary: `${earliestDynasty} 至 ${latestDynasty} 的桥梁样本在同一屏联动，散点密度扩展至 50+。`,
+        summary: `${earliestDynasty} 至 ${latestDynasty} 的桥梁样本在同一屏联动，默认先读实测锚点，再按需切换补点层做密度比较。`,
         content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
       },
     ]
@@ -819,7 +818,7 @@ export function ThemeBridgePage() {
   return (
     <NarrativeChapterFrame
       chapterId="chapter5"
-      intro="“跨”章节以结构演化树与跨径年代散点构成双联动主视觉。"
+      intro="“跨”章节以结构演化树与跨径年代散点构成双联动主视觉，优先展示实测桥例，并保留补点层用于时间密度比较。"
       stats={content.stats}
       sections={content.sections}
     />
