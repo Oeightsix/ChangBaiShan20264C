@@ -16,6 +16,7 @@ import type {
 } from '../types/data'
 import { loadBridgeDetails, loadBuildingsGeoJson, loadPalaceAxis, loadYamenHierarchy } from '../utils/dataLoader'
 import BridgeEvolutionLinked from '../components/visualizations/BridgeEvolutionLinked'
+import PalaceAxisAdvancedCharts from '../components/visualizations/PalaceAxisAdvancedCharts'
 import PalaceAxisScroll from '../components/visualizations/PalaceAxisScroll'
 import ResidenceAuxCharts from '../components/visualizations/ResidenceAuxCharts'
 import ResidenceClimateMatrix from '../components/visualizations/ResidenceClimateMatrix'
@@ -718,6 +719,15 @@ export function ThemePalacePage() {
         summary: '8 个中轴节点依次切换，对应同一组礼制字段。',
         content: <PalaceAxisScroll items={palaceAxis} />,
       },
+      {
+        id: 'ritual-charts',
+        label: '礼制图表组',
+        sublabel: 'Supporting Charts',
+        kicker: 'Supporting Charts',
+        title: '从礼序、形制、功能到修缮的多维图谱',
+        summary: '用 4 张高阶辅助图交叉阅读开间、台基、屋顶、礼制等级、空间阶段与重建年代。',
+        content: <PalaceAxisAdvancedCharts items={palaceAxis} />,
+      },
     ]
 
     return { stats, sections }
@@ -728,7 +738,7 @@ export function ThemePalacePage() {
   return (
     <NarrativeChapterFrame
       chapterId="chapter4"
-      intro="“极”章节以紫禁城中轴实景长卷为主视觉，8 个节点按礼序展开并绑定礼制字段。"
+      intro="“极”章节以前置中轴长卷建立礼序叙事，再以后置图表组继续拆解开间、台基、屋顶、等级与重修脉络。"
       stats={content.stats}
       sections={content.sections}
     />
