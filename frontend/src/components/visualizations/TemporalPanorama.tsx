@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import type { BuildingPointProperties, GeoJsonFeatureCollection } from '../../types/data'
 
 interface TemporalPanoramaProps {
@@ -7,17 +7,25 @@ interface TemporalPanoramaProps {
   height?: number
 }
 
+interface LaneMeta {
+  key: '民居' | '官府' | '皇宫' | '桥梁'
+  label: string
+  color: string
+  band: string
+}
+
 interface LanePoint {
   id: string
   name: string
   dynasty: string
   province: string
-  lane: string
+  lane: LaneMeta['key']
   year: number
   cx: number
   cy: number
-  color: string
   radius: number
+  opacity: number
+  color: string
 }
 
 interface DynastyMarker {
@@ -30,28 +38,17 @@ interface TooltipState {
   visible: boolean
   x: number
   y: number
-  lane: string
-  name: string
-  dynasty: string
-  province: string
-  year: number
-  color: string
+  point: LanePoint | null
 }
 
-const LANES = ['民居', '官府', '皇宫', '桥梁'] as const
-
-const LANE_COLORS: Record<string, string> = {
-  民居: 'var(--viz-5)',
-  官府: 'var(--viz-3)',
-  皇宫: 'var(--viz-1)',
-  桥梁: 'var(--viz-4)',
-}
+const LANES: LaneMeta[] = [
+  { key: '民居', label: '民居', color: 'var(--viz-5)', band: 'rgba(139, 115, 85, 0.09)' },
+  { key: '官府', label: '官府', color: 'var(--viz-4)', band: 'rgba(107, 142, 107, 0.09)' },
+  { key: '皇宫', label: '皇宫', color: 'var(--viz-1)', band: 'rgba(193, 75, 58, 0.09)' },
+  { key: '桥梁', label: '桥梁', color: 'var(--viz-3)', band: 'rgba(46, 82, 102, 0.09)' },
+] as const
 
 const DYNASTY_YEAR_HINTS: Record<string, number> = {
-  夏: -2070,
-  商: -1600,
-  周: -1046,
-  春秋: -770,
   战国: -475,
   秦: -221,
   西汉: -202,
@@ -59,13 +56,16 @@ const DYNASTY_YEAR_HINTS: Record<string, number> = {
   汉: -202,
   魏: 220,
   晋: 265,
+  南朝: 420,
+  北齐: 550,
   南北朝: 420,
   隋: 581,
   唐: 618,
   五代: 907,
   北宋: 960,
-  南宋: 1127,
   辽: 916,
+  宋: 960,
+  南宋: 1127,
   金: 1115,
   元: 1271,
   明: 1368,
@@ -76,283 +76,365 @@ function normalizeYear(item: BuildingPointProperties) {
   if (typeof item.year_start === 'number' && Number.isFinite(item.year_start)) {
     return item.year_start
   }
+
   if (typeof item.year_end === 'number' && Number.isFinite(item.year_end)) {
     return item.year_end
   }
-  return null
-}
 
-function dynastyHintYear(dynasty: string) {
-  for (const key of Object.keys(DYNASTY_YEAR_HINTS)) {
-    if (dynasty.includes(key)) {
-      return DYNASTY_YEAR_HINTS[key]
+  for (const [dynasty, year] of Object.entries(DYNASTY_YEAR_HINTS)) {
+    if ((item.dynasty ?? '').includes(dynasty)) {
+      return year
     }
   }
-  return null
+
+  return 1911
 }
 
-function hashSeed(value: string) {
-  let hash = 0
+function hashUnit(value: string) {
+  let hash = 2166136261
   for (let index = 0; index < value.length; index += 1) {
-    hash = (hash * 31 + value.charCodeAt(index)) >>> 0
+    hash ^= value.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
   }
-  return hash
+  return ((hash >>> 0) % 10000) / 10000
 }
 
-function buildLabelYear(year: number) {
+function formatYear(year: number) {
   if (year < 0) return `前 ${Math.abs(year)}`
   return `${year}`
 }
 
-export default function TemporalPanorama({ data, width = 4400, height = 460 }: TemporalPanoramaProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null)
+export default function TemporalPanorama({
+  data,
+  width = 5400,
+  height = 540,
+}: TemporalPanoramaProps) {
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const dragStateRef = useRef({ active: false, startX: 0, startScrollLeft: 0 })
+  const [isDragging, setIsDragging] = useState(false)
   const [tooltip, setTooltip] = useState<TooltipState>({
     visible: false,
     x: 0,
     y: 0,
-    lane: '',
-    name: '',
-    dynasty: '',
-    province: '',
-    year: 0,
-    color: 'var(--viz-6)',
+    point: null,
   })
 
-  const margin = useMemo(() => ({ top: 72, right: 64, bottom: 34, left: 128 }), [])
+  const margin = useMemo(
+    () => ({
+      top: 92,
+      right: 150,
+      bottom: 48,
+      left: 170,
+    }),
+    [],
+  )
+
   const innerWidth = width - margin.left - margin.right
   const innerHeight = height - margin.top - margin.bottom
-  const laneGap = innerHeight / LANES.length
+  const laneHeight = innerHeight / LANES.length
 
-  const { points, dynasties } = useMemo(() => {
-    const baseItems = data.features
-      .map((feature, index) => {
-        const item = feature.properties
-        if (!LANES.includes(item.bld_type as (typeof LANES)[number])) return null
+  useEffect(() => {
+    const node = scrollRef.current
+    if (!node) return
 
-        const normalized = normalizeYear(item)
-        const hintedYear = normalized ?? dynastyHintYear(item.dynasty)
-        if (typeof hintedYear !== 'number' || !Number.isFinite(hintedYear)) return null
+    const handleWheel = (event: WheelEvent) => {
+      const dominantDelta =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
 
-        return {
-          raw: item,
-          lane: item.bld_type,
-          year: hintedYear,
-          index,
-        }
-      })
-      .filter((item): item is NonNullable<typeof item> => Boolean(item))
+      if (dominantDelta === 0) return
 
-    const years = baseItems.map((item) => item.year)
-    const minYear = Math.min(-500, ...years)
-    const maxYear = Math.max(1911, ...years)
-    const yearRange = Math.max(1, maxYear - minYear)
+      event.preventDefault()
+      node.scrollLeft += dominantDelta
+    }
 
-    const scaleX = (year: number) => ((year - minYear) / yearRange) * innerWidth
+    node.addEventListener('wheel', handleWheel, { passive: false })
+    return () => {
+      node.removeEventListener('wheel', handleWheel)
+    }
+  }, [])
 
-    const laneCenters = LANES.reduce<Record<string, number>>((acc, lane, laneIndex) => {
-      acc[lane] = laneGap * laneIndex + laneGap / 2
+  const { points, dynasties, laneCounts } = useMemo(() => {
+    const yearMin = data.features.reduce((min, feature) => {
+      return Math.min(min, normalizeYear(feature.properties))
+    }, 1911)
+
+    const yearMax = data.features.reduce((max, feature) => {
+      return Math.max(max, normalizeYear(feature.properties))
+    }, -475)
+
+    const domainStart = Math.min(-475, yearMin)
+    const domainEnd = Math.max(1911, yearMax)
+    const range = Math.max(1, domainEnd - domainStart)
+    const scaleX = (year: number) => ((year - domainStart) / range) * innerWidth
+
+    const laneCenterMap = LANES.reduce<Record<string, number>>((acc, lane, laneIndex) => {
+      acc[lane.key] = laneHeight * laneIndex + laneHeight / 2
       return acc
     }, {})
 
-    const lanePoints: LanePoint[] = baseItems.map((item) => {
-      const seed = hashSeed(`${item.raw.name}-${item.raw.dynasty}-${item.index}`)
-      const jitterFactor = ((seed % 1000) / 1000 - 0.5) * 2
-      const jitterY = jitterFactor * laneGap * 0.3
-      const radius = seed % 2 === 0 ? 1.5 : 1.9
+    const laneCountsMap = LANES.reduce<Record<string, number>>((acc, lane) => {
+      acc[lane.key] = 0
+      return acc
+    }, {})
+
+    const nextPoints: LanePoint[] = data.features.map((feature, index) => {
+      const item = feature.properties
+      const lane = LANES.find((entry) => entry.key === item.bld_type)?.key ?? '民居'
+      const year = normalizeYear(item)
+      const seed = hashUnit(`${item.name}-${item.dynasty}-${index}`)
+      const spread = hashUnit(`${item.name}-${item.province}-${index + 17}`)
+      const laneCenter = laneCenterMap[lane]
+      const verticalJitter = (spread - 0.5) * laneHeight * 0.72
+      const radius = 1.6 + seed * 0.35
+      const opacity = 0.76 + seed * 0.18
+
+      laneCountsMap[lane] += 1
 
       return {
-        id: `${item.raw.name}-${item.index}`,
-        name: item.raw.name,
-        dynasty: item.raw.dynasty || '未标注',
-        province: item.raw.province || '未知地区',
-        lane: item.lane,
-        year: item.year,
-        cx: scaleX(item.year),
-        cy: laneCenters[item.lane] + jitterY,
-        color: LANE_COLORS[item.lane] ?? 'var(--viz-6)',
+        id: `${item.name}-${index}`,
+        name: item.name,
+        dynasty: item.dynasty || '未标注',
+        province: item.province || '未知地区',
+        lane,
+        year,
+        cx: scaleX(year),
+        cy: laneCenter + verticalJitter,
         radius,
+        opacity,
+        color: LANES.find((entry) => entry.key === lane)?.color ?? 'var(--viz-6)',
       }
     })
 
-    const dynastyYearMap = new Map<string, number>()
-    baseItems.forEach((item) => {
-      const key = item.raw.dynasty?.trim() || '未标注'
-      const existing = dynastyYearMap.get(key)
-      if (typeof existing === 'number') {
-        dynastyYearMap.set(key, Math.min(existing, item.year))
-      } else {
-        dynastyYearMap.set(key, item.year)
-      }
+    const dynastyMap = new Map<string, number>()
+    data.features.forEach((feature) => {
+      const label = feature.properties.dynasty?.trim() || '未标注'
+      const year = normalizeYear(feature.properties)
+      const current = dynastyMap.get(label)
+      dynastyMap.set(label, typeof current === 'number' ? Math.min(current, year) : year)
     })
 
-    const sortedDynasties = Array.from(dynastyYearMap.entries())
-      .map(([label, year]) => ({ label, year, x: scaleX(year) }))
+    const nextDynasties = Array.from(dynastyMap.entries())
+      .map(([label, year]) => ({
+        label,
+        year,
+        x: scaleX(year),
+      }))
       .sort((a, b) => a.year - b.year)
 
-    const visibleDynasties: DynastyMarker[] = []
-    sortedDynasties.forEach((marker) => {
-      const prev = visibleDynasties[visibleDynasties.length - 1]
-      if (!prev || marker.x - prev.x >= 64) {
-        visibleDynasties.push(marker)
-      }
-    })
+    return {
+      points: nextPoints,
+      dynasties: nextDynasties,
+      laneCounts: laneCountsMap,
+    }
+  }, [data.features, innerWidth, laneHeight])
 
-    return { points: lanePoints, dynasties: visibleDynasties }
-  }, [data.features, innerWidth, laneGap])
+  const updateTooltip = (clientX: number, clientY: number, point: LanePoint) => {
+    const node = scrollRef.current
+    if (!node) return
 
-  const handlePointerMove = (event: React.MouseEvent<SVGCircleElement>, point: LanePoint) => {
-    if (!containerRef.current) return
-    const rect = containerRef.current.getBoundingClientRect()
-    const x = event.clientX - rect.left + 14
-    const y = event.clientY - rect.top - 8
-
+    const rect = node.getBoundingClientRect()
     setTooltip({
       visible: true,
-      x,
-      y,
-      lane: point.lane,
-      name: point.name,
-      dynasty: point.dynasty,
-      province: point.province,
-      year: point.year,
-      color: point.color,
+      x: clientX - rect.left + node.scrollLeft + 16,
+      y: clientY - rect.top + 8,
+      point,
     })
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="temporal-panorama-container"
-      style={{
-        position: 'relative',
-        width: '100%',
-        overflowX: 'auto',
-        overflowY: 'hidden',
-        border: '1px solid var(--viz-6)',
-      }}
-    >
-      <style>
-        {`
-          .temporal-panorama-container::-webkit-scrollbar {
-            height: 8px;
+    <div className="temporal-panorama">
+      <div className="temporal-panorama__head">
+        <p className="temporal-panorama__kicker">Dynastic Dot Cloud · 861 Samples</p>
+        <p className="temporal-panorama__note">拖拽或滚轮横向平移，观察四类建筑在长时段中的同时显影。</p>
+      </div>
+
+      <div
+        ref={scrollRef}
+        className={`temporal-panorama-container${isDragging ? ' is-dragging' : ''}`}
+        tabIndex={0}
+        role="region"
+        aria-label="四类古建筑时间泳道长卷，可横向滚动"
+        onPointerDown={(event) => {
+          const node = scrollRef.current
+          if (!node) return
+          if (event.pointerType === 'mouse' && event.button !== 0) return
+
+          dragStateRef.current = {
+            active: true,
+            startX: event.clientX,
+            startScrollLeft: node.scrollLeft,
+          }
+          setIsDragging(true)
+          setTooltip((current) => ({ ...current, visible: false }))
+          event.preventDefault()
+          event.currentTarget.setPointerCapture(event.pointerId)
+        }}
+        onPointerMove={(event) => {
+          const node = scrollRef.current
+          if (!node || !dragStateRef.current.active) return
+
+          const delta = event.clientX - dragStateRef.current.startX
+          node.scrollLeft = dragStateRef.current.startScrollLeft - delta
+        }}
+        onPointerUp={(event) => {
+          dragStateRef.current.active = false
+          setIsDragging(false)
+          event.currentTarget.releasePointerCapture(event.pointerId)
+        }}
+        onPointerCancel={() => {
+          dragStateRef.current.active = false
+          setIsDragging(false)
+        }}
+        onPointerLeave={() => {
+          if (!dragStateRef.current.active) return
+          dragStateRef.current.active = false
+          setIsDragging(false)
+        }}
+        onLostPointerCapture={() => {
+          dragStateRef.current.active = false
+          setIsDragging(false)
+        }}
+        onKeyDown={(event) => {
+          const node = scrollRef.current
+          if (!node) return
+
+          if (event.key === 'ArrowRight') {
+            event.preventDefault()
+            node.scrollLeft += 180
           }
 
-          .temporal-panorama-container::-webkit-scrollbar-thumb {
-            background: var(--viz-6);
-            border-radius: 999px;
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault()
+            node.scrollLeft -= 180
           }
-        `}
-      </style>
 
-      <svg width={width} height={height} style={{ display: 'block' }}>
-        <g transform={`translate(${margin.left}, ${margin.top})`}>
-          {LANES.map((lane, laneIndex) => {
-            const yCenter = laneGap * laneIndex + laneGap / 2
-            return (
-              <g key={lane}>
+          if (event.key === 'Home') {
+            event.preventDefault()
+            node.scrollLeft = 0
+          }
+
+          if (event.key === 'End') {
+            event.preventDefault()
+            node.scrollLeft = node.scrollWidth
+          }
+        }}
+      >
+        <svg width={width} height={height} className="temporal-panorama-svg" role="img" aria-label="四类古建筑在朝代时间轴上的全量样本点云长卷">
+          <g transform={`translate(${margin.left}, ${margin.top})`}>
+            {LANES.map((lane, laneIndex) => {
+              const y = laneIndex * laneHeight
+              const labelY = y + laneHeight / 2
+
+              return (
+                <g key={lane.key}>
+                  <rect
+                    x={0}
+                    y={y + 6}
+                    width={innerWidth}
+                    height={laneHeight - 12}
+                    fill={lane.band}
+                  />
+                  <line
+                    x1={0}
+                    x2={innerWidth}
+                    y1={y + laneHeight}
+                    y2={y + laneHeight}
+                    stroke="var(--rule)"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={-24}
+                    y={labelY - 4}
+                    textAnchor="end"
+                    className="temporal-panorama-lane-label"
+                    fill={lane.color}
+                  >
+                    {lane.label}
+                  </text>
+                  <text
+                    x={-24}
+                    y={labelY + 16}
+                    textAnchor="end"
+                    className="temporal-panorama-lane-count"
+                  >
+                    {laneCounts[lane.key]} 例
+                  </text>
+                </g>
+              )
+            })}
+
+            {dynasties.map((marker, index) => (
+              <g key={`${marker.label}-${marker.year}`}>
                 <line
-                  x1={0}
-                  x2={innerWidth}
-                  y1={yCenter}
-                  y2={yCenter}
-                  stroke="var(--viz-6)"
-                  strokeOpacity={0.14}
-                  strokeWidth={1}
+                  x1={marker.x}
+                  x2={marker.x}
+                  y1={-12}
+                  y2={innerHeight + 6}
+                  className="temporal-panorama-dynasty-line"
                 />
                 <text
-                  x={-16}
-                  y={yCenter + 4}
-                  textAnchor="end"
-                  fill={LANE_COLORS[lane]}
-                  fontSize={13}
-                  letterSpacing="0.08em"
+                  x={marker.x}
+                  y={index % 2 === 0 ? -30 : -12}
+                  textAnchor="middle"
+                  className="temporal-panorama-dynasty-label"
                 >
-                  {lane}
+                  {marker.label}
                 </text>
               </g>
-            )
-          })}
+            ))}
 
-          {dynasties.map((marker) => (
-            <g key={`${marker.label}-${marker.year}`} transform={`translate(${marker.x}, 0)`}>
-              <line
-                x1={0}
-                x2={0}
-                y1={-8}
-                y2={innerHeight + 8}
-                stroke="var(--viz-6)"
-                strokeOpacity={0.26}
-                strokeDasharray="4 6"
-                strokeWidth={1}
-              />
-              <text
-                x={0}
-                y={-20}
-                textAnchor="middle"
-                fill="var(--viz-6)"
-                fontSize={11}
-                letterSpacing="0.06em"
-              >
-                {marker.label}
-              </text>
-            </g>
-          ))}
+            {points.map((point) => (
+              <g key={point.id}>
+                <circle
+                  cx={point.cx}
+                  cy={point.cy}
+                  r={point.radius + 1.2}
+                  fill={point.color}
+                  opacity="0.08"
+                />
+                <circle
+                  cx={point.cx}
+                  cy={point.cy}
+                  r={point.radius}
+                  fill={point.color}
+                  opacity={point.opacity}
+                  onMouseEnter={(event) => {
+                    if (dragStateRef.current.active) return
+                    updateTooltip(event.clientX, event.clientY, point)
+                  }}
+                  onMouseMove={(event) => {
+                    if (dragStateRef.current.active) return
+                    updateTooltip(event.clientX, event.clientY, point)
+                  }}
+                  onMouseLeave={() => {
+                    setTooltip((current) => ({ ...current, visible: false }))
+                  }}
+                />
+              </g>
+            ))}
+          </g>
+        </svg>
 
-          {points.map((point) => (
-            <circle
-              key={point.id}
-              cx={point.cx}
-              cy={point.cy}
-              r={point.radius}
-              fill={point.color}
-              fillOpacity={0.92}
-              onMouseEnter={(event) => handlePointerMove(event, point)}
-              onMouseMove={(event) => handlePointerMove(event, point)}
-              onMouseLeave={() => setTooltip((prev) => ({ ...prev, visible: false }))}
-            />
-          ))}
-        </g>
-      </svg>
-
-      {tooltip.visible ? (
-        <div
-          style={{
-            position: 'absolute',
-            left: tooltip.x,
-            top: tooltip.y,
-            transform: 'translate(0, -100%)',
-            pointerEvents: 'none',
-            zIndex: 10,
-            minWidth: 176,
-            maxWidth: 260,
-            background: 'rgba(212,168,75,0.1)',
-            border: '1px solid var(--viz-6)',
-            borderTop: `2px solid ${tooltip.color}`,
-            padding: '10px 12px',
-          }}
-        >
+        {tooltip.visible && tooltip.point ? (
           <div
+            className="temporal-panorama-tooltip"
             style={{
-              fontSize: 10,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: 'var(--viz-6)',
-              marginBottom: 5,
+              left: tooltip.x,
+              top: tooltip.y,
+              borderTopColor: tooltip.point.color,
             }}
           >
-            Museum Label · {tooltip.lane}
+            <p className="temporal-panorama-tooltip__overline">
+              Museum Label · {tooltip.point.lane}
+            </p>
+            <h4 className="temporal-panorama-tooltip__title">{tooltip.point.name}</h4>
+            <p className="temporal-panorama-tooltip__meta">
+              {tooltip.point.dynasty} · {formatYear(tooltip.point.year)}
+            </p>
+            <p className="temporal-panorama-tooltip__meta">{tooltip.point.province}</p>
           </div>
-          <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--viz-6)', marginBottom: 5 }}>
-            {tooltip.name}
-          </div>
-          <div style={{ fontSize: 11, lineHeight: 1.6, color: 'var(--viz-6)', opacity: 0.9 }}>
-            {tooltip.dynasty} · {buildLabelYear(tooltip.year)}
-          </div>
-          <div style={{ fontSize: 11, lineHeight: 1.6, color: 'var(--viz-6)', opacity: 0.9 }}>
-            {tooltip.province}
-          </div>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   )
 }

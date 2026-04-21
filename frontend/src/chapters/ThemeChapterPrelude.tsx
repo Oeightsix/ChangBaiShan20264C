@@ -56,26 +56,6 @@ function buildTimelineGroups(timeline: TimelineData, limit = 8) {
     }))
 }
 
-function buildPreludeRows() {
-  return [
-    {
-      scope: <strong>切入主线叙事</strong>,
-      content: '民居、官府、皇宫、桥梁',
-      note: '各章结构围绕这四类古代建筑展开，不再向其他建筑门类发散。',
-    },
-    {
-      scope: <strong>时间边界</strong>,
-      content: '1911 年以前',
-      note: '把研究锁定在古代建筑成就的历史范围内，避免现代建筑混入。',
-    },
-    {
-      scope: <strong>序章职责</strong>,
-      content: '题界 + 样本 + 总览',
-      note: '用一章先建立完整的观察坐标。',
-    },
-  ]
-}
-
 export default function ThemeChapterPrelude() {
   const [buildings, setBuildings] = useState<GeoJsonFeatureCollection<BuildingPointProperties> | null>(null)
   const [timeline, setTimeline] = useState<TimelineData | null>(null)
@@ -150,31 +130,14 @@ export default function ThemeChapterPrelude() {
         label: '题界与样本',
         sublabel: '先把研究边界钉稳',
         kicker: 'Scope',
-        title: '序章回答：我们究竟在看哪一批古代建筑',
-        summary:
-          '序章首先交代样本边界，再进入图谱，先回答我们的研究问题。',
+        title: '861 个样本同时显影：先把时间、类型与题界一次铺开',
+        summary: '四类建筑全部样本沿同一时间轴展开。',
         content: (
           <>
             <div style={{ marginBottom: '2rem' }}>
               <TemporalPanorama data={buildings} />
             </div>
             <div className="viz-grid">
-            <ChartCard
-              eyebrow="Theme Boundary"
-              title="各章结构的边界说明"
-              description="先把纳入范围、时间边界和序章职责讲清楚，后续五章才有稳定的比较坐标。"
-              accent="var(--accent-red)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'scope', label: '范围' },
-                  { key: 'content', label: '内容' },
-                  { key: 'note', label: '说明' },
-                ]}
-                rows={buildPreludeRows()}
-              />
-            </ChartCard>
-
             <ChartCard
               eyebrow="Type Totals"
               title="四种建筑的样本体量"
@@ -193,8 +156,7 @@ export default function ThemeChapterPrelude() {
         sublabel: '把时间与类型放进同一张图',
         kicker: 'Overview',
         title: '总览能力被折叠进序章中央',
-        summary:
-          '不再把总览单独拆出去，而是直接用时间矩阵和分层堆叠图，把四类建筑的整体分布作为序章的第二幕，建立全局印象。',
+        summary: '时间矩阵与堆叠图补充四类建筑总体分布。',
         content: (
           <div className="viz-grid">
             <ChartCard
@@ -233,8 +195,7 @@ export default function ThemeChapterPrelude() {
         sublabel: '把总览落到地理尺度',
         kicker: 'Geography',
         title: '序章的第三幕是把全局印象落到省域与地形气候上',
-        summary:
-          '总览不是纯粹的时间叙事。省域密度、海拔降水特征决定了这些古代建筑的空间底色。',
+        summary: '省域密度与地形气候给出空间背景。',
         content: (
           <div className="viz-grid">
             <ChartCard
@@ -293,7 +254,7 @@ export default function ThemeChapterPrelude() {
   return (
     <ThemeChapterFrame
       chapterId="chapter1"
-      intro="「千年木石」以民居、官府、皇宫、桥梁四类古建筑为研究对象，先确立题界与样本范围，再用时间与空间的总览图谱把整部作品的坐标一次性建立起来。"
+      intro="「千年木石」以四类古建筑为对象，序章先用 861 个样本建立时间与类型总坐标。"
       stats={content.stats}
       sections={content.sections}
     />

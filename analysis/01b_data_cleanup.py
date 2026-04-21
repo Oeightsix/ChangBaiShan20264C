@@ -1,11 +1,11 @@
 """
-analysis/01b_cleanup.py
+analysis/01b_data_cleanup.py
 对 data/processed/buildings.csv 做人工审核级深度清洗：
   1. 修复 climate_zone 字段乱码
   2. 剔除违规条目（文庙/城隍庙/关帝庙/祠堂等宗教祭祀建筑）
   3. 修复 bld_type 误标记录
   4. 覆盖写回 buildings.csv + buildings.geojson
-运行：  python analysis/01b_cleanup.py
+运行：  python analysis/01b_data_cleanup.py
 """
 from __future__ import annotations
 

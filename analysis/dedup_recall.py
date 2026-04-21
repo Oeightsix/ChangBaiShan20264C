@@ -2,7 +2,7 @@
 import pandas as pd, pathlib
 import geopandas as gpd
 
-ROOT     = pathlib.Path('e:/project/ChangBaiShan20264C')
+ROOT     = pathlib.Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "data/processed/buildings.csv"
 GEO_PATH = ROOT / "data/processed/buildings.geojson"
 

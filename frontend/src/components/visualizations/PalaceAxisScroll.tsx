@@ -5,12 +5,19 @@ interface PalaceAxisScrollProps {
   items: PalaceAxisItem[]
 }
 
-const CANVAS_WIDTH = 4400
-const CANVAS_HEIGHT = 720
-const LEFT_PADDING = 320
-const RIGHT_PADDING = 320
-
 const ROOF_HIERARCHY = ['庑殿顶', '歇山顶', '悬山顶', '硬山顶'] as const
+const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif'] as const
+
+const NODE_IMAGE_ALIASES: Record<string, string[]> = {
+  daqingmen: ['大清门', '天安门'],
+  tiananmen: ['天安门'],
+  wumen: ['午门', '午门门楼'],
+  taihemen: ['太和门', '太和门侧向'],
+  taihedian: ['太和殿'],
+  zhonghedian: ['中和殿'],
+  baohedian: ['保和殿'],
+  qianqinggong: ['乾清宫'],
+}
 
 function roofCategory(roofForm: string) {
   if (roofForm.includes('庑殿')) return '庑殿顶'
@@ -20,205 +27,87 @@ function roofCategory(roofForm: string) {
   return '其他'
 }
 
-function roofTier(roofForm: string) {
-  const category = roofCategory(roofForm)
-  if (category === '庑殿顶') return 4
-  if (category === '歇山顶') return 3
-  if (category === '悬山顶') return 2
-  if (category === '硬山顶') return 1
-  return 2
-}
-
-function renderRoofPath(x: number, y: number, width: number, height: number, roofForm: string) {
-  if (roofForm.includes('庑殿')) {
-    return `M ${x - width / 2} ${y}
-      L ${x - width * 0.34} ${y - height}
-      L ${x + width * 0.34} ${y - height}
-      L ${x + width / 2} ${y} Z`
-  }
-
-  if (roofForm.includes('歇山')) {
-    return `M ${x - width / 2} ${y}
-      L ${x - width * 0.2} ${y - height}
-      L ${x + width * 0.2} ${y - height}
-      L ${x + width / 2} ${y}
-      L ${x + width * 0.28} ${y}
-      L ${x} ${y - height * 0.44}
-      L ${x - width * 0.28} ${y} Z`
-  }
-
-  if (roofForm.includes('攒尖')) {
-    return `M ${x - width / 2} ${y}
-      L ${x} ${y - height * 1.28}
-      L ${x + width / 2} ${y} Z`
-  }
-
-  return `M ${x - width / 2} ${y}
-    L ${x} ${y - height}
-    L ${x + width / 2} ${y} Z`
-}
-
 function formatYear(item: PalaceAxisItem) {
   if (item.rebuilt_year) return `${item.rebuilt_year}（重建）`
   if (item.built_year) return `${item.built_year}`
   return '未知'
 }
 
-function Footprint({
-  item,
-  centerX,
-  active,
-  dimmed,
-  onActivate,
-}: {
-  item: PalaceAxisItem
-  centerX: number
-  active: boolean
-  dimmed: boolean
-  onActivate: () => void
-}) {
-  const tier = roofTier(item.roof_form)
-  const bodyWidth = Math.max(112, item.bay_count * 20 + 34)
-  const roofWidth = bodyWidth + 62
-  const roofHeight = 32 + tier * 10
-  const plinthBaseY = 560
-  const plinthHeight = 12
-  const plinthTopY = plinthBaseY - plinthHeight * item.terrace_tiers
-  const bodyTopY = plinthTopY - 72
-  const bodyBottomY = plinthTopY
-  const labelY = plinthBaseY + 28
-  const labelEnY = plinthBaseY + 48
-  const frameTopY = bodyTopY - roofHeight - 26
-  const frameHeight = plinthBaseY - frameTopY + 22
+function buildPhotoCandidates(item: PalaceAxisItem) {
+  const candidates = new Set<string>()
+  const aliases = [item.id, item.name_zh, ...(NODE_IMAGE_ALIASES[item.id] ?? [])]
 
-  const columns = Array.from({ length: Math.max(3, item.bay_count) }, (_, index) => {
-    const ratio = (index + 1) / (Math.max(3, item.bay_count) + 1)
-    return centerX - bodyWidth / 2 + ratio * bodyWidth
+  aliases.forEach((alias) => {
+    IMAGE_EXTENSIONS.forEach((ext) => {
+      candidates.add(`/images/palace/${alias}.${ext}`)
+    })
   })
 
-  const strokeColor = active ? 'var(--ch-3)' : 'var(--ink-900)'
+  candidates.add('/images/palace/太和殿.jpg')
+  return Array.from(candidates)
+}
+
+function PalacePhotoAsset({
+  item,
+  className,
+  alt,
+  loading = 'lazy',
+}: {
+  item: PalaceAxisItem
+  className: string
+  alt: string
+  loading?: 'lazy' | 'eager'
+}) {
+  const sources = useMemo(() => buildPhotoCandidates(item), [item])
+  const [sourceIndex, setSourceIndex] = useState(0)
+
+  useEffect(() => {
+    setSourceIndex(0)
+  }, [item.id])
+
+  const safeIndex = Math.min(sourceIndex, sources.length - 1)
+  const source = sources[safeIndex]
 
   return (
-    <g
-      className={`palace-axis-footprint ${active ? 'is-active' : ''} ${dimmed ? 'is-dimmed' : ''}`}
-      onMouseEnter={onActivate}
-      onFocus={onActivate}
-      tabIndex={0}
-      role="button"
-      aria-label={`${item.name_zh}：${item.function}`}
-    >
-      {active ? (
-        <rect
-          x={centerX - roofWidth / 2 - 20}
-          y={frameTopY}
-          width={roofWidth + 40}
-          height={frameHeight}
-          fill="rgba(176, 141, 76, 0.04)"
-          stroke="var(--ch-3)"
-          strokeWidth="2"
-        />
-      ) : null}
-
-      {Array.from({ length: item.terrace_tiers }, (_, index) => {
-        const tierWidth = bodyWidth + 42 + (item.terrace_tiers - index - 1) * 26
-        const tierY = plinthBaseY - plinthHeight * (index + 1)
-        return (
-          <rect
-            key={`${item.id}-tier-${index}`}
-            x={centerX - tierWidth / 2}
-            y={tierY}
-            width={tierWidth}
-            height={plinthHeight}
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="1.3"
-          />
-        )
-      })}
-
-      <rect
-        x={centerX - bodyWidth / 2}
-        y={bodyTopY}
-        width={bodyWidth}
-        height={bodyBottomY - bodyTopY}
-        fill="none"
-        stroke={strokeColor}
-        strokeWidth="1.5"
-      />
-
-      {columns.map((columnX, index) => (
-        <line
-          key={`${item.id}-column-${index}`}
-          x1={columnX}
-          y1={bodyTopY + 6}
-          x2={columnX}
-          y2={bodyBottomY}
-          stroke={strokeColor}
-          strokeWidth="1.2"
-        />
-      ))}
-
-      <path
-        d={renderRoofPath(centerX, bodyTopY, roofWidth, roofHeight, item.roof_form)}
-        fill="none"
-        stroke={strokeColor}
-        strokeWidth="1.5"
-      />
-
-      <line
-        x1={centerX - roofWidth * 0.22}
-        y1={bodyTopY - roofHeight}
-        x2={centerX + roofWidth * 0.22}
-        y2={bodyTopY - roofHeight}
-        stroke={strokeColor}
-        strokeWidth="1.2"
-      />
-
-      <line
-        x1={centerX}
-        y1={bodyTopY - roofHeight}
-        x2={centerX}
-        y2={plinthBaseY + 8}
-        stroke={active ? 'var(--ch-3)' : 'var(--ink-300)'}
-        strokeWidth={active ? 1.4 : 1}
-        strokeDasharray="3 8"
-      />
-
-      <text x={centerX} y={labelY} textAnchor="middle" className="palace-axis-name">
-        {item.name_zh}
-      </text>
-      <text x={centerX} y={labelEnY} textAnchor="middle" className="palace-axis-name-en">
-        {item.name_en}
-      </text>
-    </g>
+    <img
+      src={source}
+      alt={alt}
+      className={className}
+      loading={loading}
+      decoding="async"
+      onError={() => {
+        setSourceIndex((current) => (current < sources.length - 1 ? current + 1 : current))
+      }}
+    />
   )
 }
 
 export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
+  const safeItems = items.slice(0, 8)
+  const desktopRef = useRef<HTMLDivElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const stepRefs = useRef<Array<HTMLDivElement | null>>([])
-  const [stageWidth, setStageWidth] = useState(1200)
+  const wheelLockRef = useRef(false)
+  const pointerStateRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+  })
   const [activeIndex, setActiveIndex] = useState(0)
-  const safeItems = items.slice(0, 8)
 
-  const axisPositions = useMemo(() => {
-    if (safeItems.length <= 1) return [CANVAS_WIDTH / 2]
-    const width = CANVAS_WIDTH - LEFT_PADDING - RIGHT_PADDING
-    return safeItems.map((_, index) => LEFT_PADDING + (width * index) / (safeItems.length - 1))
-  }, [safeItems])
+  const scrollToStep = (nextIndex: number, behavior: ScrollBehavior = 'smooth') => {
+    const bounded = Math.max(0, Math.min(nextIndex, safeItems.length - 1))
+    setActiveIndex(bounded)
+    stepRefs.current[bounded]?.scrollIntoView({
+      behavior,
+      block: 'start',
+    })
+  }
 
   useEffect(() => {
-    const node = stageRef.current
-    if (!node) return
-
-    const resizeObserver = new ResizeObserver((entries) => {
-      const nextWidth = entries[0]?.contentRect.width ?? 0
-      if (nextWidth > 0) setStageWidth(nextWidth)
-    })
-
-    resizeObserver.observe(node)
-    return () => resizeObserver.disconnect()
-  }, [])
+    setActiveIndex((current) => Math.min(current, Math.max(0, safeItems.length - 1)))
+  }, [safeItems.length])
 
   useEffect(() => {
     const nodes = stepRefs.current.filter((node): node is HTMLDivElement => Boolean(node))
@@ -229,14 +118,16 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (!visible) return
 
+        if (!visible) return
         const next = Number((visible.target as HTMLElement).dataset.index ?? 0)
-        if (Number.isFinite(next)) setActiveIndex(next)
+        if (Number.isFinite(next)) {
+          setActiveIndex(next)
+        }
       },
       {
-        threshold: [0.25, 0.55, 0.85],
-        rootMargin: '-42% 0px -42% 0px',
+        threshold: [0.18, 0.32, 0.5],
+        rootMargin: '-30% 0px -30% 0px',
       },
     )
 
@@ -246,9 +137,46 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
 
   const boundedIndex = Math.max(0, Math.min(activeIndex, safeItems.length - 1))
   const activeItem = safeItems[boundedIndex]
-  const scrollProgress = safeItems.length > 1 ? boundedIndex / (safeItems.length - 1) : 0
-  const maxTranslate = Math.max(0, CANVAS_WIDTH - stageWidth)
-  const translateX = -maxTranslate * scrollProgress
+
+  useEffect(() => {
+    const root = desktopRef.current
+    if (!root || safeItems.length <= 1) return
+
+    const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || wheelLockRef.current) return
+
+      const rect = root.getBoundingClientRect()
+      const inView = rect.top < window.innerHeight * 0.82 && rect.bottom > window.innerHeight * 0.18
+      if (!inView) return
+
+      const direction = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+      if (Math.abs(direction) < 18) return
+
+      if (direction > 0 && boundedIndex < safeItems.length - 1) {
+        event.preventDefault()
+        wheelLockRef.current = true
+        scrollToStep(boundedIndex + 1)
+        window.setTimeout(() => {
+          wheelLockRef.current = false
+        }, 720)
+        return
+      }
+
+      if (direction < 0 && boundedIndex > 0) {
+        event.preventDefault()
+        wheelLockRef.current = true
+        scrollToStep(boundedIndex - 1)
+        window.setTimeout(() => {
+          wheelLockRef.current = false
+        }, 720)
+      }
+    }
+
+    root.addEventListener('wheel', handleWheel, { passive: false })
+    return () => root.removeEventListener('wheel', handleWheel)
+  }, [boundedIndex, safeItems.length])
+
+  const timelineProgress = safeItems.length > 1 ? (boundedIndex / (safeItems.length - 1)) * 100 : 0
 
   const rankColumns = useMemo(() => {
     return Array.from(
@@ -278,57 +206,130 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
   return (
     <div className="palace-axis-wrap">
       <div className="palace-axis-scrollama">
-        <div className="palace-axis-desktop">
-          <div className="palace-axis-stage" ref={stageRef}>
-            <div className="palace-axis-vignette palace-axis-vignette--left" />
-            <div className="palace-axis-vignette palace-axis-vignette--right" />
+        <div ref={desktopRef} className="palace-axis-desktop">
+          <div
+            ref={stageRef}
+            className="palace-axis-stage"
+            tabIndex={0}
+            role="region"
+            aria-label="紫禁城中轴实景长卷，可滚轮切换节点"
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'PageDown') {
+                event.preventDefault()
+                scrollToStep(boundedIndex + 1)
+              }
 
-            <div
-              className="palace-axis-track"
-              style={{ transform: `translate3d(${translateX}px, 0, 0)` }}
-            >
-              <svg
-                className="palace-axis-svg"
-                viewBox={`0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}`}
-                role="img"
-                aria-label="紫禁城中轴八节点剖面长卷"
-              >
-                <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="transparent" />
-                <line
-                  x1={LEFT_PADDING - 120}
-                  y1="578"
-                  x2={CANVAS_WIDTH - RIGHT_PADDING + 120}
-                  y2="578"
-                  stroke="var(--ink-300)"
-                  strokeWidth="1"
-                />
-                <text x={LEFT_PADDING - 160} y="92" className="palace-axis-caption">
-                  紫禁城中轴剖面（明清）
-                </text>
-                <text x={LEFT_PADDING - 160} y="116" className="palace-axis-caption palace-axis-caption--sub">
-                  Scroll to Pan · 礼制等级逐段点亮
-                </text>
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'PageUp') {
+                event.preventDefault()
+                scrollToStep(boundedIndex - 1)
+              }
 
-                {safeItems.map((item, index) => {
-                  const isActive = boundedIndex === index
-                  const isDimmed = boundedIndex !== index
+              if (event.key === 'Home') {
+                event.preventDefault()
+                scrollToStep(0)
+              }
 
-                  return (
-                    <Footprint
-                      key={item.id}
+              if (event.key === 'End') {
+                event.preventDefault()
+                scrollToStep(safeItems.length - 1)
+              }
+            }}
+            onPointerDown={(event) => {
+              if (event.pointerType === 'mouse' && event.button !== 0) return
+              pointerStateRef.current = {
+                active: true,
+                pointerId: event.pointerId,
+                startX: event.clientX,
+                startY: event.clientY,
+              }
+              event.currentTarget.setPointerCapture(event.pointerId)
+              stageRef.current?.focus({ preventScroll: true })
+            }}
+            onPointerUp={(event) => {
+              const pointerState = pointerStateRef.current
+              if (!pointerState.active || pointerState.pointerId !== event.pointerId) return
+
+              const deltaX = event.clientX - pointerState.startX
+              const deltaY = event.clientY - pointerState.startY
+              pointerStateRef.current = {
+                active: false,
+                pointerId: -1,
+                startX: 0,
+                startY: 0,
+              }
+
+              const dominantDelta = Math.abs(deltaX) >= Math.abs(deltaY) ? deltaX : deltaY
+              if (Math.abs(dominantDelta) < 42) return
+
+              if (dominantDelta < 0) {
+                scrollToStep(boundedIndex + 1)
+              } else {
+                scrollToStep(boundedIndex - 1)
+              }
+            }}
+            onPointerCancel={() => {
+              pointerStateRef.current = {
+                active: false,
+                pointerId: -1,
+                startX: 0,
+                startY: 0,
+              }
+            }}
+          >
+            <div className="palace-axis-photo-stack" aria-label="紫禁城中轴实景照片叙事">
+              {safeItems.map((item, index) => {
+                const isActive = index === boundedIndex
+                const shift = (index - (safeItems.length - 1) / 2) * 1.35
+
+                return (
+                  <div
+                    key={`${item.id}-photo`}
+                    className={`palace-axis-photo ${isActive ? 'is-active' : ''}`}
+                    style={{ '--photo-shift': `${shift}%` } as React.CSSProperties}
+                  >
+                    <PalacePhotoAsset
                       item={item}
-                      centerX={axisPositions[index]}
-                      active={isActive}
-                      dimmed={isDimmed}
-                      onActivate={() => setActiveIndex(index)}
+                      className="palace-axis-photo__img"
+                      alt={`${item.name_zh}实景照片`}
+                      loading={index < 2 ? 'eager' : 'lazy'}
                     />
-                  )
-                })}
-              </svg>
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="palace-axis-stage-wash" />
+
+            <div className="palace-axis-stage-meta">
+              <p className="palace-axis-stage-kicker">Forbidden City Axis · Scrollytelling</p>
+              <h4 className="palace-axis-stage-title">{activeItem.name_zh}</h4>
+              <p className="palace-axis-stage-sub">{activeItem.name_en}</p>
+            </div>
+
+            <div className="palace-axis-timeline">
+              <div className="palace-axis-timeline__track">
+                <span style={{ width: `${timelineProgress}%` }} />
+              </div>
+
+              <div className="palace-axis-timeline__nodes">
+                {safeItems.map((item, index) => (
+                  <button
+                    key={`${item.id}-node`}
+                    type="button"
+                    className={`palace-axis-node ${boundedIndex === index ? 'is-active' : ''}`}
+                    onClick={() => scrollToStep(index)}
+                  >
+                    <span className="palace-axis-node-dot" />
+                    <span className="palace-axis-node-name">{item.name_zh}</span>
+                  </button>
+                ))}
+              </div>
             </div>
 
             <aside className="palace-axis-card" key={activeItem.id}>
-              <p className="palace-axis-card__overline">Museum Label · Cat. III-{String(boundedIndex + 1).padStart(2, '0')}</p>
+              <p className="palace-axis-card__overline">
+                Museum Label · Cat. III-{String(boundedIndex + 1).padStart(2, '0')}
+              </p>
               <h4 className="palace-axis-card__title">{activeItem.name_zh}</h4>
               <p className="palace-axis-card__en">{activeItem.name_en}</p>
               <dl className="palace-axis-card__list">
@@ -370,9 +371,12 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
                 }}
                 data-index={index}
               >
-                <p className="palace-axis-step__kicker">Step {String(index + 1).padStart(2, '0')}</p>
+                <p className="palace-axis-step__kicker">
+                  Step {String(index + 1).padStart(2, '0')} · {formatYear(item)}
+                </p>
                 <h5>{item.name_zh}</h5>
                 <p>{item.function}</p>
+                <p className="palace-axis-step__note">{item.note}</p>
               </div>
             ))}
           </div>
@@ -381,6 +385,10 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
         <div className="palace-axis-mobile">
           {safeItems.map((item, index) => (
             <article key={`${item.id}-mobile`} className="palace-axis-mobile-card">
+              <div className="palace-axis-mobile-card__image">
+                <PalacePhotoAsset item={item} className="palace-axis-mobile-photo" alt={`${item.name_zh}实景照片`} />
+              </div>
+
               <p className="palace-axis-mobile-card__kicker">节点 {String(index + 1).padStart(2, '0')}</p>
               <h5>{item.name_zh}</h5>
               <p className="palace-axis-mobile-card__en">{item.name_en}</p>

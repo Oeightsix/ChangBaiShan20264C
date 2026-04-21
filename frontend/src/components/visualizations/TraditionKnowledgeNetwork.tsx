@@ -30,6 +30,7 @@ interface KnowledgeNodeDatum {
   detailMeta: string
   detailBody: string
   relatedPersonId?: string
+  aggregateMembers?: string[]
 }
 
 interface KnowledgeLinkDatum {
@@ -39,12 +40,23 @@ interface KnowledgeLinkDatum {
   relation: RelationType
 }
 
+interface PersonProfile {
+  nodeId: string
+  name: string
+  dynasty: string
+  dynastyKey: DynastyKey
+  focusTypes: string[]
+  works: string[]
+  isAggregate: boolean
+}
+
 type SimNode = d3.SimulationNodeDatum & KnowledgeNodeDatum
 type SimLink = d3.SimulationLinkDatum<SimNode> & KnowledgeLinkDatum
 
-const PERSON_TARGET = 18
-const BUILDING_TARGET = 12
-const NODE_TARGET = 52
+const PERSON_TARGET = 11
+const PERSON_GROUP_TARGET = 2
+const BUILDING_TARGET = 8
+const NODE_TARGET = 38
 
 const DYNASTY_ORDER: DynastyKey[] = [
   '先秦',
@@ -60,6 +72,8 @@ const DYNASTY_ORDER: DynastyKey[] = [
   '清',
   '其他',
 ]
+
+const SLIDER_ORDER: DynastyKey[] = ['汉', '北魏', '隋', '唐', '五代', '宋', '金', '元', '明', '清']
 
 const FOCUS_WEIGHT: Record<string, number> = {
   民居: 2,
@@ -89,6 +103,13 @@ function dynastyOrderValue(key: DynastyKey) {
   return index >= 0 ? index : DYNASTY_ORDER.length
 }
 
+function sliderOrderValue(key: DynastyKey) {
+  if (key === '先秦' || key === '汉') return 0
+  if (key === '其他') return SLIDER_ORDER.length - 1
+  const index = SLIDER_ORDER.indexOf(key)
+  return index >= 0 ? index : SLIDER_ORDER.length - 1
+}
+
 function slug(value: string) {
   return value
     .replace(/[（）()]/g, '')
@@ -106,6 +127,7 @@ function cleanProjectName(project: string) {
     .replace(/\([^)]*\)/g, '')
     .replace(/（.*/g, '')
     .replace(/\(.*/g, '')
+
   return noBracket
     .replace(/[，,、；;].*/g, '')
     .replace(/\s+/g, '')
@@ -130,23 +152,66 @@ function focusScore(a: string[], b: string[]) {
   return b.reduce((sum, item) => sum + (set.has(item) ? FOCUS_WEIGHT[item] ?? 1 : 0), 0)
 }
 
+function scientistImportance(item: ScientistItem) {
+  return (item.projects.length * 3) + (item.works.length * 2) + item.roleTags.length + item.focusTypes.length
+}
+
+function bookImportance(item: BookItem) {
+  return (item.focusTypes.length * 3) + item.keywords.length + (item.yearStart ? 2 : 0)
+}
+
+function topFocusTypes(scientists: ScientistItem[]) {
+  const counts = new Map<string, number>()
+  scientists.forEach((scientist) => {
+    const keys = scientist.focusTypes.length > 0 ? scientist.focusTypes : ['官府']
+    keys.forEach((key) => {
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    })
+  })
+
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([key]) => key)
+}
+
 function buildGraph(scientistsRaw: ScientistItem[], booksRaw: BookItem[]) {
-  const scientists = [...scientistsRaw]
+  const selectedScientists = [...scientistsRaw]
     .sort((a, b) => {
+      const score = scientistImportance(b) - scientistImportance(a)
       const ay = a.startYear ?? Number.MAX_SAFE_INTEGER
       const by = b.startYear ?? Number.MAX_SAFE_INTEGER
-      return ay - by || a.id - b.id
+      return score || ay - by || a.id - b.id
     })
     .slice(0, PERSON_TARGET)
 
-  const selectedBooksBase = [...booksRaw]
-    .sort((a, b) => {
-      const ay = a.yearStart ?? Number.MAX_SAFE_INTEGER
-      const by = b.yearStart ?? Number.MAX_SAFE_INTEGER
-      return ay - by || a.id - b.id
-    })
+  const omittedScientists = scientistsRaw.filter(
+    (item) => !selectedScientists.some((scientist) => scientist.id === item.id),
+  )
 
-  const buildingCandidates = scientists
+  const omittedGroups = Array.from(
+    d3.group(omittedScientists, (item) => normalizeDynasty(item.dynasty)).entries(),
+  )
+    .sort((a, b) => b[1].length - a[1].length || dynastyOrderValue(a[0]) - dynastyOrderValue(b[0]))
+    .slice(0, PERSON_GROUP_TARGET)
+
+  const groupedPersonNodes: KnowledgeNodeDatum[] = omittedGroups.map(([dynastyKey, members], index) => {
+    const names = members.map((item) => item.name.replace(/（.*?）/g, ''))
+    return {
+      id: `person-group-${dynastyKey}-${index}`,
+      label: `${dynastyKey}匠作群`,
+      kind: 'person',
+      dynasty: `${dynastyKey}（合并）`,
+      dynastyKey,
+      focusTypes: topFocusTypes(members),
+      detailTitle: `${dynastyKey}次要人物`,
+      detailMeta: `合并节点 · ${members.length} 人`,
+      detailBody: `为控制节点总量，将${names.slice(0, 5).join('、')}${names.length > 5 ? '等' : ''}人物并入同一圆形节点。`,
+      aggregateMembers: names,
+    }
+  })
+
+  const buildingCandidates = selectedScientists
     .flatMap((scientist) =>
       scientist.projects.map((project) => ({
         name: cleanProjectName(project),
@@ -192,10 +257,7 @@ function buildGraph(scientistsRaw: ScientistItem[], booksRaw: BookItem[]) {
       }
     })
 
-  const bookTarget = Math.max(16, Math.min(26, NODE_TARGET - scientists.length - buildingNodesBase.length))
-  const selectedBooks = selectedBooksBase.slice(0, bookTarget)
-
-  const personNodes: KnowledgeNodeDatum[] = scientists.map((item) => ({
+  const personNodes: KnowledgeNodeDatum[] = selectedScientists.map((item) => ({
     id: `person-${item.id}`,
     label: item.name.replace(/（.*?）/g, ''),
     kind: 'person',
@@ -206,6 +268,41 @@ function buildGraph(scientistsRaw: ScientistItem[], booksRaw: BookItem[]) {
     detailMeta: `${item.dynasty} · ${item.role}`,
     detailBody: `${item.achievement} 代表项目：${item.projects.slice(0, 3).join('、') || '未标注'}。`,
   }))
+
+  const personProfiles: PersonProfile[] = [
+    ...selectedScientists.map((item) => ({
+      nodeId: `person-${item.id}`,
+      name: item.name.replace(/（.*?）/g, ''),
+      dynasty: item.dynasty,
+      dynastyKey: normalizeDynasty(item.dynasty),
+      focusTypes: item.focusTypes.length > 0 ? item.focusTypes : ['官府'],
+      works: item.works,
+      isAggregate: false,
+    })),
+    ...omittedGroups.map(([dynastyKey, members], index) => ({
+      nodeId: `person-group-${dynastyKey}-${index}`,
+      name: `${dynastyKey}匠作群`,
+      dynasty: `${dynastyKey}（合并）`,
+      dynastyKey,
+      focusTypes: topFocusTypes(members),
+      works: members.flatMap((item) => item.works).slice(0, 6),
+      isAggregate: true,
+    })),
+  ]
+
+  const bookTarget = Math.max(
+    12,
+    Math.min(18, NODE_TARGET - personNodes.length - groupedPersonNodes.length - buildingNodesBase.length),
+  )
+
+  const selectedBooks = [...booksRaw]
+    .sort((a, b) => {
+      const score = bookImportance(b) - bookImportance(a)
+      const ay = a.yearStart ?? Number.MAX_SAFE_INTEGER
+      const by = b.yearStart ?? Number.MAX_SAFE_INTEGER
+      return score || ay - by || a.id - b.id
+    })
+    .slice(0, bookTarget)
 
   const bookNodes: KnowledgeNodeDatum[] = selectedBooks.map((item) => ({
     id: `book-${item.id}`,
@@ -220,68 +317,64 @@ function buildGraph(scientistsRaw: ScientistItem[], booksRaw: BookItem[]) {
   }))
 
   const buildingNodes: KnowledgeNodeDatum[] = buildingNodesBase
-
+  const nodes = [...personNodes, ...groupedPersonNodes, ...bookNodes, ...buildingNodes]
   const links: KnowledgeLinkDatum[] = []
+
   const pushLink = (source: string, target: string, relation: RelationType) => {
     const id = `${source}__${target}__${relation}`
     if (links.some((item) => item.id === id)) return
     links.push({ id, source, target, relation })
   }
 
-  const personById = new Map(scientists.map((item) => [item.id, item]))
-  const personNodeById = new Map(personNodes.map((item) => [item.id, item]))
+  const personNodeIds = new Set(nodes.filter((node) => node.kind === 'person').map((node) => node.id))
 
   bookNodes.forEach((book) => {
-    const matched = personNodes
-      .map((personNode) => {
-        const scientist = personById.get(Number(personNode.id.replace('person-', '')))
-        if (!scientist) return null
+    const bookRaw = selectedBooks.find((item) => `book-${item.id}` === book.id)
+    if (!bookRaw) return
 
+    const matched = personProfiles
+      .map((profile) => {
         let score = 0
         let relation: RelationType = '总结'
-        const bookRaw = selectedBooks.find((item) => `book-${item.id}` === book.id)
-        if (!bookRaw) return null
 
-        const pName = personNode.label
-        const pSurname = surname(pName)
-        const author = bookRaw.author
-        const workJoined = scientist.works.join(' ')
+        if (!profile.isAggregate) {
+          const pSurname = surname(profile.name)
+          if (bookRaw.author.includes(profile.name) || (pSurname && bookRaw.author.includes(pSurname))) {
+            score += 8
+            relation = '参编'
+          }
+        }
 
-        if (author.includes(pName) || (pSurname && author.includes(pSurname))) {
-          score += 8
+        const workJoined = profile.works.join(' ')
+        if (workJoined.includes(bookRaw.title) || bookRaw.title.includes(profile.name)) {
+          score += profile.isAggregate ? 3 : 6
           relation = '参编'
         }
 
-        if (workJoined.includes(bookRaw.title) || bookRaw.title.includes(scientist.name.replace(/（.*?）/g, ''))) {
-          score += 6
-          relation = '参编'
-        }
+        if (book.dynastyKey === profile.dynastyKey) score += profile.isAggregate ? 2 : 3
 
-        if (book.dynastyKey === personNode.dynastyKey) score += 3
-
-        const fScore = focusScore(book.focusTypes, personNode.focusTypes)
+        const fScore = focusScore(book.focusTypes, profile.focusTypes)
         score += fScore
 
-        if (relation !== '参编' && fScore >= 2 && book.dynastyKey === personNode.dynastyKey) {
+        if (relation !== '参编' && fScore >= (profile.isAggregate ? 3 : 2) && book.dynastyKey === profile.dynastyKey) {
           relation = '指导'
         }
 
-        if (relation !== '参编' && fScore === 0 && score >= 3) {
-          relation = '总结'
-        }
-
-        return { personId: personNode.id, score, relation }
+        return { personId: profile.nodeId, score, relation }
       })
-      .filter((item): item is { personId: string; score: number; relation: RelationType } => Boolean(item))
       .filter((item) => item.score >= 3)
       .sort((a, b) => b.score - a.score)
       .slice(0, 2)
 
-    matched.forEach((item) => pushLink(item.personId, book.id, item.relation))
+    matched.forEach((item) => {
+      if (personNodeIds.has(item.personId)) {
+        pushLink(item.personId, book.id, item.relation)
+      }
+    })
   })
 
   buildingNodes.forEach((buildingNode) => {
-    if (buildingNode.relatedPersonId && personNodeById.has(buildingNode.relatedPersonId)) {
+    if (buildingNode.relatedPersonId && personNodeIds.has(buildingNode.relatedPersonId)) {
       pushLink(buildingNode.relatedPersonId, buildingNode.id, '指导')
     }
 
@@ -301,24 +394,15 @@ function buildGraph(scientistsRaw: ScientistItem[], booksRaw: BookItem[]) {
     })
   })
 
-  const nodes = [...personNodes, ...bookNodes, ...buildingNodes]
-
-  return {
-    nodes,
-    links,
-  }
+  return { nodes, links }
 }
 
 function shapePath(kind: NodeKind, size = 6) {
-  if (kind === 'person') {
-    return ''
-  }
-
+  if (kind === 'person') return ''
   if (kind === 'book') {
     return `M ${-size} ${-size} L ${size} ${-size} L ${size} ${size} L ${-size} ${size} Z`
   }
-
-  return `M 0 ${-size * 1.1} L ${size * 1.1} ${size} L ${-size * 1.1} ${size} Z`
+  return `M 0 ${-size * 1.2} L ${size * 1.15} ${size} L ${-size * 1.15} ${size} Z`
 }
 
 export default function TraditionKnowledgeNetwork({
@@ -329,41 +413,23 @@ export default function TraditionKnowledgeNetwork({
   books: BookItem[]
 }) {
   const [wrapWidth, setWrapWidth] = useState(980)
-  const [dynastyFilter, setDynastyFilter] = useState<'全部' | DynastyKey>('全部')
+  const [sliderIndex, setSliderIndex] = useState(SLIDER_ORDER.length - 1)
   const [hoverNodeId, setHoverNodeId] = useState<string | null>(null)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [simNodes, setSimNodes] = useState<SimNode[]>([])
   const [simLinks, setSimLinks] = useState<SimLink[]>([])
 
-  const { nodes: allNodes, links: allLinks } = useMemo(
-    () => buildGraph(scientists, books),
-    [books, scientists],
-  )
-
-  const dynastyTabs = useMemo(() => {
-    const tabs = Array.from(new Set(allNodes.map((item) => item.dynastyKey))).sort(
-      (a, b) => dynastyOrderValue(a) - dynastyOrderValue(b),
-    )
-    return ['全部', ...tabs] as Array<'全部' | DynastyKey>
-  }, [allNodes])
+  const { nodes: allNodes, links: allLinks } = useMemo(() => buildGraph(scientists, books), [books, scientists])
 
   const filtered = useMemo(() => {
-    if (dynastyFilter === '全部') {
-      return { nodes: allNodes, links: allLinks }
-    }
-
-    const filteredNodes = allNodes.filter((node) => node.dynastyKey === dynastyFilter)
+    const filteredNodes = allNodes.filter((node) => sliderOrderValue(node.dynastyKey) <= sliderIndex)
     const filteredIds = new Set(filteredNodes.map((item) => item.id))
     const filteredLinks = allLinks.filter(
       (link) => filteredIds.has(link.source) && filteredIds.has(link.target),
     )
 
-    if (filteredNodes.length < 8) {
-      return { nodes: allNodes, links: allLinks }
-    }
-
     return { nodes: filteredNodes, links: filteredLinks }
-  }, [allLinks, allNodes, dynastyFilter])
+  }, [allLinks, allNodes, sliderIndex])
 
   const adjacency = useMemo(() => {
     const map = new Map<string, Set<string>>()
@@ -377,20 +443,29 @@ export default function TraditionKnowledgeNetwork({
     return map
   }, [filtered.links, filtered.nodes])
 
+  const degreeMap = useMemo(() => {
+    const map = new Map<string, number>()
+    filtered.nodes.forEach((node) => {
+      map.set(node.id, adjacency.get(node.id)?.size ?? 0)
+    })
+    return map
+  }, [adjacency, filtered.nodes])
+
   useEffect(() => {
     const resize = () => {
       const root = document.querySelector('.tradition-network-wrap')
       if (!root) return
       const width = root.getBoundingClientRect().width
-      if (width > 0) setWrapWidth(Math.max(720, Math.floor(width)))
+      if (width > 0) setWrapWidth(Math.max(760, Math.floor(width)))
     }
+
     resize()
     window.addEventListener('resize', resize)
     return () => window.removeEventListener('resize', resize)
   }, [])
 
   useEffect(() => {
-    const width = Math.max(760, wrapWidth - 8)
+    const width = Math.max(780, wrapWidth - 8)
     const height = 660
     const centerX = width / 2
     const centerY = height / 2
@@ -413,9 +488,9 @@ export default function TraditionKnowledgeNetwork({
       .range([width * 0.2, width * 0.5, width * 0.8])
 
     const dynastyBand = d3
-      .scalePoint<DynastyKey>()
-      .domain(DYNASTY_ORDER)
-      .range([100, height - 100])
+      .scalePoint<number>()
+      .domain(d3.range(SLIDER_ORDER.length))
+      .range([96, height - 104])
 
     const simulation = d3
       .forceSimulation<SimNode>(nodes)
@@ -425,29 +500,29 @@ export default function TraditionKnowledgeNetwork({
           .forceLink<SimNode, SimLink>(links)
           .id((d) => d.id)
           .distance((link) => {
-            if (link.relation === '参编') return 86
-            if (link.relation === '指导') return 94
-            return 104
+            if (link.relation === '参编') return 88
+            if (link.relation === '指导') return 98
+            return 110
           })
-          .strength(0.42),
+          .strength(0.28),
       )
-      .force('charge', d3.forceManyBody().strength(-175))
+      .force('charge', d3.forceManyBody<SimNode>().strength((node) => (node.kind === 'book' ? -92 : -124)))
       .force('center', d3.forceCenter(centerX, centerY))
       .force(
         'x',
         d3
           .forceX<SimNode>((node) => typeBand(node.kind) ?? centerX)
-          .strength(0.12),
+          .strength(0.14),
       )
       .force(
         'y',
         d3
-          .forceY<SimNode>((node) => dynastyBand(node.dynastyKey) ?? centerY)
-          .strength(0.1),
+          .forceY<SimNode>((node) => dynastyBand(sliderOrderValue(node.dynastyKey)) ?? centerY)
+          .strength(0.11),
       )
-      .force('collide', d3.forceCollide<SimNode>(13))
+      .force('collide', d3.forceCollide<SimNode>((node) => (node.kind === 'person' ? 18 : 16)))
       .alpha(1)
-      .alphaDecay(0.03)
+      .alphaDecay(0.038)
 
     simulation.on('tick', () => {
       setSimNodes([...nodes])
@@ -476,22 +551,32 @@ export default function TraditionKnowledgeNetwork({
     return adjacency.get(activeNodeId) ?? new Set<string>()
   }, [activeNodeId, adjacency])
 
-  const width = Math.max(760, wrapWidth - 8)
+  const width = Math.max(780, wrapWidth - 8)
   const height = 660
+  const currentDynasty = SLIDER_ORDER[sliderIndex]
 
   return (
     <div className="tradition-network-wrap">
       <div className="tradition-filter-bar">
-        {dynastyTabs.map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            className={`tradition-filter-btn ${dynastyFilter === tab ? 'is-active' : ''}`}
-            onClick={() => setDynastyFilter(tab)}
-          >
-            {tab}
-          </button>
-        ))}
+        <div className="tradition-filter-copy">
+          <span>朝代滑块</span>
+          <strong>汉 → {currentDynasty}</strong>
+        </div>
+        <input
+          type="range"
+          min={0}
+          max={SLIDER_ORDER.length - 1}
+          value={sliderIndex}
+          className="tradition-filter-slider"
+          onChange={(event) => setSliderIndex(Number(event.target.value))}
+        />
+        <div className="tradition-filter-ticks" aria-hidden="true">
+          {SLIDER_ORDER.map((dynasty, index) => (
+            <span key={dynasty} className={index <= sliderIndex ? 'is-active' : ''}>
+              {dynasty}
+            </span>
+          ))}
+        </div>
       </div>
 
       <div className="tradition-network-stage">
@@ -503,8 +588,7 @@ export default function TraditionKnowledgeNetwork({
               if (!source || !target) return null
 
               const isActive =
-                activeNodeId !== null &&
-                (source.id === activeNodeId || target.id === activeNodeId)
+                activeNodeId !== null && (source.id === activeNodeId || target.id === activeNodeId)
               const isDimmed =
                 activeNodeId !== null &&
                 !isActive &&
@@ -529,7 +613,11 @@ export default function TraditionKnowledgeNetwork({
               const isActive =
                 activeNodeId !== null && (node.id === activeNodeId || activeNeighbors.has(node.id))
               const isDimmed = activeNodeId !== null && !isActive
-              const path = shapePath(node.kind, 6)
+              const path = shapePath(node.kind, 6.2)
+              const shouldShowLabel =
+                activeNodeId !== null ||
+                node.kind === 'person' ||
+                (degreeMap.get(node.id) ?? 0) >= 2
 
               return (
                 <g
@@ -548,11 +636,13 @@ export default function TraditionKnowledgeNetwork({
                     }
                   }}
                 >
-                  {node.kind === 'person' ? <circle r={5.8} className="tradition-node-shape" /> : null}
-                  {node.kind !== 'person' ? <path d={path} className="tradition-node-shape" /> : null}
-                  <text x={8} y={4} className="tradition-node-label">
-                    {node.label}
-                  </text>
+                  {node.kind === 'person' ? <circle r={6} className={`tradition-node-shape tradition-node-shape--${node.kind}`} /> : null}
+                  {node.kind !== 'person' ? <path d={path} className={`tradition-node-shape tradition-node-shape--${node.kind}`} /> : null}
+                  {shouldShowLabel ? (
+                    <text x={9} y={4} className="tradition-node-label">
+                      {node.label}
+                    </text>
+                  ) : null}
                 </g>
               )
             })}
@@ -588,9 +678,9 @@ export default function TraditionKnowledgeNetwork({
           ) : (
             <article className="tradition-archive-card is-empty">
               <p className="tradition-archive-cat">Node Archive</p>
-              <h5>点击节点查看档案</h5>
+              <h5>拖动朝代滑块，再点节点看档案</h5>
               <p className="tradition-archive-body">
-                边关系分为“参编 / 指导 / 总结”。可先用顶部朝代过滤，再点击节点读取该人物、著作或建筑在知识网络中的位置。
+                人物为深墨圆，著作为中墨方，代表建筑为浅墨三角。线型对应“参编 / 指导 / 总结”，网络节点总量控制在 40 以内。
               </p>
             </article>
           )}
@@ -607,7 +697,7 @@ export default function TraditionKnowledgeNetwork({
       </div>
 
       <p className="tradition-network-note t-small">
-        当前网络节点 {filtered.nodes.length} 个（全量 {allNodes.length} 个），边 {filtered.links.length} 条。
+        当前网络节点 {filtered.nodes.length} 个（全量压缩后 {allNodes.length} 个），时间过滤到 {currentDynasty}。
       </p>
     </div>
   )

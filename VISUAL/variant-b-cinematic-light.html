@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>筑迹千年 — Variant B · Cinematic Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN TOKENS ─────────────────────────────────────────── */
+:root {
+  --ink-900: #1A1612;
+  --ink-700: #3D3329;
+  --ink-500: #6B5D4F;
+  --ink-300: #9C9183;
+  --paper-100: #F7F1E1;
+  --paper-200: #ECE3C9;
+  --paper-300: #D9CBA5;
+  --rule: rgba(26,22,18,0.08);
+  --gold: #B08D4C;
+  --gold-light: #D4A84B;
+  --red: #B03A2E;
+
+  --ease-out-expo: cubic-bezier(0.16,1,0.3,1);
+  --ease-in-out: cubic-bezier(0.65,0,0.35,1);
+  --dur-micro: 200ms;
+  --dur-standard: 600ms;
+  --dur-emphasis: 1200ms;
+  --dur-cinematic: 2400ms;
+}
+
+/* ─── RESET & BASE ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--ink-700);
+  background: var(--paper-100);
+  overflow-x: hidden;
+}
+
+/* ─── SCROLL REVEAL ─────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 800ms var(--ease-out-expo), transform 800ms var(--ease-out-expo);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ════════════════════════════════════════════════════════════
+   SECTION 1: HERO
+════════════════════════════════════════════════════════════ */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 700px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 120% 80% at 60% 20%, #F0DCA8 0%, #E8CC88 30%, #DABB78 60%, #F7F1E1 100%),
+    linear-gradient(180deg, #EDD896 0%, #F7F1E1 70%);
+}
+
+.hero-tag {
+  position: absolute;
+  top: 32px;
+  left: 8%;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-500);
+  z-index: 10;
+}
+
+.hero-svg-wrap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 72%;
+  z-index: 2;
+}
+
+.hero-svg-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-text {
+  position: absolute;
+  left: 8%;
+  bottom: 26%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hero-title-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  line-height: 1;
+}
+
+.hero-char-main {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  font-size: 160px;
+  color: var(--ink-900);
+  line-height: 1;
+  display: block;
+  animation: heroFadeUp var(--dur-cinematic) var(--ease-out-expo) forwards;
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+.hero-char-rest {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  font-size: 64px;
+  color: var(--ink-700);
+  line-height: 1;
+  padding-bottom: 18px;
+  animation: heroFadeUp var(--dur-cinematic) var(--ease-out-expo) 300ms forwards;
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+@keyframes heroFadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-rule {
+  width: 120px;
+  height: 1px;
+  background: var(--gold);
+  margin: 20px 0 16px 0;
+  animation: heroFadeUp var(--dur-emphasis) var(--ease-out-expo) 600ms forwards;
+  opacity: 0;
+  transform: translateY(0);
+}
+
+.hero-subtitle-zh {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 18px;
+  color: var(--ink-500);
+  font-weight: 400;
+  animation: heroFadeUp var(--dur-emphasis) var(--ease-out-expo) 800ms forwards;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.hero-subtitle-en {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-300);
+  margin-top: 8px;
+  line-height: 1.6;
+  animation: heroFadeUp var(--dur-emphasis) var(--ease-out-expo) 1000ms forwards;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.hero-scroll-cue {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  animation: scrollCuePulse 2s var(--ease-in-out) infinite 1500ms;
+}
+
+.hero-scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--ink-300), transparent);
+}
+
+@keyframes scrollCuePulse {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) translateY(0); }
+  50% { opacity: 1; transform: translateX(-50%) translateY(6px); }
+}
+
+/* ════════════════════════════════════════════════════════════
+   SECTION 2: CHAPTER FILMSTRIP
+════════════════════════════════════════════════════════════ */
+.filmstrip-section {
+  background: var(--paper-100);
+  border-top: 1px solid var(--paper-300);
+  border-bottom: 1px solid var(--paper-300);
+}
+
+.filmstrip {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filmstrip::-webkit-scrollbar { display: none; }
+
+.filmstrip-item {
+  flex: 0 0 180px;
+  height: 148px;
+  padding: 20px 20px 16px 20px;
+  position: relative;
+  cursor: pointer;
+  transition: background var(--dur-standard) var(--ease-out-expo);
+  border-right: 1px solid var(--paper-300);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  user-select: none;
+}
+.filmstrip-item:last-child { border-right: none; }
+.filmstrip-item:hover { background: var(--paper-200); }
+
+.filmstrip-accent-dot {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.filmstrip-numeral {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  font-size: 28px;
+  line-height: 1;
+  margin-bottom: 8px;
+  transition: font-size var(--dur-standard) var(--ease-out-expo);
+}
+.filmstrip-item:hover .filmstrip-numeral { font-size: 32px; }
+
+.filmstrip-name-zh {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink-900);
+  line-height: 1.3;
+}
+
+.filmstrip-name-en {
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-300);
+  margin-top: 4px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   SECTION 3: CHAPTER ARTICLE
+════════════════════════════════════════════════════════════ */
+
+/* 3a — Chapter header */
+.chapter-header {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 96px 64px 64px;
+  display: grid;
+  grid-template-columns: 40% 55%;
+  gap: 5%;
+  align-items: end;
+}
+
+.chapter-left { position: relative; }
+
+.chapter-ghost-num {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 160px;
+  color: var(--paper-300);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  user-select: none;
+}
+
+.chapter-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.chapter-label-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+
+.chapter-label-text {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--ink-900);
+}
+
+.chapter-right {}
+
+.chapter-overline {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--ink-300);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.chapter-h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  font-size: 64px;
+  color: var(--ink-900);
+  line-height: 1.1;
+  margin-bottom: 28px;
+}
+
+.chapter-lead {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--ink-700);
+  line-height: 1.8;
+  max-width: 520px;
+}
+
+/* 3b — Full-bleed visual */
+.chapter-visual {
+  width: 100%;
+  min-height: 600px;
+  position: relative;
+  overflow: hidden;
+}
+
+.chapter-visual svg {
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+  display: block;
+}
+
+.visual-caption {
+  text-align: center;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 13px;
+  color: var(--ink-300);
+  max-width: 680px;
+  margin: 20px auto 0;
+  padding: 0 32px;
+  line-height: 1.7;
+}
+
+/* 3c — Body text */
+.chapter-body {
+  max-width: 680px;
+  margin: 64px auto;
+  padding: 0 32px;
+}
+
+.chapter-body p {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 16px;
+  color: var(--ink-700);
+  line-height: 1.85;
+  margin-bottom: 28px;
+}
+
+/* 3d — Timeline */
+.timeline-section {
+  background: var(--paper-200);
+  padding: 48px 64px;
+  overflow-x: auto;
+}
+
+.timeline-inner {
+  position: relative;
+  width: 100%;
+  min-width: 900px;
+  height: 120px;
+}
+
+.timeline-baseline {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--paper-300);
+}
+
+.timeline-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.timeline-label {
+  position: absolute;
+  font-family: 'Playfair Display', serif;
+  font-size: 11px;
+  color: var(--ink-500);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* 3e — Pull quote */
+.pull-quote-section {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 80px 32px;
+  text-align: center;
+  position: relative;
+}
+
+.pull-quote-ghost {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  font-size: 72px;
+  color: var(--paper-300);
+  line-height: 1;
+  margin-bottom: 28px;
+  user-select: none;
+}
+
+.pull-quote-text {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--ink-700);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.pull-quote-attr {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-300);
+}
+
+/* ════════════════════════════════════════════════════════════
+   COMMAND PALETTE
+════════════════════════════════════════════════════════════ */
+.cmd-trigger {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ink-900);
+  border: 2px solid rgba(176,141,76,0.4);
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--dur-standard) var(--ease-out-expo),
+              transform var(--dur-standard) var(--ease-out-expo);
+  box-shadow: 0 4px 24px rgba(26,22,18,0.15);
+}
+.cmd-trigger:hover {
+  border-color: rgba(176,141,76,0.8);
+  transform: scale(1.06);
+}
+.cmd-trigger-symbol {
+  font-family: 'Inter', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--gold-light);
+  line-height: 1;
+}
+
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,22,18,0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-standard) var(--ease-out-expo);
+}
+.cmd-backdrop.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.cmd-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -48%) scale(0.96);
+  width: 600px;
+  max-width: calc(100vw - 48px);
+  background: var(--paper-100);
+  border: 1px solid var(--paper-300);
+  border-radius: 12px;
+  z-index: 201;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-standard) var(--ease-out-expo),
+              transform var(--dur-standard) var(--ease-out-expo);
+  overflow: hidden;
+  box-shadow: 0 32px 80px rgba(26,22,18,0.18);
+}
+.cmd-modal.open {
+  opacity: 1;
+  pointer-events: all;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cmd-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--paper-300);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cmd-shortcut-badge {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink-300);
+  background: var(--paper-200);
+  border: 1px solid var(--paper-300);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.cmd-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-500);
+  flex: 1;
+}
+
+.cmd-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-300);
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 4px;
+  transition: color var(--dur-micro) var(--ease-out-expo);
+}
+.cmd-close:hover { color: var(--ink-700); }
+
+.cmd-list {
+  padding: 8px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 24px;
+  cursor: pointer;
+  transition: background var(--dur-micro) var(--ease-out-expo);
+}
+.cmd-item:hover,
+.cmd-item.focused {
+  background: var(--paper-200);
+}
+
+.cmd-item-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cmd-item-zh {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 16px;
+  color: var(--ink-900);
+  flex: 1;
+}
+
+.cmd-item-en {
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: 12px;
+  color: var(--ink-300);
+}
+
+.cmd-footer {
+  padding: 12px 24px;
+  border-top: 1px solid var(--paper-300);
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.cmd-hint {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  color: var(--ink-300);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cmd-hint kbd {
+  background: var(--paper-200);
+  border: 1px solid var(--paper-300);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 10px;
+  font-family: 'Inter', sans-serif;
+  color: var(--ink-500);
+}
+
+/* ─── RESPONSIVE ────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .chapter-header {
+    grid-template-columns: 1fr;
+    padding: 64px 32px 48px;
+    gap: 32px;
+  }
+  .chapter-ghost-num { font-size: 100px; }
+  .chapter-h1 { font-size: 44px; }
+  .hero-char-main { font-size: 100px; }
+  .hero-char-rest { font-size: 44px; }
+  .timeline-section { padding: 48px 32px; }
+}
+
+@media (max-width: 600px) {
+  .hero-text { left: 6%; }
+  .hero-char-main { font-size: 72px; }
+  .hero-char-rest { font-size: 32px; }
+  .chapter-header { padding: 48px 20px 32px; }
+  .chapter-body { padding: 0 20px; }
+  .pull-quote-section { padding: 56px 20px; }
+  .pull-quote-ghost { font-size: 52px; }
+  .pull-quote-text { font-size: 18px; }
+  .timeline-section { padding: 40px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     SECTION 1: HERO
+════════════════════════════════════════════════════════════ -->
+<section class="hero" aria-label="筑迹千年 — 英雄区">
+
+  <span class="hero-tag">CBS · 2024</span>
+
+  <!-- 午门 SVG: U-shape, golden-hour warm light -->
+  <div class="hero-svg-wrap" aria-hidden="true">
+    <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#DABB78"/>
+          <stop offset="40%" stop-color="#E8CC88"/>
+          <stop offset="100%" stop-color="#F7F1E1"/>
+        </linearGradient>
+        <linearGradient id="platTopGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#D4A84B"/>
+          <stop offset="100%" stop-color="#B8923A"/>
+        </linearGradient>
+        <linearGradient id="platFaceGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#C8A850"/>
+          <stop offset="100%" stop-color="#9E7E30"/>
+        </linearGradient>
+        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#C84830" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#8B2E1C" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#C89A2E"/>
+          <stop offset="60%" stop-color="#D4A84B"/>
+          <stop offset="100%" stop-color="#B88830"/>
+        </linearGradient>
+        <linearGradient id="roofSmallGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#BA9228"/>
+          <stop offset="100%" stop-color="#A87C20"/>
+        </linearGradient>
+        <linearGradient id="shadowGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#C8A850" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#8B6820" stop-opacity="0.6"/>
+        </linearGradient>
+        <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E0C870"/>
+          <stop offset="100%" stop-color="#C8A840"/>
+        </linearGradient>
+        <filter id="warmGlow">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+          <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+        </filter>
+      </defs>
+
+      <!-- Sky background -->
+      <rect width="1440" height="520" fill="url(#skyGrad)"/>
+
+      <!-- Ambient glow from sun -->
+      <ellipse cx="900" cy="60" rx="220" ry="100" fill="#F0D870" opacity="0.25"/>
+
+      <!-- === GROUND / PAVING === -->
+      <rect x="0" y="420" width="1440" height="100" fill="url(#groundGrad)"/>
+      <!-- Paving stone lines horizontal -->
+      <line x1="0" y1="440" x2="1440" y2="440" stroke="#BCA040" stroke-width="0.8" opacity="0.5"/>
+      <line x1="0" y1="458" x2="1440" y2="458" stroke="#BCA040" stroke-width="0.8" opacity="0.5"/>
+      <line x1="0" y1="476" x2="1440" y2="476" stroke="#BCA040" stroke-width="0.8" opacity="0.5"/>
+      <line x1="0" y1="494" x2="1440" y2="494" stroke="#BCA040" stroke-width="0.8" opacity="0.5"/>
+      <!-- Paving stone lines vertical (perspective) -->
+      <line x1="720" y1="420" x2="720" y2="520" stroke="#BCA040" stroke-width="0.8" opacity="0.4"/>
+      <line x1="480" y1="420" x2="300" y2="520" stroke="#BCA040" stroke-width="0.8" opacity="0.4"/>
+      <line x1="600" y1="420" x2="500" y2="520" stroke="#BCA040" stroke-width="0.8" opacity="0.4"/>
+      <line x1="840" y1="420" x2="940" y2="520" stroke="#BCA040" stroke-width="0.8" opacity="0.4"/>
+      <line x1="960" y1="420" x2="1140" y2="520" stroke="#BCA040" stroke-width="0.8" opacity="0.4"/>
+
+      <!-- ════ 午门 WUMEN — U-shape structure ════ -->
+      <!-- === LEFT FLANKING WING === -->
+      <!-- Left wing platform face -->
+      <rect x="80" y="320" width="230" height="100" fill="url(#platFaceGrad)"/>
+      <!-- Left wing platform top face -->
+      <rect x="80" y="310" width="230" height="12" fill="url(#platTopGrad)"/>
+      <!-- Left wing wall (red) -->
+      <rect x="88" y="220" width="214" height="100" fill="url(#wallGrad)"/>
+      <!-- Left wing wall - golden lit top edge -->
+      <rect x="88" y="220" width="214" height="6" fill="#D4A84B" opacity="0.7"/>
+      <!-- Left pavilion roof lower eave -->
+      <polygon points="68,218 322,218 306,192 84,192" fill="url(#roofGrad)"/>
+      <!-- Left pavilion roof upper eave -->
+      <polygon points="88,192 302,192 286,168 104,168" fill="url(#roofGrad)"/>
+      <!-- Left pavilion roof ridgeline -->
+      <polygon points="104,168 286,168 280,160 110,160" fill="#A88830"/>
+      <!-- Left roof ridge ornament -->
+      <rect x="108" y="152" width="174" height="8" rx="2" fill="#A88830"/>
+      <!-- Left wing roof tile shadow lines -->
+      <line x1="120" y1="168" x2="114" y2="192" stroke="#9A7820" stroke-width="1" opacity="0.5"/>
+      <line x1="150" y1="168" x2="143" y2="192" stroke="#9A7820" stroke-width="1" opacity="0.5"/>
+      <line x1="180" y1="168" x2="172" y2="192" stroke="#9A7820" stroke-width="1" opacity="0.5"/>
+      <line x1="210" y1="168" x2="201" y2="192" stroke="#9A7820" stroke-width="1" opacity="0.5"/>
+      <line x1="240" y1="168" x2="230" y2="192" stroke="#9A7820" stroke-width="1" opacity="0.5"/>
+      <line x1="270" y1="168" x2="259" y2="192" stroke="#9A7820" stroke-width="1" opacity="0.5"/>
+      <!-- Left wing columns -->
+      <rect x="108" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <rect x="148" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <rect x="188" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <rect x="228" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <rect x="268" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <!-- Left wing connecting arm to center -->
+      <rect x="310" y="240" width="90" height="80" fill="url(#wallGrad)"/>
+      <rect x="310" y="230" width="90" height="12" fill="url(#platTopGrad)"/>
+      <rect x="310" y="320" width="90" height="100" fill="url(#platFaceGrad)"/>
+      <!-- Arm roof -->
+      <polygon points="302,240 408,240 400,222 310,222" fill="url(#roofGrad)"/>
+      <rect x="308" y="214" width="96" height="8" rx="1" fill="#A88830"/>
+
+      <!-- === RIGHT FLANKING WING (mirror) === -->
+      <!-- Right wing platform face -->
+      <rect x="1130" y="320" width="230" height="100" fill="url(#platFaceGrad)"/>
+      <rect x="1130" y="310" width="230" height="12" fill="url(#platTopGrad)"/>
+      <!-- Right wing wall (red) -->
+      <rect x="1138" y="220" width="214" height="100" fill="url(#wallGrad)"/>
+      <rect x="1138" y="220" width="214" height="6" fill="#D4A84B" opacity="0.7"/>
+      <!-- Right pavilion roof lower eave -->
+      <polygon points="1118,218 1372,218 1356,192 1134,192" fill="url(#roofGrad)"/>
+      <!-- Right pavilion roof upper eave -->
+      <polygon points="1138,192 1352,192 1336,168 1154,168" fill="url(#roofGrad)"/>
+      <polygon points="1154,168 1336,168 1330,160 1160,160" fill="#A88830"/>
+      <rect x="1158" y="152" width="174" height="8" rx="2" fill="#A88830"/>
+      <!-- Right wing columns -->
+      <rect x="1160" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <rect x="1200" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <rect x="1240" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <rect x="1280" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <rect x="1320" y="310" width="12" height="100" fill="#8B2E1C"/>
+      <!-- Right wing connecting arm -->
+      <rect x="1040" y="240" width="90" height="80" fill="url(#wallGrad)"/>
+      <rect x="1040" y="230" width="90" height="12" fill="url(#platTopGrad)"/>
+      <rect x="1040" y="320" width="90" height="100" fill="url(#platFaceGrad)"/>
+      <polygon points="1032,240 1138,240 1130,222 1040,222" fill="url(#roofGrad)"/>
+      <rect x="1036" y="214" width="96" height="8" rx="1" fill="#A88830"/>
+
+      <!-- === CENTRAL GATE TOWER (main 主楼) === -->
+      <!-- Central platform - wide base -->
+      <rect x="400" y="340" width="640" height="80" fill="url(#platFaceGrad)"/>
+      <rect x="400" y="328" width="640" height="14" fill="url(#platTopGrad)"/>
+      <!-- Gate arches (5 gates: center + 4) in platform -->
+      <ellipse cx="518" cy="375" rx="28" ry="36" fill="#7A5518"/>
+      <ellipse cx="606" cy="375" rx="24" ry="30" fill="#7A5518"/>
+      <ellipse cx="720" cy="378" rx="32" ry="40" fill="#6A4510"/>
+      <ellipse cx="834" cy="375" rx="24" ry="30" fill="#7A5518"/>
+      <ellipse cx="922" cy="375" rx="28" ry="36" fill="#7A5518"/>
+      <!-- Main red wall of central tower -->
+      <rect x="420" y="140" width="600" height="190" fill="url(#wallGrad)"/>
+      <!-- Golden lit top of red wall -->
+      <rect x="420" y="140" width="600" height="8" fill="#D4A84B" opacity="0.6"/>
+      <!-- Main roof lower eave -->
+      <polygon points="380,138 1060,138 1040,106 400,106" fill="url(#roofGrad)"/>
+      <!-- Main roof upper eave -->
+      <polygon points="400,106 1040,106 1016,76 424,76" fill="url(#roofGrad)"/>
+      <!-- Main roof ridge -->
+      <polygon points="424,76 1016,76 1006,64 434,64" fill="#A88830"/>
+      <!-- Main ridge top -->
+      <rect x="432" y="56" width="576" height="10" rx="2" fill="#906818"/>
+      <!-- Ridge ornaments (zhengwen/chiwen) -->
+      <ellipse cx="432" cy="58" rx="12" ry="8" fill="#806010"/>
+      <ellipse cx="1008" cy="58" rx="12" ry="8" fill="#806010"/>
+      <!-- Tile shadow lines on main roof -->
+      <line x1="440" y1="76" x2="420" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="480" y1="76" x2="457" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="520" y1="76" x2="494" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="560" y1="76" x2="531" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="600" y1="76" x2="568" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="640" y1="76" x2="605" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="680" y1="76" x2="645" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="720" y1="76" x2="683" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="760" y1="76" x2="721" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="800" y1="76" x2="760" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="840" y1="76" x2="798" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="880" y1="76" x2="836" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="920" y1="76" x2="874" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="960" y1="76" x2="911" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <line x1="1000" y1="76" x2="950" y2="106" stroke="#9A7820" stroke-width="1.2" opacity="0.4"/>
+      <!-- Main tower columns -->
+      <rect x="438" y="328" width="14" height="190" fill="#8B2E1C"/>
+      <rect x="492" y="328" width="14" height="190" fill="#8B2E1C"/>
+      <rect x="554" y="328" width="14" height="190" fill="#8B2E1C"/>
+      <rect x="616" y="328" width="14" height="190" fill="#8B2E1C"/>
+      <rect x="678" y="328" width="14" height="190" fill="#8B2E1C"/>
+      <rect x="748" y="328" width="14" height="190" fill="#8B2E1C"/>
+      <rect x="810" y="328" width="14" height="190" fill="#8B2E1C"/>
+      <rect x="872" y="328" width="14" height="190" fill="#8B2E1C"/>
+      <rect x="934" y="328" width="14" height="190" fill="#8B2E1C"/>
+      <rect x="996" y="328" width="14" height="190" fill="#8B2E1C"/>
+
+      <!-- Warm light overlay on surfaces -->
+      <rect x="420" y="140" width="600" height="190" fill="#F0C050" opacity="0.04"/>
+
+      <!-- Shadow under the gate complex -->
+      <ellipse cx="720" cy="426" rx="380" ry="14" fill="#8B6820" opacity="0.22"/>
+      <ellipse cx="195" cy="426" rx="140" ry="8" fill="#8B6820" opacity="0.15"/>
+      <ellipse cx="1245" cy="426" rx="140" ry="8" fill="#8B6820" opacity="0.15"/>
+    </svg>
+  </div>
+
+  <!-- Hero text overlay -->
+  <div class="hero-text">
+    <div class="hero-title-wrap">
+      <span class="hero-char-main">筑</span>
+      <span class="hero-char-rest">迹千年</span>
+    </div>
+    <div class="hero-rule"></div>
+    <p class="hero-subtitle-zh">一部关于消逝与永恒的建筑史诗</p>
+    <p class="hero-subtitle-en">An architectural epic<br>of impermanence and permanence</p>
+  </div>
+
+  <!-- Scroll cue -->
+  <div class="hero-scroll-cue" aria-hidden="true">
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     SECTION 2: CHAPTER FILMSTRIP
+════════════════════════════════════════════════════════════ -->
+<section class="filmstrip-section" aria-label="章节导航">
+  <div class="filmstrip" role="list">
+
+    <div class="filmstrip-item reveal" role="listitem" tabindex="0" aria-label="序章">
+      <div class="filmstrip-accent-dot" style="background:#C14B3A;"></div>
+      <div class="filmstrip-numeral" style="color:#C14B3A;">序</div>
+      <div class="filmstrip-name-zh">序章</div>
+      <div class="filmstrip-name-en">Prologue</div>
+    </div>
+
+    <div class="filmstrip-item reveal" role="listitem" tabindex="0" aria-label="一·居">
+      <div class="filmstrip-accent-dot" style="background:#8B7355;"></div>
+      <div class="filmstrip-numeral" style="color:#8B7355;">一</div>
+      <div class="filmstrip-name-zh">一 · 居</div>
+      <div class="filmstrip-name-en">Dwelling</div>
+    </div>
+
+    <div class="filmstrip-item reveal" role="listitem" tabindex="0" aria-label="二·政">
+      <div class="filmstrip-accent-dot" style="background:#6B8E6B;"></div>
+      <div class="filmstrip-numeral" style="color:#6B8E6B;">二</div>
+      <div class="filmstrip-name-zh">二 · 政</div>
+      <div class="filmstrip-name-en">Governance</div>
+    </div>
+
+    <div class="filmstrip-item reveal" role="listitem" tabindex="0" aria-label="三·极">
+      <div class="filmstrip-accent-dot" style="background:#B08D4C;"></div>
+      <div class="filmstrip-numeral" style="color:#B08D4C;">三</div>
+      <div class="filmstrip-name-zh">三 · 极</div>
+      <div class="filmstrip-name-en">Imperial Zenith</div>
+    </div>
+
+    <div class="filmstrip-item reveal" role="listitem" tabindex="0" aria-label="四·跨">
+      <div class="filmstrip-accent-dot" style="background:#2E5266;"></div>
+      <div class="filmstrip-numeral" style="color:#2E5266;">四</div>
+      <div class="filmstrip-name-zh">四 · 跨</div>
+      <div class="filmstrip-name-en">Spanning Space</div>
+    </div>
+
+    <div class="filmstrip-item reveal" role="listitem" tabindex="0" aria-label="五·传">
+      <div class="filmstrip-accent-dot" style="background:#3D3329;"></div>
+      <div class="filmstrip-numeral" style="color:#3D3329;">五</div>
+      <div class="filmstrip-name-zh">五 · 传</div>
+      <div class="filmstrip-name-en">Transmission</div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     SECTION 3: CHAPTER ARTICLE — 三·极 Imperial Zenith
+════════════════════════════════════════════════════════════ -->
+<article aria-label="第三章：礼制之巅">
+
+  <!-- 3a — Chapter header -->
+  <header class="chapter-header">
+    <div class="chapter-left reveal">
+      <div class="chapter-ghost-num" aria-hidden="true">III</div>
+      <div class="chapter-label">
+        <div class="chapter-label-dot"></div>
+        <span class="chapter-label-text">三 · 极</span>
+      </div>
+    </div>
+    <div class="chapter-right reveal">
+      <span class="chapter-overline">IMPERIAL · 礼制</span>
+      <h1 class="chapter-h1">礼制之巅</h1>
+      <p class="chapter-lead">北京中轴线全长7800米，其中2960米穿过紫禁城。这条金线之上，八个节点，五百年礼制。</p>
+    </div>
+  </header>
+
+  <!-- 3b — Full-bleed 太和殿 SVG -->
+  <div class="chapter-visual reveal" aria-label="太和殿图示">
+    <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="太和殿金时鸟瞰图">
+      <defs>
+        <linearGradient id="thdSkyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#C8B870"/>
+          <stop offset="35%" stop-color="#D4C880"/>
+          <stop offset="70%" stop-color="#E8D890"/>
+          <stop offset="100%" stop-color="#F0E8C0"/>
+        </linearGradient>
+        <linearGradient id="thdTerrace1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F0EAD8"/>
+          <stop offset="100%" stop-color="#D8CEBC"/>
+        </linearGradient>
+        <linearGradient id="thdTerrace2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E8E0D0"/>
+          <stop offset="100%" stop-color="#C8C0AE"/>
+        </linearGradient>
+        <linearGradient id="thdTerrace3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#D8CEBC"/>
+          <stop offset="100%" stop-color="#B8B0A0"/>
+        </linearGradient>
+        <linearGradient id="thdRoofUp" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#C09020"/>
+          <stop offset="40%" stop-color="#D4A84B"/>
+          <stop offset="100%" stop-color="#B88820"/>
+        </linearGradient>
+        <linearGradient id="thdRoofLo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#C8A038"/>
+          <stop offset="100%" stop-color="#A88020"/>
+        </linearGradient>
+        <linearGradient id="thdWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#D04838" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#8E2818" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="thdGround" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E8DECA"/>
+          <stop offset="100%" stop-color="#C8C0A8"/>
+        </linearGradient>
+        <radialGradient id="thdSunGlow" cx="65%" cy="15%" r="35%">
+          <stop offset="0%" stop-color="#F0E090" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#F0E090" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Sky -->
+      <rect width="1440" height="600" fill="url(#thdSkyGrad)"/>
+      <!-- Sun glow -->
+      <rect width="1440" height="600" fill="url(#thdSunGlow)"/>
+      <!-- Horizon haze -->
+      <rect x="0" y="200" width="1440" height="60" fill="#F0E8C0" opacity="0.3"/>
+
+      <!-- === GROUND PAVING === -->
+      <rect x="0" y="480" width="1440" height="120" fill="url(#thdGround)"/>
+      <!-- Marble paving lines -->
+      <line x1="0" y1="500" x2="1440" y2="500" stroke="#BEB8A8" stroke-width="1" opacity="0.6"/>
+      <line x1="0" y1="520" x2="1440" y2="520" stroke="#BEB8A8" stroke-width="1" opacity="0.6"/>
+      <line x1="0" y1="540" x2="1440" y2="540" stroke="#BEB8A8" stroke-width="1" opacity="0.6"/>
+      <line x1="0" y1="560" x2="1440" y2="560" stroke="#BEB8A8" stroke-width="1" opacity="0.6"/>
+      <!-- Vertical paving perspective -->
+      <line x1="720" y1="480" x2="720" y2="600" stroke="#BEB8A8" stroke-width="1" opacity="0.5"/>
+      <line x1="600" y1="480" x2="500" y2="600" stroke="#BEB8A8" stroke-width="0.8" opacity="0.4"/>
+      <line x1="840" y1="480" x2="940" y2="600" stroke="#BEB8A8" stroke-width="0.8" opacity="0.4"/>
+      <line x1="480" y1="480" x2="280" y2="600" stroke="#BEB8A8" stroke-width="0.8" opacity="0.4"/>
+      <line x1="960" y1="480" x2="1160" y2="600" stroke="#BEB8A8" stroke-width="0.8" opacity="0.4"/>
+      <line x1="360" y1="480" x2="60" y2="600" stroke="#BEB8A8" stroke-width="0.8" opacity="0.4"/>
+      <line x1="1080" y1="480" x2="1380" y2="600" stroke="#BEB8A8" stroke-width="0.8" opacity="0.4"/>
+
+      <!-- === THREE-TIER MARBLE TERRACE (须弥座) === -->
+      <!-- Tier 3 (bottom, widest) -->
+      <rect x="100" y="430" width="1240" height="50" fill="url(#thdTerrace3)"/>
+      <rect x="100" y="425" width="1240" height="6" fill="#E8E2D0"/>
+      <!-- Tier 3 balustrade top -->
+      <rect x="100" y="424" width="1240" height="3" fill="#F0ECE0"/>
+      <!-- Tier 3 balusters -->
+      <g opacity="0.7">
+        <rect x="108" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="128" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="148" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="168" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="188" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="208" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="1228" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="1248" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="1268" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="1288" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="1308" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+        <rect x="1328" y="426" width="4" height="28" rx="1" fill="#D8D0BE"/>
+      </g>
+
+      <!-- Tier 2 -->
+      <rect x="180" y="380" width="1080" height="52" fill="url(#thdTerrace2)"/>
+      <rect x="180" y="375" width="1080" height="6" fill="#EEE8D8"/>
+      <rect x="180" y="374" width="1080" height="3" fill="#F8F4E8"/>
+      <!-- Tier 2 balusters -->
+      <g opacity="0.65">
+        <rect x="188" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+        <rect x="210" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+        <rect x="232" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+        <rect x="254" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+        <rect x="276" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+        <rect x="1166" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+        <rect x="1188" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+        <rect x="1210" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+        <rect x="1232" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+        <rect x="1254" y="376" width="4" height="28" rx="1" fill="#D0C8B6"/>
+      </g>
+
+      <!-- Tier 1 (top, narrowest) -->
+      <rect x="260" y="330" width="920" height="52" fill="url(#thdTerrace1)"/>
+      <rect x="260" y="325" width="920" height="6" fill="#F6F0E2"/>
+      <rect x="260" y="324" width="920" height="3" fill="#FFFCF0"/>
+      <!-- Tier 1 balusters -->
+      <g opacity="0.6">
+        <rect x="268" y="326" width="4" height="26" rx="1" fill="#C8C0AE"/>
+        <rect x="292" y="326" width="4" height="26" rx="1" fill="#C8C0AE"/>
+        <rect x="316" y="326" width="4" height="26" rx="1" fill="#C8C0AE"/>
+        <rect x="340" y="326" width="4" height="26" rx="1" fill="#C8C0AE"/>
+        <rect x="1096" y="326" width="4" height="26" rx="1" fill="#C8C0AE"/>
+        <rect x="1120" y="326" width="4" height="26" rx="1" fill="#C8C0AE"/>
+        <rect x="1144" y="326" width="4" height="26" rx="1" fill="#C8C0AE"/>
+        <rect x="1168" y="326" width="4" height="26" rx="1" fill="#C8C0AE"/>
+      </g>
+
+      <!-- Dragon stairways on tier 1 -->
+      <polygon points="660,330 780,330 790,382 650,382" fill="#E0D8C4"/>
+      <polygon points="710,330 730,330 740,382 700,382" fill="#D0C8B4" opacity="0.5"/>
+
+      <!-- === 太和殿 MAIN HALL === -->
+      <!-- Hall base / lower wall -->
+      <rect x="280" y="220" width="880" height="110" fill="url(#thdWall)"/>
+      <!-- Golden lit top of hall -->
+      <rect x="280" y="220" width="880" height="8" fill="#D4A84B" opacity="0.5"/>
+
+      <!-- 11 bays: columns -->
+      <rect x="296" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="376" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="456" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="536" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="616" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="704" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="784" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="864" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="944" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="1024" y="220" width="16" height="110" fill="#8E2818"/>
+      <rect x="1128" y="220" width="16" height="110" fill="#8E2818"/>
+
+      <!-- Column bases (drum-shaped) -->
+      <ellipse cx="304" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="384" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="464" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="544" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="624" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="712" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="792" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="872" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="952" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="1032" cy="330" rx="12" ry="5" fill="#C0B898"/>
+      <ellipse cx="1136" cy="330" rx="12" ry="5" fill="#C0B898"/>
+
+      <!-- === DOUBLE-EAVE HIP ROOF (重檐庑殿) === -->
+      <!-- Lower eave (lower roof) -->
+      <polygon points="240,218 1200,218 1164,186 276,186" fill="url(#thdRoofLo)"/>
+      <!-- Lower eave underside shadow -->
+      <polygon points="240,218 1200,218 1200,222 240,222" fill="#906818" opacity="0.3"/>
+
+      <!-- Upper eave (upper roof) -->
+      <polygon points="270,186 1170,186 1140,148 300,148" fill="url(#thdRoofUp)"/>
+
+      <!-- Upper roof ridge -->
+      <polygon points="300,148 1140,148 1128,134 312,134" fill="#906818"/>
+      <rect x="310" y="126" width="820" height="10" rx="2" fill="#806010"/>
+
+      <!-- Ridge ornaments - chiwen at corners -->
+      <path d="M 310,134 Q 296,122 308,116 Q 316,112 318,126 Z" fill="#706010"/>
+      <path d="M 1130,134 Q 1144,122 1132,116 Q 1124,112 1122,126 Z" fill="#706010"/>
+
+      <!-- Tile lines on upper eave -->
+      <line x1="330" y1="148" x2="308" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="380" y1="148" x2="355" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="430" y1="148" x2="402" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="480" y1="148" x2="449" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="530" y1="148" x2="496" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="580" y1="148" x2="543" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="630" y1="148" x2="590" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="680" y1="148" x2="638" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="730" y1="148" x2="686" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="780" y1="148" x2="734" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="830" y1="148" x2="782" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="880" y1="148" x2="830" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="930" y1="148" x2="878" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="980" y1="148" x2="926" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="1030" y1="148" x2="974" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="1080" y1="148" x2="1022" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+      <line x1="1110" y1="148" x2="1050" y2="186" stroke="#907020" stroke-width="1" opacity="0.45"/>
+
+      <!-- Bronze cranes (silhouettes on terrace) -->
+      <!-- Crane 1 -->
+      <ellipse cx="380" cy="375" rx="8" ry="5" fill="#8B7850" opacity="0.8"/>
+      <rect x="378" y="354" width="4" height="22" rx="2" fill="#7A6840" opacity="0.8"/>
+      <ellipse cx="380" cy="352" rx="5" ry="4" fill="#7A6840" opacity="0.8"/>
+      <line x1="374" y1="356" x2="362" y2="366" stroke="#7A6840" stroke-width="2" opacity="0.8"/>
+      <line x1="386" y1="356" x2="398" y2="366" stroke="#7A6840" stroke-width="2" opacity="0.8"/>
+
+      <!-- Crane 2 -->
+      <ellipse cx="1060" cy="375" rx="8" ry="5" fill="#8B7850" opacity="0.8"/>
+      <rect x="1058" y="354" width="4" height="22" rx="2" fill="#7A6840" opacity="0.8"/>
+      <ellipse cx="1060" cy="352" rx="5" ry="4" fill="#7A6840" opacity="0.8"/>
+      <line x1="1054" y1="356" x2="1042" y2="366" stroke="#7A6840" stroke-width="2" opacity="0.8"/>
+      <line x1="1066" y1="356" x2="1078" y2="366" stroke="#7A6840" stroke-width="2" opacity="0.8"/>
+
+      <!-- Incense burners (鼎) -->
+      <ellipse cx="480" cy="374" rx="14" ry="6" fill="#8A7040" opacity="0.75"/>
+      <rect x="474" y="360" width="12" height="14" rx="2" fill="#7A6030" opacity="0.75"/>
+      <ellipse cx="480" cy="360" rx="7" ry="4" fill="#8A7040" opacity="0.75"/>
+      <!-- Smoke from incense (faint lines) -->
+      <path d="M 480,354 Q 484,346 480,338 Q 476,330 480,322" stroke="#C8B870" stroke-width="1.5" fill="none" opacity="0.5"/>
+
+      <ellipse cx="960" cy="374" rx="14" ry="6" fill="#8A7040" opacity="0.75"/>
+      <rect x="954" y="360" width="12" height="14" rx="2" fill="#7A6030" opacity="0.75"/>
+      <ellipse cx="960" cy="360" rx="7" ry="4" fill="#8A7040" opacity="0.75"/>
+      <path d="M 960,354 Q 964,346 960,338 Q 956,330 960,322" stroke="#C8B870" stroke-width="1.5" fill="none" opacity="0.5"/>
+
+      <!-- Overall warm glaze -->
+      <rect width="1440" height="600" fill="#F0D050" opacity="0.03"/>
+
+      <!-- Foreground shadow -->
+      <rect x="0" y="540" width="1440" height="60" fill="#C8B880" opacity="0.18"/>
+    </svg>
+  </div>
+
+  <p class="visual-caption reveal">
+    图 / 太和殿，紫禁城中轴正殿，通高35.05米，三层汉白玉须弥座，重檐庑殿顶为中国建筑最高等级
+  </p>
+
+  <!-- 3c — Body text -->
+  <div class="chapter-body">
+    <p class="reveal">
+      永乐十八年（1420），明成祖完成紫禁城营建。十万工匠，十四年，三千万平方米宫墙内，礼制化为砖石。
+    </p>
+    <p class="reveal">
+      从大清门到乾清宫，2900米，八个节点。每一步都是礼的度量衫。午门献俘，太和颁诏，乾清秘匿——这条轴线是帝国最长的仪式剧场。
+    </p>
+  </div>
+
+  <!-- 3d — Horizontal data timeline -->
+  <div class="timeline-section reveal" aria-label="营建年代时间轴">
+    <div class="timeline-inner">
+      <!-- Baseline -->
+      <div class="timeline-baseline"></div>
+
+      <!-- Year labels at ends -->
+      <div class="timeline-label" style="left:1%;top:50%;transform:translate(0,-50%);font-size:10px;color:var(--ink-300);">1400</div>
+      <div class="timeline-label" style="right:1%;top:50%;transform:translate(0,-50%);font-size:10px;color:var(--ink-300);">1920</div>
+
+      <!--
+        Timeline range: 1400–1920 = 520 years, mapped to 5%–95% width (90% span)
+        Formula: left = 5% + (year-1400)/520 * 90%
+        1400→5%, 1417→7.9%, 1420→8.5%, 1651→42.3%, 1647→41.5%, 1695→50.2%, 1889→84.0%
+      -->
+
+      <!-- ABOVE baseline events (construction) -->
+      <!-- 大清门 1420 → ~8.5% -->
+      <div class="timeline-dot" style="left:8.5%;top:30%;background:#C14B3A;"></div>
+      <div class="timeline-label" style="left:8.5%;top:6%;font-size:11px;">
+        1420<br>大清门
+      </div>
+
+      <!-- 天安门 1417 → ~7.9% -->
+      <div class="timeline-dot" style="left:7.9%;top:20%;background:#B08D4C;"></div>
+      <div class="timeline-label" style="left:7.9%;top:2%;font-size:10px;color:var(--ink-300);">
+        1417<br><span style="font-size:10px;">天安门</span>
+      </div>
+      <line x1="7.9%" y1="20%" x2="7.9%" y2="50%" style="display:none;"/>
+
+      <!-- 端门 1420 → ~10% -->
+      <div class="timeline-dot" style="left:10%;top:35%;background:#8B7355;"></div>
+      <div class="timeline-label" style="left:10%;top:14%;font-size:11px;">
+        1420<br>端门
+      </div>
+
+      <!-- 午门 1420 → ~12.5% -->
+      <div class="timeline-dot" style="left:12.5%;top:25%;background:#B08D4C;"></div>
+      <div class="timeline-label" style="left:12.5%;top:4%;font-size:11px;">
+        1420<br>午门
+      </div>
+
+      <!-- 太和门 1420 → ~15% -->
+      <div class="timeline-dot" style="left:15%;top:35%;background:#6B8E6B;"></div>
+      <div class="timeline-label" style="left:15%;top:14%;font-size:11px;">
+        1420<br>太和门
+      </div>
+
+      <!-- 太和殿 1420 → ~17.5% -->
+      <div class="timeline-dot" style="left:17.5%;top:25%;background:#D4A84B;"></div>
+      <div class="timeline-label" style="left:17.5%;top:4%;font-size:11px;">
+        1420<br>太和殿
+      </div>
+
+      <!-- 保和殿 1420 → ~20% -->
+      <div class="timeline-dot" style="left:20%;top:35%;background:#8B7355;"></div>
+      <div class="timeline-label" style="left:20%;top:14%;font-size:11px;">
+        1420<br>保和殿
+      </div>
+
+      <!-- 乾清宫 1420 → ~22.5% -->
+      <div class="timeline-dot" style="left:22.5%;top:25%;background:#3D3329;"></div>
+      <div class="timeline-label" style="left:22.5%;top:4%;font-size:11px;">
+        1420<br>乾清宫
+      </div>
+
+      <!-- BELOW baseline events (rebuilds) -->
+      <!-- 1647 → ~41.5% -->
+      <div class="timeline-dot" style="left:41.5%;top:70%;background:#9C9183;"></div>
+      <div class="timeline-label" style="left:41.5%;top:78%;font-size:10px;color:var(--ink-300);">
+        1647<br>重建
+      </div>
+
+      <!-- 1651 → ~42.3% -->
+      <div class="timeline-dot" style="left:42.3%;top:62%;background:#9C9183;"></div>
+      <div class="timeline-label" style="left:42.3%;top:84%;font-size:10px;color:var(--ink-300);">
+        1651<br>重修
+      </div>
+
+      <!-- 1695 → ~50.2% -->
+      <div class="timeline-dot" style="left:50.2%;top:70%;background:#9C9183;"></div>
+      <div class="timeline-label" style="left:50.2%;top:78%;font-size:10px;color:var(--ink-300);">
+        1695<br>重建
+      </div>
+
+      <!-- 1889 → ~84% -->
+      <div class="timeline-dot" style="left:84%;top:65%;background:#9C9183;"></div>
+      <div class="timeline-label" style="left:84%;top:78%;font-size:10px;color:var(--ink-300);">
+        1889<br>重修
+      </div>
+    </div>
+  </div>
+
+  <!-- 3e — Pull quote -->
+  <div class="pull-quote-section reveal" aria-label="引言">
+    <div class="pull-quote-ghost" aria-hidden="true">正大光明</div>
+    <p class="pull-quote-text">礼始于足，帝制五百年，皆书于此轴。</p>
+    <p class="pull-quote-attr">— 乾清宫御匾题字，雍正元年</p>
+  </div>
+
+</article>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     COMMAND PALETTE
+════════════════════════════════════════════════════════════ -->
+<!-- Trigger button -->
+<button class="cmd-trigger" id="cmdTrigger" aria-label="打开章节导航 (⌘K)" title="章节导航 ⌘K">
+  <span class="cmd-trigger-symbol">⌘</span>
+</button>
+
+<!-- Backdrop -->
+<div class="cmd-backdrop" id="cmdBackdrop" role="presentation" aria-hidden="true"></div>
+
+<!-- Modal -->
+<div class="cmd-modal" id="cmdModal" role="dialog" aria-modal="true" aria-label="章节导航">
+  <div class="cmd-header">
+    <span class="cmd-shortcut-badge">⌘K</span>
+    <span class="cmd-title">章节导航 · Chapter Navigation</span>
+    <button class="cmd-close" id="cmdClose" aria-label="关闭">×</button>
+  </div>
+  <div class="cmd-list" id="cmdList" role="listbox" aria-label="选择章节">
+    <div class="cmd-item" role="option" tabindex="0" data-index="0">
+      <div class="cmd-item-dot" style="background:#C14B3A;"></div>
+      <span class="cmd-item-zh">序章</span>
+      <span class="cmd-item-en">Prologue — Origins of the Built World</span>
+    </div>
+    <div class="cmd-item" role="option" tabindex="0" data-index="1">
+      <div class="cmd-item-dot" style="background:#8B7355;"></div>
+      <span class="cmd-item-zh">一 · 居</span>
+      <span class="cmd-item-en">Dwelling — The Vernacular Grain</span>
+    </div>
+    <div class="cmd-item" role="option" tabindex="0" data-index="2">
+      <div class="cmd-item-dot" style="background:#6B8E6B;"></div>
+      <span class="cmd-item-zh">二 · 政</span>
+      <span class="cmd-item-en">Governance — Cities of Order</span>
+    </div>
+    <div class="cmd-item focused" role="option" tabindex="0" data-index="3">
+      <div class="cmd-item-dot" style="background:#B08D4C;"></div>
+      <span class="cmd-item-zh">三 · 极</span>
+      <span class="cmd-item-en">Imperial Zenith — The Forbidden Axis</span>
+    </div>
+    <div class="cmd-item" role="option" tabindex="0" data-index="4">
+      <div class="cmd-item-dot" style="background:#2E5266;"></div>
+      <span class="cmd-item-zh">四 · 跨</span>
+      <span class="cmd-item-en">Spanning Space — Bridges and Vaults</span>
+    </div>
+    <div class="cmd-item" role="option" tabindex="0" data-index="5">
+      <div class="cmd-item-dot" style="background:#3D3329;"></div>
+      <span class="cmd-item-zh">五 · 传</span>
+      <span class="cmd-item-en">Transmission — What Was Carried Forward</span>
+    </div>
+  </div>
+  <div class="cmd-footer">
+    <span class="cmd-hint"><kbd>↑</kbd><kbd>↓</kbd> 导航</span>
+    <span class="cmd-hint"><kbd>↵</kbd> 跳转</span>
+    <span class="cmd-hint"><kbd>Esc</kbd> 关闭</span>
+  </div>
+</div>
+
+
+<script>
+/* ─── SCROLL REVEAL ─────────────────────────────────────────── */
+(function () {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: '0px 0px -48px 0px' }
+  );
+  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+})();
+
+/* ─── COMMAND PALETTE ───────────────────────────────────────── */
+(function () {
+  const trigger   = document.getElementById('cmdTrigger');
+  const backdrop  = document.getElementById('cmdBackdrop');
+  const modal     = document.getElementById('cmdModal');
+  const closeBtn  = document.getElementById('cmdClose');
+  const list      = document.getElementById('cmdList');
+  const items     = Array.from(list.querySelectorAll('.cmd-item'));
+  let focusedIdx  = 3; // chapter III is pre-focused
+
+  function open() {
+    backdrop.classList.add('open');
+    modal.classList.add('open');
+    backdrop.removeAttribute('aria-hidden');
+    modal.removeAttribute('aria-hidden');
+    focusItem(focusedIdx);
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  function close() {
+    backdrop.classList.remove('open');
+    modal.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus();
+  }
+
+  function focusItem(idx) {
+    items.forEach((item, i) => {
+      if (i === idx) {
+        item.classList.add('focused');
+        item.scrollIntoView({ block: 'nearest' });
+      } else {
+        item.classList.remove('focused');
+      }
+    });
+    focusedIdx = idx;
+  }
+
+  trigger.addEventListener('click', () => {
+    modal.classList.contains('open') ? close() : open();
+  });
+
+  closeBtn.addEventListener('click', close);
+  backdrop.addEventListener('click', close);
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      modal.classList.contains('open') ? close() : open();
+      return;
+    }
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusItem((focusedIdx + 1) % items.length);
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focusItem((focusedIdx - 1 + items.length) % items.length);
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      close();
+    }
+  });
+
+  items.forEach((item, idx) => {
+    item.addEventListener('mouseenter', () => focusItem(idx));
+    item.addEventListener('click', () => close());
+  });
+})();
+</script>
+</body>
+</html>

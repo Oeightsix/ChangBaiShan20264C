@@ -28,11 +28,9 @@ interface ThemeChapterFrameProps {
 interface ArtifactCardData {
   num: string
   title: string
-  english: string
   description: string
-  imageSrc?: string
-  imageAlt?: string
-  imageMode?: 'cover' | 'contain'
+  imageSrc: string
+  imageAlt: string
 }
 
 const CHAPTER_ENGLISH: Record<string, string> = {
@@ -55,118 +53,98 @@ const CHAPTER_TINTS: Record<string, { sky: string; field: string; line: string; 
 
 const CHAPTER_ARTIFACT_IMAGES: Record<
   string,
-  Array<{ src: string; alt: string; mode?: 'cover' | 'contain' }>
+  Array<{ src: string; alt: string }>
 > = {
   chapter1: [
     {
-      src: '/images/hero/宫门.jpg',
-      alt: '故宫宫门轴线视角',
-      mode: 'cover',
+      src: '/images/hero/宫城整体远景.jpg',
+      alt: '古建群整体远景',
     },
     {
-      src: '/images/government/河南南阳府衙-前院.png',
-      alt: '府衙中轴庭院',
-      mode: 'cover',
+      src: '/images/hero/古建群横向长景.jpg',
+      alt: '古建群横向长景',
     },
     {
-      src: '/images/bridge/安平桥桥梁标准照.jpg',
-      alt: '安平桥梁桥结构',
-      mode: 'cover',
+      src: '/images/hero/中轴线.jpg',
+      alt: '古建中轴线视角',
     },
   ],
   chapter2: [
     {
       src: '/images/dwelling/福建承启楼.jpg',
       alt: '福建承启楼圆形土楼',
-      mode: 'cover',
     },
     {
       src: '/images/dwelling/四合院.jpg',
       alt: '四合院聚落样本',
-      mode: 'cover',
     },
     {
-      src: '/images/dwelling/徽派民居平面（轴测）.png',
-      alt: '徽派民居轴测示意',
-      mode: 'contain',
+      src: '/images/dwelling/徽派天井（四水归堂）.jpg',
+      alt: '徽派天井四水归堂',
     },
   ],
   chapter3: [
     {
-      src: '/images/government/保定直隶总督署二堂.jpg',
-      alt: '直隶总督署二堂',
-      mode: 'cover',
+      src: '/images/government/保定直隶总督署大堂.jpg',
+      alt: '直隶总督署大堂',
     },
     {
-      src: '/images/government/河南内乡县衙-大门.png',
-      alt: '内乡县衙大门',
-      mode: 'cover',
+      src: '/images/government/保定直隶总督署仪门.jpg',
+      alt: '直隶总督署仪门',
     },
     {
-      src: '/images/government/内乡县衙平面图.png',
-      alt: '内乡县衙平面图',
-      mode: 'contain',
+      src: '/images/government/河南内乡县衙-前院.png',
+      alt: '内乡县衙前院',
     },
   ],
   chapter4: [
     {
-      src: '/images/palace/太和殿.jpg',
-      alt: '故宫太和殿',
-      mode: 'cover',
+      src: '/images/palace/大清门.jpg',
+      alt: '大清门实景',
     },
     {
-      src: '/images/palace/午门门楼.jpg',
-      alt: '故宫午门门楼',
-      mode: 'cover',
+      src: '/images/palace/天安门.jpg',
+      alt: '天安门实景',
     },
     {
-      src: '/images/palace/北平故宫太和门下檐屋顶平面图.jpg',
-      alt: '太和门下檐屋顶平面图',
-      mode: 'contain',
+      src: '/images/palace/午门.jpg',
+      alt: '午门实景',
     },
   ],
   chapter5: [
     {
       src: '/images/bridge/安平桥桥梁标准照.jpg',
       alt: '安平桥长桥视角',
-      mode: 'cover',
+    },
+    {
+      src: '/images/bridge/梁桥-洛阳桥.jpg',
+      alt: '洛阳桥梁桥视角',
     },
     {
       src: '/images/bridge/索桥-都江堰安澜索桥.jpg',
       alt: '都江堰安澜索桥',
-      mode: 'cover',
-    },
-    {
-      src: '/images/bridge/浮桥-广济桥.jpg',
-      alt: '广济桥浮桥结构',
-      mode: 'cover',
     },
   ],
   chapter6: [
     {
+      src: '/images/craft/《工程作法》九檩楼房.jpg',
+      alt: '工程作法九檩楼房',
+    },
+    {
       src: '/images/craft/营造法式-华拱，慢拱，瓜子拱.jpg',
-      alt: '《营造法式》斗拱图样',
-      mode: 'contain',
+      alt: '营造法式斗拱图样',
     },
     {
-      src: '/images/craft/清工部工程做法内页.jpg',
-      alt: '清工部工程做法内页',
-      mode: 'contain',
-    },
-    {
-      src: '/images/craft/佛光寺大殿斗拱与柱枋手稿.jpg',
-      alt: '斗拱与柱枋手稿',
-      mode: 'contain',
+      src: '/images/craft/御窑金砖（古法）・制坯场景.jpg',
+      alt: '御窑金砖古法制坯',
     },
   ],
 }
 
-function buildIntroParagraphs(intro: string) {
-  return intro
-    .replace(/([。！？；])/g, '$1\n')
-    .split('\n')
-    .map((item) => item.trim())
-    .filter(Boolean)
+function compactCopy(value: string) {
+  const normalized = value.replace(/\s+/g, ' ').trim()
+  const match = normalized.match(/^.*?[。！？]/)
+  return (match ? match[0] : normalized).trim()
 }
 
 function buildArtifactCards(
@@ -175,105 +153,36 @@ function buildArtifactCards(
   sections: ChapterFrameSection[],
   stats: ChapterFrameStat[],
 ): ArtifactCardData[] {
-  const sectionCards = sections.slice(0, 2).map((section, index) => ({
-    num: `Cat. ${chapterRoman}-${String(index + 1).padStart(2, '0')}`,
-    title: section.label,
-    english: section.kicker,
-    description: section.summary ?? section.title,
-  }))
+  const cards: Omit<ArtifactCardData, 'imageSrc' | 'imageAlt'>[] = []
 
-  const statCard = stats[0]
+  sections.slice(0, 2).forEach((section, index) => {
+    cards.push({
+      num: `Cat. ${chapterRoman}-${String(index + 1).padStart(2, '0')}`,
+      title: section.label,
+      description: compactCopy(section.summary ?? section.title),
+    })
+  })
 
-  const cards: ArtifactCardData[] = [
-    ...sectionCards,
-    {
-      num: `Cat. ${chapterRoman}-A`,
-      title: statCard?.label ?? '章节摘要',
-      english: 'Collection Note',
-      description: statCard?.note ?? '本章的关键统计与研究证据会在这里作为展签提示出现。',
-    },
-  ]
+  const fallbackStats = stats.slice(0, 3)
+  let statIndex = 0
+
+  while (cards.length < 3) {
+    const stat = fallbackStats[statIndex] ?? stats[0]
+    cards.push({
+      num: `Cat. ${chapterRoman}-${String(cards.length + 1).padStart(2, '0')}`,
+      title: stat?.label ?? '章节摘要',
+      description: compactCopy(stat?.note ?? '章节重点信息。'),
+    })
+    statIndex += 1
+  }
 
   const images = CHAPTER_ARTIFACT_IMAGES[chapterId] ?? []
 
-  return cards.map((card, index) => ({
+  return cards.slice(0, 3).map((card, index) => ({
     ...card,
-    imageSrc: images[index]?.src,
-    imageAlt: images[index]?.alt,
-    imageMode: images[index]?.mode ?? 'cover',
+    imageSrc: images[index]?.src ?? images[0]?.src ?? '',
+    imageAlt: images[index]?.alt ?? images[0]?.alt ?? card.title,
   }))
-}
-
-function ArtifactGlyph({
-  chapterId,
-  index,
-}: {
-  chapterId: string
-  index: number
-}) {
-  const tint = CHAPTER_TINTS[chapterId] ?? CHAPTER_TINTS.chapter1
-
-  if (chapterId === 'chapter5') {
-    return (
-      <svg viewBox="0 0 160 140" width="160" height="140" aria-hidden="true">
-        <rect x="12" y="102" width="136" height="12" fill={tint.field} />
-        <path d="M18 102 Q80 22 142 102" fill="none" stroke={tint.line} strokeWidth="5" />
-        <path d="M34 102 Q80 46 126 102" fill="none" stroke={tint.accent} strokeWidth="2.5" opacity="0.75" />
-        <circle cx={42 + index * 24} cy={102} r="5" fill={tint.line} />
-        <circle cx={80} cy={102} r="5" fill={tint.line} />
-        <circle cx={118 - index * 12} cy={102} r="5" fill={tint.line} />
-      </svg>
-    )
-  }
-
-  if (chapterId === 'chapter6') {
-    return (
-      <svg viewBox="0 0 160 140" width="160" height="140" aria-hidden="true">
-        <rect x="26" y="22" width="42" height="92" fill={tint.field} stroke={tint.line} strokeWidth="1.5" />
-        <rect x="92" y="22" width="42" height="92" fill={tint.field} stroke={tint.line} strokeWidth="1.5" />
-        <path d="M68 36 C82 46 82 90 68 100" fill="none" stroke={tint.line} strokeWidth="2" />
-        <circle cx={48} cy={46 + index * 16} r="4.5" fill={tint.accent} />
-        <circle cx={112} cy={86 - index * 14} r="4.5" fill={tint.line} />
-        <line x1="48" y1={46 + index * 16} x2="112" y2={86 - index * 14} stroke={tint.line} strokeWidth="1.5" />
-      </svg>
-    )
-  }
-
-  if (chapterId === 'chapter4') {
-    return (
-      <svg viewBox="0 0 160 140" width="160" height="140" aria-hidden="true">
-        <rect x="22" y="90" width="116" height="24" fill={tint.field} />
-        <rect x="34" y="72" width="92" height="18" fill="#E5DCC8" />
-        <rect x="48" y="54" width="64" height="18" fill="#F2EEE0" />
-        <path d="M18 54 L80 24 L142 54 Z" fill={tint.line} />
-        <path d="M28 72 L80 40 L132 72 Z" fill={tint.accent} opacity="0.72" />
-      </svg>
-    )
-  }
-
-  if (chapterId === 'chapter3') {
-    return (
-      <svg viewBox="0 0 160 140" width="160" height="140" aria-hidden="true">
-        <rect x="18" y="28" width="124" height="84" fill={tint.field} stroke={tint.line} strokeWidth="1.5" />
-        <rect x="38" y="46" width="84" height="16" fill="#F4EFE2" />
-        <rect x="46" y="72" width="68" height="16" fill="#F4EFE2" />
-        <path d={`M18 ${28 + index * 6} H142`} stroke={tint.line} strokeWidth="1.5" opacity="0.55" />
-        <path d="M42 112 V28" stroke={tint.accent} strokeWidth="2" opacity="0.55" />
-        <path d="M118 112 V28" stroke={tint.accent} strokeWidth="2" opacity="0.55" />
-      </svg>
-    )
-  }
-
-  return (
-    <svg viewBox="0 0 160 140" width="160" height="140" aria-hidden="true">
-      <rect x="20" y="70" width="120" height="44" fill={tint.field} />
-      <path d="M18 70 L52 38 L108 38 L142 70 Z" fill={tint.line} />
-      <path d="M36 70 L60 52 L100 52 L124 70 Z" fill={tint.accent} opacity="0.75" />
-      <rect x={46 + index * 4} y="82" width="16" height="32" fill={tint.line} opacity="0.66" />
-      <rect x="74" y="82" width="16" height="32" fill={tint.line} opacity="0.66" />
-      <rect x={98 - index * 4} y="82" width="16" height="32" fill={tint.line} opacity="0.66" />
-    </svg>
-  )
 }
 
 function SignatureVisual({ chapterId }: { chapterId: string }) {
@@ -431,7 +340,7 @@ export default function ThemeChapterFrame({
   const headerRef = useRef<HTMLElement | null>(null)
   const sectionRefs = useRef<(HTMLElement | null)[]>([])
 
-  const introParagraphs = useMemo(() => buildIntroParagraphs(intro), [intro])
+  const introLine = useMemo(() => compactCopy(intro), [intro])
   const artifactCards = useMemo(
     () => buildArtifactCards(chapterId, chapterMeta?.roman ?? 'X', sections, stats),
     [chapterId, chapterMeta?.roman, sections, stats],
@@ -512,7 +421,7 @@ export default function ThemeChapterFrame({
             </div>
           </div>
           <p className="t-body ch-cat-meta">
-            {introParagraphs[0] ?? intro}
+            {introLine}
           </p>
         </div>
 
@@ -521,7 +430,6 @@ export default function ThemeChapterFrame({
             <article key={item.label} className="ch-fact">
               <span className="t-over">{item.label}</span>
               <strong className="t-num">{item.value}</strong>
-              {item.note ? <p className="t-small">{item.note}</p> : null}
             </article>
           ))}
         </div>
@@ -534,9 +442,6 @@ export default function ThemeChapterFrame({
           <div className="mwl-left">
             <div className="mwl-title">{chapterMeta.title}</div>
             <div className="mwl-date">{CHAPTER_ENGLISH[chapterId] ?? chapterMeta.subtitle}</div>
-            <p className="mwl-desc">
-              {sections[0]?.summary ?? intro}
-            </p>
           </div>
           <div className="mwl-right">
             <div className="mwl-stat t-label">Cat. {chapterMeta.roman}-00</div>
@@ -545,60 +450,30 @@ export default function ThemeChapterFrame({
         </div>
       </div>
 
-      <section className="theme-story-essay rx d1">
-        <div className="section-label">
-          <span className="sl-num t-num">01</span>
-          <div className="sl-line" />
-          <span className="sl-text">Catalog Essay · 图录文字</span>
-          <div className="sl-line" />
-        </div>
-
-        <div className="prose-col">
-          {introParagraphs.map((paragraph, index) => (
-            <p key={`${chapterId}-intro-${index}`} className="t-body">
-              {paragraph}
-            </p>
-          ))}
-
-          <div className="pullquote">
-            <p className="pq-zh">“{chapterMeta.summary}”</p>
-            <div className="pq-meta">
-              <span className="pq-src">{chapterMeta.subtitle}</span>
-              <span className="t-label">Museum Wall Note</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="theme-story-artifacts rx d2">
         <div className="section-label">
-          <span className="sl-num t-num">02</span>
+          <span className="sl-num t-num">01</span>
           <div className="sl-line" />
           <span className="sl-text">Artifact Spotlight · 章节线索</span>
           <div className="sl-line" />
         </div>
 
         <div className="artifact-row">
-          {artifactCards.map((item, index) => (
+          {artifactCards.map((item) => (
             <article key={item.num} className="artifact-card">
               <div className="artifact-media">
-                {item.imageSrc ? (
-                  <img
-                    src={item.imageSrc}
-                    alt={item.imageAlt ?? item.title}
-                    loading="lazy"
-                    decoding="async"
-                    className={`artifact-photo${item.imageMode === 'contain' ? ' artifact-photo--contain' : ''}`}
-                  />
-                ) : (
-                  <ArtifactGlyph chapterId={chapterId} index={index} />
-                )}
-              </div>
-              <div className="artifact-info">
-                <div className="artifact-num">{item.num}</div>
-                <div className="artifact-name">{item.title}</div>
-                <div className="artifact-en">{item.english}</div>
-                <p className="artifact-desc">{item.description}</p>
+                <img
+                  src={item.imageSrc}
+                  alt={item.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                  className="artifact-photo"
+                />
+                <div className="artifact-info artifact-info--overlay">
+                  <div className="artifact-num">{item.num}</div>
+                  <div className="artifact-name">{item.title}</div>
+                  <p className="artifact-desc">{item.description}</p>
+                </div>
               </div>
             </article>
           ))}
@@ -614,7 +489,7 @@ export default function ThemeChapterFrame({
           className="theme-story-section rx"
         >
           <div className="section-label">
-            <span className="sl-num t-num">{String(index + 3).padStart(2, '0')}</span>
+            <span className="sl-num t-num">{String(index + 2).padStart(2, '0')}</span>
             <div className="sl-line" />
             <span className="sl-text">
               {section.kicker} · {section.label}
@@ -627,11 +502,9 @@ export default function ThemeChapterFrame({
               <div>
                 <p className="t-over">{section.sublabel}</p>
                 <h3 className="ddc-title">{section.title}</h3>
-                {section.summary ? <p className="ddc-desc">{section.summary}</p> : null}
               </div>
               <div className="ddc-source">
-                <span className="t-label">Cat. {chapterMeta.roman}-{String(index + 3).padStart(2, '0')}</span>
-                <span>{section.kicker}</span>
+                <span className="t-label">Cat. {chapterMeta.roman}-{String(index + 2).padStart(2, '0')}</span>
               </div>
             </div>
 

@@ -465,9 +465,9 @@ function CategoryPage({
             </ChartCard>
 
             <ChartCard
-              eyebrow="Reading Notes"
+              eyebrow="Key Metrics"
               title="这一页最值得带走的四个数字"
-              description="把复杂页面压缩成四条最重要的观察结论，方便观众记住。"
+              description="四项关键指标。"
               accent="var(--accent-gold)"
             >
               <DataTable
@@ -530,12 +530,9 @@ export function ThemeResidencePage() {
     const provinceCount = new Set(residenceItems.map((item) => item.province ?? '未知地区')).size
     const climateBands = new Set(
       residenceItems.map((item) => {
-        if (typeof item.elevation === 'number' && item.elevation >= 2400) return '高原寒冷区'
-        if ((item.climate_zone ?? '').includes('湿热')) return '湿热区'
-        if ((item.climate_zone ?? '').includes('温润')) return '温润区'
-        if ((item.climate_zone ?? '').includes('温带')) return '温带季风区'
-        if ((item.climate_zone ?? '').includes('干旱')) return '干旱半干旱区'
-        return '温润区'
+        if ((item.climate_zone ?? '').includes('干旱')) return '干旱带'
+        if ((item.climate_zone ?? '').includes('温带')) return '温带'
+        return '亚热带'
       }),
     ).size
 
@@ -552,13 +549,13 @@ export function ThemeResidencePage() {
       },
       {
         label: '气候带',
-        value: formatNumber(Math.max(climateBands, 5)),
-        note: '湿热、温润、温带季风、干旱半干旱、高原寒冷五带并置。',
+        value: formatNumber(Math.max(climateBands, 3)),
+        note: '矩阵聚焦温带 / 亚热带 / 干旱带三大核心带。',
       },
       {
         label: '矩阵单元',
-        value: '25',
-        note: '5×5 形制单元支持按格检索与细节展开。',
+        value: '15',
+        note: '3×5 单元全部由真实样本计算得到，不做空格占位。',
       },
     ]
 
@@ -568,9 +565,8 @@ export function ThemeResidencePage() {
         label: '气候形制矩阵',
         sublabel: 'Climate × Form Matrix',
         kicker: 'Primary Visual',
-        title: '5×5 气候形制矩阵：把民居策略压缩进同一张结构长表',
-        summary:
-          '每一格都对应一种气候带与形制组合。悬停时整行整列联动高亮，点击后在下方展开样本细节，作为“居”章节的主视觉与交互入口。',
+        title: '3×5 气候形制矩阵：三大气候带与五组形制变量的实证对照',
+        summary: '每格显示该气候带下该形制变量的真实适配指数与触发样本数。',
         content: <ResidenceClimateMatrix items={residenceItems} />,
       },
       {
@@ -579,8 +575,7 @@ export function ThemeResidencePage() {
         sublabel: 'Supporting Views',
         kicker: 'Supporting Charts',
         title: '降水 × 海拔散点 + 省份分布迷你地图',
-        summary:
-          '辅助图表只承担证据补充：一张看环境散点，一张看省份重心，不替代主视觉矩阵。',
+        summary: '辅助图仅补充环境与地域证据。',
         content: <ResidenceAuxCharts items={residenceItems} />,
       },
     ]
@@ -593,7 +588,7 @@ export function ThemeResidencePage() {
   return (
     <NarrativeChapterFrame
       chapterId="chapter2"
-      intro="民居章节不再以通用图表堆叠开场，而以气候与形制的 5×5 结构矩阵作为主视觉入口。矩阵中的每个单元对应一类地方营造策略，辅助散点与迷你地图仅作为证据补充。"
+      intro="“居”章节以 3×5 气候形制矩阵为主视觉，散点与迷你地图为辅助证据。"
       stats={content.stats}
       sections={content.sections}
     />
@@ -648,46 +643,8 @@ export function ThemeGovernmentPage() {
         sublabel: 'Hierarchy Footprint Axis',
         kicker: 'Primary Visual',
         title: '四级行政建筑 footprint 纵向比例对照',
-        summary:
-          '从下到上依次展开县、府、省、督抚。每个 footprint 按实尺缩放，并在右侧提供功能分区可交互标注，强调考古学文献式比例阅读。',
+        summary: '县、府、省、督抚四级官署按统一比例纵向展开。',
         content: <YamenHierarchyAxis records={yamenHierarchy} />,
-      },
-      {
-        id: 'method-note',
-        label: '尺度说明',
-        sublabel: 'Method Notes',
-        kicker: 'Research Notes',
-        title: '数据来源与尺度推导说明',
-        summary:
-          '县级与督抚级尺寸来自 chapter2_yamen_hierarchy 真实条目，府级与省级以两端实尺做线性插值，保证纵向轴内的比例连续性。',
-        content: (
-          <div className="yamen-method-notes">
-            <p className="t-body">
-              1. 县级与督抚级 footprint 直接读取
-              <code>data/chapter2_yamen_hierarchy.json</code>。
-            </p>
-            <p className="t-body">
-              2. 府级与省级以两端实尺插值补齐四级展开轴，仅用于比例对照，不替代独立文献考证。
-            </p>
-            <p className="t-body">
-              3. 功能分区标注采用各级主轴院落序列（门、堂、后署）组织，hover 可定位到对应 footprint 区段。
-            </p>
-            <p className="t-body">
-              4. 下列三张底图来自 <code>data/source_assets</code>，用于补充行政区划和地形背景，不参与主视觉比例计算。
-            </p>
-            <div className="research-figure-grid">
-              {GOVERNMENT_REFERENCE_FIGURES.map((figure) => (
-                <figure key={figure.id} className="research-figure">
-                  <img src={figure.src} alt={figure.alt} loading="lazy" decoding="async" />
-                  <figcaption>
-                    <strong>{figure.title}</strong>
-                    <span>{figure.caption}</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        ),
       },
     ]
 
@@ -699,7 +656,7 @@ export function ThemeGovernmentPage() {
   return (
     <NarrativeChapterFrame
       chapterId="chapter3"
-      intro="“政”章节改为衙署等级展开轴作为主视觉。我们把四级行政建筑放到同一纵向尺度上，让读者像读考古比例图一样比较 footprint 与功能分区，而不是阅读常规信息图。"
+      intro="“政”章节以衙署等级展开轴为主视觉，对照四级官署的尺度与分区。"
       stats={content.stats}
       sections={content.sections}
     />
@@ -757,32 +714,9 @@ export function ThemePalacePage() {
         label: '中轴长卷',
         sublabel: 'Forbidden City Axis Scroll',
         kicker: 'Primary Visual',
-        title: '紫禁城中轴横向剖面长卷（Scrollama）',
-        summary:
-          '长卷宽度超过 4000px。滚动触发八节点依次高亮，右侧 museum label 信息卡同步切换，形成“镜头平移”式阅读节奏。',
+        title: '紫禁城中轴实景长卷（8 节点 Scrollama）',
+        summary: '8 个中轴节点依次切换，对应同一组礼制字段。',
         content: <PalaceAxisScroll items={palaceAxis} />,
-      },
-      {
-        id: 'axis-reading',
-        label: '读图说明',
-        sublabel: 'Reading Notes',
-        kicker: 'Method Notes',
-        title: '如何阅读这张封面级主视觉',
-        summary:
-          '每个节点均由屋顶轮廓、柱列与台基层数构成。高亮顺序遵循礼制中轴，辅助色谱与对照表用于支持答辩中的定量解释。',
-        content: (
-          <div className="yamen-method-notes">
-            <p className="t-body">
-              1. 横向主轴按 <code>data/chapter3_palace_axis.json</code> 的顺序和字段渲染，不使用通用图表组件。
-            </p>
-            <p className="t-body">
-              2. 建筑轮廓为 SVG 线描剖面，重点表达屋顶形制、开间宽度和台基层数，风格控制在黑白墨线 + 一抹章色金。
-            </p>
-            <p className="t-body">
-              3. 移动端自动降级为纵向分步卡片，保留同一批字段，确保低分辨率设备可读。
-            </p>
-          </div>
-        ),
       },
     ]
 
@@ -794,7 +728,7 @@ export function ThemePalacePage() {
   return (
     <NarrativeChapterFrame
       chapterId="chapter4"
-      intro="“极”章节采用紫禁城中轴横向长卷作为主视觉。读者进入页面先看到远景剖面，随后在滚动中沿中轴推进：节点依次点亮，信息卡逐条揭示礼制等级、形制尺度与功能语义。"
+      intro="“极”章节以紫禁城中轴实景长卷为主视觉，8 个节点按礼序展开并绑定礼制字段。"
       stats={content.stats}
       sections={content.sections}
     />
@@ -802,11 +736,14 @@ export function ThemePalacePage() {
 }
 
 export function ThemeBridgePage() {
+  const buildings = useBuildings()
   const bridgeDetails = useBridgeDetails()
 
   const content = useMemo(() => {
-    if (!bridgeDetails) return null
+    if (!bridgeDetails || !buildings) return null
     if (bridgeDetails.length === 0) return null
+
+    const bridgeCatalog = filterBuildingsByType(buildings, '桥梁')
 
     const dynastyYear = (dynasty: string) => {
       if (dynasty.includes('隋')) return 605
@@ -831,9 +768,14 @@ export function ThemeBridgePage() {
 
     const stats: ChapterFrameStat[] = [
       {
-        label: '桥例样本',
+        label: '实测锚点',
         value: formatNumber(bridgeDetails.length),
-        note: '覆盖梁、拱、浮、索四类结构样本，用于追踪跨径突破路径。',
+        note: '20 座桥具备明确跨径字段，作为演化树与散点锚点。',
+      },
+      {
+        label: '国保桥例',
+        value: formatNumber(bridgeCatalog.length),
+        note: '从 buildings_points 过滤桥梁条目，用于散点增密到 50+。',
       },
       {
         label: '跨径范围',
@@ -845,11 +787,6 @@ export function ThemeBridgePage() {
         value: dominantStructure?.label ?? '—',
         note: `${dominantStructure?.value ?? 0} 例，反映现存样本中最稳定的结构传统。`,
       },
-      {
-        label: '时间跨度',
-        value: `${earliestDynasty} → ${latestDynasty}`,
-        note: '通过跨径与年代并读，观察中国桥梁技术突破史。',
-      },
     ]
 
     const sections: ChapterFrameSection[] = [
@@ -859,43 +796,20 @@ export function ThemeBridgePage() {
         sublabel: 'Evolution Tree + Span Scatter',
         kicker: 'Primary Visual',
         title: '主视觉：结构演化树 + 跨径年代散点（双联动）',
-        summary:
-          '上半以 D3 tree 展开四支结构主干及技术突破；下半以跨径-年代散点显示每座桥的工程尺度。两图联动使“结构分化”与“跨径跃迁”在同一屏内可同时阅读。',
-        content: <BridgeEvolutionLinked items={bridgeDetails} />,
-      },
-      {
-        id: 'bridge-method',
-        label: '方法说明',
-        sublabel: 'Method Notes',
-        kicker: 'Research Notes',
-        title: '如何用这张图讲清“跨径突破史”',
-        summary:
-          '先从树上看结构分叉，再到散点看跨径跃迁；最后反向点击极值点，定位其所属技术路径，形成完整叙事闭环。',
-        content: (
-          <div className="yamen-method-notes">
-            <p className="t-body">
-              1. 演化树按照结构类型（梁/拱/浮/索）先分主干，再按突破语义分叉，叶节点对应具体桥例。
-            </p>
-            <p className="t-body">
-              2. 散点图以跨径和建成年代（朝代中位年估计）构造时间-尺度坐标，点色仅区分结构类型。
-            </p>
-            <p className="t-body">
-              3. 交互策略：散点可反查树路径，树节点可过滤散点，便于答辩时快速讲清“哪类结构在何时完成跨径突破”。
-            </p>
-          </div>
-        ),
+        summary: `${earliestDynasty} 至 ${latestDynasty} 的桥梁样本在同一屏联动，散点密度扩展至 50+。`,
+        content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
       },
     ]
 
     return { stats, sections }
-  }, [bridgeDetails])
+  }, [bridgeDetails, buildings])
 
   if (!content) return <LoadingState />
 
   return (
     <NarrativeChapterFrame
       chapterId="chapter5"
-      intro="“跨”章节聚焦中国桥梁的跨径突破史。主视觉把结构演化树与年代-跨径散点叠成一屏，观众可在同一视野里同时读取技术分叉与工程尺度跃迁。"
+      intro="“跨”章节以结构演化树与跨径年代散点构成双联动主视觉。"
       stats={content.stats}
       sections={content.sections}
     />

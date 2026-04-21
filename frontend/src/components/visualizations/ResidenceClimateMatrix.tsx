@@ -5,54 +5,90 @@ interface ResidenceClimateMatrixProps {
   items: BuildingPointProperties[]
 }
 
-type ClimateKey = 'humid' | 'mild' | 'temperate' | 'arid' | 'highland'
+type ClimateKey = 'temperate' | 'subtropical' | 'arid'
 type FormKey = 'deep-eave' | 'courtyard' | 'thick-wall' | 'raised-base' | 'corridor'
 
 interface MatrixCell {
   climate: ClimateKey
   form: FormKey
-  count: number
+  score: number
+  triggerCount: number
+  sampleCount: number
   samples: BuildingPointProperties[]
+  avgPrecipitation: number
+  avgTemperature: number
+  avgElevation: number
 }
 
-const CLIMATE_ROWS: Array<{ key: ClimateKey; label: string }> = [
-  { key: 'humid', label: '湿热区' },
-  { key: 'mild', label: '温润区' },
-  { key: 'temperate', label: '温带季风区' },
-  { key: 'arid', label: '干旱半干旱区' },
-  { key: 'highland', label: '高原寒冷区' },
+const CLIMATE_ROWS: Array<{ key: ClimateKey; label: string; note: string }> = [
+  { key: 'temperate', label: '温带', note: '院落与围合逻辑最稳定' },
+  { key: 'subtropical', label: '亚热带', note: '深檐与连廊适应湿热' },
+  { key: 'arid', label: '干旱带', note: '厚墙小窗应对少雨大风' },
 ]
 
 const FORM_COLUMNS: Array<{ key: FormKey; label: string; note: string }> = [
-  { key: 'deep-eave', label: '深檐陡坡', note: '排水优先' },
-  { key: 'courtyard', label: '围合院落', note: '中轴围合' },
-  { key: 'thick-wall', label: '厚墙小窗', note: '保温抗风' },
-  { key: 'raised-base', label: '高台抬升', note: '防潮防洪' },
+  { key: 'deep-eave', label: '深檐陡坡', note: '导排雨水' },
+  { key: 'courtyard', label: '围合院落', note: '聚热与秩序' },
+  { key: 'thick-wall', label: '厚墙小窗', note: '保温避风' },
+  { key: 'raised-base', label: '高台抬升', note: '隔潮防洪' },
   { key: 'corridor', label: '通廊连房', note: '遮阳通风' },
 ]
 
-function classifyClimate(item: BuildingPointProperties): ClimateKey {
-  const elevation = typeof item.elevation === 'number' ? item.elevation : null
-  if (typeof elevation === 'number' && elevation >= 2400) return 'highland'
-
-  const climate = item.climate_zone ?? ''
-  if (climate.includes('湿热')) return 'humid'
-  if (climate.includes('温润')) return 'mild'
-  if (climate.includes('温带')) return 'temperate'
-  if (climate.includes('干旱')) return 'arid'
-  return 'mild'
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
 }
 
-function classifyForm(item: BuildingPointProperties): FormKey {
-  const precipitation = typeof item.precipitation === 'number' ? item.precipitation : 0
-  const elevation = typeof item.elevation === 'number' ? item.elevation : 0
+function formatAverage(value: number) {
+  return Number.isFinite(value) ? value.toFixed(1) : '—'
+}
+
+function average(values: number[]) {
+  if (values.length === 0) return 0
+  return values.reduce((sum, value) => sum + value, 0) / values.length
+}
+
+function classifyClimate(item: BuildingPointProperties): ClimateKey {
+  const climate = item.climate_zone ?? ''
+
+  if (climate.includes('干旱')) return 'arid'
+  if (climate.includes('温带')) return 'temperate'
+  return 'subtropical'
+}
+
+function getFormScore(item: BuildingPointProperties, form: FormKey) {
+  const precipitation = typeof item.precipitation === 'number' ? item.precipitation : 800
+  const elevation = typeof item.elevation === 'number' ? item.elevation : 240
+  const temperature = typeof item.temperature === 'number' ? item.temperature : 16
   const material = item.material ?? ''
 
-  if (precipitation >= 920) return 'deep-eave'
-  if (elevation >= 1600) return 'raised-base'
-  if (precipitation <= 430) return 'thick-wall'
-  if (material.includes('木')) return 'corridor'
-  return 'courtyard'
+  if (form === 'deep-eave') {
+    return clamp(((precipitation - 420) / 900) * 100 + (material.includes('木') ? 10 : 0), 8, 98)
+  }
+
+  if (form === 'courtyard') {
+    return clamp(
+      100 - Math.abs(precipitation - 650) / 7 - Math.abs(temperature - 14) * 4 + (material.includes('砖') || material.includes('石') ? 10 : 0),
+      6,
+      96,
+    )
+  }
+
+  if (form === 'thick-wall') {
+    return clamp(
+      ((580 - precipitation) / 5) +
+        (14 - temperature) * 4 +
+        (material.includes('石') || material.includes('土') ? 18 : 0) +
+        (elevation > 1200 ? 8 : 0),
+      5,
+      94,
+    )
+  }
+
+  if (form === 'raised-base') {
+    return clamp(((precipitation - 650) / 8) + ((600 - elevation) / 20) + (elevation > 1400 ? 14 : 0), 5, 93)
+  }
+
+  return clamp(((temperature - 9) * 5) + ((precipitation - 550) / 8) + (material.includes('木') ? 15 : 0), 5, 97)
 }
 
 function getTopProvinces(items: BuildingPointProperties[], limit = 4) {
@@ -123,30 +159,48 @@ function FormSketch({ formKey }: { formKey: FormKey }) {
 
 export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrixProps) {
   const [hoveredCell, setHoveredCell] = useState<{ row: ClimateKey; col: FormKey } | null>(null)
-  const [selectedCell, setSelectedCell] = useState<{ row: ClimateKey; col: FormKey } | null>(null)
+  const [selectedCell, setSelectedCell] = useState<{ row: ClimateKey; col: FormKey } | null>({
+    row: 'subtropical',
+    col: 'deep-eave',
+  })
 
   const matrix = useMemo(() => {
     const cellMap = new Map<string, MatrixCell>()
+
     CLIMATE_ROWS.forEach((row) => {
+      const rowItems = items.filter((item) => classifyClimate(item) === row.key)
+
       FORM_COLUMNS.forEach((col) => {
-        const key = `${row.key}:${col.key}`
-        cellMap.set(key, {
+        const scoredSamples = rowItems.map((item) => ({
+          item,
+          score: getFormScore(item, col.key),
+        }))
+        const scores = scoredSamples.map((entry) => entry.score)
+        const triggerCount = scoredSamples.filter((entry) => entry.score >= 60).length
+        const precipitation = rowItems
+          .map((item) => item.precipitation)
+          .filter((value): value is number => typeof value === 'number')
+        const temperature = rowItems
+          .map((item) => item.temperature)
+          .filter((value): value is number => typeof value === 'number')
+        const elevation = rowItems
+          .map((item) => item.elevation)
+          .filter((value): value is number => typeof value === 'number')
+
+        cellMap.set(`${row.key}:${col.key}`, {
           climate: row.key,
           form: col.key,
-          count: 0,
-          samples: [],
+          score: Math.round(average(scores)),
+          triggerCount,
+          sampleCount: rowItems.length,
+          samples: scoredSamples
+            .sort((a, b) => b.score - a.score)
+            .map((entry) => entry.item),
+          avgPrecipitation: average(precipitation),
+          avgTemperature: average(temperature),
+          avgElevation: average(elevation),
         })
       })
-    })
-
-    items.forEach((item) => {
-      const climate = classifyClimate(item)
-      const form = classifyForm(item)
-      const key = `${climate}:${form}`
-      const cell = cellMap.get(key)
-      if (!cell) return
-      cell.count += 1
-      cell.samples.push(item)
     })
 
     return cellMap
@@ -157,17 +211,21 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
     const key = `${selectedCell.row}:${selectedCell.col}`
     const cell = matrix.get(key)
     if (!cell) return null
+
     const provinces = getTopProvinces(cell.samples)
     const samples = cell.samples.slice(0, 3)
     const rowLabel = CLIMATE_ROWS.find((row) => row.key === selectedCell.row)?.label ?? selectedCell.row
+    const rowNote = CLIMATE_ROWS.find((row) => row.key === selectedCell.row)?.note ?? ''
     const colLabel = FORM_COLUMNS.find((col) => col.key === selectedCell.col)?.label ?? selectedCell.col
-    return { rowLabel, colLabel, cell, provinces, samples }
+    const colNote = FORM_COLUMNS.find((col) => col.key === selectedCell.col)?.note ?? ''
+
+    return { rowLabel, rowNote, colLabel, colNote, cell, provinces, samples }
   }, [matrix, selectedCell])
 
   return (
     <div className="res-matrix-wrap">
       <div className="res-matrix-grid">
-        <div className="res-matrix-corner">气候带 × 形制组合</div>
+        <div className="res-matrix-corner">3 个核心气候带 × 5 个形制变量</div>
         {FORM_COLUMNS.map((column) => (
           <div key={column.key} className="res-matrix-col-head">
             <strong>{column.label}</strong>
@@ -177,29 +235,33 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
 
         {CLIMATE_ROWS.map((row) => (
           <React.Fragment key={row.key}>
-            <div className="res-matrix-row-head">{row.label}</div>
+            <div className="res-matrix-row-head">
+              <strong>{row.label}</strong>
+              <span>{row.note}</span>
+            </div>
             {FORM_COLUMNS.map((column) => {
               const key = `${row.key}:${column.key}`
               const cell = matrix.get(key)
-              const isHovered = Boolean(
-                hoveredCell &&
-                (hoveredCell.row === row.key || hoveredCell.col === column.key),
-              )
+              const isHovered = Boolean(hoveredCell && (hoveredCell.row === row.key || hoveredCell.col === column.key))
               const isSelected = selectedCell?.row === row.key && selectedCell?.col === column.key
+              const intensity = ((cell?.score ?? 0) / 100).toFixed(2)
+
               return (
                 <button
                   key={key}
                   type="button"
                   className={`res-matrix-cell${isHovered ? ' is-hovered' : ''}${isSelected ? ' is-selected' : ''}`}
+                  style={{ ['--cell-alpha' as string]: intensity }}
                   onMouseEnter={() => setHoveredCell({ row: row.key, col: column.key })}
                   onMouseLeave={() => setHoveredCell(null)}
                   onClick={() => setSelectedCell({ row: row.key, col: column.key })}
                 >
-                  <div className="res-matrix-cell__tag">
-                    {row.label} × {column.label}
-                  </div>
+                  <div className="res-matrix-cell__tag">{column.label}</div>
                   <FormSketch formKey={column.key} />
-                  <div className="res-matrix-cell__value">{cell?.count ?? 0}</div>
+                  <div className="res-matrix-cell__value">{cell?.score ?? 0}</div>
+                  <div className="res-matrix-cell__metric">
+                    触发 {cell?.triggerCount ?? 0}/{cell?.sampleCount ?? 0}
+                  </div>
                 </button>
               )
             })}
@@ -214,7 +276,13 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
               {selectedData.rowLabel} × {selectedData.colLabel}
             </div>
             <div className="res-detail-card__meta">
-              样本数：{selectedData.cell.count}
+              环境适配指数：{selectedData.cell.score}/100，{selectedData.rowNote}；{selectedData.colNote}。
+            </div>
+            <div className="res-detail-card__meta">
+              样本触发：{selectedData.cell.triggerCount}/{selectedData.cell.sampleCount}，说明该气候带内有多少民居更强烈地指向这一形制策略。
+            </div>
+            <div className="res-detail-card__meta">
+              气候均值：降水 {formatAverage(selectedData.cell.avgPrecipitation)} mm / 气温 {formatAverage(selectedData.cell.avgTemperature)} °C / 海拔 {formatAverage(selectedData.cell.avgElevation)} m
             </div>
             <div className="res-detail-card__meta">
               重点省份：{selectedData.provinces.map(([name, count]) => `${name}(${count})`).join(' / ') || '暂无'}
@@ -225,7 +293,7 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
           </div>
         ) : (
           <div className="res-detail-placeholder">
-            点击矩阵中的任一格，展开该气候形制组合的细节。
+            点击矩阵中的任一格，展开该气候带与形制变量的细节。
           </div>
         )}
       </div>

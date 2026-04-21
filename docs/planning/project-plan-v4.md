@@ -1,6 +1,6 @@
 # 筑迹千年 · 项目路线图
 
-> 从当前（已完成 DESIGN.md + variant-c 原型）到答辩可交付的完整 12 步路线。
+> 从当前（已完成 `docs/planning/design.md` + variant-c 原型）到答辩可交付的完整 12 步路线。
 > 本文件是项目执行的唯一权威计划。任何偏离请在此更新。
 >
 > 更新日期：2026-04-20
@@ -25,8 +25,8 @@
 **状态**：已完成
 
 **产出**：
-- `DESIGN.md`（根目录）
-- `variant-c-museum-catalog.html`（视觉原型，单文件可运行）
+- `docs/planning/design.md`
+- `frontend/references/variant-c-museum-catalog.html`（视觉原型，单文件可运行）
 
 **关键结论**：
 - 风格：博物馆图录（Museum Catalog）
@@ -181,9 +181,9 @@ public/images/
 
 **CC 指令（方向性）**：
 ```
-参照 variant-c-museum-catalog.html 的视觉语言，重构现有 React 项目：
+参照 `frontend/references/variant-c-museum-catalog.html` 的视觉语言，重构现有 React 项目：
 
-1. 全站套用 variant-c 的色彩 / 字体 / 间距系统（从 DESIGN.md 取 token）
+1. 全站套用 variant-c 的色彩 / 字体 / 间距系统（从 `docs/planning/design.md` 取 token）
 2. 顶部 museum-header 作为全局 Layout 常驻组件
 3. 删除左侧侧边栏（variant-c 无侧边栏）
 4. 章节文章页套用 variant-c 的 museum wall label + signature visual
@@ -194,7 +194,7 @@ public/images/
 硬约束：
 - 不引入 Material UI / Ant Design 任何组件库
 - 不使用带阴影的卡片
-- 动画时长 ≥ 600ms，只用 DESIGN.md 定义的 --ease-out
+- 动画时长 ≥ 600ms，只用 `docs/planning/design.md` 定义的 --ease-out
 - 保留原有 React Router 路由结构（六章 slug 不变）
 
 产出：可运行的 dev server，首页和章节页已套上新壳子，内容可以先占位。
@@ -207,7 +207,7 @@ public/images/
 
 **不满意怎么办**：
 - 字体加载慢？改为本地字体 @font-face
-- 色彩过暗 / 过亮？调 DESIGN.md 的 --paper-100 值，CC 全站自动更新
+- 色彩过暗 / 过亮？调 `docs/planning/design.md` 的 --paper-100 值，CC 全站自动更新
 
 **耗时**：1 天
 
@@ -273,7 +273,7 @@ filmstrip 六章入口接入真实路由跳转。
 - 横向 scrollable SVG，宽度可扩展至 4000px+
 - 四类建筑泳道平行排列，每样本一个直径 3-4px 圆点
 - 朝代用纵向淡虚线分隔，朝代名居顶
-- 颜色只用 DESIGN.md 的 --viz-* 色系
+- 颜色只用 `docs/planning/design.md` 的 --viz-* 色系
 - hover 点弹出 museum label 样式小卡片
 
 绝对禁止：
@@ -480,7 +480,7 @@ SVG 风格参考梁思成建筑手稿：黑白线描，最多加章节强调色 
 - 视频 + PPT 准备就绪
 
 **不满意怎么办**：
-- 整体风格不统一？回到 DESIGN.md 调 token，全站自动同步
+- 整体风格不统一？回到 `docs/planning/design.md` 调 token，全站自动同步
 - 某章太弱？让 CC 为那一章再加一个辅助图表
 - 性能卡？开启 React lazy + route-level splitting
 

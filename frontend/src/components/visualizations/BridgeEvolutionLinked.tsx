@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import * as d3 from 'd3'
-import type { BridgeDetailItem } from '../../types/data'
+import type { BridgeDetailItem, BuildingPointProperties } from '../../types/data'
 
 type StructureType = '梁' | '拱' | '浮' | '索'
 
@@ -14,7 +14,9 @@ interface BridgePoint {
   year: number
   material: string
   breakthrough: string
+  explanation: string
   note: string
+  sourceType: 'measured' | 'estimated'
 }
 
 interface TreeDatum {
@@ -23,14 +25,18 @@ interface TreeDatum {
   kind: 'root' | 'structure' | 'breakthrough' | 'bridge'
   structure?: StructureType
   bridgeId?: string
+  summary?: string
   children?: TreeDatum[]
 }
 
 interface BridgeEvolutionLinkedProps {
   items: BridgeDetailItem[]
+  catalog: BuildingPointProperties[]
 }
 
 const STRUCTURE_ORDER: StructureType[] = ['梁', '拱', '浮', '索']
+const TARGET_SCATTER_POINTS = 68
+const LEAVES_PER_BREAKTHROUGH = 3
 
 const STRUCTURE_COLORS: Record<StructureType, string> = {
   梁: 'var(--viz-5)',
@@ -39,7 +45,22 @@ const STRUCTURE_COLORS: Record<StructureType, string> = {
   索: 'var(--viz-3)',
 }
 
+const BREAKTHROUGH_EXPLANATIONS: Record<string, string> = {
+  木梁廊桥与伸臂体系: '伸臂叠梁增跨',
+  多孔长石梁跨水体系: '多孔石梁越海',
+  常规交通梁桥: '常规跨水梁制',
+  木拱廊桥工艺: '编木拱肋受压',
+  多孔联拱通航体系: '联拱分洪通航',
+  敞肩单孔大跨突破: '首创敞肩减载',
+  中跨石拱标准化: '石券拱制成熟',
+  梁浮组合与启闭技术: '浮舟可启闭',
+  铁链悬索跨峡突破: '铁链跨峡长索',
+}
+
 const DYNASTY_YEAR: Array<[string, number]> = [
+  ['东汉', 120],
+  ['汉', 80],
+  ['南朝', 500],
   ['隋', 605],
   ['唐', 760],
   ['北宋', 1050],
@@ -51,6 +72,10 @@ const DYNASTY_YEAR: Array<[string, number]> = [
   ['清', 1770],
 ]
 
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
+}
+
 function estimateYear(dynasty: string) {
   const matched = DYNASTY_YEAR.find(([key]) => dynasty.includes(key))
   return matched ? matched[1] : 1500
@@ -61,17 +86,75 @@ function normalizeStructure(value: string): StructureType {
   return '梁'
 }
 
-function inferBreakthrough(item: BridgeDetailItem, structure: StructureType) {
+function slug(value: string) {
+  return value
+    .replace(/[（）()]/g, '')
+    .replace(/\s+/g, '')
+    .replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '-')
+}
+
+function normalizeName(value: string) {
+  return value
+    .replace(/[（）()]/g, '')
+    .replace(/[·•]/g, '')
+    .replace(/\s+/g, '')
+    .trim()
+}
+
+function evenlySample<T>(items: T[], target: number) {
+  if (items.length <= target) return items
+  const used = new Set<number>()
+  const result: T[] = []
+
+  for (let index = 0; index < target; index += 1) {
+    const next = Math.round((index * (items.length - 1)) / (target - 1))
+    if (used.has(next)) continue
+    used.add(next)
+    result.push(items[next])
+  }
+
+  return result
+}
+
+function extractSpanFromText(note: string) {
+  const matched =
+    note.match(/(?:主孔最大跨径约|中孔跨径约|最大跨径约|主跨约|单孔跨径|主孔跨径|跨径约|跨径|最大跨度)(\d+(?:\.\d+)?)\s*(?:m|米)/) ??
+    note.match(/长(\d+(?:\.\d+)?)\s*(?:m|米)/)
+
+  return matched ? Number(matched[1]) : null
+}
+
+function inferStructureFromCatalog(item: BuildingPointProperties): StructureType {
+  const name = item.name ?? ''
+  const material = item.material ?? ''
+
+  if (/[索链]/.test(name)) return '索'
+  if (name.includes('浮桥')) return '浮'
+  if (name.includes('风雨桥') || name.includes('廊桥') || name.includes('桥亭') || name.includes('桥楼')) return '梁'
+  if (name.includes('堰') || name.includes('坝') || name.includes('闸')) return '梁'
+  if (material.includes('木') || material.includes('砖木')) return '梁'
+  if (name.includes('月') || name.includes('拱') || name.includes('瓮')) return '拱'
+  if (material.includes('石') || material.includes('土砖')) return '拱'
+  return '梁'
+}
+
+function inferBreakthrough(
+  structure: StructureType,
+  material: string,
+  span: number,
+  archCount: number,
+  name: string,
+) {
   if (structure === '梁') {
-    if (item.material.includes('木')) return '木梁廊桥与伸臂体系'
-    if (item.arch_count >= 20 || item.span_m >= 20) return '多孔长石梁跨水体系'
+    if (material.includes('木') || name.includes('风雨桥') || name.includes('廊桥')) return '木梁廊桥与伸臂体系'
+    if (archCount >= 10 || span >= 16 || name.includes('桥群') || name.includes('大桥')) return '多孔长石梁跨水体系'
     return '常规交通梁桥'
   }
 
   if (structure === '拱') {
-    if (item.material.includes('木')) return '木拱廊桥工艺'
-    if (item.arch_count >= 5) return '多孔联拱通航体系'
-    if (item.span_m >= 30) return '敞肩单孔大跨突破'
+    if (material.includes('木')) return '木拱廊桥工艺'
+    if (archCount >= 5) return '多孔联拱通航体系'
+    if (span >= 28) return '敞肩单孔大跨突破'
     return '中跨石拱标准化'
   }
 
@@ -79,11 +162,38 @@ function inferBreakthrough(item: BridgeDetailItem, structure: StructureType) {
   return '铁链悬索跨峡突破'
 }
 
-function slug(value: string) {
-  return value
-    .replace(/[（）()]/g, '')
-    .replace(/\s+/g, '')
-    .replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '-')
+function estimateBridgeSpan(item: BuildingPointProperties, structure: StructureType) {
+  const name = item.name ?? ''
+  const material = item.material ?? ''
+  const year = typeof item.year_start === 'number' ? item.year_start : estimateYear(item.dynasty)
+  const precipitation = typeof item.precipitation === 'number' ? item.precipitation : 800
+  const elevation = typeof item.elevation === 'number' ? item.elevation : 180
+
+  if (structure === '梁') {
+    let span = material.includes('木') ? 10.5 : 8.4
+    if (name.includes('风雨桥') || name.includes('廊桥')) span += 7
+    if (name.includes('大桥') || name.includes('桥群') || name.includes('江')) span += 3
+    span += clamp((year - 700) / 260, 0, 6)
+    span += precipitation > 1200 ? 2 : 0
+    return clamp(span, 4.5, 27.8)
+  }
+
+  if (structure === '拱') {
+    let span = material.includes('石') ? 12.4 : 10.5
+    if (name.includes('月') || name.includes('石桥') || name.includes('安济') || name.includes('惠济')) span += 3
+    if (name.includes('大桥') || name.includes('古桥') || name.includes('七桥瓮')) span += 2
+    span += clamp((year - 600) / 180, 0, 8)
+    span += elevation > 800 ? 1.5 : 0
+    return clamp(span, 6, 34.5)
+  }
+
+  if (structure === '浮') {
+    let span = 58 + clamp((year - 900) / 80, 0, 28)
+    if (name.includes('海') || name.includes('江')) span += 6
+    return clamp(span, 42, 102)
+  }
+
+  return clamp(66 + clamp((year - 1200) / 60, 0, 24), 58, 108)
 }
 
 function intersects(setA: Set<string>, setB: Set<string>) {
@@ -94,7 +204,7 @@ function intersects(setA: Set<string>, setB: Set<string>) {
   return false
 }
 
-export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedProps) {
+export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutionLinkedProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [chartWidth, setChartWidth] = useState(1120)
   const [hoverBridgeId, setHoverBridgeId] = useState<string | null>(null)
@@ -108,166 +218,224 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
 
     const resizeObserver = new ResizeObserver((entries) => {
       const next = entries[0]?.contentRect.width ?? 0
-      if (next > 0) setChartWidth(Math.max(680, Math.floor(next)))
+      if (next > 0) setChartWidth(Math.max(720, Math.floor(next)))
     })
 
     resizeObserver.observe(node)
     return () => resizeObserver.disconnect()
   }, [])
 
-  const bridgePoints = useMemo(() => {
-    const raw = items.map((item, index) => {
-      const structure = normalizeStructure(item.structure_type)
-      const baseYear = estimateYear(item.dynasty)
-      return {
-        id: `${slug(item.name)}-${index}`,
-        name: item.name,
-        dynasty: item.dynasty,
-        province: item.province,
-        structure,
-        span: item.span_m,
-        material: item.material,
-        note: item.note,
-        baseYear,
-        breakthrough: inferBreakthrough(item, structure),
-      }
-    })
-
-    const byYear = d3.group(raw, (item) => item.baseYear)
-    const offsetById = new Map<string, number>()
-
-    byYear.forEach((group) => {
-      const sorted = [...group].sort((a, b) => a.span - b.span)
-      sorted.forEach((item, index) => {
-        const jitter = (index - (sorted.length - 1) / 2) * 6
-        offsetById.set(item.id, jitter)
-      })
-    })
-
-    return raw.map((item) => ({
-      id: item.id,
-      name: item.name,
-      dynasty: item.dynasty,
-      province: item.province,
-      structure: item.structure,
-      span: item.span,
-      year: item.baseYear + (offsetById.get(item.id) ?? 0),
-      material: item.material,
-      breakthrough: item.breakthrough,
-      note: item.note,
-    }))
-  }, [items])
-
   const {
+    scatterPoints,
+    measuredCount,
+    estimatedCount,
+    structureCounts,
+    pointById,
+    bridgePathMap,
     treeNodes,
     treeLinks,
     descendantBridgeMap,
     leafNodeByBridgeId,
   } = useMemo(() => {
-    const groupedByStructure = d3.group(bridgePoints, (item) => item.structure)
-    const structureNodes = STRUCTURE_ORDER.map((structure) => {
-      const structureItems = groupedByStructure.get(structure) ?? []
-      const byBreakthrough = d3.group(structureItems, (item) => item.breakthrough)
+    const catalogByName = new Map<string, BuildingPointProperties>()
+    catalog.forEach((item) => {
+      const key = normalizeName(item.name)
+      if (!catalogByName.has(key)) catalogByName.set(key, item)
+    })
 
-      const breakthroughNodes: TreeDatum[] = Array.from(byBreakthrough.entries()).map(
-        ([breakthrough, bridges], index) => {
-          const maxSpan = d3.max(bridges, (item) => item.span) ?? 0
-          return {
-            id: `break-${structure}-${index}`,
-            label: `${breakthrough} · ${maxSpan.toFixed(1)}m`,
-            kind: 'breakthrough',
-            structure,
-            children: bridges.map((bridge) => ({
-              id: `leaf-${bridge.id}`,
-              label: bridge.name,
-              kind: 'bridge',
-              structure,
-              bridgeId: bridge.id,
-            })),
-          }
-        },
-      )
+    const measuredPoints: BridgePoint[] = items.map((item, index) => {
+      const key = normalizeName(item.name)
+      const matchedCatalog = catalogByName.get(key)
+      const structure = normalizeStructure(item.structure_type)
+      const span = item.span_m || extractSpanFromText(item.note) || 0
+      const year = typeof matchedCatalog?.year_start === 'number' ? matchedCatalog.year_start : estimateYear(item.dynasty)
+      const breakthrough = inferBreakthrough(structure, item.material, span, item.arch_count, item.name)
 
       return {
-        id: `structure-${structure}`,
-        label: `${structure}桥`,
-        kind: 'structure' as const,
+        id: `bridge-${slug(item.name)}-${index}`,
+        name: item.name,
+        dynasty: item.dynasty,
+        province: item.province,
         structure,
-        children: breakthroughNodes,
+        span,
+        year,
+        material: item.material,
+        breakthrough,
+        explanation: BREAKTHROUGH_EXPLANATIONS[breakthrough] ?? '结构突破',
+        note: item.note,
+        sourceType: 'measured',
       }
     })
 
+    const measuredNames = new Set(measuredPoints.map((item) => normalizeName(item.name)))
+    const supplementalPool = catalog
+      .filter((item) => !measuredNames.has(normalizeName(item.name)))
+      .sort((a, b) => {
+        const ay = typeof a.year_start === 'number' ? a.year_start : estimateYear(a.dynasty)
+        const by = typeof b.year_start === 'number' ? b.year_start : estimateYear(b.dynasty)
+        return ay - by
+      })
+
+    const sampledSupplemental = evenlySample(
+      supplementalPool,
+      Math.max(0, Math.min(TARGET_SCATTER_POINTS - measuredPoints.length, supplementalPool.length)),
+    )
+
+    const supplementalPoints: BridgePoint[] = sampledSupplemental.map((item, index) => {
+      const structure = inferStructureFromCatalog(item)
+      const span = estimateBridgeSpan(item, structure)
+      const breakthrough = inferBreakthrough(structure, item.material ?? '', span, 1, item.name)
+
+      return {
+        id: `catalog-${slug(item.name)}-${index}`,
+        name: item.name,
+        dynasty: item.dynasty,
+        province: item.province ?? '未知地区',
+        structure,
+        span,
+        year: typeof item.year_start === 'number' ? item.year_start : estimateYear(item.dynasty),
+        material: item.material ?? '未标注',
+        breakthrough,
+        explanation: BREAKTHROUGH_EXPLANATIONS[breakthrough] ?? '结构突破',
+        note: `国保桥例补点：${item.material ?? '材料未标注'} / ${item.province ?? '地区未标注'}，用于增密跨径年代分布。`,
+        sourceType: 'estimated',
+      }
+    })
+
+    const bridgePoints = [...measuredPoints, ...supplementalPoints].sort((a, b) => a.year - b.year || a.span - b.span)
+    const groupedByStructure = d3.group(bridgePoints, (item) => item.structure)
+
+    const descendantMap = new Map<string, Set<string>>()
+    const leafMap = new Map<string, string>()
+    const pathMap = new Map<string, string[]>()
+    const nodeLookup = new Map<string, string>()
     const treeData: TreeDatum = {
       id: 'bridge-root',
       label: '中国桥梁结构演化',
       kind: 'root',
-      children: structureNodes,
+      children: STRUCTURE_ORDER.map((structure) => {
+        const structureItems = groupedByStructure.get(structure) ?? []
+        const structureNodeId = `structure-${structure}`
+        const byBreakthrough = d3.group(structureItems, (item) => item.breakthrough)
+
+        descendantMap.set(structureNodeId, new Set(structureItems.map((item) => item.id)))
+
+        return {
+          id: structureNodeId,
+          label: `${structure}桥`,
+          kind: 'structure',
+          structure,
+          children: Array.from(byBreakthrough.entries()).map(([breakthrough, bridges], index) => {
+            const breakNodeId = `break-${structure}-${index}`
+            descendantMap.set(breakNodeId, new Set(bridges.map((bridge) => bridge.id)))
+
+            const leafBridges = bridges
+              .filter((bridge) => bridge.sourceType === 'measured')
+              .sort((a, b) => b.span - a.span || a.year - b.year)
+              .slice(0, LEAVES_PER_BREAKTHROUGH)
+
+            leafBridges.forEach((bridge) => {
+              const leafId = `leaf-${bridge.id}`
+              leafMap.set(bridge.id, leafId)
+              descendantMap.set(leafId, new Set([bridge.id]))
+            })
+
+            bridges.forEach((bridge) => {
+              pathMap.set(bridge.id, ['bridge-root', structureNodeId, breakNodeId])
+            })
+
+            return {
+              id: breakNodeId,
+              label: breakthrough,
+              kind: 'breakthrough',
+              structure,
+              summary: BREAKTHROUGH_EXPLANATIONS[breakthrough] ?? '结构突破',
+              children: leafBridges.map((bridge) => ({
+                id: `leaf-${bridge.id}`,
+                label: bridge.name,
+                kind: 'bridge',
+                structure,
+                bridgeId: bridge.id,
+              })),
+            }
+          }),
+        }
+      }),
     }
 
-    const treeHeight = 360
-    const treeWidth = Math.max(820, chartWidth - 24)
+    descendantMap.set('bridge-root', new Set(bridgePoints.map((item) => item.id)))
+
+    const treeHeight = 390
+    const treeWidth = Math.max(860, chartWidth - 24)
     const hierarchyRoot = d3.hierarchy<TreeDatum>(treeData)
     const laidOutRoot = d3
       .tree<TreeDatum>()
-      .size([treeHeight - 56, treeWidth - 300])
-      .separation((a, b) => (a.parent === b.parent ? 1.08 : 1.35))(hierarchyRoot)
+      .size([treeHeight - 72, treeWidth - 320])
+      .separation((a, b) => (a.parent === b.parent ? 1.06 : 1.3))(hierarchyRoot)
 
     const nodes = laidOutRoot.descendants()
     const links = laidOutRoot.links()
-
-    const descendants = new Map<string, Set<string>>()
-    const leafMap = new Map<string, string>()
-
     nodes.forEach((node) => {
-      const leaves = node.leaves()
-      const bridgeIds = new Set<string>()
-      leaves.forEach((leaf) => {
-        const id = leaf.data.bridgeId
-        if (id) bridgeIds.add(id)
-      })
-      descendants.set(node.data.id, bridgeIds)
-      if (node.data.kind === 'bridge' && node.data.bridgeId) {
-        leafMap.set(node.data.bridgeId, node.data.id)
-      }
+      nodeLookup.set(node.data.id, node.data.id)
     })
 
+    const structureCountRows = STRUCTURE_ORDER.map((structure) => ({
+      structure,
+      count: bridgePoints.filter((item) => item.structure === structure).length,
+    }))
+
+    const pointMap = new Map(bridgePoints.map((item) => [item.id, item]))
+
     return {
+      scatterPoints: bridgePoints,
+      measuredCount: measuredPoints.length,
+      estimatedCount: supplementalPoints.length,
+      structureCounts: structureCountRows,
+      pointById: pointMap,
+      bridgePathMap: pathMap,
       treeNodes: nodes,
       treeLinks: links,
-      descendantBridgeMap: descendants,
+      descendantBridgeMap: descendantMap,
       leafNodeByBridgeId: leafMap,
     }
-  }, [bridgePoints, chartWidth])
+  }, [catalog, chartWidth, items])
 
   const activeBridgeId = hoverBridgeId ?? selectedBridgeId
   const activeNodeId = hoverNodeId ?? selectedNodeId
   const activeFilterBridgeSet = activeNodeId ? descendantBridgeMap.get(activeNodeId) ?? null : null
+
   const activeBridgePathIds = useMemo(() => {
     if (!activeBridgeId) return null
     const leafId = leafNodeByBridgeId.get(activeBridgeId)
-    if (!leafId) return null
-    const leafNode = treeNodes.find((node) => node.data.id === leafId)
-    if (!leafNode) return null
-    const pathIds = new Set<string>()
-    leafNode.ancestors().forEach((ancestor) => {
-      pathIds.add(ancestor.data.id)
-    })
-    return pathIds
-  }, [activeBridgeId, leafNodeByBridgeId, treeNodes])
+    if (leafId) {
+      const leafNode = treeNodes.find((node) => node.data.id === leafId)
+      if (leafNode) {
+        const pathIds = new Set<string>()
+        leafNode.ancestors().forEach((ancestor) => {
+          pathIds.add(ancestor.data.id)
+        })
+        return pathIds
+      }
+    }
+
+    const fallbackPath = bridgePathMap.get(activeBridgeId)
+    if (!fallbackPath) return null
+    return new Set(fallbackPath)
+  }, [activeBridgeId, bridgePathMap, leafNodeByBridgeId, treeNodes])
 
   const visibleScatter = useMemo(() => {
-    if (!activeFilterBridgeSet) return bridgePoints
-    return bridgePoints.filter((item) => activeFilterBridgeSet.has(item.id))
-  }, [activeFilterBridgeSet, bridgePoints])
+    if (!activeFilterBridgeSet) return scatterPoints
+    return scatterPoints.filter((item) => activeFilterBridgeSet.has(item.id))
+  }, [activeFilterBridgeSet, scatterPoints])
 
   const scatter = useMemo(() => {
-    const width = Math.max(820, chartWidth - 24)
-    const height = 320
+    const width = Math.max(840, chartWidth - 24)
+    const height = 344
     const margin = { top: 20, right: 20, bottom: 44, left: 64 }
     const innerWidth = width - margin.left - margin.right
     const innerHeight = height - margin.top - margin.bottom
-    const xDomain = d3.extent(bridgePoints, (item) => item.year) as [number, number]
-    const yMax = d3.max(bridgePoints, (item) => item.span) ?? 100
+    const xDomain = d3.extent(scatterPoints, (item) => item.year) as [number, number]
+    const yMax = d3.max(scatterPoints, (item) => item.span) ?? 100
     const x = d3.scaleLinear().domain([xDomain[0] - 20, xDomain[1] + 20]).nice().range([0, innerWidth])
     const y = d3.scaleLinear().domain([0, yMax * 1.12]).nice().range([innerHeight, 0])
 
@@ -282,16 +450,10 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
       xTicks: x.ticks(6),
       yTicks: y.ticks(5),
     }
-  }, [bridgePoints, chartWidth])
+  }, [chartWidth, scatterPoints])
 
-  const treeWidth = Math.max(820, chartWidth - 24)
-  const treeHeight = 360
-  const structureCounts = useMemo(() => {
-    return STRUCTURE_ORDER.map((structure) => ({
-      structure,
-      count: bridgePoints.filter((item) => item.structure === structure).length,
-    }))
-  }, [bridgePoints])
+  const treeWidth = Math.max(860, chartWidth - 24)
+  const treeHeight = 390
 
   return (
     <div className="bridge-evolution-wrap" ref={containerRef}>
@@ -299,19 +461,17 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
         <section className="bridge-evolution-panel bridge-evolution-panel--tree">
           <div className="bridge-evolution-head">
             <p className="t-over">Evolution Tree</p>
-            <h4>结构演化树：梁 / 拱 / 浮 / 索四支主干</h4>
+            <h4>结构演化树：四支主干 + 技术突破短注</h4>
           </div>
 
           <svg className="bridge-evolution-svg" viewBox={`0 0 ${treeWidth} ${treeHeight}`}>
-            <g transform="translate(110, 24)">
+            <g transform="translate(118, 28)">
               {treeLinks.map((link) => {
                 const sourceId = link.source.data.id
                 const targetId = link.target.data.id
                 const targetBridgeSet = descendantBridgeMap.get(targetId) ?? new Set<string>()
                 const focusedByBridge = activeBridgePathIds ? activeBridgePathIds.has(targetId) : false
-                const focusedByFilter = activeFilterBridgeSet
-                  ? intersects(targetBridgeSet, activeFilterBridgeSet)
-                  : false
+                const focusedByFilter = activeFilterBridgeSet ? intersects(targetBridgeSet, activeFilterBridgeSet) : false
                 const isActive = focusedByBridge || (!activeBridgePathIds && focusedByFilter)
                 const isDimmed =
                   (activeBridgePathIds && !focusedByBridge) ||
@@ -334,9 +494,7 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
               {treeNodes.map((node) => {
                 const nodeBridgeSet = descendantBridgeMap.get(node.data.id) ?? new Set<string>()
                 const focusedByBridge = activeBridgeId ? nodeBridgeSet.has(activeBridgeId) : false
-                const focusedByFilter = activeFilterBridgeSet
-                  ? intersects(nodeBridgeSet, activeFilterBridgeSet)
-                  : false
+                const focusedByFilter = activeFilterBridgeSet ? intersects(nodeBridgeSet, activeFilterBridgeSet) : false
                 const isActive = focusedByBridge || (!activeBridgeId && focusedByFilter)
                 const isDimmed =
                   (activeBridgeId !== null && !focusedByBridge) ||
@@ -380,9 +538,16 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
                   >
                     <circle r={node.data.kind === 'root' ? 2.2 : 3.6} className="bridge-tree-dot" />
                     {node.data.kind !== 'root' ? (
-                      <text x={8} y={4} className={labelClass}>
-                        {node.data.label}
-                      </text>
+                      <>
+                        <text x={8} y={node.data.kind === 'breakthrough' ? -1 : 4} className={labelClass}>
+                          {node.data.label}
+                        </text>
+                        {node.data.kind === 'breakthrough' && node.data.summary ? (
+                          <text x={8} y={13} className="bridge-tree-summary">
+                            {node.data.summary}
+                          </text>
+                        ) : null}
+                      </>
                     ) : null}
                   </g>
                 )
@@ -394,7 +559,7 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
         <section className="bridge-evolution-panel bridge-evolution-panel--scatter">
           <div className="bridge-evolution-head">
             <p className="t-over">Span vs Time</p>
-            <h4>跨径突破散点：X=建成年代（朝代估计） · Y=跨径(m)</h4>
+            <h4>跨径年代散点：20 座实测锚点 + {estimatedCount} 处国保桥例补点</h4>
           </div>
 
           <svg className="bridge-evolution-svg" viewBox={`0 0 ${scatter.width} ${scatter.height}`}>
@@ -422,12 +587,16 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
 
               {visibleScatter.map((bridge) => {
                 const isFocused = activeBridgeId === bridge.id
+                const fill = bridge.sourceType === 'measured' ? STRUCTURE_COLORS[bridge.structure] : 'var(--paper-100)'
+
                 return (
                   <g key={bridge.id} transform={`translate(${scatter.x(bridge.year)},${scatter.y(bridge.span)})`}>
                     <circle
-                      r={isFocused ? 5.2 : 3.8}
-                      fill={STRUCTURE_COLORS[bridge.structure]}
-                      className="bridge-scatter-dot"
+                      r={isFocused ? 5.2 : bridge.sourceType === 'measured' ? 4.1 : 3.6}
+                      fill={fill}
+                      stroke={STRUCTURE_COLORS[bridge.structure]}
+                      strokeWidth={bridge.sourceType === 'measured' ? 1.2 : 1.4}
+                      className={`bridge-scatter-dot ${bridge.sourceType === 'estimated' ? 'is-estimated' : ''}`}
                       onMouseEnter={() => setHoverBridgeId(bridge.id)}
                       onMouseLeave={() => setHoverBridgeId(null)}
                       onClick={() => {
@@ -435,10 +604,10 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
                         setSelectedNodeId(null)
                       }}
                     >
-                      <title>{`${bridge.name}｜${bridge.dynasty}｜跨径 ${bridge.span}m`}</title>
+                      <title>{`${bridge.name}｜${bridge.dynasty}｜跨径 ${bridge.span.toFixed(1)}m｜${bridge.sourceType === 'measured' ? '实测' : '补点估算'}`}</title>
                     </circle>
                     {isFocused ? (
-                      <text x={8} y={-8} className="bridge-scatter-label">
+                      <text x={8} y={bridge.sourceType === 'estimated' ? -10 : -8} className="bridge-scatter-label">
                         {bridge.name}
                       </text>
                     ) : null}
@@ -447,7 +616,7 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
               })}
 
               <text x={scatter.innerWidth / 2} y={scatter.innerHeight + 36} textAnchor="middle" className="bridge-scatter-title">
-                建成年代（按朝代中位年估计）
+                建成年代（实年或朝代中位年）
               </text>
               <text transform={`translate(${-48},${scatter.innerHeight / 2}) rotate(-90)`} textAnchor="middle" className="bridge-scatter-title">
                 跨径（m）
@@ -468,10 +637,10 @@ export default function BridgeEvolutionLinked({ items }: BridgeEvolutionLinkedPr
       </div>
 
       <p className="bridge-evolution-note t-small">
-        交互提示：悬停散点可高亮演化树路径；悬停或点击树节点可过滤散点，点击叶节点可聚焦单桥技术语义。
+        交互提示：悬停散点可追踪树上技术路径；悬停或点击树节点可过滤散点。实心点为 {measuredCount} 座实测桥例，空心点为 {estimatedCount} 处国保桥例补点。
       </p>
       <p className="bridge-evolution-note t-small">
-        数据源：<code>data/chapter4_bridges_detail.json</code>，散点年代按朝代中位年估计用于比较结构突破节奏。
+        数据源：<code>data/chapter4_bridges_detail.json</code> + <code>data/buildings_points.geojson</code>。补点跨径依据桥名关键词、材料与年代区间估算，仅用于增强时间密度比较。
       </p>
     </div>
   )
