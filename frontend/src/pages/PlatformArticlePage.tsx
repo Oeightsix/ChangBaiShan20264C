@@ -1,12 +1,10 @@
 import React, { Suspense, useEffect } from 'react'
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useParams } from 'react-router-dom'
 import ChapterScrollProvider from '../components/providers/ChapterScrollProvider'
-import ChapterSidebar from '../components/ui/ChapterSidebar'
 import { ChapterStepProvider, useChapterStepContext } from '../contexts/ChapterStepContext'
 import { CHAPTER_DEFINITIONS } from '../content/chapters'
-import { PLATFORM_GROUPS, getPlatformPageBySlug } from '../content/platformSite'
-
-const CHAPTER_GROUP = PLATFORM_GROUPS[0]
+import { getPlatformPageBySlug } from '../content/platformSite'
+import { isPresentPath, toModeRoute } from '../utils/routeMode'
 
 function normalizeToken(value: string) {
   return value
@@ -48,11 +46,10 @@ function PlatformArticleDeepLinkSync() {
   return null
 }
 
-function formatChapterNumber(index: number) {
-  return String(index + 1).padStart(2, '0')
-}
-
 export default function PlatformArticlePage() {
+  const location = useLocation()
+  const presentMode = isPresentPath(location.pathname)
+  const homeRoute = toModeRoute('/platform', presentMode)
   const params = useParams<{ pageSlug: string }>()
   const page = getPlatformPageBySlug(params.pageSlug)
   const chapter = CHAPTER_DEFINITIONS.find((item) => item.id === page?.chapterId)
@@ -61,21 +58,16 @@ export default function PlatformArticlePage() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [params.pageSlug])
 
-  if (!page || !chapter || !CHAPTER_GROUP) {
-    return <Navigate to="/platform" replace />
+  if (!page || !chapter) {
+    return <Navigate to={homeRoute} replace />
   }
 
   const ArticleComponent = chapter.component
-  const chapterIndex = CHAPTER_GROUP.pages.findIndex((item) => item.id === page.id)
-  const chapterLabel = chapterIndex >= 0 ? `Chapter ${formatChapterNumber(chapterIndex)}` : 'Chapter'
 
   return (
     <ChapterStepProvider key={page.id}>
       <div className="platform-article-page">
-
-
         <PlatformArticleDeepLinkSync />
-        <ChapterSidebar accent={chapter.accent} mode="dot" />
 
         <ChapterScrollProvider key={page.id}>
           <Suspense fallback={null}>

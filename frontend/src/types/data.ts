@@ -145,3 +145,41 @@ export interface BookData {
   generatedAt: string
   books: BookItem[]
 }
+
+export interface YamenHierarchyItem {
+  name: string
+  level: string
+  dynasty: string
+  province: string
+  city: string
+  footprint_length_m: number
+  footprint_width_m: number
+  main_halls: string[]
+  note: string
+}
+
+export interface PalaceAxisItem {
+  id: string
+  name_zh: string
+  name_en: string
+  built_year: number | null
+  rebuilt_year: number | null
+  roof_form: string
+  bay_count: number
+  terrace_tiers: number
+  function: string
+  ritual_rank: number | null
+  note: string
+}
+
+export interface BridgeDetailItem {
+  name: string
+  dynasty: string
+  province: string
+  material: string
+  batch: string
+  span_m: number
+  structure_type: string
+  arch_count: number
+  note: string
+}

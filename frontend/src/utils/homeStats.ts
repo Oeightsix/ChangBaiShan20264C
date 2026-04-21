@@ -5,9 +5,9 @@ import type {
 } from '../types/data'
 
 const CHAPTER_COLORS = {
-  red: '#B8472A',
-  blue: '#2D5F8A',
-  gold: '#C9A84C',
+  red: '#C14B3A',
+  blue: '#2E5266',
+  gold: '#B08D4C',
 }
 
 export interface HomeStat {

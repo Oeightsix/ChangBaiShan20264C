@@ -6,6 +6,7 @@ import {
   LollipopChart,
   StackedBarChart,
 } from '../components/visualizations/DenseCharts'
+import TraditionKnowledgeNetwork from '../components/visualizations/TraditionKnowledgeNetwork'
 import type {
   BookData,
   ScienceKnowledgeData,
@@ -151,6 +152,20 @@ export default function ThemeChapterTradition() {
     ]
 
     const sections: ChapterFrameSection[] = [
+      {
+        id: 'knowledge-network',
+        label: '知识网络图',
+        sublabel: 'People · Books · Buildings',
+        kicker: 'Primary Visual',
+        title: '主视觉：传承知识网络（d3-force）',
+        summary: '三类节点以三种墨色区分，并由朝代滑块逐步过滤到当前时代。',
+        content: (
+          <TraditionKnowledgeNetwork
+            scientists={scientists.scientists}
+            books={books.books}
+          />
+        ),
+      },
       {
         id: 'science',
         label: '营造科学',
@@ -305,50 +320,6 @@ export default function ThemeChapterTradition() {
           </div>
         ),
       },
-      {
-        id: 'synthesis',
-        label: '知识收束',
-        sublabel: '三层知识如何形成闭环',
-        kicker: 'Synthesis',
-        title: '技术、人物与文本共同回答了建筑成就如何被生产、总结并延续',
-        summary:
-          '把技术、人物与文本拆开看会显得像三个附录；合并之后，它们共同回答了「建筑成就如何被生产、总结并延续下来」这一整部作品最后的问题。',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard
-              eyebrow="Knowledge Chain"
-              title="三层知识链对照表"
-              description="用一张表把本章的三层结构压缩成可直接复述的结论。"
-              accent="var(--accent-gold)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'layer', label: '层次' },
-                  { key: 'focus', label: '核心问题' },
-                  { key: 'evidence', label: '当前证据' },
-                ]}
-                rows={[
-                  {
-                    layer: <strong>营造科学</strong>,
-                    focus: '结构、材料与环境适应如何形成稳定技术体系',
-                    evidence: `${science.engineering.length} 条工程参数 / ${science.techTags.length} 条技术标签`,
-                  },
-                  {
-                    layer: <strong>人物与匠作</strong>,
-                    focus: '是谁在生产、总结并组织这些经验',
-                    evidence: `${scientists.scientists.length} 位人物 / ${scientistRoles.length} 类角色结构`,
-                  },
-                  {
-                    layer: <strong>著作与传播</strong>,
-                    focus: '这些经验如何被写下来并进入长期传播',
-                    evidence: `${books.books.length} 条书目 / ${bookDatabases.length} 个公开检索入口`,
-                  },
-                ]}
-              />
-            </ChartCard>
-          </div>
-        ),
-      },
     ]
 
     return { stats, sections }
@@ -366,7 +337,7 @@ export default function ThemeChapterTradition() {
   return (
     <ThemeChapterFrame
       chapterId="chapter6"
-      intro="「传·营造之道」把技术、人物和著作重组为一条完整的知识链：建筑经验如何形成技术体系、由谁生产，并通过文本继续延续。"
+      intro="「传·营造之道」以压缩后的知识网络图串联技术、人物与著作。"
       stats={content.stats}
       sections={content.sections}
     />

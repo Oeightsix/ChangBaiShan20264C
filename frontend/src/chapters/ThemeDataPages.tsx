@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
   ChartCard,
   DataTable,
@@ -7,13 +7,20 @@ import {
   ScatterPlotChart,
   ViolinLiteChart,
 } from '../components/visualizations/DenseCharts'
-import { CHAPTER_DEFINITIONS } from '../content/chapters'
-import { useChapterStepContext } from '../contexts/ChapterStepContext'
 import type {
+  BridgeDetailItem,
   BuildingPointProperties,
   GeoJsonFeatureCollection,
+  PalaceAxisItem,
+  YamenHierarchyItem,
 } from '../types/data'
-import { loadBuildingsGeoJson } from '../utils/dataLoader'
+import { loadBridgeDetails, loadBuildingsGeoJson, loadPalaceAxis, loadYamenHierarchy } from '../utils/dataLoader'
+import BridgeEvolutionLinked from '../components/visualizations/BridgeEvolutionLinked'
+import PalaceAxisScroll from '../components/visualizations/PalaceAxisScroll'
+import ResidenceAuxCharts from '../components/visualizations/ResidenceAuxCharts'
+import ResidenceClimateMatrix from '../components/visualizations/ResidenceClimateMatrix'
+import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
+import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
 
 const MATERIAL_COLORS: Record<string, string> = {
   木构: '#8B6914',
@@ -22,23 +29,42 @@ const MATERIAL_COLORS: Record<string, string> = {
   土坯构: '#B8472A',
 }
 
+interface ReferenceFigure {
+  id: string
+  src: string
+  alt: string
+  title: string
+  caption: string
+}
+
+const GOVERNMENT_REFERENCE_FIGURES: ReferenceFigure[] = [
+  {
+    id: 'chgis-pref-1680',
+    src: '/images/source-assets/chgis-pref-1680.png',
+    alt: 'CHGIS V6 清初府级行政区划示意图',
+    title: 'CHGIS V6 · 1680年府级区划',
+    caption: '用于说明“政”章节里的行政等级背景，帮助观众理解官署层级和区域治理尺度。',
+  },
+  {
+    id: 'chgis-county-points',
+    src: '/images/source-assets/chgis-counties-v6.jpg',
+    alt: 'CHGIS V6 县级点位分布示意图',
+    title: 'CHGIS V6 · 县级点位分布',
+    caption: '作为点位密度参考，辅助解释县级治理节点在东中部地区的高密度集聚。',
+  },
+  {
+    id: 'dem-topo',
+    src: '/images/source-assets/dem-topo-asia.jpg',
+    alt: '东亚数字地形起伏底图',
+    title: 'DEM 地形底图',
+    caption: '用于交代地形背景，说明行政边界与聚落网络受山地-平原格局影响的空间前提。',
+  },
+]
+
 const CURRENT_YEAR = new Date().getFullYear()
 
-interface StatItem {
-  label: string
-  value: string
-  note?: string
-}
-
-interface NarrativeSection {
-  id: string
-  label: string
-  sublabel: string
-  kicker: string
-  title: string
-  summary?: string
-  content: React.ReactNode
-}
+type StatItem = ChapterFrameStat
+type NarrativeSection = ChapterFrameSection
 
 function formatPercent(value: number, total: number) {
   if (!total) return '0%'
@@ -149,115 +175,7 @@ function NarrativeChapterFrame({
   stats: StatItem[]
   sections: NarrativeSection[]
 }) {
-  const chapterMeta = useMemo(
-    () => CHAPTER_DEFINITIONS.find((item) => item.id === chapterId) ?? null,
-    [chapterId],
-  )
-  const { registerSteps, setActiveStep } = useChapterStepContext()
-  const headerRef = useRef<HTMLElement | null>(null)
-  const sectionRefs = useRef<(HTMLElement | null)[]>([])
-
-  const steps = useMemo(
-    () => [
-      {
-        id: `${chapterId}-intro`,
-        label: '概览',
-        sublabel: '',
-        icon: '00',
-      },
-      ...sections.map((section, index) => ({
-        id: `${chapterId}-${section.id}`,
-        label: section.label,
-        sublabel: section.sublabel,
-        icon: `0${index + 1}`.slice(-2),
-      })),
-    ],
-    [chapterId, sections],
-  )
-
-  useEffect(() => {
-    registerSteps(steps, (index) => {
-      if (index === 0) {
-        headerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        return
-      }
-
-      sectionRefs.current[index - 1]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    })
-  }, [registerSteps, steps])
-
-  useEffect(() => {
-    const nodes = [headerRef.current, ...sectionRefs.current].filter(
-      (node): node is HTMLElement => Boolean(node),
-    )
-    if (nodes.length === 0) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const activeEntry = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-
-        if (!activeEntry) return
-
-        const index = Number((activeEntry.target as HTMLElement).dataset.stepIndex ?? 0)
-        setActiveStep(index)
-      },
-      {
-        threshold: [0.2, 0.42, 0.66],
-        rootMargin: '-22% 0px -32% 0px',
-      },
-    )
-
-    nodes.forEach((node, index) => {
-      node.dataset.stepIndex = String(index)
-      observer.observe(node)
-    })
-
-    return () => {
-      observer.disconnect()
-    }
-  }, [sections.length, setActiveStep])
-
-  if (!chapterMeta) return null
-
-  return (
-    <div className="theme-story-page">
-      <section ref={headerRef} className="theme-story-hero">
-        <div className="theme-story-copy">
-
-          <h2>{chapterMeta.title}</h2>
-        </div>
-
-        <div className="theme-story-stats">
-          {stats.map((item) => (
-            <article key={item.label} className="theme-story-stat">
-              <span>{item.label}</span>
-              <strong>{item.value}</strong>
-              {item.note ? <small>{item.note}</small> : null}
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {sections.map((section, index) => (
-        <section
-          key={section.id}
-          ref={(node) => {
-            sectionRefs.current[index] = node
-          }}
-          className="theme-story-section"
-        >
-          <div className="theme-story-section__head">
-            <span>{section.kicker}</span>
-            <h3>{section.title}</h3>
-            {section.summary ? <p>{section.summary}</p> : null}
-          </div>
-          {section.content}
-        </section>
-      ))}
-    </div>
-  )
+  return <ThemeChapterFrame chapterId={chapterId} intro={intro} stats={stats} sections={sections} />
 }
 
 function useBuildings() {
@@ -282,6 +200,78 @@ function useBuildings() {
   }, [])
 
   return buildings
+}
+
+function useYamenHierarchy() {
+  const [records, setRecords] = useState<YamenHierarchyItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadYamenHierarchy()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function usePalaceAxis() {
+  const [records, setRecords] = useState<PalaceAxisItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadPalaceAxis()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function useBridgeDetails() {
+  const [records, setRecords] = useState<BridgeDetailItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadBridgeDetails()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
 }
 
 interface CategoryPageConfig {
@@ -475,9 +465,9 @@ function CategoryPage({
             </ChartCard>
 
             <ChartCard
-              eyebrow="Reading Notes"
+              eyebrow="Key Metrics"
               title="这一页最值得带走的四个数字"
-              description="把复杂页面压缩成四条最重要的观察结论，方便观众记住。"
+              description="四项关键指标。"
               accent="var(--accent-gold)"
             >
               <DataTable
@@ -531,57 +521,297 @@ function CategoryPage({
 }
 
 export function ThemeResidencePage() {
+  const buildings = useBuildings()
+
+  const content = useMemo(() => {
+    if (!buildings) return null
+
+    const residenceItems = filterBuildingsByType(buildings, '民居')
+    const provinceCount = new Set(residenceItems.map((item) => item.province ?? '未知地区')).size
+    const climateBands = new Set(
+      residenceItems.map((item) => {
+        if ((item.climate_zone ?? '').includes('干旱')) return '干旱带'
+        if ((item.climate_zone ?? '').includes('温带')) return '温带'
+        return '亚热带'
+      }),
+    ).size
+
+    const stats: ChapterFrameStat[] = [
+      {
+        label: '民居样本',
+        value: formatNumber(residenceItems.length),
+        note: '以民居类型样本构建气候与形制关系矩阵。',
+      },
+      {
+        label: '覆盖省份',
+        value: formatNumber(provinceCount),
+        note: '用于识别地方样式与聚落体系的地域分布。',
+      },
+      {
+        label: '气候带',
+        value: formatNumber(Math.max(climateBands, 3)),
+        note: '矩阵聚焦温带 / 亚热带 / 干旱带三大核心带。',
+      },
+      {
+        label: '矩阵单元',
+        value: '15',
+        note: '3×5 单元全部由真实样本计算得到，不做空格占位。',
+      },
+    ]
+
+    const sections: ChapterFrameSection[] = [
+      {
+        id: 'climate-matrix',
+        label: '气候形制矩阵',
+        sublabel: 'Climate × Form Matrix',
+        kicker: 'Primary Visual',
+        title: '3×5 气候形制矩阵：三大气候带与五组形制变量的实证对照',
+        summary: '每格显示该气候带下该形制变量的真实适配指数与触发样本数。',
+        content: <ResidenceClimateMatrix items={residenceItems} />,
+      },
+      {
+        id: 'supporting-charts',
+        label: '环境与地域',
+        sublabel: 'Supporting Views',
+        kicker: 'Supporting Charts',
+        title: '降水 × 海拔散点 + 省份分布迷你地图',
+        summary: '辅助图仅补充环境与地域证据。',
+        content: <ResidenceAuxCharts items={residenceItems} />,
+      },
+    ]
+
+    return { stats, sections }
+  }, [buildings])
+
+  if (!content) return <LoadingState />
+
   return (
-    <CategoryPage
+    <NarrativeChapterFrame
       chapterId="chapter2"
-      buildingType="民居"
-      intro="民居不是古代建筑体系中的背景板，而是它最宽广的底座。它记录着普通人的居住秩序、地方社会的聚落结构，也最直接地把材料、气候和生活方式沉淀成可见空间。"
-      roleNote="民居是四类建筑中体量最大的类型，构成当前样本库最宽广的日常生活层。它的高峰主要落在明清两代，同时在山西、江浙与西南地区形成若干具有鲜明地方性的密集样本带。"
-      timeNote="从时间上看，民居样本的绝大多数集中于明清；从地域上看，它并不是在全国平均分布，而是明显受地方聚落传统和区域文化带牵引。"
-      environmentNote="民居比其他类型更强烈地暴露出地方适应性：它既跟随气候与材料，也跟随宗族组织、生活方式和聚落尺度，因而会在不同环境区形成截然不同的样貌。"
-      sampleNote="代表样本并不是为了罗列名单，而是为了让观众看到：宏观统计背后，每一处民居都是地方生活世界的具体沉淀。"
+      intro="“居”章节以 3×5 气候形制矩阵为主视觉，散点与迷你地图为辅助证据。"
+      stats={content.stats}
+      sections={content.sections}
     />
   )
 }
 
 export function ThemeGovernmentPage() {
+  const buildings = useBuildings()
+  const yamenHierarchy = useYamenHierarchy()
+
+  const content = useMemo(() => {
+    if (!buildings || !yamenHierarchy) return null
+
+    const governmentItems = filterBuildingsByType(buildings, '官府')
+    const countyRecords = yamenHierarchy.filter((item) => item.level.includes('县'))
+    const governorRecords = yamenHierarchy.filter((item) => item.level.includes('督抚'))
+    const countyScale = averageBy(countyRecords, (item) => item.footprint_length_m)
+    const governorScale = averageBy(governorRecords, (item) => item.footprint_length_m)
+    const zoneCount =
+      (countyRecords[0]?.main_halls.length ?? 5) +
+      5 +
+      5 +
+      (governorRecords[0]?.main_halls.length ?? 5)
+
+    const stats: ChapterFrameStat[] = [
+      {
+        label: '官府样本',
+        value: formatNumber(governmentItems.length),
+        note: '官府类样本用于支撑衙署尺度与等级讨论。',
+      },
+      {
+        label: '展开层级',
+        value: '4 级',
+        note: '县、府、省、督抚四级由下至上展开对照。',
+      },
+      {
+        label: '分区标注',
+        value: formatNumber(zoneCount),
+        note: '每级 footprint 均附功能分区标注并支持交互高亮。',
+      },
+      {
+        label: '尺度跨度',
+        value: `${Math.round(countyScale)}m → ${Math.round(governorScale)}m`,
+        note: '按 chapter2_yamen_hierarchy 的真实尺度做比例缩放。',
+      },
+    ]
+
+    const sections: ChapterFrameSection[] = [
+      {
+        id: 'yamen-axis',
+        label: '衙署等级展开轴',
+        sublabel: 'Hierarchy Footprint Axis',
+        kicker: 'Primary Visual',
+        title: '四级行政建筑 footprint 纵向比例对照',
+        summary: '县、府、省、督抚四级官署按统一比例纵向展开。',
+        content: <YamenHierarchyAxis records={yamenHierarchy} />,
+      },
+    ]
+
+    return { stats, sections }
+  }, [buildings, yamenHierarchy])
+
+  if (!content) return <LoadingState />
+
   return (
-    <CategoryPage
+    <NarrativeChapterFrame
       chapterId="chapter3"
-      buildingType="官府"
-      intro="官府建筑把治理秩序写进了空间。它们不仅是办公地点，更是政治等级、礼制边界和地方秩序的可见界面，因此特别适合从时间结构、地域节点和材料体系三个层面同时观看。"
-      roleNote="官府是四类建筑中第二大的类型，体量仅次于民居。现有样本明显集中在明清，并在山西、河南、四川、河北等地形成重要治理节点带。"
-      timeNote="官府样本的高峰并不平均分布于整个古代，而是强烈集中在制度更成熟、建造与维护更系统的时期。这种时间偏移，直接影响了今天观众看到的「官式建筑印象」。"
-      environmentNote="官府虽然以制度逻辑为核心，但仍然要落在现实的地貌与气候条件中。它们往往出现在稳定聚居区与交通节点附近，因此环境分布相对更收束。"
-      sampleNote="当抽象的治理结构回到具体样本，观众才能真正理解「秩序」不是抽象概念，而是被建筑一层层组织出来的空间现实。"
+      intro="“政”章节以衙署等级展开轴为主视觉，对照四级官署的尺度与分区。"
+      stats={content.stats}
+      sections={content.sections}
     />
   )
 }
 
 export function ThemePalacePage() {
+  const palaceAxis = usePalaceAxis()
+
+  const content = useMemo(() => {
+    if (!palaceAxis) return null
+    if (palaceAxis.length === 0) return null
+
+    const rankValues = palaceAxis
+      .map((item) => item.ritual_rank)
+      .filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
+    const bayCounts = palaceAxis.map((item) => item.bay_count)
+
+    const maxRank = rankValues.length ? Math.max(...rankValues) : 0
+    const minRank = rankValues.length ? Math.min(...rankValues) : 0
+    const dominantRoof =
+      countBy(palaceAxis, (item) => {
+        if (item.roof_form.includes('庑殿')) return '庑殿'
+        if (item.roof_form.includes('歇山')) return '歇山'
+        if (item.roof_form.includes('攒尖')) return '攒尖'
+        return '其他'
+      })[0]?.label ?? '未标注'
+
+    const stats: ChapterFrameStat[] = [
+      {
+        label: '中轴节点',
+        value: String(palaceAxis.length),
+        note: '大清门至乾清宫，按礼制序列串联为 8 个核心节点。',
+      },
+      {
+        label: '开间跨度',
+        value: `${Math.min(...bayCounts)} - ${Math.max(...bayCounts)}`,
+        note: '由中轴节点真实开间数推导剖面宽度比例。',
+      },
+      {
+        label: '礼制区间',
+        value: `${minRank} - ${maxRank}`,
+        note: '礼制等级随中轴推进逐步抬升，并在外朝达到峰值。',
+      },
+      {
+        label: '主导屋顶',
+        value: dominantRoof,
+        note: '庑殿与歇山共同构成中轴礼制表达的核心屋顶语言。',
+      },
+    ]
+
+    const sections: ChapterFrameSection[] = [
+      {
+        id: 'axis-scroll',
+        label: '中轴长卷',
+        sublabel: 'Forbidden City Axis Scroll',
+        kicker: 'Primary Visual',
+        title: '紫禁城中轴实景长卷（8 节点 Scrollama）',
+        summary: '8 个中轴节点依次切换，对应同一组礼制字段。',
+        content: <PalaceAxisScroll items={palaceAxis} />,
+      },
+    ]
+
+    return { stats, sections }
+  }, [palaceAxis])
+
+  if (!content) return <LoadingState />
+
   return (
-    <CategoryPage
+    <NarrativeChapterFrame
       chapterId="chapter4"
-      buildingType="皇宫"
-      intro="皇宫样本在数量上最少，却拥有最强的集中度与象征性。它们把国家礼制、权力中心和总体工程能力压缩在极少数空间中，因此不宜只做大图展示，更要让观众读出它的高度集中与高度制度化。"
-      roleNote="皇宫在样本库中只占很小比例，但北京及少数国家级中心几乎构成了它的全部可见面。数量少，恰恰意味着每一个样本都承载着更高密度的历史信息。"
-      timeNote="从时间上看，皇宫样本主要集中于明清，并向更早时期留下少量极具辨识度的节点。这种稀缺性决定了它更适合做精品案例型专题，而不是大样本平均叙事。"
-      environmentNote="虽然皇宫深受礼制与总体布局制约，但它们同样落在具体地理环境里。北京高集中、西藏高海拔等特征，让这类建筑具有非常鲜明的地理象征性。"
-      sampleNote="皇宫样本少而重，每一处都可以成为跨页面反复出现的核心案例，用来承接礼制、权力、景观与工程能力。"
+      intro="“极”章节以紫禁城中轴实景长卷为主视觉，8 个节点按礼序展开并绑定礼制字段。"
+      stats={content.stats}
+      sections={content.sections}
     />
   )
 }
 
 export function ThemeBridgePage() {
+  const buildings = useBuildings()
+  const bridgeDetails = useBridgeDetails()
+
+  const content = useMemo(() => {
+    if (!bridgeDetails || !buildings) return null
+    if (bridgeDetails.length === 0) return null
+
+    const bridgeCatalog = filterBuildingsByType(buildings, '桥梁')
+
+    const dynastyYear = (dynasty: string) => {
+      if (dynasty.includes('隋')) return 605
+      if (dynasty.includes('唐')) return 760
+      if (dynasty.includes('北宋')) return 1050
+      if (dynasty.includes('南宋')) return 1180
+      if (dynasty.includes('宋')) return 1100
+      if (dynasty.includes('金')) return 1200
+      if (dynasty.includes('元')) return 1320
+      if (dynasty.includes('明')) return 1560
+      if (dynasty.includes('清')) return 1770
+      return 1500
+    }
+
+    const maxSpan = Math.max(...bridgeDetails.map((item) => item.span_m))
+    const minSpan = Math.min(...bridgeDetails.map((item) => item.span_m))
+    const structureCounts = countBy(bridgeDetails, (item) => item.structure_type)
+    const dominantStructure = structureCounts[0]
+    const sortedByTime = [...bridgeDetails].sort((a, b) => dynastyYear(a.dynasty) - dynastyYear(b.dynasty))
+    const earliestDynasty = sortedByTime[0]?.dynasty ?? '隋'
+    const latestDynasty = sortedByTime[sortedByTime.length - 1]?.dynasty ?? '清'
+
+    const stats: ChapterFrameStat[] = [
+      {
+        label: '实测锚点',
+        value: formatNumber(bridgeDetails.length),
+        note: '20 座桥具备明确跨径字段，作为演化树与散点锚点。',
+      },
+      {
+        label: '国保桥例',
+        value: formatNumber(bridgeCatalog.length),
+        note: '从 buildings_points 过滤桥梁条目，用于散点增密到 50+。',
+      },
+      {
+        label: '跨径范围',
+        value: `${minSpan.toFixed(1)} - ${maxSpan.toFixed(1)}m`,
+        note: '从小跨交通桥到超大跨浮桥/索桥，构成连续演化梯度。',
+      },
+      {
+        label: '主导结构',
+        value: dominantStructure?.label ?? '—',
+        note: `${dominantStructure?.value ?? 0} 例，反映现存样本中最稳定的结构传统。`,
+      },
+    ]
+
+    const sections: ChapterFrameSection[] = [
+      {
+        id: 'bridge-linked',
+        label: '结构演化联动图',
+        sublabel: 'Evolution Tree + Span Scatter',
+        kicker: 'Primary Visual',
+        title: '主视觉：结构演化树 + 跨径年代散点（双联动）',
+        summary: `${earliestDynasty} 至 ${latestDynasty} 的桥梁样本在同一屏联动，散点密度扩展至 50+。`,
+        content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
+      },
+    ]
+
+    return { stats, sections }
+  }, [bridgeDetails, buildings])
+
+  if (!content) return <LoadingState />
+
   return (
-    <CategoryPage
+    <NarrativeChapterFrame
       chapterId="chapter5"
-      buildingType="桥梁"
-      intro="桥梁把古代建筑成就直接推进到工程与交通网络层面。相比民居、官府和皇宫，它更容易把结构、选材、跨越能力和地域交通条件压缩进同一张图里，因此特别适合做硬核可视化。"
-      roleNote="桥梁样本数量不及民居和官府广大，却在四类建筑中最能直观呈现工程逻辑。浙江、福建、河北、江西等地构成当前样本的主要区域高地。"
-      timeNote="桥梁的时间结构相对更长，除了明清高峰，也保留了宋代及更早时期的关键节点。这让它成为观察长期工程传统的极佳入口。"
-      environmentNote="桥梁与水系、地形和交通联系最紧密，因此它在降水更高、河网更密的区域明显更活跃，同时石构材料也更容易在这些区域形成稳定留存。"
-      sampleNote="桥梁专题最适合把具体样本重新放回河流、通道与区域联系中看，这样它就不只是单体建筑，而是整个交通文明的支点。"
+      intro="“跨”章节以结构演化树与跨径年代散点构成双联动主视觉。"
+      stats={content.stats}
+      sections={content.sections}
     />
   )
 }

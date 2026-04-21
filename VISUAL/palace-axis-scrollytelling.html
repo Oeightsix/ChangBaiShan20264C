@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>极 · 礼制之巅 — 紫禁城中轴 Scrollytelling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Design tokens ── */
+    :root {
+      --ink-900:   #1A1612;
+      --ink-700:   #3D3329;
+      --ink-500:   #6B5D4F;
+      --ink-300:   #9C9183;
+      --paper-100: #F7F1E1;
+      --paper-200: #ECE3C9;
+      --paper-300: #D9CBA5;
+      --rule:      rgba(26,22,18,0.08);
+      --gold:      #B08D4C;
+      --gold-light:#D4A84B;
+      --red:       #B03A2E;
+      --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-io:   cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      background: var(--paper-100);
+      color: var(--ink-900);
+      font-family: 'Noto Sans SC', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ════════════════════════════════════════
+       COMPONENT WRAPPER
+    ════════════════════════════════════════ */
+    .palace-axis {
+      position: relative;
+      /* Inline variant: background is part of warm page flow */
+    }
+
+    /* Scroll container: height = sticky height + 8 sections × 180vh */
+    /* = 100vh + 8 × 180vh = 100vh + 1440vh = 1540vh               */
+    .axis-scroll {
+      position: relative;
+      height: 1540vh;
+    }
+
+    /* Sticky visual panel — the "stage" */
+    .axis-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--paper-200);
+    }
+
+    /* ════════════════════════════════════════
+       PHOTO STAGE — full bleed
+    ════════════════════════════════════════ */
+    .photo-stage {
+      position: absolute;
+      inset: 0;
+    }
+
+    .photo-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      /* Crossfade handled by JS (Web Animations API) */
+      pointer-events: none;
+    }
+    .photo-layer.active { opacity: 1; }
+
+    /* Real photo: sits on top of SVG fallback */
+    .real-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      transition: opacity 600ms var(--ease-out);
+    }
+    .real-photo.loaded { opacity: 1; }
+
+    /* SVG fallback: always underneath */
+    .svg-fallback {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .svg-fallback svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Photo parallax container — gets the push transform */
+    .photo-inner {
+      position: absolute;
+      inset: -4%; /* bleed room for scale zoom */
+      will-change: transform;
+    }
+
+    /* ── Warm peripheral vignette ── */
+    /* Gives editorial "frame" feel without darkening the photo */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background:
+        radial-gradient(ellipse 85% 80% at 50% 50%,
+          transparent 50%,
+          rgba(247,241,225,0.25) 80%,
+          rgba(236,227,201,0.55) 100%
+        );
+    }
+
+    /* ── Warm amber flash overlay ── */
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #E8D090;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* ════════════════════════════════════════
+       AXIS NAVIGATOR — top center strip
+    ════════════════════════════════════════ */
+    .axis-nav {
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: rgba(247,241,225,0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(217,203,165,0.6);
+      padding: 10px 20px;
+      white-space: nowrap;
+    }
+
+    .nav-node {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      cursor: pointer;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-300);
+      background: transparent;
+      transition: all 400ms var(--ease-out);
+      flex-shrink: 0;
+    }
+    .nav-dot.visited { background: var(--ink-500); border-color: var(--ink-500); }
+    .nav-dot.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      width: 10px;
+      height: 10px;
+      box-shadow: 0 0 0 3px rgba(176,141,76,0.2);
+    }
+
+    .nav-line {
+      width: 28px;
+      height: 1px;
+      background: var(--paper-300);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .nav-line-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 1px;
+      background: var(--ink-500);
+      width: 0%;
+      transition: width 600ms var(--ease-out);
+    }
+    .nav-line-fill.full { width: 100%; }
+
+    .nav-label {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-300);
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      transition: color 300ms var(--ease-out), opacity 300ms var(--ease-out);
+      opacity: 0;
+    }
+    .nav-node:hover .nav-label { opacity: 1; }
+    .nav-node.active-node .nav-label {
+      color: var(--gold);
+      opacity: 1;
+    }
+    .nav-node { position: relative; padding-bottom: 24px; }
+
+    /* ════════════════════════════════════════
+       NODE TITLE — bottom left
+    ════════════════════════════════════════ */
+    .node-title {
+      position: absolute;
+      bottom: 48px;
+      left: 56px;
+      z-index: 30;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+    }
+    .node-title.visible { opacity: 1; transform: translateY(0); }
+
+    .nt-category {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nt-category::before {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .nt-zh {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(52px, 6vw, 80px);
+      font-weight: 900;
+      color: var(--ink-900);
+      line-height: 1;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .nt-en {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 14px;
+      color: var(--ink-500);
+      letter-spacing: 0.04em;
+    }
+
+    /* ════════════════════════════════════════
+       MUSEUM LABEL — right side, slides in
+    ════════════════════════════════════════ */
+    .museum-label {
+      position: absolute;
+      right: 48px;
+      top: 50%;
+      transform: translateY(-50%) translateX(48px);
+      z-index: 30;
+      width: 260px;
+      background: rgba(247,241,225,0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--paper-300);
+      opacity: 0;
+      transition:
+        opacity 700ms var(--ease-out),
+        transform 700ms var(--ease-out);
+    }
+    .museum-label.visible {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .ml-accent { height: 3px; width: 100%; }
+
+    .ml-body { padding: 18px 20px 20px; }
+
+    .ml-seq {
+      font-family: 'Playfair Display', serif;
+      font-size: 10px;
+      color: var(--ink-300);
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+
+    .ml-name-zh {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-900);
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+    .ml-name-en {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 11px;
+      color: var(--ink-500);
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .ml-rule { height: 1px; background: var(--rule); margin-bottom: 14px; }
+
+    .ml-data-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .ml-data-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-500);
+    }
+    .ml-data-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      color: var(--ink-900);
+      letter-spacing: 0.04em;
+    }
+    .ml-data-value.big {
+      font-size: 18px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .ml-rule2 { height: 1px; background: var(--rule); margin: 14px 0 12px; }
+
+    .ml-desc {
+      font-size: 11px;
+      line-height: 1.75;
+      color: var(--ink-500);
+      letter-spacing: 0.02em;
+    }
+
+    /* ════════════════════════════════════════
+       COUNTER — top right
+    ════════════════════════════════════════ */
+    .node-counter {
+      position: absolute;
+      top: 28px;
+      right: 48px;
+      z-index: 30;
+      text-align: right;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+    }
+    .node-counter.visible { opacity: 1; transform: translateY(0); }
+
+    .nc-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      color: var(--ink-500);
+      letter-spacing: 0.08em;
+    }
+    .nc-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      margin-top: 2px;
+    }
+
+    /* ── Progress bar (bottom edge) ── */
+    .axis-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--rule);
+      z-index: 30;
+    }
+    .axis-progress-fill {
+      height: 100%;
+      background: var(--gold);
+      width: 0%;
+      transition: width 400ms var(--ease-out);
+    }
+
+    /* ── Scroll hint (fades as soon as scroll begins) ── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 1;
+      transition: opacity 600ms var(--ease-out);
+    }
+    .scroll-hint.hidden { opacity: 0; pointer-events: none; }
+    .sh-line {
+      width: 1px;
+      height: 36px;
+      background: var(--ink-300);
+      animation: shLine 2s var(--ease-io) infinite;
+      transform-origin: top;
+    }
+    @keyframes shLine {
+      0%,100% { transform: scaleY(0.2); opacity: 0.2; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .sh-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+    }
+
+    /* ── Chapter header (above scroll section) ── */
+    .chapter-header {
+      padding: 96px 56px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: end;
+      max-width: 1280px;
+      margin: 0 auto;
+      border-bottom: 1px solid var(--rule);
+    }
+    @media (max-width: 900px) { .chapter-header { grid-template-columns: 1fr; padding: 64px 24px 48px; } }
+    .ch-eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ch-eyebrow::before { content:''; width:20px; height:1px; background: var(--gold); }
+    .ch-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 900;
+      color: var(--ink-900);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .ch-subtitle-en {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--ink-500);
+      margin-top: 12px;
+    }
+    .ch-right-text {
+      font-size: 16px;
+      line-height: 1.9;
+      letter-spacing: 0.025em;
+      color: var(--ink-700);
+    }
+    .ch-right-text p { margin-bottom: 1.6em; }
+    .ch-right-text p:last-child { margin-bottom: 0; }
+
+    /* ── Chapter footer (below scroll) ── */
+    .chapter-footer {
+      padding: 80px 56px 96px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .cf-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      margin-bottom: 48px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .cf-label::before { content:''; flex:0 0 20px; height:1px; background:var(--gold); }
+
+    /* Axis map — footer summary */
+    .axis-map {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      overflow-x: auto;
+      padding-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .axis-map::-webkit-scrollbar { display: none; }
+    .am-node {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 120px;
+    }
+    .am-dot-row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .am-line { flex: 1; height: 1px; background: var(--paper-300); }
+    .am-line:first-child { background: transparent; }
+    .am-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--paper-300);
+      background: var(--paper-100);
+      flex-shrink: 0;
+    }
+    .am-node:nth-child(1) .am-dot  { border-color: #C14B3A; }
+    .am-node:nth-child(2) .am-dot  { border-color: #B08D4C; }
+    .am-node:nth-child(3) .am-dot  { border-color: #6B8E6B; }
+    .am-node:nth-child(4) .am-dot  { border-color: #C14B3A; background:#C14B3A; }
+    .am-node:nth-child(5) .am-dot  { border-color: #B08D4C; }
+    .am-node:nth-child(6) .am-dot  { border-color: #B08D4C; background:#B08D4C; }
+    .am-node:nth-child(7) .am-dot  { border-color: #6B8E6B; }
+    .am-node:nth-child(8) .am-dot  { border-color: #3D3329; background:#3D3329; }
+    .am-zh {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-900);
+      margin-bottom: 2px;
+      text-align: center;
+    }
+    .am-en {
+      font-size: 10px;
+      color: var(--ink-300);
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+    .am-dist {
+      font-family: 'Playfair Display', serif;
+      font-size: 10px;
+      color: var(--ink-300);
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .museum-label { width: 220px; right: 20px; }
+      .node-title { left: 24px; bottom: 32px; }
+      .nt-zh { font-size: 48px; }
+      .axis-nav { padding: 8px 12px; }
+      .nav-line { width: 16px; }
+      .nav-label { display: none; }
+      .node-counter { right: 20px; }
+      .chapter-footer { padding: 56px 24px 72px; }
+    }
+
+    @media (max-width: 480px) {
+      .museum-label { display: none; } /* on mobile, label moves to below photo */
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     CHAPTER HEADER (above scrollytelling)
+════════════════════════════════════════ -->
+<header class="chapter-header">
+  <div>
+    <div class="ch-eyebrow">Chapter III · 第三章</div>
+    <h1 class="ch-title">极</h1>
+    <p class="ch-subtitle-en">The Pinnacle of Imperial Ritual</p>
+  </div>
+  <div class="ch-right-text">
+    <p>礼制之巅，即权力的建筑化——一条南北走向的中轴线，将天子与天空的对话，编码进砖石、斗拱与空间序列之中。</p>
+    <p>从大清门到乾清宫，全长约两千九百米，八个节点，每一处都是一次礼制的加速：门愈高，殿愈大，距离天的距离愈近。</p>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════
+     SCROLLYTELLING COMPONENT
+════════════════════════════════════════ -->
+<div class="palace-axis">
+<div class="axis-scroll" id="axisScroll">
+<div class="axis-sticky" id="axisSticky">
+
+  <!-- ── Photo stage ── -->
+  <div class="photo-stage" id="photoStage">
+
+    <!-- NODE 0 · 大清门 -->
+    <div class="photo-layer" data-idx="0" id="photo-0">
+      <div class="photo-inner" id="inner-0">
+        <img class="real-photo" src="../frontend/public/images/palace/01_daqing.jpg"
+             alt="大清门" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="svg-fallback">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="s0sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#C8A850"/>
+                <stop offset="45%" stop-color="#DBBF78"/>
+                <stop offset="100%" stop-color="#EDD8A0"/>
+              </linearGradient>
+              <linearGradient id="s0wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A83828"/>
+                <stop offset="100%" stop-color="#8C2820"/>
+              </linearGradient>
+              <linearGradient id="s0grnd" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#C8BE98"/>
+                <stop offset="100%" stop-color="#B8AE88"/>
+              </linearGradient>
+              <radialGradient id="s0glow" cx="50%" cy="22%" r="45%">
+                <stop offset="0%" stop-color="#F0D870" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#F0D870" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#s0sky)"/>
+            <ellipse cx="720" cy="200" rx="600" ry="320" fill="url(#s0glow)"/>
+            <!-- Ground plane -->
+            <rect x="0" y="680" width="1440" height="220" fill="url(#s0grnd)"/>
+            <!-- Imperial Road paving suggestion -->
+            <rect x="580" y="680" width="280" height="220" fill="#C0B690" opacity="0.5"/>
+            <line x1="720" y1="680" x2="720" y2="900" stroke="#B8AE88" stroke-width="2" stroke-dasharray="24,12" opacity="0.4"/>
+            <!-- Flanking walls -->
+            <rect x="0"    y="520" width="380" height="200" fill="url(#s0wall)" opacity="0.55"/>
+            <rect x="1060" y="520" width="380" height="200" fill="url(#s0wall)" opacity="0.55"/>
+            <!-- Flanking wall roofs -->
+            <path d="M0 520 L20 498 L380 498 L380 520Z" fill="#C4913A" opacity="0.65"/>
+            <path d="M1060 520 L1060 498 L1420 498 L1440 520Z" fill="#C4913A" opacity="0.65"/>
+            <!-- Main gate wall -->
+            <rect x="340" y="440" width="760" height="280" fill="url(#s0wall)" opacity="0.82"/>
+            <!-- Gate wall roof -->
+            <path d="M310 440 L355 408 L1085 408 L1130 440Z" fill="#C4913A" opacity="0.85"/>
+            <rect x="355" y="402" width="730" height="7" fill="#D4A84B" opacity="0.7"/>
+            <!-- Three arched gate openings -->
+            <ellipse cx="510" cy="648" rx="58" ry="80" fill="#5C2818" opacity="0.85"/>
+            <ellipse cx="720" cy="648" rx="70" ry="92" fill="#5C2818" opacity="0.9"/>
+            <ellipse cx="930" cy="648" rx="58" ry="80" fill="#5C2818" opacity="0.85"/>
+            <!-- Gate opening glow (tunnel light) -->
+            <ellipse cx="720" cy="670" rx="45" ry="55" fill="#C8A858" opacity="0.18"/>
+            <!-- Stone steps -->
+            <rect x="640" y="720" width="160" height="12" fill="#D4C8A0" opacity="0.6"/>
+            <rect x="660" y="732" width="120" height="10" fill="#CCBF98" opacity="0.5"/>
+            <!-- Imperial road distant -->
+            <path d="M620 680 Q720 650 820 680" fill="none" stroke="#C0B690" stroke-width="3" opacity="0.5"/>
+            <!-- Distant Tiananmen haze -->
+            <path d="M580 400 Q720 360 860 400 Q900 408 940 400 L940 440 L580 440Z" fill="#D0A840" opacity="0.08"/>
+            <!-- Bottom paper mist -->
+            <rect x="0" y="820" width="1440" height="80" fill="url(#s0grnd)" opacity="0.4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- NODE 1 · 天安门 -->
+    <div class="photo-layer" data-idx="1" id="photo-1">
+      <div class="photo-inner" id="inner-1">
+        <img class="real-photo" src="../frontend/public/images/palace/02_tiananmen.jpg"
+             alt="天安门" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="svg-fallback">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="s1sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B89040"/>
+                <stop offset="35%" stop-color="#CCB060"/>
+                <stop offset="70%" stop-color="#E0CC90"/>
+                <stop offset="100%" stop-color="#F0DFB0"/>
+              </linearGradient>
+              <linearGradient id="s1wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B03A2E"/>
+                <stop offset="100%" stop-color="#8C2A20"/>
+              </linearGradient>
+              <linearGradient id="s1roof" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#D4A84B"/>
+                <stop offset="100%" stop-color="#B88A38"/>
+              </linearGradient>
+              <linearGradient id="s1grnd" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#C0B888"/>
+                <stop offset="100%" stop-color="#B0A878"/>
+              </linearGradient>
+              <radialGradient id="s1sun" cx="55%" cy="15%" r="40%">
+                <stop offset="0%" stop-color="#F8DF80" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#F8DF80" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#s1sky)"/>
+            <ellipse cx="800" cy="135" rx="500" ry="280" fill="url(#s1sun)"/>
+            <!-- Moat water -->
+            <rect x="0" y="700" width="1440" height="200" fill="#B8C8C0" opacity="0.55"/>
+            <!-- Moat reflection ripples -->
+            <path d="M200 730 Q500 718 720 725 Q940 732 1240 720" fill="none" stroke="#C4D4CC" stroke-width="2" opacity="0.4"/>
+            <path d="M300 760 Q600 748 720 755 Q840 762 1140 750" fill="none" stroke="#C4D4CC" stroke-width="1.5" opacity="0.3"/>
+            <!-- Five marble bridges -->
+            <rect x="490" y="690" width="56" height="24" fill="#D4CCAA" opacity="0.7"/>
+            <rect x="584" y="690" width="56" height="24" fill="#D4CCAA" opacity="0.7"/>
+            <rect x="672" y="690" width="96" height="24" fill="#D8D0B0" opacity="0.8"/>
+            <rect x="800" y="690" width="56" height="24" fill="#D4CCAA" opacity="0.7"/>
+            <rect x="894" y="690" width="56" height="24" fill="#D4CCAA" opacity="0.7"/>
+            <!-- City platform -->
+            <rect x="100" y="520" width="1240" height="220" fill="url(#s1wall)" opacity="0.88"/>
+            <rect x="100" y="518" width="1240" height="14" fill="#8C2820" opacity="0.4"/>
+            <!-- Five arched tunnels -->
+            <ellipse cx="355" cy="650" rx="48" ry="66" fill="#3C1810" opacity="0.85"/>
+            <ellipse cx="510" cy="650" rx="52" ry="72" fill="#3C1810" opacity="0.88"/>
+            <ellipse cx="720" cy="655" rx="64" ry="84" fill="#3C1810" opacity="0.9"/>
+            <ellipse cx="930" cy="650" rx="52" ry="72" fill="#3C1810" opacity="0.88"/>
+            <ellipse cx="1085" cy="650" rx="48" ry="66" fill="#3C1810" opacity="0.85"/>
+            <!-- Gate tower body -->
+            <rect x="200" y="290" width="1040" height="232" fill="#B03A2E" opacity="0.9"/>
+            <!-- Column row suggestion -->
+            <rect x="220" y="320" width="14" height="200" fill="#8C2820" opacity="0.4"/>
+            <rect x="340" y="320" width="14" height="200" fill="#8C2820" opacity="0.35"/>
+            <rect x="460" y="320" width="14" height="200" fill="#8C2820" opacity="0.35"/>
+            <rect x="580" y="320" width="14" height="200" fill="#8C2820" opacity="0.35"/>
+            <rect x="700" y="320" width="14" height="200" fill="#8C2820" opacity="0.35"/>
+            <rect x="820" y="320" width="14" height="200" fill="#8C2820" opacity="0.35"/>
+            <rect x="940" y="320" width="14" height="200" fill="#8C2820" opacity="0.35"/>
+            <rect x="1060" y="320" width="14" height="200" fill="#8C2820" opacity="0.35"/>
+            <rect x="1206" y="320" width="14" height="200" fill="#8C2820" opacity="0.4"/>
+            <!-- Window row -->
+            <rect x="240" y="370" width="72" height="88" fill="#5C2818" opacity="0.6"/>
+            <rect x="438" y="370" width="72" height="88" fill="#5C2818" opacity="0.6"/>
+            <rect x="636" y="370" width="168" height="88" fill="#5C2818" opacity="0.65"/>
+            <rect x="930" y="370" width="72" height="88" fill="#5C2818" opacity="0.6"/>
+            <rect x="1128" y="370" width="72" height="88" fill="#5C2818" opacity="0.6"/>
+            <!-- Bracket frieze -->
+            <rect x="200" y="287" width="1040" height="16" fill="#A83828" opacity="0.6"/>
+            <!-- Lower eave -->
+            <path d="M155 290 L205 256 L1235 256 L1285 290Z" fill="url(#s1roof)" opacity="0.88"/>
+            <!-- Upper eave -->
+            <path d="M195 256 L248 214 L1192 214 L1245 256Z" fill="url(#s1roof)" opacity="0.92"/>
+            <!-- Ridge -->
+            <rect x="248" y="208" width="944" height="9" fill="#DCA840" opacity="0.8"/>
+            <!-- Ridge beasts -->
+            <circle cx="248" cy="212" r="9" fill="#DCA840" opacity="0.85"/>
+            <circle cx="1192" cy="212" r="9" fill="#DCA840" opacity="0.85"/>
+            <!-- Owl-tail finials -->
+            <path d="M240 208 Q248 188 258 208" fill="#C49030" opacity="0.7"/>
+            <path d="M1200 208 Q1192 188 1182 208" fill="#C49030" opacity="0.7"/>
+            <!-- Red lanterns flanking center opening -->
+            <ellipse cx="646" cy="395" rx="12" ry="18" fill="#C83820" opacity="0.7"/>
+            <ellipse cx="794" cy="395" rx="12" ry="18" fill="#C83820" opacity="0.7"/>
+            <!-- Ground -->
+            <rect x="0" y="840" width="1440" height="60" fill="url(#s1grnd)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- NODE 2 · 端门 -->
+    <div class="photo-layer" data-idx="2" id="photo-2">
+      <div class="photo-inner" id="inner-2">
+        <img class="real-photo" src="../frontend/public/images/palace/03_duanmen.jpg"
+             alt="端门" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="svg-fallback">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="s2sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#C4A448"/>
+                <stop offset="50%" stop-color="#D8B868"/>
+                <stop offset="100%" stop-color="#ECCB90"/>
+              </linearGradient>
+              <linearGradient id="s2wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#AC3828"/>
+                <stop offset="100%" stop-color="#882818"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#s2sky)"/>
+            <!-- Ground -->
+            <rect x="0" y="720" width="1440" height="180" fill="#C4BA90"/>
+            <!-- Imperial road -->
+            <rect x="600" y="720" width="240" height="180" fill="#BEB488" opacity="0.6"/>
+            <!-- Wall platform -->
+            <rect x="250" y="560" width="940" height="200" fill="url(#s2wall)" opacity="0.82"/>
+            <!-- Three arches -->
+            <ellipse cx="503" cy="688" rx="52" ry="70" fill="#3C1810" opacity="0.85"/>
+            <ellipse cx="720" cy="692" rx="60" ry="78" fill="#3C1810" opacity="0.9"/>
+            <ellipse cx="937" cy="688" rx="52" ry="70" fill="#3C1810" opacity="0.85"/>
+            <!-- Tower body -->
+            <rect x="340" y="340" width="760" height="222" fill="#AC3828" opacity="0.88"/>
+            <!-- Lower eave -->
+            <path d="M300 342 L348 308 L1092 308 L1140 342Z" fill="#C4913A" opacity="0.88"/>
+            <!-- Upper eave -->
+            <path d="M340 308 L390 270 L1050 270 L1100 308Z" fill="#C8963F" opacity="0.92"/>
+            <!-- Ridge -->
+            <rect x="390" y="264" width="660" height="8" fill="#D4A84B" opacity="0.78"/>
+            <circle cx="390" cy="268" r="8" fill="#D4A84B" opacity="0.85"/>
+            <circle cx="1050" cy="268" r="8" fill="#D4A84B" opacity="0.85"/>
+            <!-- Distant 午门 haze -->
+            <rect x="580" y="270" width="280" height="60" fill="#C89840" opacity="0.06"/>
+            <!-- Bronze cauldrons flanking -->
+            <ellipse cx="485" cy="548" rx="18" ry="12" fill="#A08840" opacity="0.45"/>
+            <rect x="478" y="530" width="14" height="20" fill="#A08840" opacity="0.4"/>
+            <ellipse cx="955" cy="548" rx="18" ry="12" fill="#A08840" opacity="0.45"/>
+            <rect x="948" y="530" width="14" height="20" fill="#A08840" opacity="0.4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- NODE 3 · 午门 (most dramatic: U-shape) -->
+    <div class="photo-layer" data-idx="3" id="photo-3">
+      <div class="photo-inner" id="inner-3">
+        <img class="real-photo" src="../frontend/public/images/palace/04_wumen.jpg"
+             alt="午门" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="svg-fallback">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="s3sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B89040"/>
+                <stop offset="40%" stop-color="#CCAA60"/>
+                <stop offset="100%" stop-color="#E0C888"/>
+              </linearGradient>
+              <linearGradient id="s3wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B83A28"/>
+                <stop offset="100%" stop-color="#8C2818"/>
+              </linearGradient>
+              <linearGradient id="s3plat" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B83A28"/>
+                <stop offset="100%" stop-color="#8C2818"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#s3sky)"/>
+            <!-- Ground courtyard -->
+            <rect x="0" y="720" width="1440" height="180" fill="#C0B888"/>
+            <!-- The U-shape: left corridor wing -->
+            <rect x="0"   y="440" width="280" height="320" fill="url(#s3plat)" opacity="0.75"/>
+            <rect x="0"   y="330" width="96"  height="142" fill="#AC3428" opacity="0.8"/><!-- Left tower -->
+            <path d="M0 330 L20 302 L96 302 L104 330Z" fill="#C4913A" opacity="0.82"/>
+            <path d="M2 302 L22 278 L88 278 L100 302Z" fill="#C4913A" opacity="0.88"/>
+            <!-- Left corridor roof -->
+            <path d="-8 440 L12 416 L280 416 L288 440Z" fill="#C4913A" opacity="0.72"/>
+            <!-- Right corridor wing -->
+            <rect x="1160" y="440" width="280" height="320" fill="url(#s3plat)" opacity="0.75"/>
+            <rect x="1344" y="330" width="96"  height="142" fill="#AC3428" opacity="0.8"/><!-- Right tower -->
+            <path d="M1336 330 L1344 302 L1420 302 L1440 330Z" fill="#C4913A" opacity="0.82"/>
+            <path d="M1340 302 L1352 278 L1418 278 L1438 302Z" fill="#C4913A" opacity="0.88"/>
+            <path d="M1152 440 L1160 416 L1428 416 L1440 440Z" fill="#C4913A" opacity="0.72"/>
+            <!-- Main center platform -->
+            <rect x="280" y="380" width="880" height="380" fill="url(#s3wall)" opacity="0.9"/>
+            <!-- Platform front base -->
+            <rect x="280" y="715" width="880" height="30" fill="#8C2818" opacity="0.5"/>
+            <!-- Five gate openings -->
+            <ellipse cx="402" cy="620" rx="46" ry="62" fill="#3C1010" opacity="0.85"/>
+            <ellipse cx="540" cy="620" rx="50" ry="68" fill="#3C1010" opacity="0.88"/>
+            <ellipse cx="720" cy="628" rx="60" ry="80" fill="#3C1010" opacity="0.92"/>
+            <ellipse cx="900" cy="620" rx="50" ry="68" fill="#3C1010" opacity="0.88"/>
+            <ellipse cx="1038" cy="620" rx="46" ry="62" fill="#3C1010" opacity="0.85"/>
+            <!-- Main tower body -->
+            <rect x="380" y="160" width="680" height="222" fill="#B03A2E" opacity="0.9"/>
+            <!-- Lower eave tier 1 -->
+            <path d="M330 380 L382 345 L1058 345 L1110 380Z" fill="#C4913A" opacity="0.85"/>
+            <!-- Main tower lower eave -->
+            <path d="M340 162 L392 126 L1048 126 L1100 162Z" fill="#C4913A" opacity="0.88"/>
+            <!-- Main tower upper eave -->
+            <path d="M368 126 L420 88  L1020 88  L1072 126Z" fill="#C8963F" opacity="0.92"/>
+            <!-- Ridge -->
+            <rect x="420" y="82" width="600" height="9" fill="#D4A84B" opacity="0.82"/>
+            <circle cx="420" cy="86" r="9" fill="#D4A84B" opacity="0.88"/>
+            <circle cx="1020" cy="86" r="9" fill="#D4A84B" opacity="0.88"/>
+            <!-- Connecting corridors (lower roofline) -->
+            <rect x="280" y="370" width="100" height="12" fill="#C4913A" opacity="0.6"/>
+            <rect x="1060" y="370" width="100" height="12" fill="#C4913A" opacity="0.6"/>
+            <!-- Atmospheric depth lines -->
+            <line x1="160" y1="360" x2="280" y2="380" stroke="#C4913A" stroke-width="1.5" opacity="0.5"/>
+            <line x1="1280" y1="360" x2="1160" y2="380" stroke="#C4913A" stroke-width="1.5" opacity="0.5"/>
+            <!-- Ground shadow / depth -->
+            <rect x="280" y="745" width="880" height="18" fill="#80201010" opacity="0.08"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- NODE 4 · 太和门 -->
+    <div class="photo-layer" data-idx="4" id="photo-4">
+      <div class="photo-inner" id="inner-4">
+        <img class="real-photo" src="../frontend/public/images/palace/05_taihemen.jpg"
+             alt="太和门" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="svg-fallback">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="s4sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#CCAA58"/>
+                <stop offset="45%" stop-color="#DFC076"/>
+                <stop offset="100%" stop-color="#EFD498"/>
+              </linearGradient>
+              <linearGradient id="s4wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B03828"/>
+                <stop offset="100%" stop-color="#8C2818"/>
+              </linearGradient>
+              <linearGradient id="s4cyard" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#D0C498"/>
+                <stop offset="100%" stop-color="#C0B488"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#s4sky)"/>
+            <!-- Vast courtyard ground -->
+            <rect x="0" y="560" width="1440" height="340" fill="url(#s4cyard)"/>
+            <!-- Courtyard paving grid (subtle) -->
+            <line x1="0" y1="620" x2="1440" y2="620" stroke="#C4BA8A" stroke-width="1" opacity="0.4"/>
+            <line x1="0" y1="680" x2="1440" y2="680" stroke="#C4BA8A" stroke-width="1" opacity="0.35"/>
+            <line x1="0" y1="740" x2="1440" y2="740" stroke="#C4BA8A" stroke-width="1" opacity="0.3"/>
+            <line x1="360" y1="560" x2="360" y2="900" stroke="#C4BA8A" stroke-width="1" opacity="0.3"/>
+            <line x1="720" y1="560" x2="720" y2="900" stroke="#C4BA8A" stroke-width="1" opacity="0.3"/>
+            <line x1="1080" y1="560" x2="1080" y2="900" stroke="#C4BA8A" stroke-width="1" opacity="0.3"/>
+            <!-- Gate platform base -->
+            <rect x="290" y="470" width="860" height="140" fill="url(#s4wall)" opacity="0.85"/>
+            <!-- Gate steps -->
+            <rect x="598" y="555" width="244" height="14" fill="#D8CC98" opacity="0.6"/>
+            <rect x="616" y="569" width="208" height="12" fill="#CEBF90" opacity="0.55"/>
+            <!-- Three arches -->
+            <ellipse cx="484" cy="560" rx="54" ry="74" fill="#3C1810" opacity="0.85"/>
+            <ellipse cx="720" cy="564" rx="68" ry="88" fill="#3C1810" opacity="0.92"/>
+            <ellipse cx="956" cy="560" rx="54" ry="74" fill="#3C1810" opacity="0.85"/>
+            <!-- Gate tower body -->
+            <rect x="360" y="248" width="720" height="224" fill="#B03828" opacity="0.9"/>
+            <!-- Lower eave -->
+            <path d="M312 250 L362 216 L1078 216 L1128 250Z" fill="#C4913A" opacity="0.88"/>
+            <!-- Upper eave -->
+            <path d="M350 216 L400 178 L1040 178 L1090 216Z" fill="#C8963F" opacity="0.92"/>
+            <!-- Ridge -->
+            <rect x="400" y="172" width="640" height="8" fill="#D4A84B" opacity="0.8"/>
+            <circle cx="400" cy="176" r="8" fill="#D4A84B" opacity="0.85"/>
+            <circle cx="1040" cy="176" r="8" fill="#D4A84B" opacity="0.85"/>
+            <!-- Side halls -->
+            <rect x="60"  y="400" width="230" height="130" fill="#AC3428" opacity="0.6"/>
+            <path d="M40 400 L68 376 L290 376 L300 400Z" fill="#C4913A" opacity="0.65"/>
+            <rect x="1150" y="400" width="230" height="130" fill="#AC3428" opacity="0.6"/>
+            <path d="M1140 400 L1150 376 L1372 376 L1400 400Z" fill="#C4913A" opacity="0.65"/>
+            <!-- Bronze lion guards implied -->
+            <ellipse cx="610" cy="548" rx="22" ry="14" fill="#A89040" opacity="0.4"/>
+            <ellipse cx="830" cy="548" rx="22" ry="14" fill="#A89040" opacity="0.4"/>
+            <!-- Distant 太和殿 silhouette in haze -->
+            <rect x="480" y="200" width="480" height="50" fill="#D4A84B" opacity="0.055"/>
+            <path d="M440 200 L490 168 L950 168 L1000 200Z" fill="#D4A84B" opacity="0.06"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- NODE 5 · 太和殿 — THE CENTREPIECE -->
+    <div class="photo-layer" data-idx="5" id="photo-5">
+      <div class="photo-inner" id="inner-5">
+        <img class="real-photo" src="../frontend/public/images/palace/06_taihediann.jpg"
+             alt="太和殿" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="svg-fallback">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="s5sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B89040"/>
+                <stop offset="30%" stop-color="#CCAA58"/>
+                <stop offset="65%" stop-color="#E0C47A"/>
+                <stop offset="100%" stop-color="#F0DA98"/>
+              </linearGradient>
+              <linearGradient id="s5wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B83A28"/>
+                <stop offset="100%" stop-color="#8C2818"/>
+              </linearGradient>
+              <linearGradient id="s5roofA" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#D4A84B"/>
+                <stop offset="100%" stop-color="#B88838"/>
+              </linearGradient>
+              <linearGradient id="s5roofB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#D8AC50"/>
+                <stop offset="100%" stop-color="#BC9040"/>
+              </linearGradient>
+              <!-- THREE marble tiers -->
+              <linearGradient id="s5marb1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#DDD3BB"/>
+                <stop offset="100%" stop-color="#CCC2AA"/>
+              </linearGradient>
+              <linearGradient id="s5marb2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#D5CBBB"/>
+                <stop offset="100%" stop-color="#C4BAA8"/>
+              </linearGradient>
+              <linearGradient id="s5marb3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#CCBFAE"/>
+                <stop offset="100%" stop-color="#BCAF9C"/>
+              </linearGradient>
+              <radialGradient id="s5glow" cx="50%" cy="20%" r="50%">
+                <stop offset="0%" stop-color="#F8E078" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#F8E078" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- SKY — rich amber dawn -->
+            <rect width="1440" height="900" fill="url(#s5sky)"/>
+            <!-- Sun glow -->
+            <ellipse cx="720" cy="180" rx="640" ry="320" fill="url(#s5glow)"/>
+            <!-- Atmospheric cloud bands (subtle) -->
+            <path d="M0 240 Q360 210 720 225 Q1080 240 1440 215" fill="none" stroke="#E8CC78" stroke-width="24" opacity="0.08"/>
+            <path d="M0 290 Q400 268 720 278 Q1040 288 1440 265" fill="none" stroke="#E8CC78" stroke-width="16" opacity="0.06"/>
+
+            <!-- ─── THREE MARBLE TIERS (jidan 基坛 8.13m) ─── -->
+            <!-- Tier 3 (bottom, widest) -->
+            <rect x="50"  y="694" width="1340" height="52" fill="url(#s5marb3)"/>
+            <rect x="50"  y="692" width="1340" height="6"  fill="#D8CFBA" opacity="0.7"/>
+            <!-- Balustrade row tier 3 -->
+            <rect x="50"  y="692" width="1340" height="3"  fill="#C8C0A8" opacity="0.5"/>
+            <!-- Tier 2 (middle) -->
+            <rect x="110" y="640" width="1220" height="56" fill="url(#s5marb2)"/>
+            <rect x="110" y="638" width="1220" height="6"  fill="#D4CBBA" opacity="0.75"/>
+            <!-- Balustrade posts tier 2 (subtle verticals) -->
+            <line x1="130" y1="638" x2="130" y2="640" stroke="#BEB5A0" stroke-width="6" opacity="0"/>
+            <!-- Tier 1 (top, narrowest) -->
+            <rect x="170" y="588" width="1100" height="54" fill="url(#s5marb1)"/>
+            <rect x="170" y="586" width="1100" height="7"  fill="#D0C7B4" opacity="0.8"/>
+            <!-- Marble balustrade detailed -->
+            <!-- Tier 1 balusters (30 columns implied by ticks) -->
+            <rect x="180" y="578" width="1080" height="10" fill="#CBBEA8" opacity="0.55"/>
+
+            <!-- Dragon carved steps — center triple staircase -->
+            <!-- Central (御路 - imperial dragon ramp) -->
+            <rect x="668" y="588" width="104" height="158" fill="#CFC5AE" opacity="0.7"/>
+            <!-- Dragon carving suggestion -->
+            <path d="M668 694 Q720 660 772 694" fill="none" stroke="#C0B49C" stroke-width="3" opacity="0.5"/>
+            <path d="M668 665 Q720 635 772 665" fill="none" stroke="#C0B49C" stroke-width="2" opacity="0.4"/>
+            <!-- Side stair sets -->
+            <rect x="560" y="640" width="108" height="106" fill="#CAC0AA" opacity="0.55"/>
+            <rect x="772" y="640" width="108" height="106" fill="#CAC0AA" opacity="0.55"/>
+            <rect x="340" y="694" width="120" height="52"  fill="#C8BEA8" opacity="0.5"/>
+            <rect x="980" y="694" width="120" height="52"  fill="#C8BEA8" opacity="0.5"/>
+
+            <!-- ─── MAIN HALL BODY (11 bays wide) ─── -->
+            <rect x="200" y="388" width="1040" height="200" fill="url(#s5wall)" opacity="0.92"/>
+
+            <!-- 72 columns suggestion (vertical lines on wall) -->
+            <rect x="218" y="400" width="12" height="188" fill="#8C2818" opacity="0.45"/>
+            <rect x="308" y="400" width="12" height="188" fill="#8C2818" opacity="0.4"/>
+            <rect x="398" y="400" width="12" height="188" fill="#8C2818" opacity="0.4"/>
+            <rect x="488" y="400" width="12" height="188" fill="#8C2818" opacity="0.4"/>
+            <rect x="578" y="400" width="12" height="188" fill="#8C2818" opacity="0.4"/>
+            <rect x="668" y="400" width="12" height="188" fill="#8C2818" opacity="0.4"/>
+            <rect x="758" y="400" width="12" height="188" fill="#8C2818" opacity="0.4"/>
+            <rect x="848" y="400" width="12" height="188" fill="#8C2818" opacity="0.4"/>
+            <rect x="938" y="400" width="12" height="188" fill="#8C2818" opacity="0.4"/>
+            <rect x="1028" y="400" width="12" height="188" fill="#8C2818" opacity="0.4"/>
+            <rect x="1218" y="400" width="12" height="188" fill="#8C2818" opacity="0.45"/>
+
+            <!-- Central three bays — door openings -->
+            <rect x="612" y="450" width="216" height="138" fill="#3C1810" opacity="0.75"/>
+            <!-- Window openings (lattice) -->
+            <rect x="240" y="450" width="64" height="108" fill="#5C2018" opacity="0.6"/>
+            <rect x="332" y="450" width="64" height="108" fill="#5C2018" opacity="0.6"/>
+            <rect x="976" y="450" width="64" height="108" fill="#5C2018" opacity="0.6"/>
+            <rect x="1072" y="450" width="64" height="108" fill="#5C2018" opacity="0.6"/>
+            <!-- Six sumptuously decorated central columns (implied) -->
+            <rect x="620" y="400" width="14" height="188" fill="#6C3010" opacity="0.55"/>
+            <rect x="660" y="400" width="14" height="188" fill="#6C3010" opacity="0.5"/>
+            <rect x="706" y="400" width="14" height="188" fill="#6C3010" opacity="0.5"/>
+            <rect x="752" y="400" width="14" height="188" fill="#6C3010" opacity="0.5"/>
+            <rect x="796" y="400" width="14" height="188" fill="#6C3010" opacity="0.5"/>
+            <rect x="836" y="400" width="14" height="188" fill="#6C3010" opacity="0.55"/>
+
+            <!-- Bracket frieze (斗拱) -->
+            <rect x="200" y="384" width="1040" height="18" fill="#9C3020" opacity="0.55"/>
+            <!-- Bracket pattern suggestion -->
+            <path d="M200 390 Q210 382 220 390 Q230 382 240 390" stroke="#B04030" stroke-width="1.5" fill="none" opacity="0.4"/>
+
+            <!-- ─── LOWER EAVE (lower tier of double roof) ─── -->
+            <path d="M148 390 L205 348 L1235 348 L1292 390Z" fill="url(#s5roofA)" opacity="0.88"/>
+            <!-- Eave curve (gently upturned at corners) -->
+            <path d="M148 390 Q155 375 175 358 L205 348" fill="none" stroke="#B88838" stroke-width="2" opacity="0.5"/>
+            <path d="M1292 390 Q1285 375 1265 358 L1235 348" fill="none" stroke="#B88838" stroke-width="2" opacity="0.5"/>
+            <!-- Lower eave end ornaments -->
+            <circle cx="148" cy="388" r="9" fill="#C4913A" opacity="0.7"/>
+            <circle cx="1292" cy="388" r="9" fill="#C4913A" opacity="0.7"/>
+
+            <!-- ─── UPPER EAVE (庑殿 hip roof — grandest form) ─── -->
+            <path d="M188 350 L250 296 L1190 296 L1252 350Z" fill="url(#s5roofB)" opacity="0.92"/>
+            <!-- Hip roof side slopes (implied) -->
+            <path d="M188 350 L250 296 Q200 320 148 390" fill="url(#s5roofA)" opacity="0.7"/>
+            <path d="M1252 350 L1190 296 Q1240 320 1292 390" fill="url(#s5roofA)" opacity="0.7"/>
+            <!-- Eave corners -->
+            <path d="M250 296 Q228 310 188 350" fill="none" stroke="#B88838" stroke-width="2" opacity="0.5"/>
+            <path d="M1190 296 Q1212 310 1252 350" fill="none" stroke="#B88838" stroke-width="2" opacity="0.5"/>
+
+            <!-- ─── MAIN RIDGE (正脊) ─── -->
+            <rect x="250" y="285" width="940" height="12" fill="#DCA840" opacity="0.88"/>
+            <!-- Ridge beast ends -->
+            <path d="M242 286 Q250 262 262 286" fill="#C8982A" opacity="0.8"/>
+            <path d="M1198 286 Q1190 262 1178 286" fill="#C8982A" opacity="0.8"/>
+            <!-- Ridge ornamental (center) -->
+            <rect x="700" y="280" width="40" height="10" fill="#DCA840" opacity="0.75"/>
+            <!-- Eave corner beasts (角兽) — four corners implied -->
+            <ellipse cx="250" cy="348" rx="10" ry="6" fill="#C49038" opacity="0.6"/>
+            <ellipse cx="1190" cy="348" rx="10" ry="6" fill="#C49038" opacity="0.6"/>
+            <ellipse cx="250" cy="296" rx="8" ry="5" fill="#C49038" opacity="0.55"/>
+            <ellipse cx="1190" cy="296" rx="8" ry="5" fill="#C49038" opacity="0.55"/>
+
+            <!-- ─── BRONZE CRANES (铜鹤) flanking central steps ─── -->
+            <!-- Left crane -->
+            <rect x="554" y="564" width="6" height="28" fill="#8C8040" opacity="0.5"/>
+            <ellipse cx="557" cy="558" rx="14" ry="10" fill="#9C9048" opacity="0.45"/>
+            <path d="M540 558 Q557 536 574 558" fill="#9C9048" opacity="0.4"/>
+            <!-- Right crane -->
+            <rect x="880" y="564" width="6" height="28" fill="#8C8040" opacity="0.5"/>
+            <ellipse cx="883" cy="558" rx="14" ry="10" fill="#9C9048" opacity="0.45"/>
+            <path d="M866 558 Q883 536 900 558" fill="#9C9048" opacity="0.4"/>
+
+            <!-- ─── INCENSE BURNERS (铜鼎) ─── -->
+            <ellipse cx="440" cy="574" rx="22" ry="13" fill="#90804A" opacity="0.48"/>
+            <rect x="430" y="554" width="20" height="22" fill="#908040" opacity="0.42"/>
+            <ellipse cx="440" cy="554" rx="22" ry="9" fill="#A09050" opacity="0.45"/>
+            <ellipse cx="1000" cy="574" rx="22" ry="13" fill="#90804A" opacity="0.48"/>
+            <rect x="990" y="554" width="20" height="22" fill="#908040" opacity="0.42"/>
+            <ellipse cx="1000" cy="554" rx="22" ry="9" fill="#A09050" opacity="0.45"/>
+
+            <!-- ─── SUNDIAL (日晷) ─── -->
+            <rect x="312" y="573" width="8" height="20" fill="#A09050" opacity="0.4"/>
+            <ellipse cx="316" cy="573" rx="20" ry="8" fill="#A09050" opacity="0.38"/>
+
+            <!-- ─── FOREGROUND marble paving ─── -->
+            <rect x="0" y="746" width="1440" height="154" fill="#CCC3A8"/>
+            <line x1="0" y1="795" x2="1440" y2="795" stroke="#C0B89A" stroke-width="1" opacity="0.5"/>
+            <line x1="0" y1="840" x2="1440" y2="840" stroke="#C0B89A" stroke-width="1" opacity="0.45"/>
+            <line x1="360" y1="746" x2="360" y2="900" stroke="#C0B89A" stroke-width="1" opacity="0.4"/>
+            <line x1="720" y1="746" x2="720" y2="900" stroke="#C0B89A" stroke-width="1" opacity="0.4"/>
+            <line x1="1080" y1="746" x2="1080" y2="900" stroke="#C0B89A" stroke-width="1" opacity="0.4"/>
+
+            <!-- Warm atmospheric mist at bottom -->
+            <rect x="0" y="850" width="1440" height="50" fill="#EDD898" opacity="0.08"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- NODE 6 · 保和殿 -->
+    <div class="photo-layer" data-idx="6" id="photo-6">
+      <div class="photo-inner" id="inner-6">
+        <img class="real-photo" src="../frontend/public/images/palace/07_baohediann.jpg"
+             alt="保和殿" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="svg-fallback">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="s6sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#C4A855"/>
+                <stop offset="50%" stop-color="#D8BC75"/>
+                <stop offset="100%" stop-color="#ECCF98"/>
+              </linearGradient>
+              <linearGradient id="s6wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#AC3828"/>
+                <stop offset="100%" stop-color="#882818"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#s6sky)"/>
+            <!-- Marble base (two tiers from same platform as 太和殿) -->
+            <rect x="140" y="660" width="1160" height="48" fill="#CEC3AE"/>
+            <rect x="200" y="612" width="1040" height="50" fill="#C8BDA8"/>
+            <rect x="260" y="566" width="920"  height="48" fill="#C2B8A0"/>
+            <!-- Hall body -->
+            <rect x="340" y="368" width="760" height="200" fill="url(#s6wall)" opacity="0.88"/>
+            <!-- Columns -->
+            <rect x="358" y="382" width="12" height="186" fill="#882018" opacity="0.4"/>
+            <rect x="436" y="382" width="12" height="186" fill="#882018" opacity="0.38"/>
+            <rect x="1070" y="382" width="12" height="186" fill="#882018" opacity="0.4"/>
+            <rect x="992" y="382" width="12" height="186" fill="#882018" opacity="0.38"/>
+            <!-- Windows / doors -->
+            <rect x="560" y="430" width="320" height="138" fill="#3C1810" opacity="0.7"/>
+            <rect x="380" y="440" width="80" height="108" fill="#4C2010" opacity="0.55"/>
+            <rect x="980" y="440" width="80" height="108" fill="#4C2010" opacity="0.55"/>
+            <!-- Lower eave -->
+            <path d="M292 370 L344 332 L1096 332 L1148 370Z" fill="#C4913A" opacity="0.86"/>
+            <!-- Upper eave (歇山 hip-gable) -->
+            <path d="M330 332 L388 288 L1052 288 L1110 332Z" fill="#C8963F" opacity="0.90"/>
+            <!-- Gable ends (歇山特征) -->
+            <path d="M330 332 L388 288 L388 320 L338 360Z" fill="#B88038" opacity="0.55"/>
+            <path d="M1110 332 L1052 288 L1052 320 L1102 360Z" fill="#B88038" opacity="0.55"/>
+            <!-- Ridge -->
+            <rect x="388" y="282" width="664" height="8" fill="#D4A84B" opacity="0.78"/>
+            <circle cx="388" cy="286" r="8" fill="#D4A84B" opacity="0.82"/>
+            <circle cx="1052" cy="286" r="8" fill="#D4A84B" opacity="0.82"/>
+            <!-- The grand rear stone carving (largest in Forbidden City) -->
+            <rect x="654" y="566" width="132" height="96" fill="#BEB2A0" opacity="0.65"/>
+            <path d="M654 614 Q720 586 786 614" fill="none" stroke="#AEAA9A" stroke-width="3" opacity="0.5"/>
+            <path d="M666 640 Q720 618 774 640" fill="none" stroke="#AEAA9A" stroke-width="2" opacity="0.4"/>
+            <!-- Ground -->
+            <rect x="0" y="750" width="1440" height="150" fill="#C8BE98"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- NODE 7 · 乾清宫 -->
+    <div class="photo-layer" data-idx="7" id="photo-7">
+      <div class="photo-inner" id="inner-7">
+        <img class="real-photo" src="../frontend/public/images/palace/08_qianqing.jpg"
+             alt="乾清宫" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="svg-fallback">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="s7sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#BC9B3E"/>
+                <stop offset="40%" stop-color="#D0AF5A"/>
+                <stop offset="80%" stop-color="#E4C87A"/>
+                <stop offset="100%" stop-color="#F0D898"/>
+              </linearGradient>
+              <linearGradient id="s7wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A83428"/>
+                <stop offset="100%" stop-color="#842418"/>
+              </linearGradient>
+              <linearGradient id="s7grnd" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#C4B890"/>
+                <stop offset="100%" stop-color="#B4A880"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#s7sky)"/>
+            <!-- Inner courtyard ground -->
+            <rect x="0" y="650" width="1440" height="250" fill="url(#s7grnd)"/>
+            <!-- Courtyard paving lines -->
+            <line x1="0" y1="720" x2="1440" y2="720" stroke="#BCAE88" stroke-width="1" opacity="0.45"/>
+            <line x1="0" y1="790" x2="1440" y2="790" stroke="#BCAE88" stroke-width="1" opacity="0.4"/>
+            <!-- 乾清门 gate in foreground (lower) -->
+            <rect x="440" y="560" width="560" height="140" fill="#A83428" opacity="0.75"/>
+            <!-- Gate three arches -->
+            <ellipse cx="537" cy="640" rx="44" ry="60" fill="#3C1810" opacity="0.85"/>
+            <ellipse cx="720" cy="643" rx="52" ry="68" fill="#3C1810" opacity="0.88"/>
+            <ellipse cx="903" cy="640" rx="44" ry="60" fill="#3C1810" opacity="0.85"/>
+            <!-- Gate roof -->
+            <path d="M404 562 L446 532 L994 532 L1036 562Z" fill="#C4913A" opacity="0.82"/>
+            <path d="M438 532 L482 498 L958 498 L1002 532Z" fill="#C8963F" opacity="0.86"/>
+            <rect x="482" y="492" width="476" height="7" fill="#D4A84B" opacity="0.75"/>
+            <circle cx="482" cy="495" r="7" fill="#D4A84B" opacity="0.8"/>
+            <circle cx="958" cy="495" r="7" fill="#D4A84B" opacity="0.8"/>
+            <!-- 乾清宫 main palace behind (smaller, more intimate) -->
+            <rect x="310" y="298" width="820" height="218" fill="url(#s7wall)" opacity="0.78"/>
+            <!-- Palace columns -->
+            <rect x="328" y="312" width="10" height="204" fill="#782218" opacity="0.4"/>
+            <rect x="424" y="312" width="10" height="204" fill="#782218" opacity="0.38"/>
+            <rect x="1006" y="312" width="10" height="204" fill="#782218" opacity="0.4"/>
+            <rect x="1102" y="312" width="10" height="204" fill="#782218" opacity="0.38"/>
+            <!-- Windows -->
+            <rect x="346" y="360" width="76" height="100" fill="#4C1810" opacity="0.55"/>
+            <rect x="540" y="360" width="360" height="100" fill="#4C1810" opacity="0.6"/>
+            <rect x="1018" y="360" width="76" height="100" fill="#4C1810" opacity="0.55"/>
+            <!-- "正大光明" plaque hint -->
+            <rect x="632" y="384" width="176" height="44" fill="#8C6020" opacity="0.4"/>
+            <!-- Palace lower eave -->
+            <path d="M262 300 L315 260 L1125 260 L1178 300Z" fill="#C4913A" opacity="0.82"/>
+            <!-- Palace upper eave (庑殿顶) -->
+            <path d="M302 260 L358 214 L1082 214 L1138 260Z" fill="#C8963F" opacity="0.86"/>
+            <!-- Hip slopes -->
+            <path d="M302 260 L358 214 Q318 236 262 300" fill="#BF8C35" opacity="0.6"/>
+            <path d="M1138 260 L1082 214 Q1122 236 1178 300" fill="#BF8C35" opacity="0.6"/>
+            <!-- Palace ridge -->
+            <rect x="358" y="208" width="724" height="8" fill="#D4A84B" opacity="0.8"/>
+            <circle cx="358" cy="212" r="8" fill="#D4A84B" opacity="0.85"/>
+            <circle cx="1082" cy="212" r="8" fill="#D4A84B" opacity="0.85"/>
+            <!-- Flanking side halls -->
+            <rect x="60"  y="380" width="250" height="160" fill="#A83428" opacity="0.55"/>
+            <path d="M40 380 L66 358 L310 358 L320 380Z" fill="#C4913A" opacity="0.6"/>
+            <rect x="1130" y="380" width="250" height="160" fill="#A83428" opacity="0.55"/>
+            <path d="M1120 380 L1130 358 L1374 358 L1400 380Z" fill="#C4913A" opacity="0.6"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warm vignette -->
+    <div class="vignette"></div>
+
+    <!-- Flash overlay -->
+    <div class="flash-overlay" id="flashOverlay"></div>
+
+  </div><!-- /photo-stage -->
+
+  <!-- ── Axis navigator (top strip) ── -->
+  <nav class="axis-nav" id="axisNav">
+    <!-- Built by JS -->
+  </nav>
+
+  <!-- ── Node title (bottom-left) ── -->
+  <div class="node-title" id="nodeTitle">
+    <div class="nt-category" id="ntCategory">门</div>
+    <div class="nt-zh" id="ntZh">大清门</div>
+    <div class="nt-en" id="ntEn">Daqing Gate</div>
+  </div>
+
+  <!-- ── Museum label (right side) ── -->
+  <div class="museum-label" id="museumLabel">
+    <div class="ml-accent" id="mlAccent"></div>
+    <div class="ml-body">
+      <div class="ml-seq" id="mlSeq">节点 01 / 08</div>
+      <div class="ml-name-zh" id="mlZh">大清门</div>
+      <div class="ml-name-en" id="mlEn">Daqing Gate</div>
+      <div class="ml-rule"></div>
+      <div class="ml-data-row">
+        <span class="ml-data-label">建造年</span>
+        <span class="ml-data-value" id="mlYear">1420</span>
+      </div>
+      <div class="ml-data-row">
+        <span class="ml-data-label" id="mlKeyLabel">门洞</span>
+        <span class="ml-data-value big" id="mlKeyValue">3 券洞</span>
+      </div>
+      <div class="ml-data-row">
+        <span class="ml-data-label">通高</span>
+        <span class="ml-data-value" id="mlHeight">14.0 m</span>
+      </div>
+      <div class="ml-data-row">
+        <span class="ml-data-label">面宽</span>
+        <span class="ml-data-value" id="mlWidth">31.8 m</span>
+      </div>
+      <div class="ml-rule2"></div>
+      <div class="ml-desc" id="mlDesc">中轴线南起礼制之门，百官于此下轿步行。</div>
+    </div>
+  </div>
+
+  <!-- ── Node counter (top-right) ── -->
+  <div class="node-counter" id="nodeCounter">
+    <div class="nc-num" id="ncNum">01 / 08</div>
+    <div class="nc-label">中轴节点</div>
+  </div>
+
+  <!-- ── Progress bar ── -->
+  <div class="axis-progress">
+    <div class="axis-progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- ── Scroll hint ── -->
+  <div class="scroll-hint" id="scrollHint">
+    <div class="sh-line"></div>
+    <div class="sh-text">向下探索</div>
+  </div>
+
+</div><!-- /axis-sticky -->
+</div><!-- /axis-scroll -->
+</div><!-- /palace-axis -->
+
+<!-- ════════════════════════════════════════
+     CHAPTER FOOTER — Axis summary map
+════════════════════════════════════════ -->
+<div class="chapter-footer">
+  <div class="cf-label">中轴八节点 · The Eight Nodes</div>
+  <div class="axis-map" id="axisMap">
+    <!-- Built by JS -->
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA — mirrors chapter3_palace_axis.json
+   Replace with fetch() for production
+══════════════════════════════════════════════ */
+const AXIS_DATA = {
+  nodes: [
+    { index:0, name_zh:"大清门", name_en:"Daqing Gate",             category_zh:"宫门",  year_built:1420, distance_m:0,    image:"01_daqing.jpg",    measurements:{height_m:14.0, width_m:31.8, gate_openings:3},  key_number:{value:"3",     unit:"券洞",  label:"门洞"},  color:"#C14B3A", description_zh:"中轴线南起礼制之门，百官于此下轿步行，诠释"礼始于足"。1959年因拓建广场而拆除。" },
+    { index:1, name_zh:"天安门", name_en:"Gate of Heavenly Peace",   category_zh:"城楼",  year_built:1417, year_rebuilt:1651, distance_m:640,  image:"02_tiananmen.jpg", measurements:{height_m:33.7, width_m:66.0, gate_openings:5},  key_number:{value:"33.7", unit:"m",    label:"通高"},  color:"#B08D4C", description_zh:"历代皇帝颁诏之所，"金凤颁诏"之礼即在此城楼举行，是皇权威仪最公开的展演。" },
+    { index:2, name_zh:"端门",   name_en:"Duanmen · Upright Gate",  category_zh:"门楼",  year_built:1420, distance_m:910,  image:"03_duanmen.jpg",   measurements:{height_m:18.5, width_m:36.9, gate_openings:3},  key_number:{value:"270",  unit:"m",    label:"与天安门距离"}, color:"#6B8E6B", description_zh:"储存皇家卤簿仪仗，是从城市进入皇宫的心理过渡空间，使步行者完成身份与心理的转换。" },
+    { index:3, name_zh:"午门",   name_en:"Meridian Gate · Wu Men",  category_zh:"宫门",  year_built:1420, year_rebuilt:1647, distance_m:1250, image:"04_wumen.jpg",     measurements:{height_m:35.6, width_m:120.0, gate_openings:5}, key_number:{value:"35.6", unit:"m",    label:"通高"},  color:"#C14B3A", description_zh:"紫禁城正门，凹字形台基围合出宏大仪式广场。皇帝于此颁历、献俘，是一年中最高规格的军礼之所。" },
+    { index:4, name_zh:"太和门", name_en:"Gate of Supreme Harmony", category_zh:"门殿",  year_built:1420, year_rebuilt:1889, distance_m:1620, image:"05_taihemen.jpg",  measurements:{height_m:23.8, width_m:57.0, gate_openings:3},  key_number:{value:"3万", unit:"m²",   label:"太和广场"},  color:"#B08D4C", description_zh:"中国现存最大宫门，其前的太和广场是中轴线上最开阔的空间节点，明代皇帝于此御门听政。" },
+    { index:5, name_zh:"太和殿", name_en:"Hall of Supreme Harmony", category_zh:"大殿",  year_built:1420, year_rebuilt:1695, distance_m:1980, image:"06_taihediann.jpg", measurements:{height_m:35.05, width_m:60.01, bays_wide:11, terrace_height_m:8.13, terrace_tiers:3, area_sqm:2377}, key_number:{value:"35.05", unit:"m", label:"通高"}, color:"#B08D4C", description_zh:"中国现存最大木构建筑，三层汉白玉须弥座，重檐庑殿顶（最高等级）。明清两代举行登基大典逾三十次。" },
+    { index:6, name_zh:"保和殿", name_en:"Hall of Preserving Harmony", category_zh:"大殿", year_built:1420, distance_m:2250, image:"07_baohediann.jpg", measurements:{height_m:29.5, width_m:37.2, bays_wide:9}, key_number:{value:"270+", unit:"名", label:"殿试进士"}, color:"#6B8E6B", description_zh:"三大殿末座，清代殿试考场，天下最优秀的举人在此接受皇帝的终极考核，决出进士名次。" },
+    { index:7, name_zh:"乾清宫", name_en:"Palace of Heavenly Purity", category_zh:"寝宫", year_built:1420, year_rebuilt:1798, distance_m:2900, image:"08_qianqing.jpg", measurements:{height_m:20.0, width_m:36.0, bays_wide:9}, key_number:{value:"正大光明", unit:"", label:"殿内御匾"}, color:"#3D3329", description_zh:"内廷正殿，明代及清初皇帝寝宫。殿内悬"正大光明"匾，清代储君名字秘密藏于匾后，驾崩后方开启。" }
+  ]
+};
+
+/* ══════════════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════════════ */
+const SECTION_VH  = 180;   // vh per node section
+const NUM_NODES   = 8;
+const EASE_OUT    = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const EASE_IO     = 'cubic-bezier(0.65, 0, 0.35, 1)';
+
+/* ── DOM refs ── */
+const scroll       = document.getElementById('axisScroll');
+const sticky       = document.getElementById('axisSticky');
+const photos       = Array.from({length:8}, (_,i) => document.getElementById(`photo-${i}`));
+const inners       = Array.from({length:8}, (_,i) => document.getElementById(`inner-${i}`));
+const flashEl      = document.getElementById('flashOverlay');
+const axisNav      = document.getElementById('axisNav');
+const nodeTitle    = document.getElementById('nodeTitle');
+const ntCategory   = document.getElementById('ntCategory');
+const ntZh         = document.getElementById('ntZh');
+const ntEn         = document.getElementById('ntEn');
+const museumLabel  = document.getElementById('museumLabel');
+const mlAccent     = document.getElementById('mlAccent');
+const mlSeq        = document.getElementById('mlSeq');
+const mlZh         = document.getElementById('mlZh');
+const mlEn         = document.getElementById('mlEn');
+const mlYear       = document.getElementById('mlYear');
+const mlKeyLabel   = document.getElementById('mlKeyLabel');
+const mlKeyValue   = document.getElementById('mlKeyValue');
+const mlHeight     = document.getElementById('mlHeight');
+const mlWidth      = document.getElementById('mlWidth');
+const mlDesc       = document.getElementById('mlDesc');
+const nodeCounter  = document.getElementById('nodeCounter');
+const ncNum        = document.getElementById('ncNum');
+const progressFill = document.getElementById('progressFill');
+const scrollHint   = document.getElementById('scrollHint');
+const axisMapEl    = document.getElementById('axisMap');
+
+let currentNode    = -1;
+let rafId          = null;
+let hasScrolled    = false;
+
+/* ══════════════════════════════════════════════
+   BUILD AXIS NAVIGATOR
+══════════════════════════════════════════════ */
+function buildNav() {
+  AXIS_DATA.nodes.forEach((node, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'nav-node';
+    wrap.dataset.idx = i;
+    wrap.title = node.name_zh;
+    wrap.onclick = () => scrollToNode(i);
+
+    if (i > 0) {
+      const lineWrap = document.createElement('div');
+      lineWrap.className = 'nav-line';
+      const lineFill = document.createElement('div');
+      lineFill.className = 'nav-line-fill';
+      lineFill.id = `navline-${i}`;
+      lineWrap.appendChild(lineFill);
+      wrap.appendChild(lineWrap);
+    }
+
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot';
+    dot.id = `navdot-${i}`;
+    wrap.appendChild(dot);
+
+    const lbl = document.createElement('div');
+    lbl.className = 'nav-label';
+    lbl.textContent = node.name_zh;
+    wrap.appendChild(lbl);
+
+    axisNav.appendChild(wrap);
+  });
+}
+
+function buildAxisMap() {
+  AXIS_DATA.nodes.forEach((node, i) => {
+    const div = document.createElement('div');
+    div.className = 'am-node';
+    div.innerHTML = `
+      <div class="am-dot-row">
+        <div class="am-line"></div>
+        <div class="am-dot"></div>
+        <div class="am-line"></div>
+      </div>
+      <div class="am-zh">${node.name_zh}</div>
+      <div class="am-en">${node.name_en.split(' ')[0]}</div>
+      <div class="am-dist">${node.distance_m === 0 ? 'Axis start' : '+' + node.distance_m + 'm'}</div>
+    `;
+    axisMapEl.appendChild(div);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   SCROLL STATE
+══════════════════════════════════════════════ */
+function getScrollState() {
+  const rect = scroll.getBoundingClientRect();
+  const scrolled = -rect.top; // px scrolled into container
+  if (scrolled < 0) return null;
+
+  const vh = window.innerHeight / 100;
+  const sectionPx = SECTION_VH * vh;
+  const maxScroll = NUM_NODES * sectionPx;
+  const clamped = Math.min(scrolled, maxScroll);
+
+  const nodeIndex = Math.min(NUM_NODES - 1, Math.floor(clamped / sectionPx));
+  const nodeProgress = (clamped - nodeIndex * sectionPx) / sectionPx; // 0 → 1
+
+  return { nodeIndex, nodeProgress, globalProgress: clamped / maxScroll };
+}
+
+/* ══════════════════════════════════════════════
+   FLASH TRANSITION
+══════════════════════════════════════════════ */
+function doFlash(color) {
+  flashEl.style.background = color || '#E8D090';
+  flashEl.animate([
+    { opacity: 0 },
+    { opacity: 0.18, offset: 0.35 },
+    { opacity: 0.12, offset: 0.55 },
+    { opacity: 0    }
+  ], { duration: 900, easing: EASE_IO });
+}
+
+/* ══════════════════════════════════════════════
+   ACTIVATE NODE
+══════════════════════════════════════════════ */
+function activateNode(idx) {
+  if (idx === currentNode) return;
+  const prev = currentNode;
+  currentNode = idx;
+
+  const node = AXIS_DATA.nodes[idx];
+
+  /* 1. Flash */
+  doFlash(node.color + '30');
+
+  /* 2. Crossfade photos */
+  if (prev >= 0 && prev < NUM_NODES) {
+    photos[prev].animate(
+      [{ opacity: 1 }, { opacity: 0 }],
+      { duration: 1000, easing: EASE_IO, fill: 'forwards' }
+    ).onfinish = () => { photos[prev].classList.remove('active'); };
+  }
+  photos[idx].style.opacity = '0';
+  photos[idx].classList.add('active');
+  photos[idx].animate(
+    [{ opacity: 0 }, { opacity: 1 }],
+    { duration: 1200, easing: EASE_IO, fill: 'forwards', delay: 100 }
+  );
+
+  /* 3. Push-zoom enter (starts zoomed in, slowly settles) */
+  inners[idx].animate(
+    [{ transform: 'scale(1.055)' }, { transform: 'scale(1.0)' }],
+    { duration: 2400, easing: EASE_OUT, fill: 'forwards' }
+  );
+
+  /* 4. Hide overlays, then reveal with delay */
+  nodeTitle.classList.remove('visible');
+  museumLabel.classList.remove('visible');
+  nodeCounter.classList.remove('visible');
+
+  setTimeout(() => updateOverlays(node), 200);
+  setTimeout(() => {
+    nodeTitle.classList.add('visible');
+    nodeCounter.classList.add('visible');
+  }, 500);
+  setTimeout(() => {
+    museumLabel.classList.add('visible');
+  }, 800);
+
+  /* 5. Navigator dots */
+  for (let i = 0; i < NUM_NODES; i++) {
+    const dot = document.getElementById(`navdot-${i}`);
+    const navNode = axisNav.querySelectorAll('.nav-node')[i];
+    if (!dot) continue;
+    dot.className = 'nav-dot' + (i < idx ? ' visited' : i === idx ? ' active' : '');
+    navNode.className = 'nav-node' + (i === idx ? ' active-node' : '');
+    if (i > 0) {
+      const fill = document.getElementById(`navline-${i}`);
+      if (fill) fill.classList.toggle('full', i <= idx);
+    }
+  }
+
+  /* 6. Progress bar */
+  progressFill.style.width = ((idx / (NUM_NODES - 1)) * 100) + '%';
+}
+
+/* ══════════════════════════════════════════════
+   UPDATE OVERLAY TEXT
+══════════════════════════════════════════════ */
+function updateOverlays(node) {
+  /* Node title */
+  ntCategory.textContent = node.category_zh;
+  ntZh.textContent       = node.name_zh;
+  ntEn.textContent       = node.name_en;
+
+  /* Museum label */
+  mlAccent.style.background = node.color;
+  mlSeq.textContent  = `节点 ${String(node.index + 1).padStart(2,'0')} / 08`;
+  mlZh.textContent   = node.name_zh;
+  mlEn.textContent   = node.name_en;
+
+  const yr = node.year_rebuilt
+    ? `${node.year_built} · 重建 ${node.year_rebuilt}`
+    : String(node.year_built);
+  mlYear.textContent = yr;
+
+  mlKeyLabel.textContent = node.key_number.label;
+  mlKeyValue.textContent = node.key_number.value + (node.key_number.unit ? ' ' + node.key_number.unit : '');
+
+  const m = node.measurements;
+  mlHeight.textContent = m.height_m ? m.height_m + ' m' : '—';
+  mlWidth.textContent  = m.width_m  ? m.width_m  + ' m' : (m.bays_wide ? m.bays_wide + ' 间' : '—');
+  mlDesc.textContent   = node.description_zh;
+
+  /* Counter */
+  ncNum.textContent = `${String(node.index + 1).padStart(2,'0')} / 08`;
+}
+
+/* ══════════════════════════════════════════════
+   PARALLAX within section
+══════════════════════════════════════════════ */
+function applyParallax(idx, progress) {
+  if (idx < 0 || idx >= NUM_NODES) return;
+  /* Slow push: drift 4% over 180vh of scroll */
+  const scale = 1.0 + progress * 0.04;
+  const ty    = -progress * 1.5; /* % */
+  inners[idx].style.transform = `scale(${scale.toFixed(4)}) translateY(${ty.toFixed(2)}%)`;
+}
+
+/* ══════════════════════════════════════════════
+   SCROLL TO NODE (nav click)
+══════════════════════════════════════════════ */
+function scrollToNode(idx) {
+  const vh = window.innerHeight / 100;
+  const sectionPx = SECTION_VH * vh;
+  const containerTop = scroll.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({ top: containerTop + idx * sectionPx + 1, behavior: 'smooth' });
+}
+
+/* ══════════════════════════════════════════════
+   MAIN SCROLL HANDLER
+══════════════════════════════════════════════ */
+function onScroll() {
+  /* Hide scroll hint on first scroll */
+  if (!hasScrolled) {
+    hasScrolled = true;
+    scrollHint.classList.add('hidden');
+  }
+
+  const state = getScrollState();
+  if (!state) return;
+
+  const { nodeIndex, nodeProgress } = state;
+
+  /* Activate node on threshold crossing */
+  if (nodeIndex !== currentNode) {
+    activateNode(nodeIndex);
+  }
+
+  /* Apply parallax to active photo */
+  applyParallax(nodeIndex, nodeProgress);
+}
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+function init() {
+  buildNav();
+  buildAxisMap();
+
+  /* Show counter from start */
+  nodeCounter.classList.add('visible');
+
+  /* Scroll listener */
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* Trigger once in case page loads mid-scroll */
+  onScroll();
+
+  /* If page starts at top, activate node 0 after brief delay */
+  const state = getScrollState();
+  if (!state || state.nodeIndex < 0) {
+    setTimeout(() => {
+      if (currentNode < 0) activateNode(0);
+    }, 400);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

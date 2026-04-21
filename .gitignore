@@ -2,23 +2,20 @@
 .claude/
 
 # === Large data files (DO NOT commit) ===
-# DEM raster (16GB+)
-数据/06_DEM数字地形图/**/*.tif
-数据/06_DEM数字地形图/**/*.tif.ovr
-数据/06_DEM数字地形图/**/*.tif.enp
-数据/06_DEM数字地形图/**/*.TAB
-
-# WorldClim rasters
-数据/07_年均降水量/**/*.tif
+# DEM raster / climate rasters
+data/source_assets/**/*.tif
+data/source_assets/**/*.tif.ovr
+data/source_assets/**/*.tif.enp
+data/source_assets/**/*.TAB
 
 # Compressed archives (already extracted)
-数据/**/*.rar
-数据/**/*.zip
+data/source_assets/**/*.rar
+data/source_assets/**/*.zip
 
-# Large image files
-数据/**/*.jpg
-!数据/**/*sample*.jpg
-!数据/**/*sample*.png
+# Large source images (keep sample images if needed)
+data/source_assets/**/*.jpg
+!data/source_assets/**/*sample*.jpg
+!data/source_assets/**/*sample*.png
 
 # === Python ===
 __pycache__/
@@ -40,6 +37,8 @@ node_modules/
 frontend/dist/
 frontend/.vite/
 *.tsbuildinfo
+frontend/dev-server.log
+frontend/audit/logs/
 
 # === IDE ===
 .vscode/
@@ -67,3 +66,11 @@ docker-compose.override.yml
 *.bak
 .aidesigner/*
 !.aidesigner/.gitkeep
+# 忽略巨大的数据源文件和压缩包
+data/source_assets/
+*.tif
+*.ovr
+*.zip
+*.shp
+*.dbf
+*.shx

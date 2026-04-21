@@ -1,10 +1,13 @@
 import type {
   BookData,
+  BridgeDetailItem,
   BuildingPointProperties,
   GeoJsonFeatureCollection,
+  PalaceAxisItem,
   ScienceKnowledgeData,
   ScientistData,
   TimelineData,
+  YamenHierarchyItem,
 } from '../types/data'
 
 const jsonCache = new Map<string, Promise<unknown>>()
@@ -47,4 +50,16 @@ export function loadScientists() {
 
 export function loadBooks() {
   return loadJson<BookData>('/data/chapter9/books.json')
+}
+
+export function loadYamenHierarchy() {
+  return loadJson<YamenHierarchyItem[]>('/data/chapter2_yamen_hierarchy.json')
+}
+
+export function loadPalaceAxis() {
+  return loadJson<PalaceAxisItem[]>('/data/chapter3_palace_axis.json')
+}
+
+export function loadBridgeDetails() {
+  return loadJson<BridgeDetailItem[]>('/data/chapter4_bridges_detail.json')
 }
