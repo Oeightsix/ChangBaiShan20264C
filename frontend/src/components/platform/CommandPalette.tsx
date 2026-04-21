@@ -138,7 +138,7 @@ export default function CommandPalette({
           aria-expanded={isOpen}
           aria-controls="platform-command-palette"
         >
-          章节导航 <kbd>{keyboardHint}</kbd>
+          目录 <kbd>{keyboardHint}</kbd>
         </button>
       ) : null}
 

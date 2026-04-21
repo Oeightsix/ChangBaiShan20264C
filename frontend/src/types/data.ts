@@ -183,3 +183,38 @@ export interface BridgeDetailItem {
   arch_count: number
   note: string
 }
+
+export interface ArchiveImage {
+  src: string
+  alt: string
+}
+
+export interface ArchiveRef {
+  title: string
+  url: string
+}
+
+export interface ArchiveCoords {
+  lng: number | null
+  lat: number | null
+}
+
+export interface ArchiveItem {
+  id: string
+  name: string
+  dynasty: string
+  province: string
+  type: string
+  intro_short: string
+  intro_long: string
+  images: ArchiveImage[]
+  story: string
+  coords: ArchiveCoords | null
+  refs: ArchiveRef[]
+}
+
+export interface ChapterArchiveData {
+  chapter: string
+  updated_at?: string
+  items: ArchiveItem[]
+}

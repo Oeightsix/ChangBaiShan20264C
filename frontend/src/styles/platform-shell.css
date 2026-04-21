@@ -430,35 +430,141 @@
   min-width: 0;
 }
 
+.chapter-flow-nav {
+  width: 100vw;
+  height: 480px;
+  margin-left: calc(-50vw + 50%);
+  margin-top: 72px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--paper-200);
+}
+
+.chapter-flow-nav--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.chapter-flow-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-right: 1px solid var(--rule);
+  transform: scale(1);
+  transition: transform var(--transition-slow);
+}
+
+.chapter-flow-card:last-child {
+  border-right: none;
+}
+
+.chapter-flow-card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1);
+  transition: transform var(--transition-cinematic), filter var(--transition-cinematic);
+  filter: saturate(0.84) contrast(1.02) brightness(0.78);
+}
+
+.chapter-flow-card__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.46)),
+    linear-gradient(90deg, rgba(247, 241, 225, 0.08), transparent 40%);
+}
+
+.chapter-flow-card__label {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 34px 30px;
+  display: grid;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.chapter-flow-card__kicker {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.chapter-flow-card__meta {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.chapter-flow-card__title {
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.24;
+  color: rgba(255, 255, 255, 0.98);
+  transition: color var(--transition-slow);
+}
+
+.chapter-flow-card__summary {
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.chapter-flow-card:hover {
+  transform: scale(1.03);
+  z-index: 3;
+}
+
+.chapter-flow-card:hover .chapter-flow-card__image {
+  transform: scale(1.05);
+  filter: saturate(0.92) contrast(1.03) brightness(0.72);
+}
+
+.chapter-flow-card:hover .chapter-flow-card__title {
+  color: #fff;
+}
+
 .pal-btn {
   position: fixed;
-  right: 36px;
-  bottom: 36px;
+  right: 20px;
+  bottom: 20px;
   z-index: 900;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  background: var(--ink-900);
-  color: var(--paper-200);
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(26, 22, 18, 0.2);
+  background: rgba(247, 241, 225, 0.92);
+  color: var(--ink-700);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  transition: opacity var(--transition-base);
+  transition:
+    color var(--transition-base),
+    border-color var(--transition-base),
+    background var(--transition-base);
 }
 
 .pal-btn:hover {
-  opacity: 0.76;
+  background: rgba(247, 241, 225, 1);
+  border-color: rgba(26, 22, 18, 0.34);
+  color: var(--ink-900);
 }
 
 .pal-btn kbd,
 .pal-hint kbd {
-  border: 1px solid rgba(247, 241, 225, 0.18);
+  border: 1px solid rgba(26, 22, 18, 0.2);
   padding: 2px 6px;
   font-family: var(--font-sans);
   font-size: 10px;
-  background: rgba(247, 241, 225, 0.12);
+  background: rgba(247, 241, 225, 0.72);
 }
 
 .pal-overlay {
@@ -623,6 +729,18 @@
   .catalog-index-entry__tail {
     grid-column: 2;
   }
+
+  .chapter-flow-nav {
+    height: 440px;
+  }
+
+  .chapter-flow-card__label {
+    padding: 24px;
+  }
+
+  .chapter-flow-card__summary {
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -673,9 +791,34 @@
     width: 100%;
   }
 
+  .chapter-flow-nav {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chapter-flow-card {
+    min-height: 300px;
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .chapter-flow-card:last-child {
+    border-bottom: none;
+  }
+
+  .chapter-flow-card__label {
+    padding: 20px 18px 22px;
+    gap: 6px;
+  }
+
+  .chapter-flow-card__summary {
+    font-size: 12px;
+  }
+
   .pal-btn {
-    right: 20px;
-    bottom: 20px;
+    right: 14px;
+    bottom: 14px;
+    padding: 8px 10px;
   }
 }
 

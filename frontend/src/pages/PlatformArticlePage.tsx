@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect } from 'react'
+import ChapterFlowNav from '../components/platform/ChapterFlowNav'
 import { Navigate, useLocation, useParams } from 'react-router-dom'
 import ChapterScrollProvider from '../components/providers/ChapterScrollProvider'
 import { ChapterStepProvider, useChapterStepContext } from '../contexts/ChapterStepContext'
@@ -74,6 +75,7 @@ export default function PlatformArticlePage() {
             <main className="platform-article-main">
               <ArticleComponent />
             </main>
+            <ChapterFlowNav currentPageSlug={page.pageSlug} presentMode={presentMode} />
           </Suspense>
         </ChapterScrollProvider>
       </div>

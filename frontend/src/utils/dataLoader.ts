@@ -1,4 +1,5 @@
 import type {
+  ChapterArchiveData,
   BookData,
   BridgeDetailItem,
   BuildingPointProperties,
@@ -62,4 +63,21 @@ export function loadPalaceAxis() {
 
 export function loadBridgeDetails() {
   return loadJson<BridgeDetailItem[]>('/data/chapter4_bridges_detail.json')
+}
+
+const CHAPTER_ARCHIVE_PATHS: Record<string, string> = {
+  chapter1: '/data/archives/prologue_archive.json',
+  chapter2: '/data/archives/dwelling_archive.json',
+  chapter3: '/data/archives/governance_archive.json',
+  chapter4: '/data/archives/palace_archive.json',
+  chapter5: '/data/archives/bridge_archive.json',
+  chapter6: '/data/archives/tradition_archive.json',
+}
+
+export function loadChapterArchive(chapterId: string) {
+  const path = CHAPTER_ARCHIVE_PATHS[chapterId]
+  if (!path) {
+    return Promise.resolve({ chapter: chapterId, items: [] } as ChapterArchiveData)
+  }
+  return loadJson<ChapterArchiveData>(path)
 }

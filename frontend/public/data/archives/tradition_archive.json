@@ -1,0 +1,97 @@
+{
+  "chapter": "tradition",
+  "updated_at": "2026-04-22",
+  "items": [
+    {
+      "id": "tradition-li-jie",
+      "name": "李诫（《营造法式》）",
+      "dynasty": "北宋",
+      "province": "河南省",
+      "type": "人物",
+      "intro_short": "李诫主持编修《营造法式》，将工匠经验系统化为官方营建规范。",
+      "intro_long": "《营造法式》通过材分制、构件分类和工价制度，把复杂工艺转化为可执行、可传播的规则体系，是中国古代建筑技术标准化的重要节点。",
+      "images": [
+        {
+          "src": "/images/craft/李诫（《营造法式》）画像.jpg",
+          "alt": "李诫画像"
+        },
+        {
+          "src": "/images/craft/营造法式.jpg",
+          "alt": "营造法式书影"
+        }
+      ],
+      "story": "建筑知识若只停留在工地，很难跨代传递。李诫工作的核心价值，在于把经验变成制度文本。由此，营建活动从“师徒口传”转向“可检索、可对照、可复核”的知识结构，影响深远。",
+      "coords": {
+        "lng": null,
+        "lat": null
+      },
+      "refs": [
+        {
+          "title": "维基百科：营造法式",
+          "url": "https://zh.wikipedia.org/wiki/营造法式"
+        }
+      ]
+    },
+    {
+      "id": "tradition-song-yingxing",
+      "name": "宋应星（《天工开物》）",
+      "dynasty": "明",
+      "province": "江西省",
+      "type": "人物",
+      "intro_short": "宋应星在《天工开物》中记录了多类手工业与材料工艺，是技术史研究的重要文献来源。",
+      "intro_long": "书中关于砖瓦、窑烧、材料制作等内容，为理解建筑供应链和工艺背景提供了跨领域线索，补足了纯建筑文本之外的生产视角。",
+      "images": [
+        {
+          "src": "/images/craft/宋应星.png",
+          "alt": "宋应星"
+        },
+        {
+          "src": "/images/craft/《天工开物》・造砖（踏泥、制坯）.png",
+          "alt": "天工开物造砖图"
+        }
+      ],
+      "story": "《天工开物》并非专门的建筑规范，却能帮助我们理解“建筑如何被制造出来”。从材料到工具，从工序到组织，它把建筑背后的产业系统显影出来，让“营造之道”拥有了更完整的技术背景。",
+      "coords": {
+        "lng": null,
+        "lat": null
+      },
+      "refs": [
+        {
+          "title": "维基百科：天工开物",
+          "url": "https://zh.wikipedia.org/wiki/天工开物"
+        }
+      ]
+    },
+    {
+      "id": "tradition-yingzao-fashi",
+      "name": "《营造法式》",
+      "dynasty": "北宋",
+      "province": "全国",
+      "type": "著作",
+      "intro_short": "《营造法式》是中国古代官式建筑技术规范的关键文献，系统记录构造与工料制度。",
+      "intro_long": "其价值在于建立统一语言：构件尺度、构造层次、材料用量和工价规则被并入同一文本体系，为后世研究与复原提供了坚实参照。",
+      "images": [
+        {
+          "src": "/images/craft/营造法式铺作图.jpg",
+          "alt": "营造法式铺作图"
+        },
+        {
+          "src": "/images/craft/营造法式-华拱，慢拱，瓜子拱.jpg",
+          "alt": "营造法式斗拱图"
+        }
+      ],
+      "story": "在这部文献里，建筑不再只是工匠直觉的产物，而成为一套可推演、可比较、可管理的系统工程。它让知识沉淀具备“跨地域、跨代际复制”的可能，是传统营建知识库中的核心节点。",
+      "coords": {
+        "lng": null,
+        "lat": null
+      },
+      "refs": [
+        {
+          "title": "中国哲学书电子化计划：营造法式",
+          "url": "https://ctext.org/wiki.pl?if=gb&res=167112"
+        }
+      ]
+    }
+  ]
+}
+
