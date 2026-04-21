@@ -82,6 +82,119 @@ function PalacePhotoAsset({
   )
 }
 
+// ---------- SVG silhouette ----------
+const SILHOUETTE_NODES = [
+  { cx: 72,   bw: 82,  bh: 10, wh: 38, rw: 96,  rh: 32, de: false }, // 大清门
+  { cx: 218,  bw: 162, bh: 17, wh: 62, rw: 190, rh: 58, de: true  }, // 天安门
+  { cx: 415,  bw: 182, bh: 21, wh: 74, rw: 216, rh: 64, de: true  }, // 午门
+  { cx: 622,  bw: 132, bh: 14, wh: 53, rw: 154, rh: 51, de: false }, // 太和门
+  { cx: 812,  bw: 214, bh: 33, wh: 90, rw: 254, rh: 92, de: true  }, // 太和殿
+  { cx: 1028, bw: 90,  bh: 17, wh: 45, rw: 106, rh: 46, de: false }, // 中和殿
+  { cx: 1150, bw: 150, bh: 21, wh: 66, rw: 176, rh: 63, de: true  }, // 保和殿
+  { cx: 1322, bw: 150, bh: 21, wh: 69, rw: 176, rh: 67, de: true  }, // 乾清宫
+] as const
+
+function PalaceAxisSilhouette({ activeIndex }: { activeIndex: number }) {
+  const W = 1440
+  const H = 420
+  const GROUND = 372
+
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="palace-axis-silhouette"
+      aria-hidden="true"
+      preserveAspectRatio="xMidYMax meet"
+    >
+      <defs>
+        <linearGradient id="sil-ground" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stopColor="rgba(176,141,76,0)" />
+          <stop offset="6%"   stopColor="rgba(176,141,76,0.52)" />
+          <stop offset="94%"  stopColor="rgba(176,141,76,0.52)" />
+          <stop offset="100%" stopColor="rgba(176,141,76,0)" />
+        </linearGradient>
+      </defs>
+
+      {/* Ground line */}
+      <line x1={0} y1={GROUND} x2={W} y2={GROUND} stroke="url(#sil-ground)" strokeWidth="1.4" />
+
+      {SILHOUETTE_NODES.map((n, i) => {
+        const active = i === activeIndex
+        const gold   = active ? 'rgba(210,168,88,0.94)' : 'rgba(176,141,76,0.26)'
+        const fill   = 'rgba(8,6,4,0.55)'
+        const sw     = active ? 1.3 : 0.65
+
+        const platY   = GROUND - n.bh
+        const wallY   = platY  - n.wh
+        const halfRw  = n.rw / 2
+        const ridgeHW = n.bw * 0.075
+        const ridgeY  = wallY - n.rh
+
+        const roofPts = [
+          `${n.cx - halfRw},${wallY}`,
+          `${n.cx - ridgeHW},${ridgeY}`,
+          `${n.cx + ridgeHW},${ridgeY}`,
+          `${n.cx + halfRw},${wallY}`,
+        ].join(' ')
+
+        const leY   = wallY - n.rh * 0.41
+        const leHRw = halfRw * 0.72
+        const leRHW = ridgeHW * 0.6
+        const lePts = [
+          `${n.cx - leHRw},${leY + n.rh * 0.28}`,
+          `${n.cx - leRHW},${leY}`,
+          `${n.cx + leRHW},${leY}`,
+          `${n.cx + leHRw},${leY + n.rh * 0.28}`,
+        ].join(' ')
+
+        return (
+          <g
+            key={i}
+            style={{
+              filter: active
+                ? 'drop-shadow(0 0 6px rgba(210,168,88,0.55))'
+                : 'none',
+            }}
+          >
+            <rect
+              x={n.cx - n.bw / 2 - 5} y={platY}
+              width={n.bw + 10} height={n.bh}
+              fill={fill} stroke={gold} strokeWidth={sw * 0.8}
+            />
+            <rect
+              x={n.cx - n.bw / 2} y={wallY}
+              width={n.bw} height={n.wh}
+              fill={fill} stroke={gold} strokeWidth={sw}
+            />
+            <polygon
+              points={roofPts}
+              fill={fill} stroke={gold} strokeWidth={sw * 1.1}
+              strokeLinejoin="round"
+            />
+            {n.de && (
+              <polyline
+                points={lePts}
+                fill="none" stroke={gold} strokeWidth={sw * 0.7}
+              />
+            )}
+            <line
+              x1={n.cx - ridgeHW} y1={ridgeY}
+              x2={n.cx + ridgeHW} y2={ridgeY}
+              stroke={gold} strokeWidth={active ? 2 : 0.9}
+            />
+            {active && (
+              <circle
+                cx={n.cx} cy={ridgeY - 5} r={3}
+                fill="none" stroke="rgba(210,168,88,0.8)" strokeWidth="1.2"
+              />
+            )}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
 export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
   const safeItems = items.slice(0, 8)
   const desktopRef = useRef<HTMLDivElement | null>(null)
@@ -276,6 +389,8 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
               }
             }}
           >
+            <PalaceAxisSilhouette activeIndex={boundedIndex} />
+
             <div className="palace-axis-photo-stack" aria-label="紫禁城中轴实景照片叙事">
               {safeItems.map((item, index) => {
                 const isActive = index === boundedIndex

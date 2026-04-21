@@ -430,100 +430,240 @@
 
 .temporal-panorama {
   display: grid;
-  gap: 12px;
+  gap: 18px;
 }
 
-.temporal-panorama__head {
+.temporal-panorama-shell {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  padding: 24px 32px 20px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(247, 241, 225, 0.94)),
+    linear-gradient(90deg, rgba(212, 168, 75, 0.05), rgba(255, 255, 255, 0));
+  border-top: 1px solid rgba(26, 22, 18, 0.08);
+  border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+}
+
+.temporal-panorama-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  max-width: 1500px;
+  margin: 0 auto 14px;
+}
+
+.temporal-panorama-meta__copy {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
-.temporal-panorama__kicker {
+.temporal-panorama-meta__kicker {
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-500);
 }
 
-.temporal-panorama__note {
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--ink-700);
+.temporal-panorama-meta__title {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.4vw, 30px);
+  line-height: 1.18;
+  color: var(--ink-900);
 }
 
-.temporal-panorama-container {
+.temporal-panorama-meta__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.temporal-panorama-meta__tools span {
+  padding: 7px 10px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.42);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.temporal-panorama-stage {
+  max-width: 1500px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.temporal-panorama-legend {
+  display: grid;
+  grid-template-rows: repeat(4, var(--legend-lane-height));
+  padding-top: var(--legend-pad-top);
+  padding-inline: 18px 16px;
+  background:
+    linear-gradient(180deg, rgba(247, 241, 225, 0.84), rgba(247, 241, 225, 0.64)),
+    rgba(255, 255, 255, 0.4);
+  border-right: 1px solid rgba(26, 22, 18, 0.06);
+}
+
+.temporal-panorama-legend__row {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+}
+
+.temporal-panorama-legend__row strong {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+.temporal-panorama-legend__row span {
+  font-size: 12px;
+  color: var(--ink-500);
+  letter-spacing: 0.04em;
+}
+
+.temporal-panorama-viewport {
   position: relative;
-  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.temporal-panorama-scroll {
+  position: relative;
   overflow-x: auto;
   overflow-y: hidden;
-  border: 1px solid var(--rule);
-  background:
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.72), rgba(247, 241, 225, 0.92)),
-    linear-gradient(90deg, rgba(236, 227, 201, 0.22), rgba(255, 255, 255, 0));
   cursor: grab;
-  touch-action: none;
   user-select: none;
+  touch-action: pan-y;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
-.temporal-panorama-container.is-dragging {
+.temporal-panorama-scroll.is-dragging {
   cursor: grabbing;
 }
 
-.temporal-panorama-container:focus-visible {
-  outline: 1px solid rgba(61, 51, 41, 0.36);
-  outline-offset: 2px;
+.temporal-panorama-scroll::-webkit-scrollbar {
+  display: none;
 }
 
-.temporal-panorama-container::-webkit-scrollbar {
-  height: 8px;
-}
-
-.temporal-panorama-container::-webkit-scrollbar-thumb {
-  background: rgba(61, 51, 41, 0.34);
-  border-radius: 999px;
+.temporal-panorama-scroll:focus-visible {
+  outline: 1px solid rgba(61, 51, 41, 0.34);
+  outline-offset: -1px;
 }
 
 .temporal-panorama-svg {
   display: block;
+  width: auto;
+  max-width: none;
+  height: auto;
 }
 
-.temporal-panorama-lane-label {
+.temporal-panorama-segment {
+  fill: rgba(247, 241, 225, 0.72);
+  stroke: rgba(26, 22, 18, 0.06);
+  transition: fill var(--transition-base), stroke var(--transition-base);
+  cursor: pointer;
+}
+
+.temporal-panorama-segment.is-active {
+  fill: rgba(212, 168, 75, 0.1);
+  stroke: rgba(26, 22, 18, 0.12);
+}
+
+.temporal-panorama-segment__label {
   font-family: var(--font-serif);
-  font-size: 15px;
-  letter-spacing: 0.08em;
+  font-size: 18px;
+  fill: var(--ink-900);
 }
 
-.temporal-panorama-lane-count {
+.temporal-panorama-segment__meta {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   fill: var(--ink-500);
-  font-size: 11px;
-  letter-spacing: 0.06em;
 }
 
-.temporal-panorama-dynasty-line {
-  stroke: rgba(61, 51, 41, 0.28);
+.temporal-panorama-segment__rule {
+  stroke: rgba(61, 51, 41, 0.16);
   stroke-width: 1px;
-  stroke-dasharray: 4 8;
+  stroke-dasharray: 4 9;
 }
 
-.temporal-panorama-dynasty-label {
-  fill: var(--ink-700);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+.temporal-panorama-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.temporal-panorama-edge.is-visible {
+  opacity: 1;
+}
+
+.temporal-panorama-edge--left {
+  left: 0;
+  background: linear-gradient(90deg, rgba(247, 241, 225, 0.96), rgba(247, 241, 225, 0));
+}
+
+.temporal-panorama-edge--right {
+  right: 0;
+  background: linear-gradient(270deg, rgba(247, 241, 225, 0.96), rgba(247, 241, 225, 0));
+}
+
+.temporal-panorama-ruler {
+  max-width: 1500px;
+  margin: 10px auto 0;
+  display: flex;
+  gap: 6px;
+}
+
+.temporal-panorama-ruler__item {
+  min-width: 0;
+  padding: 10px 8px 9px;
+  border-top: 1px solid rgba(26, 22, 18, 0.1);
+  color: var(--ink-500);
+  transition: color var(--transition-base), border-color var(--transition-base), background var(--transition-base);
+}
+
+.temporal-panorama-ruler__item span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.temporal-panorama-ruler__item.is-active {
+  color: var(--ink-900);
+  border-color: var(--title-gold);
+  background: rgba(212, 168, 75, 0.08);
 }
 
 .temporal-panorama-tooltip {
   position: absolute;
-  z-index: 6;
-  min-width: 180px;
-  max-width: 260px;
+  z-index: 8;
+  min-width: 200px;
+  max-width: 280px;
   transform: translate(0, -100%);
   pointer-events: none;
-  padding: 10px 12px 11px;
-  background: rgba(236, 227, 201, 0.97);
-  border: 1px solid var(--rule);
+  padding: 12px 14px 13px;
+  background: rgba(247, 241, 225, 0.98);
+  border: 1px solid rgba(26, 22, 18, 0.1);
   border-top: 2px solid var(--viz-6);
+  box-shadow: 0 18px 36px -24px rgba(26, 22, 18, 0.28);
 }
 
 .temporal-panorama-tooltip__overline {
@@ -802,10 +942,26 @@
   height: clamp(620px, 78vh, 780px);
   overflow: hidden;
   border: 1px solid var(--rule);
-  background: #14100d;
+  background: radial-gradient(ellipse at 50% 110%, #1e1710 0%, #0e0b08 100%);
   touch-action: none;
   user-select: none;
   overscroll-behavior: contain;
+}
+
+.palace-axis-silhouette {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 82%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.palace-axis-silhouette g {
+  transition:
+    opacity var(--transition-base),
+    filter var(--transition-base);
 }
 
 .palace-axis-stage:focus-visible {
@@ -834,8 +990,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 30%;
   transform: translate3d(var(--photo-shift, 0%), 0, 0) scale(1.02);
   filter: saturate(0.74) contrast(1.06) brightness(0.78);
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
   transition:
     transform var(--transition-cinematic),
     filter var(--transition-cinematic);
@@ -850,8 +1009,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(98deg, rgba(8, 7, 6, 0.7) 0%, rgba(8, 7, 6, 0.36) 34%, rgba(8, 7, 6, 0.14) 58%, rgba(8, 7, 6, 0.52) 100%),
-    linear-gradient(to top, rgba(8, 7, 6, 0.58), rgba(8, 7, 6, 0.1) 48%, rgba(8, 7, 6, 0.44));
+    linear-gradient(98deg, rgba(8, 7, 6, 0.64) 0%, rgba(8, 7, 6, 0.28) 38%, rgba(8, 7, 6, 0.08) 62%, rgba(8, 7, 6, 0.44) 100%),
+    linear-gradient(to top, rgba(8, 7, 6, 0.0) 0%, rgba(8, 7, 6, 0.0) 28%, rgba(8, 7, 6, 0.38) 100%);
   pointer-events: none;
   z-index: 1;
 }

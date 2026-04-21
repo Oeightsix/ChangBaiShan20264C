@@ -127,11 +127,11 @@ export default function ThemeChapterPrelude() {
     const sections: ChapterFrameSection[] = [
       {
         id: 'scope',
-        label: '题界与样本',
-        sublabel: '先把研究边界钉稳',
-        kicker: 'Scope',
-        title: '861 个样本同时显影：先把时间、类型与题界一次铺开',
-        summary: '四类建筑全部样本沿同一时间轴展开。',
+        label: '时空长卷',
+        sublabel: 'Temporal Panorama',
+        kicker: 'Panorama',
+        title: '千年木石时空总览',
+        summary: '四类建筑全量样本长卷。',
         content: (
           <>
             <div style={{ marginBottom: '2rem' }}>
@@ -140,8 +140,8 @@ export default function ThemeChapterPrelude() {
             <div className="viz-grid">
             <ChartCard
               eyebrow="Type Totals"
-              title="四种建筑的样本体量"
-              description="序章在开头直接展示四类建筑的基本体量差异，帮助读者理解后续章节为什么采用不同的叙事密度。"
+              title="类型总量"
+              description="类型总量"
               accent="var(--accent-gold)"
             >
               <HorizontalBarRankChart items={typeTotals} accent="#B8472A" />
@@ -152,17 +152,17 @@ export default function ThemeChapterPrelude() {
       },
       {
         id: 'overview',
-        label: '四类总览',
-        sublabel: '把时间与类型放进同一张图',
-        kicker: 'Overview',
-        title: '总览能力被折叠进序章中央',
-        summary: '时间矩阵与堆叠图补充四类建筑总体分布。',
+        label: '时间矩阵',
+        sublabel: 'Dynasty Overview',
+        kicker: 'Matrix',
+        title: '时间矩阵与结构概览',
+        summary: '时间矩阵与朝代结构。',
         content: (
           <div className="viz-grid">
             <ChartCard
               eyebrow="Dynasty × Type"
-              title="时间矩阵里的四类建筑"
-              description="同一张热力矩阵同时展示时间结构与类型结构，帮助读者快速进入整体叙事。"
+              title="朝代矩阵"
+              description="朝代矩阵"
               accent="var(--accent-blue)"
             >
               <HeatmapChart rows={heatmap.rows} cols={heatmap.cols} values={heatmap.values} height={420} />
@@ -170,8 +170,8 @@ export default function ThemeChapterPrelude() {
 
             <ChartCard
               eyebrow="Dynasty Layers"
-              title="高密度朝代的类型构成"
-              description="选出样本最密集的朝代，观察不同历史阶段中四类建筑的相对占比差异。"
+              title="朝代结构"
+              description="朝代结构"
               accent="var(--accent-brown)"
             >
               <StackedBarChart
@@ -191,17 +191,17 @@ export default function ThemeChapterPrelude() {
       },
       {
         id: 'spatial',
-        label: '地理分布总览',
-        sublabel: '把总览落到地理尺度',
-        kicker: 'Geography',
-        title: '序章的第三幕是把全局印象落到省域与地形气候上',
-        summary: '省域密度与地形气候给出空间背景。',
+        label: '省域与环境',
+        sublabel: 'Spatial Context',
+        kicker: 'Spatial',
+        title: '省域与环境',
+        summary: '省域分布与环境摘要。',
         content: (
           <div className="viz-grid">
             <ChartCard
               eyebrow="Province Rank"
-              title="样本最密集的省份"
-              description="省域高地决定了地图页与类型页最值得优先打开的地区。"
+              title="省份分布"
+              description="省份分布"
               accent="var(--accent-blue)"
             >
               <LollipopChart items={provinceRank} color="#2D5F8A" height={420} />
@@ -209,8 +209,8 @@ export default function ThemeChapterPrelude() {
 
             <ChartCard
               eyebrow="Spatial Summary"
-              title="空间统计摘要"
-              description="把 Moran's I、GWR 与地形气候摘要压缩成一张表，为序章提供可引用的空间证据。"
+              title="空间摘要"
+              description="空间摘要"
               accent="var(--accent-gold)"
             >
               <DataTable
@@ -254,7 +254,7 @@ export default function ThemeChapterPrelude() {
   return (
     <ThemeChapterFrame
       chapterId="chapter1"
-      intro="「千年木石」以四类古建筑为对象，序章先用 861 个样本建立时间与类型总坐标。"
+      intro="四类建筑全量总览。"
       stats={content.stats}
       sections={content.sections}
     />

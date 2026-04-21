@@ -25,7 +25,9 @@ export default function PlatformHomePage() {
     startX: 0,
     startScrollLeft: 0,
     moved: false,
+    captured: false,
   })
+  const suppressClickRef = useRef(false)
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     const container = filmstripRef.current
@@ -36,9 +38,8 @@ export default function PlatformHomePage() {
       startX: event.clientX,
       startScrollLeft: container.scrollLeft,
       moved: false,
+      captured: false,
     }
-
-    container.setPointerCapture(event.pointerId)
   }
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -49,20 +50,39 @@ export default function PlatformHomePage() {
     const deltaX = event.clientX - dragState.startX
     if (Math.abs(deltaX) > 6) {
       dragState.moved = true
+      if (!dragState.captured) {
+        container.setPointerCapture(event.pointerId)
+        dragState.captured = true
+      }
     }
 
+    if (!dragState.moved) return
     container.scrollLeft = dragState.startScrollLeft - deltaX
   }
 
-  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
     const container = filmstripRef.current
-    if (container && dragStateRef.current.pointerId === event.pointerId) {
+    const dragState = dragStateRef.current
+    if (dragState.pointerId !== event.pointerId) return
+
+    if (container && dragState.captured) {
       container.releasePointerCapture(event.pointerId)
     }
 
-    window.setTimeout(() => {
-      dragStateRef.current.moved = false
-    }, 0)
+    suppressClickRef.current = dragState.moved
+    dragStateRef.current = {
+      pointerId: -1,
+      startX: 0,
+      startScrollLeft: container?.scrollLeft ?? 0,
+      moved: false,
+      captured: false,
+    }
+
+    if (suppressClickRef.current) {
+      window.setTimeout(() => {
+        suppressClickRef.current = false
+      }, 80)
+    }
   }
 
   return (
@@ -184,8 +204,8 @@ export default function PlatformHomePage() {
         aria-label="六章入口"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
       >
         <div className="fs-row">
           {PLATFORM_PAGES.map((page, index) => (
@@ -195,8 +215,9 @@ export default function PlatformHomePage() {
               className="fs-item"
               style={{ '--page-accent': page.accent } as React.CSSProperties}
               onClick={(event) => {
-                if (dragStateRef.current.moved) {
+                if (suppressClickRef.current) {
                   event.preventDefault()
+                  suppressClickRef.current = false
                 }
               }}
             >
@@ -206,6 +227,7 @@ export default function PlatformHomePage() {
                   alt={FILMSTRIP_THUMBNAILS[page.chapterId]?.alt ?? page.title}
                   loading="lazy"
                   decoding="async"
+                  draggable={false}
                 />
               </span>
               <span className="fs-cat t-num">{formatChapterNumber(index)}</span>

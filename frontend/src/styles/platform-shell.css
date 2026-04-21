@@ -252,6 +252,7 @@
   scrollbar-width: none;
   cursor: grab;
   user-select: none;
+  touch-action: pan-y;
 }
 
 .filmstrip::-webkit-scrollbar {
@@ -301,6 +302,7 @@
   object-fit: cover;
   display: block;
   filter: saturate(0.9);
+  -webkit-user-drag: none;
   transition: transform var(--transition-base), filter var(--transition-base);
 }
 

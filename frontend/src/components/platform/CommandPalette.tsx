@@ -21,15 +21,6 @@ const HOME_ITEM: PaletteItem = {
   accent: 'var(--ch-0)',
 }
 
-const INDEX_ITEM: PaletteItem = {
-  id: 'platform-index',
-  cat: '目录',
-  title: '目录 · 六章总览',
-  desc: 'Catalog Index · 浏览全部章节',
-  route: '/platform/chapters',
-  accent: 'var(--ch-5)',
-}
-
 export default function CommandPalette({
   presentMode = false,
   showTrigger = true,
@@ -58,7 +49,6 @@ export default function CommandPalette({
 
     const merged = [
       { ...HOME_ITEM, route: toModeRoute(HOME_ITEM.route, presentMode) },
-      { ...INDEX_ITEM, route: toModeRoute(INDEX_ITEM.route, presentMode) },
       ...chapterItems,
     ]
     const normalizedQuery = query.trim().toLowerCase()
