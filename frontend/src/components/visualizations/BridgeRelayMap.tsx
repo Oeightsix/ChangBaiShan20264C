@@ -235,11 +235,7 @@ export default function BridgeRelayMap({
         ))}
       </div>
 
-      <p className="bridge-relay-map__note">
-        {focusProvince
-          ? `${formatProvinceLabel(focusProvince)}被高亮，便于观察该省桥例在全国结构传播链中的位置。`
-          : '折线按结构类型串联同类桥例的时间先后，强调“从单例到体系”的空间传播路径。'}
-      </p>
+      <p className="bridge-relay-map__note">{focusProvince ? formatProvinceLabel(focusProvince) : '全国样本'}</p>
     </div>
   )
 }

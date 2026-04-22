@@ -71,7 +71,7 @@ export default function ProvinceCartogramMap({
   onSelectProvince,
   accent = DEFAULT_ACCENT,
   valueFormatter,
-  emptyLabel = '点击省域可筛选',
+  emptyLabel = '省域筛选',
 }: ProvinceCartogramMapProps) {
   const [geoData, setGeoData] = useState<GeoJsonFeatureCollection<ChinaProvinceFeatureProperties> | null>(null)
   const [hoveredProvince, setHoveredProvince] = useState<string | null>(null)

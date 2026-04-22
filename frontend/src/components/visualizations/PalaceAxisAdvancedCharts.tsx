@@ -278,9 +278,6 @@ function PalaceMetricScatter({ items }: { items: EnrichedPalaceItem[] }) {
         </div>
       </div>
 
-      <p className="palace-chart-note">
-        X 轴读开间数，Y 轴读礼制等级，圆面积对应台基层数，填充区分屋顶形制，描边表示按中轴顺序推导出的空间阶段。
-      </p>
     </div>
   )
 }
@@ -434,9 +431,6 @@ function PalaceSequenceProfile({ items }: { items: EnrichedPalaceItem[] }) {
         ))}
       </div>
 
-      <p className="palace-chart-note">
-        以 0-100 的统一比例阅读礼序抬升过程，可直接比较礼制等级、开间尺度、台基层次与屋顶等级在中轴推进中的同步变化。
-      </p>
     </div>
   )
 }
@@ -605,9 +599,6 @@ function PalaceRitualSankey({ items }: { items: EnrichedPalaceItem[] }) {
         </g>
       </svg>
 
-      <p className="palace-chart-note">
-        以“总开间数”作为连线宽度，把轴线位置、屋顶形制与礼制等级三层关系串成一张流向图，读出哪些空间阶段承载了更强的礼制尺度。
-      </p>
     </div>
   )
 }
@@ -704,9 +695,6 @@ function PalaceRebuildTimeline({ items }: { items: EnrichedPalaceItem[] }) {
         </g>
       </svg>
 
-      <p className="palace-chart-note">
-        用营建年与重修年构成节点寿命谱。除大清门外，其余 7 个节点都留下了明确的重修锚点，显示礼制核心部位持续被修护与重申。
-      </p>
     </div>
   )
 }

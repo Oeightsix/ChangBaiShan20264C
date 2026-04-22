@@ -25,6 +25,7 @@ interface ThemeChapterFrameProps {
   intro: string
   stats: ChapterFrameStat[]
   sections: ChapterFrameSection[]
+  heroContent?: React.ReactNode
 }
 
 interface ArtifactCardData {
@@ -71,7 +72,7 @@ function buildArtifactCards(
     cards.push({
       num: `Cat. ${chapterRoman}-${String(index + 1).padStart(2, '0')}`,
       title: section.label,
-      description: compactCopy(section.summary ?? section.title),
+      description: section.title,
     })
   })
 
@@ -83,7 +84,7 @@ function buildArtifactCards(
     cards.push({
       num: `Cat. ${chapterRoman}-${String(cards.length + 1).padStart(2, '0')}`,
       title: stat?.label ?? '章节摘要',
-      description: compactCopy(stat?.note ?? '章节重点信息。'),
+      description: stat?.value ?? '—',
     })
     statIndex += 1
   }
@@ -243,6 +244,7 @@ export default function ThemeChapterFrame({
   intro,
   stats,
   sections,
+  heroContent,
 }: ThemeChapterFrameProps) {
   const chapterMeta = useMemo(
     () => CHAPTER_DEFINITIONS.find((item) => item.id === chapterId) ?? null,
@@ -251,8 +253,6 @@ export default function ThemeChapterFrame({
   const { registerSteps, setActiveStep } = useChapterStepContext()
   const headerRef = useRef<HTMLElement | null>(null)
   const sectionRefs = useRef<(HTMLElement | null)[]>([])
-
-  const introLine = useMemo(() => compactCopy(intro), [intro])
   const artifactCards = useMemo(
     () => buildArtifactCards(chapterId, chapterMeta?.roman ?? 'X', sections, stats),
     [chapterId, chapterMeta?.roman, sections, stats],
@@ -319,6 +319,7 @@ export default function ThemeChapterFrame({
   }, [sections.length, setActiveStep])
 
   if (!chapterMeta) return null
+  const showArchive = chapterId !== 'chapter1'
 
   return (
     <div className="theme-story-page">
@@ -332,9 +333,6 @@ export default function ThemeChapterFrame({
               <p className="ch-cat-en t-label">{CHAPTER_ENGLISH[chapterId] ?? chapterMeta.subtitle}</p>
             </div>
           </div>
-          <p className="t-body ch-cat-meta">
-            {introLine}
-          </p>
         </div>
 
         <div className="ch-wall-label__meta">
@@ -347,20 +345,24 @@ export default function ThemeChapterFrame({
         </div>
       </section>
 
-      <div className={`sig-vis sig-vis--${chapterId} rx d1`}>
-        <SignatureVisual chapterId={chapterId} />
-        <div className="museum-frame" />
-        <div className="museum-wall-label">
-          <div className="mwl-left">
-            <div className="mwl-title">{chapterMeta.title}</div>
-            <div className="mwl-date">{CHAPTER_ENGLISH[chapterId] ?? chapterMeta.subtitle}</div>
-          </div>
-          <div className="mwl-right">
-            <div className="mwl-stat t-label">Cat. {chapterMeta.roman}-00</div>
-            <div className="mwl-stat t-label">{chapterMeta.subtitle}</div>
+      {heroContent ? (
+        <div className={`sig-vis sig-vis--custom sig-vis--${chapterId} rx d1`}>{heroContent}</div>
+      ) : (
+        <div className={`sig-vis sig-vis--${chapterId} rx d1`}>
+          <SignatureVisual chapterId={chapterId} />
+          <div className="museum-frame" />
+          <div className="museum-wall-label">
+            <div className="mwl-left">
+              <div className="mwl-title">{chapterMeta.title}</div>
+              <div className="mwl-date">{CHAPTER_ENGLISH[chapterId] ?? chapterMeta.subtitle}</div>
+            </div>
+            <div className="mwl-right">
+              <div className="mwl-stat t-label">Cat. {chapterMeta.roman}-00</div>
+              <div className="mwl-stat t-label">{chapterMeta.subtitle}</div>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <section className="theme-story-artifacts rx d2">
         <div className="section-label">
@@ -425,15 +427,17 @@ export default function ThemeChapterFrame({
         </section>
       ))}
 
-      <section className="theme-story-section rx">
-        <div className="section-label">
-          <span className="sl-num t-num">{String(sections.length + 2).padStart(2, '0')}</span>
-          <div className="sl-line" />
-          <span className="sl-text">Collection Archive · 典藏档案</span>
-          <div className="sl-line" />
-        </div>
-        <ChapterArchiveBlock chapterId={chapterId} />
-      </section>
+      {showArchive ? (
+        <section className="theme-story-section rx">
+          <div className="section-label">
+            <span className="sl-num t-num">{String(sections.length + 2).padStart(2, '0')}</span>
+            <div className="sl-line" />
+            <span className="sl-text">Collection Archive · 典藏档案</span>
+            <div className="sl-line" />
+          </div>
+          <ChapterArchiveBlock chapterId={chapterId} />
+        </section>
+      ) : null}
     </div>
   )
 }

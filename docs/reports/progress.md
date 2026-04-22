@@ -6,6 +6,69 @@
 
 ---
 
+## 最新追加（2026-04-22 · 序章档案模块移除）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 去掉“序·千年木石”页面末尾的档案模块。
+- 保留其余五章的档案模块不变。
+
+### 核心文件
+- `frontend/src/chapters/ThemeChapterFrame.tsx`
+
+### 实现内容
+- 在章节框架中增加 `showArchive` 条件：
+  - `chapter1` 不渲染 `Collection Archive · 典藏档案` 区块
+  - `chapter2` 到 `chapter6` 继续渲染原有档案区块
+- 未改动档案数据、抽屉组件、五章档案交互逻辑。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过。
+
+### 待补项
+- 如后续要完全隐藏序章档案数据入口，可再同步调整与序章相关的档案 JSON 维护策略。
+
+---
+
+## 最新追加（2026-04-22 · 全站说明文案压缩）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 删除章节页和可视化组件中的阐述型说明文字。
+- 将说明句改为短标题/短标签，保证页面只保留必要信息层。
+
+### 核心文件
+- `frontend/src/components/visualizations/YamenHierarchyAxis.tsx`
+- `frontend/src/components/visualizations/PalaceAxisAdvancedCharts.tsx`
+- `frontend/src/components/visualizations/ResidenceClimateMatrix.tsx`
+- `frontend/src/components/visualizations/TraditionKnowledgeNetwork.tsx`
+- `frontend/src/components/visualizations/BridgeEvolutionLinked.tsx`
+- `frontend/src/components/visualizations/BridgeRelayMap.tsx`
+- `frontend/src/components/visualizations/ScientistTimelineBands.tsx`
+- `frontend/src/components/visualizations/ProvinceCartogramMap.tsx`
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/content/chapters.ts`
+- `frontend/src/content/platformSite.ts`
+
+### 实现内容
+- 移除政/极/跨/传等主视觉底部长段说明文案（说明、交互提示、方法解释）。
+- 居章矩阵详情区改为纯数据字段（指数、触发、均值、省份、样本），删除解释型句子与引导句。
+- 极章、跨章实景 hero 副标题改为短标签，去掉叙述性表述。
+- 章节摘要与目录摘要统一压缩为短词（如“中轴礼序”“结构跨径”），不再使用完整阐述句。
+- 省域地图默认提示改为“省域筛选”。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc + vite build`）。
+
+### 待补项
+- 若后续继续精简，可再统一检查 `Ask` 问答模块中的提示文案是否也需要同级压缩。
+
+---
+
 ## 最新追加（2026-04-22 · 省域 GeoJSON 绕向修复）
 
 ### 日期
@@ -133,6 +196,56 @@
 - 在部署平台配置 `DEEPSEEK_API_KEY`，可选补充 `DEEPSEEK_MODEL`、`DEEPSEEK_BASE_URL`。
 - 如正式采用 Vercel Functions 发布，需在部署控制台验证 `/api/ask-ancient-arch` 可直接被前端同源访问。
 - 若后续需要更强 RAG，可继续把六章正文拆成更细颗粒摘要块，而不只是章节级摘要。
+
+---
+
+## 最新追加（2026-04-22 · hero 三章重做）
+
+### A. 规则同步（先读规则后改造）
+- 已按流程先阅读 `docs/planning/project-rules.md` 再执行代码改造。
+- 规则升级至 `v1.2`，新增 hero 震撼度约束：
+  - 每章 hero 需具备“停留 2 秒”吸引力
+  - hero 默认高度不低于 `80vh`
+  - 居/极/跨三章禁止抽象几何占位符替代实景主视觉
+
+### B. 居章 hero 改造（白房子占位符删除）
+- 新增 `ResidenceRibbonHero`：
+  - 文件：`frontend/src/components/visualizations/ResidenceRibbonHero.tsx`
+  - 6 张民居实景横向 ribbon，可横向滚动浏览
+  - hover 某张后向下联动矩阵气候带高亮
+- `ResidenceClimateMatrix` 增加外部联动高亮能力：
+  - 文件：`frontend/src/components/visualizations/ResidenceClimateMatrix.tsx`
+  - 新增 `externalFocusRow` 传参，支持整行高亮
+- `ThemeResidencePage` 接入联动：
+  - 文件：`frontend/src/chapters/ThemeDataPages.tsx`
+  - hero hover -> matrix 对应气候带高亮
+
+### C. 极章 hero 改造（三角形删除）
+- 删除抽象三角形首屏表达，改为实景图 hero：
+  - 图片：`/images/palace/紫禁城俯瞰.png`
+  - 文案叠加：`极·礼制之巅`
+  - 动画：`scale(1.0 -> 1.05)`，`6000ms`，`--ease-out`
+
+### D. 跨章 hero 改造（抽象拱形删除）
+- 删除大蓝色抽象拱形 SVG，改为实景图 hero：
+  - 图片：`/images/bridge/卢沟桥远景.png`
+  - 中部标题压字：`跨·工程之巧`
+  - 同步使用 6 秒慢推镜头动画
+
+### E. 框架与样式层改动
+- `ThemeChapterFrame` 新增 `heroContent` 插槽，支持章节级定制 hero：
+  - 文件：`frontend/src/chapters/ThemeChapterFrame.tsx`
+- 样式更新：
+  - 文件：`frontend/src/styles/app-shell.css`
+  - 新增 `sig-vis--custom`（80vh）
+  - 新增 photo hero / ribbon hero / 矩阵联动高亮样式
+
+### F. 验证
+- 前端构建通过：`npm run build`（frontend）
+
+### G. 待补项
+- 若后续补充更多民居 ribbon 图片，建议按 6-8 张控制并保持气候带覆盖均衡。
+- 章节截图审阅可继续检查：极/跨 hero 文案在不同分辨率下是否需要再微调排版。
 
 ---
 

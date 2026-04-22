@@ -9,7 +9,8 @@ import BridgeRelayMap from '../components/visualizations/BridgeRelayMap'
 import PalaceAxisAdvancedCharts from '../components/visualizations/PalaceAxisAdvancedCharts'
 import PalaceAxisScroll from '../components/visualizations/PalaceAxisScroll'
 import ProvinceCartogramMap from '../components/visualizations/ProvinceCartogramMap'
-import ResidenceClimateMatrix from '../components/visualizations/ResidenceClimateMatrix'
+import ResidenceClimateMatrix, { type ClimateKey } from '../components/visualizations/ResidenceClimateMatrix'
+import ResidenceRibbonHero from '../components/visualizations/ResidenceRibbonHero'
 import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
 import type {
   BridgeDetailItem,
@@ -262,9 +263,36 @@ function LoadingState({ title, body }: { title: string; body: string }) {
   )
 }
 
+function ImmersivePhotoHero({
+  title,
+  subtitle,
+  imageSrc,
+  imageAlt,
+  tone = 'palace',
+}: {
+  title: string
+  subtitle: string
+  imageSrc: string
+  imageAlt: string
+  tone?: 'palace' | 'bridge'
+}) {
+  return (
+    <section className={`chapter-photo-hero chapter-photo-hero--${tone}`}>
+      <img className="chapter-photo-hero__image" src={imageSrc} alt={imageAlt} loading="eager" decoding="async" />
+      <div className="chapter-photo-hero__veil" />
+      <div className="chapter-photo-hero__copy">
+        <p className="chapter-photo-hero__kicker">Signature Visual</p>
+        <h2 className="chapter-photo-hero__title">{title}</h2>
+        {subtitle ? <p className="chapter-photo-hero__subtitle">{subtitle}</p> : null}
+      </div>
+    </section>
+  )
+}
+
 export function ThemeResidencePage() {
   const buildings = useBuildings()
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null)
+  const [heroClimateFocus, setHeroClimateFocus] = useState<ClimateKey | null>(null)
 
   const content = useMemo(() => {
     if (!buildings) return null
@@ -276,7 +304,6 @@ export function ThemeResidencePage() {
       : residenceItems
     const filteredProvinceLabel = selectedProvince ? formatProvinceLabel(selectedProvince) : '全国样本'
     const climateCount = new Set(residenceItems.map((item) => item.climate_zone ?? '未标注')).size
-    const dominantClimate = countBy(filteredItems, (item) => item.climate_zone)[0]
     const scatterPoints = buildScatterPoints(filteredItems)
 
     const stats: ChapterFrameStat[] = [
@@ -310,17 +337,17 @@ export function ThemeResidencePage() {
         label: '气候形制矩阵',
         sublabel: 'Climate × Form Matrix',
         kicker: 'Primary Visual',
-        title: '5×5 气候形制矩阵仍作为主视觉，负责解释民居如何被环境塑形',
-        summary: '这一章不再堆叠重复的条形图，而是把矩阵保留下来，让环境带与形制倾向形成最直接的主叙事。',
-        content: <ResidenceClimateMatrix items={residenceItems} />,
+        title: '5×5 气候形制矩阵',
+        summary: '主视觉',
+        content: <ResidenceClimateMatrix items={residenceItems} externalFocusRow={heroClimateFocus} />,
       },
       {
         id: 'spatial-support',
         label: '省域与环境',
         sublabel: 'Province Filter + Scatter',
         kicker: 'Supporting Charts',
-        title: '用省域地图替换低效分布图，并把环境散点与之联动',
-        summary: '点击省域地图后，散点图只显示该省民居在降水与海拔中的位置，用更少的图表承载更多筛选信息。',
+        title: '省域地图 + 环境散点',
+        summary: '辅助图',
         content: (
           <div className="viz-grid">
             <ChartCard
@@ -334,9 +361,6 @@ export function ThemeResidencePage() {
                 onSelectProvince={setSelectedProvince}
                 accent="#8B7355"
               />
-              <p className="viz-inline-note">
-                当前高亮：{filteredProvinceLabel}。地图承担筛选入口，不再另做重复的省份排名图。
-              </p>
             </ChartCard>
 
             <ChartCard
@@ -354,11 +378,6 @@ export function ThemeResidencePage() {
               ) : (
                 <div className="viz-empty-state">当前筛选范围内暂无可用环境点</div>
               )}
-              <p className="viz-inline-note">
-                {dominantClimate
-                  ? `当前样本最集中于“${dominantClimate.label}”，用于观察地方民居与湿润度、地势之间的耦合关系。`
-                  : '当前筛选范围内暂无可用环境点。'}
-              </p>
             </ChartCard>
           </div>
         ),
@@ -380,9 +399,10 @@ export function ThemeResidencePage() {
   return (
     <ThemeChapterFrame
       chapterId="chapter2"
-      intro="“居”章保留矩阵主视觉，把重复的省份分布与辅助统计压缩成一张可点击的省域地图和一张联动散点，让环境、地域与民居形制的关系更集中地被看见。"
+      intro="居·栖居之智"
       stats={content.stats}
       sections={content.sections}
+      heroContent={<ResidenceRibbonHero onClimateHover={setHeroClimateFocus} />}
     />
   )
 }
@@ -439,8 +459,8 @@ export function ThemeGovernmentPage() {
         label: '衙署等级展开轴',
         sublabel: 'Hierarchy Footprint Axis',
         kicker: 'Primary Visual',
-        title: '四级行政建筑 footprint 纵向展开，继续作为治理秩序的主图',
-        summary: '县级与督抚级仍由现有实测样本提供尺度锚点，主视觉负责表达治理建筑的等级差与轴线秩序。',
+        title: '四级衙署等级轴',
+        summary: '主视觉',
         content: <YamenHierarchyAxis records={yamenHierarchy} />,
       },
       {
@@ -448,8 +468,8 @@ export function ThemeGovernmentPage() {
         label: '省域与分区',
         sublabel: 'Province Filter + Hall Matrix',
         kicker: 'Supporting Charts',
-        title: '官府辅助图压缩为两张：省域分布地图 + 衙署功能分区矩阵',
-        summary: '地图承担筛选入口，矩阵负责说明不同等级衙署在门、堂、署、宅之间的结构连续性，避免重复做条形图排名。',
+        title: '省域地图 + 分区矩阵',
+        summary: '辅助图',
         content: (
           <div className="viz-grid">
             <ChartCard
@@ -463,9 +483,6 @@ export function ThemeGovernmentPage() {
                 onSelectProvince={setSelectedProvince}
                 accent="#6B8E6B"
               />
-              <p className="viz-inline-note">
-                省域筛选用于锁定官府样本的地方高地；主轴图保持全国尺度，不被局部筛选打散。
-              </p>
             </ChartCard>
 
             <ChartCard
@@ -482,9 +499,6 @@ export function ThemeGovernmentPage() {
                 maxColor="#6B8E6B"
                 valueFormatter={(value) => (value > 0 ? '●' : '')}
               />
-              <p className="viz-inline-note">
-                这张矩阵直接回答“不同等级衙署共享了哪些典型空间单元”，比重复统计图更接近制度结构本身。
-              </p>
             </ChartCard>
           </div>
         ),
@@ -506,7 +520,7 @@ export function ThemeGovernmentPage() {
   return (
     <ThemeChapterFrame
       chapterId="chapter3"
-      intro="“政”章继续以衙署等级展开轴承担主叙事，再补一张省域筛选地图和一张功能分区矩阵，既保留治理秩序的尺度感，也减少同质化统计图。"
+      intro="政·治理之序"
       stats={content.stats}
       sections={content.sections}
     />
@@ -564,8 +578,8 @@ export function ThemePalacePage() {
         label: '中轴长卷',
         sublabel: 'Forbidden City Axis Scroll',
         kicker: 'Primary Visual',
-        title: '紫禁城中轴长卷：8 个节点串起礼制与尺度递进',
-        summary: '“极”章已经控制在 1 张主图 + 4 张高级辅助图的范围内，符合每章 3–5 图表的结构要求，因此本轮只保留并不再扩张。',
+        title: '紫禁城中轴长卷',
+        summary: '主视觉',
         content: <PalaceAxisScroll items={palaceAxis} />,
       },
       {
@@ -573,8 +587,8 @@ export function ThemePalacePage() {
         label: '礼制图谱',
         sublabel: 'Supporting Charts',
         kicker: 'Supporting Charts',
-        title: '围绕开间、台基、屋顶与礼制等级的四张辅助图谱',
-        summary: '辅助图只保留高价值联读视角，不新增低效率统计图。',
+        title: '礼制图谱',
+        summary: '辅助图',
         content: <PalaceAxisAdvancedCharts items={palaceAxis} />,
       },
     ]
@@ -594,9 +608,18 @@ export function ThemePalacePage() {
   return (
     <ThemeChapterFrame
       chapterId="chapter4"
-      intro="“极”章维持现有 1 张中轴主图与 4 张高级礼制辅助图的结构，不再叠加额外统计图，把阅读焦点稳定在轴线、等级与形制图谱上。"
+      intro="极·礼制之巅"
       stats={content.stats}
       sections={content.sections}
+      heroContent={
+        <ImmersivePhotoHero
+          title="极·礼制之巅"
+          subtitle="紫禁城太和殿俯瞰"
+          imageSrc="/images/palace/紫禁城俯瞰.png"
+          imageAlt="紫禁城太和殿俯瞰"
+          tone="palace"
+        />
+      }
     />
   )
 }
@@ -646,8 +669,8 @@ export function ThemeBridgePage() {
         label: '结构演化联动图',
         sublabel: 'Evolution Tree + Span Scatter',
         kicker: 'Primary Visual',
-        title: '保留双联动主视觉，让结构谱系与跨径时间轴继续承担主叙事',
-        summary: '本章只保留一张真正负责“演化”叙事的联动图，其余重复统计被压缩为地图与空间传播图。',
+        title: '结构演化树 + 跨径散点',
+        summary: '主视觉',
         content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
       },
       {
@@ -655,8 +678,8 @@ export function ThemeBridgePage() {
         label: '省域与传播',
         sublabel: 'Province Filter + Relay Map',
         kicker: 'Supporting Charts',
-        title: '桥梁辅助图收敛为两张：省域分布地图 + 结构传播空间图',
-        summary: '省域地图负责筛选全国桥例高地，传播图用同类结构桥例的时间先后串联空间路径，替代重复的统计排名图。',
+        title: '省域地图 + 传播路径',
+        summary: '辅助图',
         content: (
           <div className="viz-grid">
             <ChartCard
@@ -670,9 +693,6 @@ export function ThemeBridgePage() {
                 onSelectProvince={setSelectedProvince}
                 accent="#2D5F8A"
               />
-              <p className="viz-inline-note">
-                当前省域焦点：{filteredProvinceLabel}。地图只承担空间筛选入口，不再重复生成省份统计图。
-              </p>
             </ChartCard>
 
             <ChartCard
@@ -706,9 +726,18 @@ export function ThemeBridgePage() {
   return (
     <ThemeChapterFrame
       chapterId="chapter5"
-      intro="“跨”章保留双联动主视觉，把重复统计压缩成一张省域筛选地图和一张结构传播空间图，用更少的辅助图承载空间层次与传播关系。"
+      intro="跨·工程之巧"
       stats={content.stats}
       sections={content.sections}
+      heroContent={
+        <ImmersivePhotoHero
+          title="跨·工程之巧"
+          subtitle="卢沟桥远景"
+          imageSrc="/images/bridge/卢沟桥远景.png"
+          imageAlt="卢沟桥远景"
+          tone="bridge"
+        />
+      }
     />
   )
 }

@@ -194,18 +194,10 @@ export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps)
               <text x={rectX} y={rectY + rectHeight + 18} className="yamen-footprint-meta">
                 {`footprint ${formatMeters(level.length)} × ${formatMeters(level.width)}`}
               </text>
-              <text x={rectX} y={rectY + rectHeight + 34} className="yamen-footprint-note">
-                {level.note}
-              </text>
             </g>
           )
         })}
       </svg>
-
-      <div className="yamen-axis-note">
-        <p>说明：当前图中县级与督抚级使用现有 JSON 的实测案例均值，府级与省级为依据两端尺度推导出的比例参照层。</p>
-        <p>阅读重点是体量梯度、分区节奏与轴线秩序，不应把府级、省级两层当作已经补齐的独立实测案例。</p>
-      </div>
     </div>
   )
 }
