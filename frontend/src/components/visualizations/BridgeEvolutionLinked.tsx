@@ -513,7 +513,7 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
         </div>
 
         <p className="bridge-evolution-toolbar__meta">
-          当前散点模式：{scatterModeLabel}。结构树维持完整技术路径，散点可切换证据层与补点层。
+          散点模式：{scatterModeLabel}
         </p>
       </div>
 
@@ -696,12 +696,7 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
         ))}
       </div>
 
-      <p className="bridge-evolution-note t-small">
-        交互提示：悬停散点可追踪树上技术路径；悬停或点击树节点可过滤散点。实心点为 {measuredCount} 座实测桥例，空心点为 {estimatedCount} 处国保桥例补点。
-      </p>
-      <p className="bridge-evolution-note t-small">
-        数据源：<code>data/chapter4_bridges_detail.json</code> + <code>data/buildings_points.geojson</code>。补点跨径依据桥名关键词、材料与年代区间估算，仅用于增强时间密度比较，不应与实测锚点等权解读。
-      </p>
+      <p className="bridge-evolution-note t-small">实测 {measuredCount} · 补点 {estimatedCount}</p>
     </div>
   )
 }

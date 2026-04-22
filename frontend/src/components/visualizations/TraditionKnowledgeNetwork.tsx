@@ -570,13 +570,6 @@ export default function TraditionKnowledgeNetwork({
   const width = Math.max(780, wrapWidth - 8)
   const height = 660
   const currentDynasty = SLIDER_ORDER[sliderIndex]
-  const relationModeLabel =
-    relationMode === 'direct'
-      ? '仅参编'
-      : relationMode === 'evidence'
-        ? '参编 + 指导'
-        : '全部关系'
-
   return (
     <div className="tradition-network-wrap">
       <div className="tradition-filter-bar">
@@ -727,10 +720,7 @@ export default function TraditionKnowledgeNetwork({
           ) : (
             <article className="tradition-archive-card is-empty">
               <p className="tradition-archive-cat">Node Archive</p>
-              <h5>拖动朝代滑块，再点节点看档案</h5>
-              <p className="tradition-archive-body">
-                人物为深墨圆，著作为中墨方，代表建筑为浅墨三角。线型对应“参编 / 指导 / 总结”，并可切换到更严格的关系强度模式阅读。
-              </p>
+              <h5>选择节点</h5>
             </article>
           )}
         </aside>
@@ -745,12 +735,7 @@ export default function TraditionKnowledgeNetwork({
         <span><i className="line-dot" />总结</span>
       </div>
 
-      <p className="tradition-network-note t-small">
-        当前网络节点 {filtered.nodes.length} 个、关系 {filtered.links.length} 条（全量压缩后 {allNodes.length} 个节点），时间过滤到 {currentDynasty}，关系模式为“{relationModeLabel}”。
-      </p>
-      <p className="tradition-network-note t-small">
-        说明：当前关系依据现有人物、著作、项目、作者与 focusTypes 字段推导生成，其中“总结”强度最低，适合作为知识扩散线索而非直接证据。
-      </p>
+      <p className="tradition-network-note t-small">节点 {filtered.nodes.length} · 关系 {filtered.links.length}</p>
     </div>
   )
 }

@@ -6,6 +6,213 @@
 
 ---
 
+## 最新追加（2026-04-22 · 数据口径统一与档案规则强化）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 一次性修复“前端文案与数据口径不一致”的主要问题。
+- 统一 books/scientists 数据路径与数据内容。
+- 清理序章档案遗留分支与冗余数据。
+- 把“新增档案必须记录来源”写入项目强制规则。
+
+### 核心文件
+- `frontend/src/utils/dataLoader.ts`
+- `frontend/src/components/platform/ChapterArchiveBlock.tsx`
+- `frontend/public/data/archives/prologue_archive.json`（删除）
+- `frontend/public/data/scientists.json`（新增）
+- `frontend/public/data/books.json`（新增）
+- `frontend/public/data/chapter8/scientists.json`（删除）
+- `frontend/public/data/chapter9/books.json`（删除）
+- `data/scientists.json`（同步为 36 条）
+- `data/books.json`（同步为 91 条）
+- `data/audit.md`（重写）
+- `docs/planning/project-rules.md`
+- `docs/reports/数据说明.md`
+- `docs/reports/页面模块说明.md`
+- `docs/planning/改进方案-v5.md`
+- `README.md`
+
+### 实现内容
+- 前端知识网络数据路径改为统一读取：
+  - `/data/scientists.json`
+  - `/data/books.json`
+- 新增并同步上述两份前端数据文件，同时删除旧路径 `chapter8/chapter9` 副本，避免双口径。
+- 根目录 `data/scientists.json`、`data/books.json` 与前端版本同步，消除“根目录 20 条 vs 前端 36/91 条”冲突。
+- 序章档案冗余彻底清理：
+  - 删除 `prologue_archive.json`
+  - 删除 `ChapterArchiveBlock` 中 chapter1 全样本表分支，仅保留 chapter2~6 档案网格与抽屉
+  - 同步移除 `dataLoader` 的 chapter1 档案路径映射
+- 重写 `data/audit.md` 为“前端 861 + 离线 433”双口径说明。
+- 更新 `README.md` 数据同步命令，改为新统一路径。
+- 在 `project-rules.md` 增加硬性规则：
+  - 每次新增/修改档案数据，必须在 `progress.md` 记录条目与来源（含站点/文献/URL 或上游文件路径）。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过。
+
+### 档案来源记录
+- 本轮**未新增**档案条目，仅执行序章档案删除与路径清理，无新增来源条目需要登记。
+
+### 待补项
+- `chapter2/spatial_summary.json` 与 `data/chapter5_relations.csv` 仍未接入前端渲染，后续可按章节需求决定接入或归档。
+
+---
+
+## 最新追加（2026-04-22 · 数据说明与页面模块文档）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 输出一份完整的数据说明文档（规模、种类、字段、口径）。
+- 输出一份页面模块文档（逐页模块与图表清单）。
+- 明确“前端文案/逻辑与数据不匹配”问题点。
+
+### 核心文件
+- `docs/reports/数据说明.md`
+- `docs/reports/页面模块说明.md`
+
+### 实现内容
+- 盘点前端运行时数据 `frontend/public/data/**` 的真实规模与字段结构。
+- 盘点仓库 `data/**` 的离线/原始数据规模，并标注与前端口径差异。
+- 新增“前端文案/逻辑与数据不匹配清单”，覆盖：
+  - `audit.md` 的 433 口径与前端 861 口径冲突
+  - `data/books.json`、`data/scientists.json` 与前端 chapter8/9 数据集不一致
+  - 序章档案已隐藏但数据与分支仍保留
+  - 档案目标数量与当前实际数量差距
+- 逐页整理首页、六章、present 模式及全局壳层模块，重点拆解图表组件、交互和数据来源。
+
+### 验证结果
+- 本次为文档补充，不涉及运行时代码逻辑变更。
+
+### 待补项
+- 如需落地修复，可按文档中的“不匹配清单”逐项改代码/改数据口径。
+
+---
+
+## 最新追加（2026-04-22 · 序章档案模块移除）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 去掉“序·千年木石”页面末尾的档案模块。
+- 保留其余五章的档案模块不变。
+
+### 核心文件
+- `frontend/src/chapters/ThemeChapterFrame.tsx`
+
+### 实现内容
+- 在章节框架中增加 `showArchive` 条件：
+  - `chapter1` 不渲染 `Collection Archive · 典藏档案` 区块
+  - `chapter2` 到 `chapter6` 继续渲染原有档案区块
+- 未改动档案数据、抽屉组件、五章档案交互逻辑。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过。
+
+### 待补项
+- 如后续要完全隐藏序章档案数据入口，可再同步调整与序章相关的档案 JSON 维护策略。
+
+---
+
+## 最新追加（2026-04-22 · 全站说明文案压缩）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 删除章节页和可视化组件中的阐述型说明文字。
+- 将说明句改为短标题/短标签，保证页面只保留必要信息层。
+
+### 核心文件
+- `frontend/src/components/visualizations/YamenHierarchyAxis.tsx`
+- `frontend/src/components/visualizations/PalaceAxisAdvancedCharts.tsx`
+- `frontend/src/components/visualizations/ResidenceClimateMatrix.tsx`
+- `frontend/src/components/visualizations/TraditionKnowledgeNetwork.tsx`
+- `frontend/src/components/visualizations/BridgeEvolutionLinked.tsx`
+- `frontend/src/components/visualizations/BridgeRelayMap.tsx`
+- `frontend/src/components/visualizations/ScientistTimelineBands.tsx`
+- `frontend/src/components/visualizations/ProvinceCartogramMap.tsx`
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/content/chapters.ts`
+- `frontend/src/content/platformSite.ts`
+
+### 实现内容
+- 移除政/极/跨/传等主视觉底部长段说明文案（说明、交互提示、方法解释）。
+- 居章矩阵详情区改为纯数据字段（指数、触发、均值、省份、样本），删除解释型句子与引导句。
+- 极章、跨章实景 hero 副标题改为短标签，去掉叙述性表述。
+- 章节摘要与目录摘要统一压缩为短词（如“中轴礼序”“结构跨径”），不再使用完整阐述句。
+- 省域地图默认提示改为“省域筛选”。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc + vite build`）。
+
+### 待补项
+- 若后续继续精简，可再统一检查 `Ask` 问答模块中的提示文案是否也需要同级压缩。
+
+---
+
+## 最新追加（2026-04-22 · 省域 GeoJSON 绕向修复）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 修复全国省域地图局部空洞、错位轮廓与边界叠压问题。
+- 在不改动其他正常区域渲染逻辑的前提下，纠正省级 GeoJSON 的多边形绕向。
+
+### 核心文件
+- `frontend/src/components/visualizations/ProvinceCartogramMap.tsx`
+
+### 实现内容
+- 排查发现问题根因不是 `projection` 参数本身，而是 `china-provinces.json` 中若干省份的 Polygon / MultiPolygon 外环方向与 D3 球面几何预期相反。
+- 原始数据送入 `d3.geoPath` 后，江苏、浙江、山东、广东等 feature 会被解释为“全球补面”，从而导致右侧偏中区域出现空白、错位或异常轮廓。
+- 在 `ProvinceCartogramMap` 内新增 `normalizeProvinceFeature()`：
+  仅当 `d3.geoArea(feature) > 2π` 时，判定该 feature 被错误解释为半球以上的大面，再按 ring 级别反转坐标顺序后参与投影与渲染。
+- 该修复为按 feature 自动纠偏，不会影响原本已正常渲染的区域。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- 脚本验证显示：
+  修复前江苏 / 浙江 / 山东 / 广东的 `geoBounds` 均异常为 `[-180,-90] ~ [180,90]`；
+  修复后恢复为各自正常省域经纬度边界。
+
+### 待补项
+- 若后续继续接入市级 / 县级边界，同样建议复用这一层绕向归一化逻辑，避免更细粒度地图出现同类问题。
+
+---
+
+## 最新追加（2026-04-22 · 省域地图显示与尺寸修正）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 修正真实省界地图在章节图表中的显示问题，解决“地图可见性弱、视觉尺寸过小”的体验问题。
+- 将省域图从宽扁画幅改为更聚焦的方形展示，提升地图主体占比与交互可读性。
+
+### 核心文件
+- `frontend/src/components/visualizations/ProvinceCartogramMap.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 重写 `ProvinceCartogramMap`，将投影区域从宽扁 `viewBox` 调整为更适合中国省界展示的方形画布。
+- 保留真实 GeoJSON 省界数据与 hover / click 筛选逻辑，同时让地图主体在卡片内实际占据约 `420 × 420` 的可视范围。
+- 提升省界描边、无值底色、激活态阴影与图例对比，避免地图“像没有显示出来”的视觉问题。
+- 为地图容器补充 `aspect-ratio: 1 / 1`、渐变底面与圆角外框，让图表在不同卡片宽度下仍保持稳定尺寸。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- 通过脚本校验新投影包围盒，地图主体范围为 `420 × 420`，显著大于旧版 `344 × 344`。
+
+### 待补项
+- 若后续仍希望进一步强化空间信息层次，可在当前省级总览稳定后继续加入“省内城市细看”联动。
+
+---
+
 ## 最新追加（2026-04-22 · Ask Ancient Architecture 补充修正）
 
 ### 日期
@@ -75,6 +282,56 @@
 - 在部署平台配置 `DEEPSEEK_API_KEY`，可选补充 `DEEPSEEK_MODEL`、`DEEPSEEK_BASE_URL`。
 - 如正式采用 Vercel Functions 发布，需在部署控制台验证 `/api/ask-ancient-arch` 可直接被前端同源访问。
 - 若后续需要更强 RAG，可继续把六章正文拆成更细颗粒摘要块，而不只是章节级摘要。
+
+---
+
+## 最新追加（2026-04-22 · hero 三章重做）
+
+### A. 规则同步（先读规则后改造）
+- 已按流程先阅读 `docs/planning/project-rules.md` 再执行代码改造。
+- 规则升级至 `v1.2`，新增 hero 震撼度约束：
+  - 每章 hero 需具备“停留 2 秒”吸引力
+  - hero 默认高度不低于 `80vh`
+  - 居/极/跨三章禁止抽象几何占位符替代实景主视觉
+
+### B. 居章 hero 改造（白房子占位符删除）
+- 新增 `ResidenceRibbonHero`：
+  - 文件：`frontend/src/components/visualizations/ResidenceRibbonHero.tsx`
+  - 6 张民居实景横向 ribbon，可横向滚动浏览
+  - hover 某张后向下联动矩阵气候带高亮
+- `ResidenceClimateMatrix` 增加外部联动高亮能力：
+  - 文件：`frontend/src/components/visualizations/ResidenceClimateMatrix.tsx`
+  - 新增 `externalFocusRow` 传参，支持整行高亮
+- `ThemeResidencePage` 接入联动：
+  - 文件：`frontend/src/chapters/ThemeDataPages.tsx`
+  - hero hover -> matrix 对应气候带高亮
+
+### C. 极章 hero 改造（三角形删除）
+- 删除抽象三角形首屏表达，改为实景图 hero：
+  - 图片：`/images/palace/紫禁城俯瞰.png`
+  - 文案叠加：`极·礼制之巅`
+  - 动画：`scale(1.0 -> 1.05)`，`6000ms`，`--ease-out`
+
+### D. 跨章 hero 改造（抽象拱形删除）
+- 删除大蓝色抽象拱形 SVG，改为实景图 hero：
+  - 图片：`/images/bridge/卢沟桥远景.png`
+  - 中部标题压字：`跨·工程之巧`
+  - 同步使用 6 秒慢推镜头动画
+
+### E. 框架与样式层改动
+- `ThemeChapterFrame` 新增 `heroContent` 插槽，支持章节级定制 hero：
+  - 文件：`frontend/src/chapters/ThemeChapterFrame.tsx`
+- 样式更新：
+  - 文件：`frontend/src/styles/app-shell.css`
+  - 新增 `sig-vis--custom`（80vh）
+  - 新增 photo hero / ribbon hero / 矩阵联动高亮样式
+
+### F. 验证
+- 前端构建通过：`npm run build`（frontend）
+
+### G. 待补项
+- 若后续补充更多民居 ribbon 图片，建议按 6-8 张控制并保持气候带覆盖均衡。
+- 章节截图审阅可继续检查：极/跨 hero 文案在不同分辨率下是否需要再微调排版。
 
 ---
 
@@ -459,3 +716,46 @@
   - 目录结构结果
   - 方案与规则文档演进
 - 后续若继续迭代，建议每次提交后在本文件顶部追加“`新增记录块`”，并保持倒序。
+## 最新追加（2026-04-22 · 真实省界 GeoJSON 图表升级）
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 将“居 / 政 / 跨”三章的省域分布图，从简化省域示意图升级为基于真实省界 GeoJSON 的 choropleth 地图。
+- 借助新增全国省市县边界数据，进一步兑现“减少同质化图表、提高信息密度与视觉层次”的章节结构优化目标。
+- 同步收紧序章与传章的图表数量与结构，保持每章 3–5 个高价值图表。
+
+### 核心文件
+- `frontend/public/data/china-provinces.json`
+- `frontend/src/components/visualizations/ProvinceCartogramMap.tsx`
+- `frontend/src/components/visualizations/BridgeRelayMap.tsx`
+- `frontend/src/components/visualizations/ScientistTimelineBands.tsx`
+- `frontend/src/components/visualizations/TemporalPanorama.tsx`
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+- `frontend/src/utils/dataLoader.ts`
+- `frontend/src/utils/provinceUtils.ts`
+- `frontend/src/types/data.ts`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 将 `data/全国省市县边界GEOJson数据(不含乡镇街道)(边界数据已压缩)/map/china-aliyun.json` 复制到前端静态目录，新增 `frontend/public/data/china-provinces.json` 作为真实省级边界底图。
+- 新增 `loadChinaProvinceGeoJson()`，并补充 `ChinaProvinceFeatureProperties` 类型，使前端地图组件直接读取标准 GeoJSON 省界。
+- 重写 `ProvinceCartogramMap`：保留原有筛选接口，但内部从“省域简图 fallback”切换为真实省界渲染；支持 hover、点击筛选、Top 5 排名联动。
+- 序章精简为 3 图结构：保留 `TemporalPanorama` 主视觉，删除重复省份/类型图，只保留朝代热度矩阵与类型堆叠图；同时提升时空泳道点密度与层叠彩点效果。
+- 居章改为 3 图结构：保留 5×5 气候形制矩阵主图，新增真实省界地图筛选，散点图与筛选省域联动。
+- 政章改为 3 图结构：保留衙署等级展开轴，新增真实省界地图与“衙署功能分区矩阵”，删除低效重复统计。
+- 跨章改为 3 图结构：保留双联动主视觉，新增真实省界地图与桥梁结构传播空间图，增强“空间 + 连接”层次。
+- 传章改为 5 图结构：保留知识网络主图，以 `ScientistTimelineBands` 替代人物朝代柱状图，并收束为技术结构与著作分类两组辅助图。
+- 样式层补充真实地图、时间带、传播图与空态的 museum catalog 视觉语言。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- `frontend` 目录执行 `npm run build`：通过。
+
+### 待补项
+- 当前已接入省级真实边界；若下一轮继续深化，可基于同一批 `city/`、`county/` 数据做省内 drilldown 或 city/county 级联筛选。
+- `china.json` / `china-old.json` 属于压缩编码坐标版本，暂未用于前端；当前采用的是标准 GeoJSON 的 `china-aliyun.json`。
+
+---

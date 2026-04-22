@@ -6,8 +6,8 @@ import {
 } from '../components/visualizations/DenseCharts'
 import ScientistTimelineBands from '../components/visualizations/ScientistTimelineBands'
 import TraditionKnowledgeNetwork from '../components/visualizations/TraditionKnowledgeNetwork'
-import type { BookData, ScienceKnowledgeData, ScientistData } from '../types/data'
-import { loadBooks, loadScienceKnowledge, loadScientists } from '../utils/dataLoader'
+import type { BookData, ChapterRelationData, ScienceKnowledgeData, ScientistData } from '../types/data'
+import { loadBooks, loadChapterRelations, loadScienceKnowledge, loadScientists } from '../utils/dataLoader'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
 
 function formatNumber(value: number) {
@@ -81,22 +81,25 @@ export default function ThemeChapterTradition() {
   const [science, setScience] = useState<ScienceKnowledgeData | null>(null)
   const [scientists, setScientists] = useState<ScientistData | null>(null)
   const [books, setBooks] = useState<BookData | null>(null)
+  const [relations, setRelations] = useState<ChapterRelationData | null>(null)
 
   useEffect(() => {
     let isMounted = true
 
-    Promise.all([loadScienceKnowledge(), loadScientists(), loadBooks()])
-      .then(([scienceData, scientistData, bookData]) => {
+    Promise.all([loadScienceKnowledge(), loadScientists(), loadBooks(), loadChapterRelations()])
+      .then(([scienceData, scientistData, bookData, relationData]) => {
         if (!isMounted) return
         setScience(scienceData)
         setScientists(scientistData)
         setBooks(bookData)
+        setRelations(relationData)
       })
       .catch(() => {
         if (!isMounted) return
         setScience(null)
         setScientists(null)
         setBooks(null)
+        setRelations(null)
       })
 
     return () => {
@@ -140,6 +143,11 @@ export default function ThemeChapterTradition() {
         value: formatNumber(dynasties.size),
         note: '人物、知识与文献共同跨越多个历史阶段积累成体系。',
       },
+      {
+        label: '关系边',
+        value: formatNumber(relations?.items.length ?? 0),
+        note: '来自 chapter5_relations 数据表。',
+      },
     ]
 
     const sections: ChapterFrameSection[] = [
@@ -148,8 +156,8 @@ export default function ThemeChapterTradition() {
         label: '知识网络',
         sublabel: 'People · Books · Buildings',
         kicker: 'Primary Visual',
-        title: '主视觉：传承知识网络，保留一张真正负责叙事联动的主图',
-        summary: '跨越人物、著作与代表建筑的 force 网络仍然保留，它负责承担本章“知识如何生成、归档并再传递”的主叙事。',
+        title: '传承知识网络',
+        summary: '主视觉',
         content: (
           <TraditionKnowledgeNetwork
             scientists={scientists.scientists}
@@ -162,8 +170,8 @@ export default function ThemeChapterTradition() {
         label: '人物时间带',
         sublabel: 'Scientist Timeline',
         kicker: 'Supporting Chart',
-        title: '用人物时间带替代朝代柱状图，直接展示营造谱系的持续时间',
-        summary: '相比简单统计某朝代有多少人，时间带更能回答“谁与谁在时间上接续、哪些类型在更长时段内持续活跃”。',
+        title: '人物时间带',
+        summary: '辅助图',
         content: (
           <ChartCard eyebrow="Figure Bands" title="营造人物时间带" accent="var(--accent-green)">
             <ScientistTimelineBands scientists={scientists.scientists} />
@@ -175,8 +183,8 @@ export default function ThemeChapterTradition() {
         label: '技术结构',
         sublabel: 'Science Layers',
         kicker: 'Supporting Charts',
-        title: '技术结构压缩成两张图：高频构件 + 跨类型覆盖层',
-        summary: '删去重复的人物角色柱图和目录表，只保留最能说明“技术是如何跨类型共享”的两张高密度图。',
+        title: '高频构件 + 跨类型覆盖',
+        summary: '辅助图',
         content: (
           <div className="viz-grid">
             <ChartCard
@@ -213,8 +221,8 @@ export default function ThemeChapterTradition() {
         label: '文本传播',
         sublabel: 'Textual Transmission',
         kicker: 'Supporting Chart',
-        title: '著作分层只保留一张目录结构图，把知识网络收束到文献层',
-        summary: '文本层不再堆叠数据库入口、代表书表等重复信息，而是只保留最能说明文献结构的分类图。',
+        title: '著作目录结构',
+        summary: '辅助图',
         content: (
           <ChartCard
             eyebrow="Book Categories"
@@ -228,7 +236,7 @@ export default function ThemeChapterTradition() {
     ]
 
     return { stats, sections }
-  }, [books, science, scientists])
+  }, [books, relations?.items.length, science, scientists])
 
   if (!content) {
     return (
@@ -242,7 +250,7 @@ export default function ThemeChapterTradition() {
   return (
     <ThemeChapterFrame
       chapterId="chapter6"
-      intro="“传·营造之道”把重复统计压缩到最低：保留知识网络主图，加入人物时间带替代朝代柱图，再用两组三四级辅助图把技术结构与文本传播收束成更清晰的层次。"
+      intro="传·营造之道"
       stats={content.stats}
       sections={content.sections}
     />

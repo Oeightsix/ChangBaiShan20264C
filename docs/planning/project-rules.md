@@ -1,6 +1,6 @@
 # 筑迹千年 · 项目统一规则（必遵）
 
-> 版本：v1.1  
+> 版本：v1.2  
 > 更新日期：2026-04-22  
 > 适用范围：本仓库全部代码、数据、文档、图像与交付材料
 
@@ -74,6 +74,13 @@
 4. `artifact spotlight`（重点样本）
 
 首页禁止放图表；章节页允许主视觉 + 辅助图表组合。
+
+补充要求（视觉震撼度）：
+
+1. 每章 hero 必须具备“停留 2 秒”的首屏吸引力，禁止弱占位式首图。
+2. 章节 hero 默认高度不低于 `80vh`（移动端可自适应降级，但不低于首屏核心可见面积）。
+3. 居 / 极 / 跨三章 hero 禁止使用抽象几何占位符替代实景主视觉。
+4. 居章可使用实景 ribbon 与主图联动；极与跨优先使用高质量实景图背景。
 
 ## 8. 六章主视觉硬约束
 
@@ -171,10 +178,14 @@
 1. 每次开始任何更新前，必须先阅读本文件 `docs/planning/project-rules.md` 最新版本。
 2. 每次完成任何更新后，必须同步更新 `docs/reports/progress.md`，且最新记录置顶。
 3. `progress.md` 每条新增记录至少包含：日期、改动目标、核心文件、验证结果、待补项。
-4. 若本次更新涉及方案或视觉规范变化，必须同步检查并按需更新：
-5. `docs/planning/project-plan-v4.md`
-6. `docs/planning/design.md`
-7. `docs/planning/project-rules.md`
+4. 每次新增或修改任何档案数据（`frontend/public/data/archives/*.json`），`progress.md` 必须额外记录：
+5. 本次新增/修改的档案条目 ID 列表（或数量统计）
+6. 每条档案所用来源（至少写明来源站点或文献名；若有 URL 需附 URL）
+7. 若条目来源为项目内数据二次整理，需写明上游文件路径（例如 `data/output/buildings_points.geojson`）
+8. 若本次更新涉及方案或视觉规范变化，必须同步检查并按需更新：
+9. `docs/planning/project-plan-v4.md`
+10. `docs/planning/design.md`
+11. `docs/planning/project-rules.md`
 
 ## 15. 交付验收清单（发布前逐条自检）
 

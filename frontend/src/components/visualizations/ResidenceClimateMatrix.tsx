@@ -3,9 +3,10 @@ import type { BuildingPointProperties } from '../../types/data'
 
 interface ResidenceClimateMatrixProps {
   items: BuildingPointProperties[]
+  externalFocusRow?: ClimateKey | null
 }
 
-type ClimateKey =
+export type ClimateKey =
   | 'cold-highland'
   | 'arid'
   | 'cool-temperate'
@@ -26,11 +27,11 @@ interface MatrixCell {
 }
 
 const CLIMATE_ROWS: Array<{ key: ClimateKey; label: string; note: string }> = [
-  { key: 'cold-highland', label: '寒冷高地', note: '高海拔与低温并存，抬基与厚护结构更重要' },
-  { key: 'arid', label: '干旱边地', note: '少雨大风，厚墙小窗与围合更突出' },
-  { key: 'cool-temperate', label: '冷凉温带', note: '院落保温与秩序性空间最稳定' },
-  { key: 'warm-temperate', label: '温润暖带', note: '庭院、抬基与过渡空间并重' },
-  { key: 'humid-subtropical', label: '湿热亚热带', note: '深檐、连廊与通风策略更常见' },
+  { key: 'cold-highland', label: '寒冷高地', note: '高寒' },
+  { key: 'arid', label: '干旱边地', note: '干燥' },
+  { key: 'cool-temperate', label: '冷凉温带', note: '冷凉' },
+  { key: 'warm-temperate', label: '温润暖带', note: '温润' },
+  { key: 'humid-subtropical', label: '湿热亚热带', note: '湿热' },
 ]
 
 const FORM_COLUMNS: Array<{ key: FormKey; label: string; note: string }> = [
@@ -171,7 +172,10 @@ function FormSketch({ formKey }: { formKey: FormKey }) {
   )
 }
 
-export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrixProps) {
+export default function ResidenceClimateMatrix({
+  items,
+  externalFocusRow = null,
+}: ResidenceClimateMatrixProps) {
   const [hoveredCell, setHoveredCell] = useState<{ row: ClimateKey; col: FormKey } | null>(null)
   const [selectedCell, setSelectedCell] = useState<{ row: ClimateKey; col: FormKey } | null>({
     row: 'humid-subtropical',
@@ -229,11 +233,9 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
     const provinces = getTopProvinces(cell.samples)
     const samples = cell.samples.slice(0, 3)
     const rowLabel = CLIMATE_ROWS.find((row) => row.key === selectedCell.row)?.label ?? selectedCell.row
-    const rowNote = CLIMATE_ROWS.find((row) => row.key === selectedCell.row)?.note ?? ''
     const colLabel = FORM_COLUMNS.find((col) => col.key === selectedCell.col)?.label ?? selectedCell.col
-    const colNote = FORM_COLUMNS.find((col) => col.key === selectedCell.col)?.note ?? ''
 
-    return { rowLabel, rowNote, colLabel, colNote, cell, provinces, samples }
+    return { rowLabel, colLabel, cell, provinces, samples }
   }, [matrix, selectedCell])
 
   return (
@@ -249,13 +251,14 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
 
         {CLIMATE_ROWS.map((row) => (
           <React.Fragment key={row.key}>
-            <div className="res-matrix-row-head">
+            <div className={`res-matrix-row-head${externalFocusRow === row.key ? ' is-external-focus' : ''}`}>
               <strong>{row.label}</strong>
               <span>{row.note}</span>
             </div>
             {FORM_COLUMNS.map((column) => {
               const key = `${row.key}:${column.key}`
               const cell = matrix.get(key)
+              const isExternalRowFocus = externalFocusRow === row.key
               const isHovered = Boolean(hoveredCell && (hoveredCell.row === row.key || hoveredCell.col === column.key))
               const isSelected = selectedCell?.row === row.key && selectedCell?.col === column.key
               const intensity = ((cell?.score ?? 0) / 100).toFixed(2)
@@ -264,7 +267,7 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
                 <button
                   key={key}
                   type="button"
-                  className={`res-matrix-cell${isHovered ? ' is-hovered' : ''}${isSelected ? ' is-selected' : ''}`}
+                  className={`res-matrix-cell${isHovered ? ' is-hovered' : ''}${isSelected ? ' is-selected' : ''}${isExternalRowFocus ? ' is-external-focus' : ''}`}
                   style={{ ['--cell-alpha' as string]: intensity }}
                   onMouseEnter={() => setHoveredCell({ row: row.key, col: column.key })}
                   onMouseLeave={() => setHoveredCell(null)}
@@ -290,27 +293,24 @@ export default function ResidenceClimateMatrix({ items }: ResidenceClimateMatrix
               {selectedData.rowLabel} × {selectedData.colLabel}
             </div>
             <div className="res-detail-card__meta">
-              环境拟合指数：{selectedData.cell.score}/100，{selectedData.rowNote}；{selectedData.colNote}。
+              指数：{selectedData.cell.score}/100
             </div>
             <div className="res-detail-card__meta">
-              样本触发：{selectedData.cell.triggerCount}/{selectedData.cell.sampleCount}，说明该气候带内有多少民居更强烈地指向这一形制策略。
+              触发：{selectedData.cell.triggerCount}/{selectedData.cell.sampleCount}
             </div>
             <div className="res-detail-card__meta">
-              气候均值：降水 {formatAverage(selectedData.cell.avgPrecipitation)} mm / 气温 {formatAverage(selectedData.cell.avgTemperature)} °C / 海拔 {formatAverage(selectedData.cell.avgElevation)} m
+              均值：降水 {formatAverage(selectedData.cell.avgPrecipitation)} mm / 气温 {formatAverage(selectedData.cell.avgTemperature)} °C / 海拔 {formatAverage(selectedData.cell.avgElevation)} m
             </div>
             <div className="res-detail-card__meta">
-              重点省份：{selectedData.provinces.map(([name, count]) => `${name}(${count})`).join(' / ') || '暂无'}
+              省份：{selectedData.provinces.map(([name, count]) => `${name}(${count})`).join(' / ') || '暂无'}
             </div>
             <div className="res-detail-card__meta">
-              代表样本：{selectedData.samples.map((sample) => sample.name).join('、') || '暂无'}
-            </div>
-            <div className="res-detail-card__meta">
-              说明：当前矩阵基于现有降水、气温、海拔与材料字段推导“形制倾向”，用于比较环境约束，不等同于对屋顶坡度、开窗率等构造细节的实测标注。
+              样本：{selectedData.samples.map((sample) => sample.name).join('、') || '暂无'}
             </div>
           </div>
         ) : (
           <div className="res-detail-placeholder">
-            点击矩阵中的任一格，展开该气候带与形制变量的细节。
+            选择矩阵格
           </div>
         )}
       </div>

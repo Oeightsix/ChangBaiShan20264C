@@ -98,8 +98,8 @@ export default function ThemeChapterPrelude() {
         label: '时空泳道',
         sublabel: 'Temporal Panorama',
         kicker: 'Primary Visual',
-        title: '千年木石时空总览：提高点密度后的四类建筑泳道',
-        summary: '序章不再叠加重复柱图，而是把视觉重心收拢到一张高密度时空泳道图上，让四类建筑在同一时间轴里建立第一层叙事冲击。',
+        title: '千年木石时空总览',
+        summary: '主视觉',
         content: <TemporalPanorama data={buildings} />,
       },
       {
@@ -107,8 +107,8 @@ export default function ThemeChapterPrelude() {
         label: '结构总览',
         sublabel: 'Dynasty Density',
         kicker: 'Supporting Charts',
-        title: '保留两张高信息密度辅助图：朝代热度矩阵 + 结构堆叠',
-        summary: '热度矩阵负责回答“在哪些朝代、哪类建筑最集中”，堆叠图负责回答“高峰期内部由哪些类型组成”，避免再用同质化柱状图重复表达。',
+        title: '朝代热度矩阵 + 结构堆叠',
+        summary: '辅助图',
         content: (
           <div className="viz-grid">
             <ChartCard
@@ -156,7 +156,7 @@ export default function ThemeChapterPrelude() {
   return (
     <ThemeChapterFrame
       chapterId="chapter1"
-      intro="序章保留一张时空泳道主视觉，辅以两张高密度结构图，先把四类古建的时间厚度、集中朝代与类型构成建立起来，再把重复信息留给后续分章展开。"
+      intro="千年木石"
       stats={content.stats}
       sections={content.sections}
     />

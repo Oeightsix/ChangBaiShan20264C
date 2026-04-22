@@ -179,9 +179,6 @@ export default function ScientistTimelineBands({ scientists }: ScientistTimeline
         </g>
       </svg>
 
-      <p className="scientist-timeline__note">
-        虚线时间带表示仅有活动起点或朝代信息，终点为按朝代区间推定的可视化长度；右侧标注人物来源地，用来替代低信息密度的朝代柱状图。
-      </p>
     </div>
   )
 }
