@@ -6,6 +6,35 @@
 
 ---
 
+## 最新追加（2026-04-22 · Ask Ancient Architecture 补充修正）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 将用户提供的 DeepSeek API key 接入本地环境变量文件。
+- 修正问答抽屉发送后的滚动定位，从“直接跳到底部”改为“定位到提问消息上沿”。
+
+### 核心文件
+- `.env.local`
+- `frontend/src/components/platform/AskAncientArch.tsx`
+- `frontend/vite.config.ts`
+
+### 实现内容
+- 在仓库根目录新增 `.env.local`，写入 `DEEPSEEK_API_KEY` 与默认 `DEEPSEEK_MODEL`，继续通过服务端 `process.env` 读取，不改前端密钥暴露方式。
+- 由于 `.gitignore` 已忽略 `.env.local`，本次 key 接入仅用于本地/部署环境，不进入版本控制。
+- `frontend/vite.config.ts` 增加本地 dev API 中间件，并把 `envDir` 指向仓库根目录，使 `vite dev` 也能直接复用 `api/ask-ancient-arch.ts` 与根目录 `.env.local`。
+- 问答发送后不再自动滚动到底部，而是以当前“用户问题”消息块为滚动锚点，停在问题上沿；回答和延伸阅读保留在其下方，由用户自行下滑查看。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- `frontend` 目录执行 `npm run build`：通过。
+
+### 待补项
+- 部署环境继续使用同一套 `DEEPSEEK_API_KEY` 配置即可；若改为 Vercel 控制台环境变量，可保留本地 `.env.local` 仅做开发用途。
+
+---
+
 ## 最新追加（2026-04-22 · Ask Ancient Architecture）
 
 ### 日期

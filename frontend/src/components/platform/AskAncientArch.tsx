@@ -53,6 +53,8 @@ export default function AskAncientArch({
   const navigate = useNavigate()
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const bodyRef = useRef<HTMLDivElement | null>(null)
+  const messageRefs = useRef<Record<string, HTMLElement | null>>({})
+  const scrollAnchorMessageIdRef = useRef<string | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -81,10 +83,23 @@ export default function AskAncientArch({
   }, [isOpen])
 
   useEffect(() => {
-    const element = bodyRef.current
-    if (!element) return
-    element.scrollTop = element.scrollHeight
-  }, [messages, isLoading])
+    const scrollContainer = bodyRef.current
+    const messageId = scrollAnchorMessageIdRef.current
+    if (!scrollContainer || !messageId) return
+
+    const frame = window.requestAnimationFrame(() => {
+      const anchor = messageRefs.current[messageId]
+      if (!anchor) return
+
+      scrollContainer.scrollTo({
+        top: Math.max(anchor.offsetTop - 2, 0),
+        behavior: 'smooth',
+      })
+      scrollAnchorMessageIdRef.current = null
+    })
+
+    return () => window.cancelAnimationFrame(frame)
+  }, [messages])
 
   useEffect(() => {
     if (!isOpen) return
@@ -110,6 +125,7 @@ export default function AskAncientArch({
       .slice(-6)
       .map((message) => ({ role: message.role, content: message.content }))
 
+    scrollAnchorMessageIdRef.current = userMessage.id
     setMessages((current) => [...current, userMessage])
     setDraft('')
     setIsLoading(true)
@@ -217,7 +233,13 @@ export default function AskAncientArch({
             </div>
           ) : (
             messages.map((message) => (
-              <article key={message.id} className={`ask-msg ask-msg--${message.role}`}>
+              <article
+                key={message.id}
+                ref={(element) => {
+                  messageRefs.current[message.id] = element
+                }}
+                className={`ask-msg ask-msg--${message.role}`}
+              >
                 <span className="ask-msg__meta">{message.role === 'user' ? '提问' : '馆内回答'}</span>
                 <div className="ask-msg__bubble">
                   {message.content.split(/\n{2,}/).map((paragraph, index) => (
