@@ -344,12 +344,16 @@ export function ThemeResidencePage() {
               title={`${filteredProvinceLabel}的环境散点`}
               accent="var(--accent-gold)"
             >
-              <ScatterPlotChart
-                data={scatterPoints}
-                xLabel="年降水量 (mm)"
-                yLabel="海拔 (m)"
-                height={360}
-              />
+              {scatterPoints.length > 0 ? (
+                <ScatterPlotChart
+                  data={scatterPoints}
+                  xLabel="年降水量 (mm)"
+                  yLabel="海拔 (m)"
+                  height={360}
+                />
+              ) : (
+                <div className="viz-empty-state">当前筛选范围内暂无可用环境点</div>
+              )}
               <p className="viz-inline-note">
                 {dominantClimate
                   ? `当前样本最集中于“${dominantClimate.label}”，用于观察地方民居与湿润度、地势之间的耦合关系。`
@@ -519,6 +523,10 @@ export function ThemePalacePage() {
       .map((item) => item.ritual_rank)
       .filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
     const bayCounts = palaceAxis.map((item) => item.bay_count)
+    const minBay = Math.min(...bayCounts)
+    const maxBay = Math.max(...bayCounts)
+    const minRank = rankValues.length > 0 ? Math.min(...rankValues) : 0
+    const maxRank = rankValues.length > 0 ? Math.max(...rankValues) : 0
     const dominantRoof =
       countBy(palaceAxis, (item) => {
         if (item.roof_form.includes('庑殿')) return '庑殿'
@@ -535,12 +543,12 @@ export function ThemePalacePage() {
       },
       {
         label: '开间跨度',
-        value: `${Math.min(...bayCounts)} - ${Math.max(...bayCounts)}`,
+        value: `${minBay} - ${maxBay}`,
         note: '开间数决定了中轴节点在立面宽度上的等级差异。',
       },
       {
         label: '礼制区间',
-        value: `${Math.min(...rankValues)} - ${Math.max(...rankValues)}`,
+        value: `${minRank} - ${maxRank}`,
         note: '礼制等级随轴线推进抬升，并在外朝达到最高点。',
       },
       {

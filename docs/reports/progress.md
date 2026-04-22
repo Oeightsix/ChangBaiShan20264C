@@ -6,6 +6,64 @@
 
 ---
 
+## 最新追加（2026-04-22 · 省域 GeoJSON 绕向修复）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 修复全国省域地图局部空洞、错位轮廓与边界叠压问题。
+- 在不改动其他正常区域渲染逻辑的前提下，纠正省级 GeoJSON 的多边形绕向。
+
+### 核心文件
+- `frontend/src/components/visualizations/ProvinceCartogramMap.tsx`
+
+### 实现内容
+- 排查发现问题根因不是 `projection` 参数本身，而是 `china-provinces.json` 中若干省份的 Polygon / MultiPolygon 外环方向与 D3 球面几何预期相反。
+- 原始数据送入 `d3.geoPath` 后，江苏、浙江、山东、广东等 feature 会被解释为“全球补面”，从而导致右侧偏中区域出现空白、错位或异常轮廓。
+- 在 `ProvinceCartogramMap` 内新增 `normalizeProvinceFeature()`：
+  仅当 `d3.geoArea(feature) > 2π` 时，判定该 feature 被错误解释为半球以上的大面，再按 ring 级别反转坐标顺序后参与投影与渲染。
+- 该修复为按 feature 自动纠偏，不会影响原本已正常渲染的区域。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- 脚本验证显示：
+  修复前江苏 / 浙江 / 山东 / 广东的 `geoBounds` 均异常为 `[-180,-90] ~ [180,90]`；
+  修复后恢复为各自正常省域经纬度边界。
+
+### 待补项
+- 若后续继续接入市级 / 县级边界，同样建议复用这一层绕向归一化逻辑，避免更细粒度地图出现同类问题。
+
+---
+
+## 最新追加（2026-04-22 · 省域地图显示与尺寸修正）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 修正真实省界地图在章节图表中的显示问题，解决“地图可见性弱、视觉尺寸过小”的体验问题。
+- 将省域图从宽扁画幅改为更聚焦的方形展示，提升地图主体占比与交互可读性。
+
+### 核心文件
+- `frontend/src/components/visualizations/ProvinceCartogramMap.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 重写 `ProvinceCartogramMap`，将投影区域从宽扁 `viewBox` 调整为更适合中国省界展示的方形画布。
+- 保留真实 GeoJSON 省界数据与 hover / click 筛选逻辑，同时让地图主体在卡片内实际占据约 `420 × 420` 的可视范围。
+- 提升省界描边、无值底色、激活态阴影与图例对比，避免地图“像没有显示出来”的视觉问题。
+- 为地图容器补充 `aspect-ratio: 1 / 1`、渐变底面与圆角外框，让图表在不同卡片宽度下仍保持稳定尺寸。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- 通过脚本校验新投影包围盒，地图主体范围为 `420 × 420`，显著大于旧版 `344 × 344`。
+
+### 待补项
+- 若后续仍希望进一步强化空间信息层次，可在当前省级总览稳定后继续加入“省内城市细看”联动。
+
+---
+
 ## 最新追加（2026-04-22 · Ask Ancient Architecture 补充修正）
 
 ### 日期
@@ -459,3 +517,46 @@
   - 目录结构结果
   - 方案与规则文档演进
 - 后续若继续迭代，建议每次提交后在本文件顶部追加“`新增记录块`”，并保持倒序。
+## 最新追加（2026-04-22 · 真实省界 GeoJSON 图表升级）
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 将“居 / 政 / 跨”三章的省域分布图，从简化省域示意图升级为基于真实省界 GeoJSON 的 choropleth 地图。
+- 借助新增全国省市县边界数据，进一步兑现“减少同质化图表、提高信息密度与视觉层次”的章节结构优化目标。
+- 同步收紧序章与传章的图表数量与结构，保持每章 3–5 个高价值图表。
+
+### 核心文件
+- `frontend/public/data/china-provinces.json`
+- `frontend/src/components/visualizations/ProvinceCartogramMap.tsx`
+- `frontend/src/components/visualizations/BridgeRelayMap.tsx`
+- `frontend/src/components/visualizations/ScientistTimelineBands.tsx`
+- `frontend/src/components/visualizations/TemporalPanorama.tsx`
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+- `frontend/src/utils/dataLoader.ts`
+- `frontend/src/utils/provinceUtils.ts`
+- `frontend/src/types/data.ts`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 将 `data/全国省市县边界GEOJson数据(不含乡镇街道)(边界数据已压缩)/map/china-aliyun.json` 复制到前端静态目录，新增 `frontend/public/data/china-provinces.json` 作为真实省级边界底图。
+- 新增 `loadChinaProvinceGeoJson()`，并补充 `ChinaProvinceFeatureProperties` 类型，使前端地图组件直接读取标准 GeoJSON 省界。
+- 重写 `ProvinceCartogramMap`：保留原有筛选接口，但内部从“省域简图 fallback”切换为真实省界渲染；支持 hover、点击筛选、Top 5 排名联动。
+- 序章精简为 3 图结构：保留 `TemporalPanorama` 主视觉，删除重复省份/类型图，只保留朝代热度矩阵与类型堆叠图；同时提升时空泳道点密度与层叠彩点效果。
+- 居章改为 3 图结构：保留 5×5 气候形制矩阵主图，新增真实省界地图筛选，散点图与筛选省域联动。
+- 政章改为 3 图结构：保留衙署等级展开轴，新增真实省界地图与“衙署功能分区矩阵”，删除低效重复统计。
+- 跨章改为 3 图结构：保留双联动主视觉，新增真实省界地图与桥梁结构传播空间图，增强“空间 + 连接”层次。
+- 传章改为 5 图结构：保留知识网络主图，以 `ScientistTimelineBands` 替代人物朝代柱状图，并收束为技术结构与著作分类两组辅助图。
+- 样式层补充真实地图、时间带、传播图与空态的 museum catalog 视觉语言。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- `frontend` 目录执行 `npm run build`：通过。
+
+### 待补项
+- 当前已接入省级真实边界；若下一轮继续深化，可基于同一批 `city/`、`county/` 数据做省内 drilldown 或 city/county 级联筛选。
+- `china.json` / `china-old.json` 属于压缩编码坐标版本，暂未用于前端；当前采用的是标准 GeoJSON 的 `china-aliyun.json`。
+
+---

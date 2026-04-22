@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import * as d3 from 'd3'
-import { PROVINCE_CARTOGRAM_TILES, formatProvinceLabel, normalizeProvinceName } from '../../utils/provinceUtils'
+import type { ChinaProvinceFeatureProperties, GeoJsonFeatureCollection } from '../../types/data'
+import { loadChinaProvinceGeoJson } from '../../utils/dataLoader'
+import { formatProvinceLabel, normalizeProvinceName } from '../../utils/provinceUtils'
 
 interface ProvinceMetric {
   province: string
@@ -16,14 +18,52 @@ interface ProvinceCartogramMapProps {
   emptyLabel?: string
 }
 
-const TILE_WIDTH = 52
-const TILE_HEIGHT = 40
-const TILE_GAP = 10
-const MAP_PADDING_X = 28
-const MAP_PADDING_Y = 20
-const MAP_COLS = 11
-const MAP_ROWS = 11
+type ProvinceFeature = GeoJSON.Feature<GeoJSON.Geometry, ChinaProvinceFeatureProperties>
+
 const DEFAULT_ACCENT = '#B08D4C'
+const MAP_WIDTH = 520
+const MAP_HEIGHT = 520
+const MAP_EXTENT: [[number, number], [number, number]] = [
+  [18, 24],
+  [438, 496],
+]
+const LEGEND_X = 462
+const LEGEND_Y = 96
+const HEMISPHERE_AREA = 2 * Math.PI
+
+function reverseRing(ring: GeoJSON.Position[]) {
+  return [...ring].reverse()
+}
+
+function normalizeProvinceFeature(feature: ProvinceFeature): ProvinceFeature {
+  if (!feature.geometry || d3.geoArea(feature as never) <= HEMISPHERE_AREA) {
+    return feature
+  }
+
+  if (feature.geometry.type === 'Polygon') {
+    return {
+      ...feature,
+      geometry: {
+        ...feature.geometry,
+        coordinates: feature.geometry.coordinates.map((ring) => reverseRing(ring)),
+      },
+    }
+  }
+
+  if (feature.geometry.type === 'MultiPolygon') {
+    return {
+      ...feature,
+      geometry: {
+        ...feature.geometry,
+        coordinates: feature.geometry.coordinates.map((polygon) =>
+          polygon.map((ring) => reverseRing(ring)),
+        ),
+      },
+    }
+  }
+
+  return feature
+}
 
 export default function ProvinceCartogramMap({
   values,
@@ -33,7 +73,26 @@ export default function ProvinceCartogramMap({
   valueFormatter,
   emptyLabel = '点击省域可筛选',
 }: ProvinceCartogramMapProps) {
+  const [geoData, setGeoData] = useState<GeoJsonFeatureCollection<ChinaProvinceFeatureProperties> | null>(null)
   const [hoveredProvince, setHoveredProvince] = useState<string | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadChinaProvinceGeoJson()
+      .then((data) => {
+        if (!isMounted) return
+        setGeoData(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setGeoData(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   const prepared = useMemo(() => {
     const metricMap = new Map<string, number>()
@@ -55,20 +114,48 @@ export default function ProvinceCartogramMap({
     }
   }, [values])
 
+  const mainlandGeo = useMemo(() => {
+    if (!geoData) return null
+
+    return {
+      type: 'FeatureCollection',
+      features: geoData.features
+        .filter((feature) => {
+          const properties = feature.properties
+          return properties.level === 'province' && properties.adcode < 710000
+        })
+        .map((feature) => normalizeProvinceFeature(feature as ProvinceFeature)),
+    } as GeoJsonFeatureCollection<ChinaProvinceFeatureProperties>
+  }, [geoData])
+
+  const projection = useMemo(() => {
+    if (!mainlandGeo) return null
+    return d3.geoMercator().fitExtent(MAP_EXTENT, mainlandGeo as never)
+  }, [mainlandGeo])
+
+  const path = useMemo(() => (projection ? d3.geoPath(projection) : null), [projection])
+
   const colorScale = useMemo(() => {
     const domainMax = Math.max(1, prepared.maxValue)
     return d3
       .scaleLinear<string>()
       .domain([0, domainMax * 0.55, domainMax])
-      .range(['rgba(255,255,255,0.18)', 'rgba(212, 168, 75, 0.34)', accent])
+      .range(['rgba(255,255,255,0.28)', 'rgba(212, 168, 75, 0.56)', accent])
       .interpolate(d3.interpolateRgb.gamma(2.2))
   }, [accent, prepared.maxValue])
 
   const selectedProvince = activeProvince ? normalizeProvinceName(activeProvince) : null
   const focusProvince = hoveredProvince ?? selectedProvince
   const focusValue = focusProvince ? prepared.metricMap.get(focusProvince) ?? 0 : null
-  const chartWidth = MAP_PADDING_X * 2 + MAP_COLS * TILE_WIDTH + (MAP_COLS - 1) * TILE_GAP + 96
-  const chartHeight = MAP_PADDING_Y * 2 + MAP_ROWS * TILE_HEIGHT + (MAP_ROWS - 1) * TILE_GAP
+  const labelProvinces = new Set<string>(prepared.ranked.slice(0, 5).map((item) => item.province))
+
+  if (selectedProvince) {
+    labelProvinces.add(selectedProvince)
+  }
+
+  if (!mainlandGeo || !path) {
+    return <div className="viz-empty-state">省级 GeoJSON 正在载入中</div>
+  }
 
   return (
     <div className="province-cartogram">
@@ -93,84 +180,83 @@ export default function ProvinceCartogramMap({
       </div>
 
       <svg
-        viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         className="province-cartogram__svg"
-        aria-label="中国省域分布简图"
+        aria-label="中国省界分布图"
       >
         <defs>
-          <linearGradient id="province-cartogram-legend" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="province-map-legend" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={accent} />
-            <stop offset="100%" stopColor="rgba(255,255,255,0.18)" />
+            <stop offset="100%" stopColor="rgba(255,255,255,0.24)" />
           </linearGradient>
         </defs>
 
-        <g transform={`translate(${MAP_PADDING_X}, ${MAP_PADDING_Y})`}>
-          {PROVINCE_CARTOGRAM_TILES.map((tile) => {
-            const value = prepared.metricMap.get(tile.key) ?? 0
-            const x = tile.gridX * (TILE_WIDTH + TILE_GAP)
-            const y = tile.gridY * (TILE_HEIGHT + TILE_GAP)
-            const isActive = selectedProvince === tile.key
-            const isHovered = hoveredProvince === tile.key
+        <rect
+          x={0}
+          y={0}
+          width={MAP_WIDTH}
+          height={MAP_HEIGHT}
+          rx={28}
+          fill="rgba(255,255,255,0.18)"
+          stroke="rgba(26, 22, 18, 0.08)"
+        />
+
+        <g>
+          {mainlandGeo.features.map((feature) => {
+            const properties = feature.properties
+            const provinceKey = normalizeProvinceName(properties.name)
+            const value = provinceKey ? prepared.metricMap.get(provinceKey) ?? 0 : 0
+            const isActive = provinceKey !== null && selectedProvince === provinceKey
             const hasValue = value > 0
 
             return (
-              <g
-                key={tile.key}
-                className={`province-cartogram__tile${hasValue ? ' has-value' : ''}${isActive ? ' is-active' : ''}${isHovered ? ' is-hovered' : ''}`}
-                onMouseEnter={() => setHoveredProvince(tile.key)}
+              <path
+                key={properties.adcode}
+                d={path(feature as never) ?? ''}
+                className={`province-cartogram__shape${hasValue ? ' has-value' : ''}${isActive ? ' is-active' : ''}`}
+                fill={hasValue ? colorScale(value) : 'rgba(176, 141, 76, 0.12)'}
+                stroke={isActive ? accent : 'rgba(44, 35, 22, 0.28)'}
+                strokeWidth={isActive ? 2.1 : 1.15}
+                vectorEffect="non-scaling-stroke"
+                onMouseEnter={() => {
+                  if (!provinceKey) return
+                  setHoveredProvince(provinceKey)
+                }}
                 onMouseLeave={() => setHoveredProvince(null)}
                 onClick={() => {
-                  if (!onSelectProvince || !hasValue) return
-                  onSelectProvince(isActive ? null : tile.key)
-                }}
-                role={onSelectProvince && hasValue ? 'button' : undefined}
-                tabIndex={onSelectProvince && hasValue ? 0 : undefined}
-                onKeyDown={(event) => {
-                  if (!onSelectProvince || !hasValue) return
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    onSelectProvince(isActive ? null : tile.key)
-                  }
+                  if (!provinceKey || !hasValue || !onSelectProvince) return
+                  onSelectProvince(isActive ? null : provinceKey)
                 }}
               >
-                <rect
-                  x={x}
-                  y={y}
-                  width={TILE_WIDTH}
-                  height={TILE_HEIGHT}
-                  rx={12}
-                  fill={hasValue ? colorScale(value) : 'rgba(255,255,255,0.16)'}
-                  stroke={isActive ? accent : 'rgba(26, 22, 18, 0.12)'}
-                  strokeWidth={isActive ? 2.2 : 1.1}
-                  strokeDasharray={!hasValue ? '4 4' : undefined}
-                />
-                <text
-                  x={x + 12}
-                  y={y + 17}
-                  className="province-cartogram__label"
-                >
-                  {tile.shortLabel}
+                <title>{`${properties.name}：${valueFormatter ? valueFormatter(value) : value}`}</title>
+              </path>
+            )
+          })}
+
+          {mainlandGeo.features.map((feature) => {
+            const properties = feature.properties
+            const provinceKey = normalizeProvinceName(properties.name)
+            if (!provinceKey || !labelProvinces.has(provinceKey)) return null
+
+            const [x, y] = path.centroid(feature as never)
+            if (!Number.isFinite(x) || !Number.isFinite(y)) return null
+
+            return (
+              <g key={`${properties.adcode}-label`} transform={`translate(${x}, ${y})`}>
+                <text textAnchor="middle" className="province-cartogram__geo-label">
+                  {formatProvinceLabel(provinceKey, 'short')}
                 </text>
-                <text
-                  x={x + TILE_WIDTH - 10}
-                  y={y + TILE_HEIGHT - 10}
-                  textAnchor="end"
-                  className="province-cartogram__value"
-                >
-                  {hasValue ? (valueFormatter ? valueFormatter(value) : value) : '—'}
-                </text>
-                <title>{`${tile.fullLabel}：${valueFormatter ? valueFormatter(value) : value}`}</title>
               </g>
             )
           })}
         </g>
 
-        <g transform={`translate(${chartWidth - 58}, ${MAP_PADDING_Y + 8})`}>
-          <rect x={0} y={0} width={14} height={160} rx={7} fill="url(#province-cartogram-legend)" />
-          <text x={26} y={10} className="province-cartogram__legend-label">
+        <g transform={`translate(${LEGEND_X}, ${LEGEND_Y})`}>
+          <rect x={0} y={0} width={14} height={188} rx={7} fill="url(#province-map-legend)" />
+          <text x={24} y={10} className="province-cartogram__legend-label">
             高
           </text>
-          <text x={26} y={156} className="province-cartogram__legend-label">
+          <text x={24} y={184} className="province-cartogram__legend-label">
             低
           </text>
         </g>

@@ -184,6 +184,20 @@ export interface BridgeDetailItem {
   note: string
 }
 
+export interface ChinaProvinceFeatureProperties {
+  adcode: number
+  name: string
+  center?: [number, number]
+  centroid?: [number, number]
+  childrenNum?: number
+  level?: string
+  parent?: {
+    adcode: number
+  }
+  subFeatureIndex?: number
+  acroutes?: number[]
+}
+
 export interface ArchiveImage {
   src: string
   alt: string

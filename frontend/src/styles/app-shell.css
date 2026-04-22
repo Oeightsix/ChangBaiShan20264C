@@ -922,11 +922,41 @@
 .province-cartogram__svg {
   width: 100%;
   height: auto;
+  display: block;
+  aspect-ratio: 1 / 1;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 48%),
+    linear-gradient(180deg, rgba(236, 227, 201, 0.72), rgba(255, 255, 255, 0.84));
 }
 
 .province-cartogram__tile {
   cursor: default;
   transition: transform var(--transition-base), opacity var(--transition-base);
+}
+
+.province-cartogram__shape {
+  cursor: default;
+  transition:
+    fill var(--transition-base),
+    stroke var(--transition-base),
+    opacity var(--transition-base),
+    filter var(--transition-base);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.province-cartogram__shape.has-value {
+  cursor: pointer;
+}
+
+.province-cartogram__shape.has-value:hover {
+  opacity: 1;
+  filter: brightness(1.04);
+}
+
+.province-cartogram__shape.is-active {
+  filter: drop-shadow(0 8px 18px rgba(26, 22, 18, 0.14));
 }
 
 .province-cartogram__tile.has-value {
@@ -952,7 +982,14 @@
 
 .province-cartogram__legend-label {
   fill: var(--ink-500);
+  font-size: 11px;
+}
+
+.province-cartogram__geo-label {
+  fill: var(--ink-900);
   font-size: 10px;
+  font-weight: 600;
+  pointer-events: none;
 }
 
 .province-cartogram__rank {

@@ -3,6 +3,7 @@ import type {
   BookData,
   BridgeDetailItem,
   BuildingPointProperties,
+  ChinaProvinceFeatureProperties,
   GeoJsonFeatureCollection,
   PalaceAxisItem,
   ScienceKnowledgeData,
@@ -63,6 +64,10 @@ export function loadPalaceAxis() {
 
 export function loadBridgeDetails() {
   return loadJson<BridgeDetailItem[]>('/data/chapter4_bridges_detail.json')
+}
+
+export function loadChinaProvinceGeoJson() {
+  return loadJson<GeoJsonFeatureCollection<ChinaProvinceFeatureProperties>>('/data/china-provinces.json')
 }
 
 const CHAPTER_ARCHIVE_PATHS: Record<string, string> = {
