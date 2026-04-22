@@ -172,6 +172,62 @@ export interface PalaceAxisItem {
   note: string
 }
 
+export interface GlobalPalaceItem {
+  name: string
+  country: string
+  area_m2: number
+}
+
+export interface GlobalPalacesData {
+  global_palaces: GlobalPalaceItem[]
+}
+
+export interface TaiheHallMetrics {
+  name: string
+  common_name?: string
+  built_year?: number
+  rebuild_year?: number
+  bay_count: number
+  depth_bays: number
+  building_area_sqm: number
+  height_m: number
+  total_height_with_platform_m: number
+  roof_type: string
+  ridge_beast_height_m?: number
+  ridge_beast_weight_t?: number
+  roof_beasts_count?: number
+  platform_height_m: number
+  platform_layers: number
+  platform_material?: string
+  interior_pillars?: number
+  pillar_diameter_m?: number
+  platform_bronze_cauldrons?: number
+  material?: string
+}
+
+export interface TaiheHallData {
+  taihe_hall: TaiheHallMetrics
+}
+
+export interface RoofTypeItem {
+  name: string
+  level: number
+}
+
+export interface RoofTypesData {
+  roof_types: RoofTypeItem[]
+}
+
+export interface ForbiddenCityEventItem {
+  year: number
+  event: string
+  type: 'construction' | 'rebuild' | 'disaster' | 'political' | 'modern' | string
+}
+
+export interface ForbiddenCityEventsData {
+  forbidden_city_events: ForbiddenCityEventItem[]
+}
+
 export interface BridgeDetailItem {
   name: string
   dynasty: string

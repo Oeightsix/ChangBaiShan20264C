@@ -13,7 +13,7 @@ const NODE_IMAGE_ALIASES: Record<string, string[]> = {
   tiananmen: ['天安门'],
   wumen: ['午门', '午门门楼'],
   taihemen: ['太和门', '太和门侧向'],
-  taihedian: ['太和殿'],
+  taihedian: ['太和殿', '太和殿匾额'],
   zhonghedian: ['中和殿'],
   baohedian: ['保和殿'],
   qianqinggong: ['乾清宫'],
@@ -43,7 +43,7 @@ function buildPhotoCandidates(item: PalaceAxisItem) {
     })
   })
 
-  candidates.add('/images/palace/太和殿.jpg')
+  candidates.add('/images/palace/太和殿匾额.jpg')
   return Array.from(candidates)
 }
 

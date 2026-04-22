@@ -5,10 +5,18 @@ import type {
   BridgeDetailItem,
   BuildingPointProperties,
   ChinaProvinceFeatureProperties,
+  ForbiddenCityEventItem,
+  ForbiddenCityEventsData,
+  GlobalPalaceItem,
+  GlobalPalacesData,
   GeoJsonFeatureCollection,
   PalaceAxisItem,
+  RoofTypeItem,
+  RoofTypesData,
   ScienceKnowledgeData,
   ScientistData,
+  TaiheHallData,
+  TaiheHallMetrics,
   TimelineData,
   YamenHierarchyItem,
 } from '../types/data'
@@ -61,6 +69,26 @@ export function loadYamenHierarchy() {
 
 export function loadPalaceAxis() {
   return loadJson<PalaceAxisItem[]>('/data/chapter3_palace_axis.json')
+}
+
+export async function loadGlobalPalaces() {
+  const data = await loadJson<GlobalPalacesData>('/data/add/global_palaces.json')
+  return (data.global_palaces ?? []) as GlobalPalaceItem[]
+}
+
+export async function loadTaiheHall() {
+  const data = await loadJson<TaiheHallData>('/data/add/taihe_hall.json')
+  return data.taihe_hall as TaiheHallMetrics
+}
+
+export async function loadRoofTypes() {
+  const data = await loadJson<RoofTypesData>('/data/add/roof_types.json')
+  return (data.roof_types ?? []) as RoofTypeItem[]
+}
+
+export async function loadForbiddenCityEvents() {
+  const data = await loadJson<ForbiddenCityEventsData>('/data/add/forbidden_city_events.json')
+  return (data.forbidden_city_events ?? []) as ForbiddenCityEventItem[]
 }
 
 export function loadBridgeDetails() {

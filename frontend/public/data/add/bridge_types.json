@@ -1,0 +1,8 @@
+{
+  "bridge_types": [
+    {"type": "梁桥", "structure": "直梁承重"},
+    {"type": "拱桥", "structure": "拱形受压"},
+    {"type": "悬索桥", "structure": "缆索受力"},
+    {"type": "浮桥", "structure": "浮体支撑"}
+  ]
+}

@@ -6,24 +6,34 @@ import {
 } from '../components/visualizations/DenseCharts'
 import BridgeEvolutionLinked from '../components/visualizations/BridgeEvolutionLinked'
 import BridgeRelayMap from '../components/visualizations/BridgeRelayMap'
-import PalaceAxisAdvancedCharts from '../components/visualizations/PalaceAxisAdvancedCharts'
+import PalaceGlobalScaleArena from '../components/visualizations/PalaceGlobalScaleArena'
 import PalaceAxisScroll from '../components/visualizations/PalaceAxisScroll'
 import ProvinceCartogramMap from '../components/visualizations/ProvinceCartogramMap'
 import ResidenceClimateMatrix, { type ClimateKey } from '../components/visualizations/ResidenceClimateMatrix'
 import ResidenceRibbonHero from '../components/visualizations/ResidenceRibbonHero'
+import RoofRankGame from '../components/visualizations/RoofRankGame'
+import TaiheHallLayerReveal from '../components/visualizations/TaiheHallLayerReveal'
 import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
 import type {
   BridgeDetailItem,
   BuildingPointProperties,
+  ForbiddenCityEventItem,
+  GlobalPalaceItem,
   GeoJsonFeatureCollection,
   PalaceAxisItem,
+  RoofTypeItem,
+  TaiheHallMetrics,
   YamenHierarchyItem,
 } from '../types/data'
 import {
   loadBridgeDetails,
   loadBuildingsGeoJson,
+  loadForbiddenCityEvents,
+  loadGlobalPalaces,
+  loadRoofTypes,
   loadSpatialSummary,
   loadPalaceAxis,
+  loadTaiheHall,
   loadYamenHierarchy,
 } from '../utils/dataLoader'
 import { formatProvinceLabel, normalizeProvinceName } from '../utils/provinceUtils'
@@ -218,6 +228,102 @@ function usePalaceAxis() {
     let isMounted = true
 
     loadPalaceAxis()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function useGlobalPalaces() {
+  const [records, setRecords] = useState<GlobalPalaceItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadGlobalPalaces()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function useTaiheHall() {
+  const [record, setRecord] = useState<TaiheHallMetrics | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadTaiheHall()
+      .then((data) => {
+        if (!isMounted) return
+        setRecord(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecord(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return record
+}
+
+function useRoofTypes() {
+  const [records, setRecords] = useState<RoofTypeItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadRoofTypes()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function useForbiddenCityEvents() {
+  const [records, setRecords] = useState<ForbiddenCityEventItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadForbiddenCityEvents()
       .then((data) => {
         if (!isMounted) return
         setRecords(data)
@@ -564,78 +670,122 @@ export function ThemeGovernmentPage() {
 
 export function ThemePalacePage() {
   const palaceAxis = usePalaceAxis()
+  const globalPalaces = useGlobalPalaces()
+  const taiheHall = useTaiheHall()
+  const roofTypes = useRoofTypes()
+  const forbiddenCityEvents = useForbiddenCityEvents()
 
   const content = useMemo(() => {
-    if (!palaceAxis || palaceAxis.length === 0) return null
+    if (
+      !palaceAxis ||
+      palaceAxis.length === 0 ||
+      !globalPalaces ||
+      globalPalaces.length === 0 ||
+      !taiheHall ||
+      !roofTypes ||
+      roofTypes.length === 0 ||
+      !forbiddenCityEvents
+    ) {
+      return null
+    }
 
-    const rankValues = palaceAxis
-      .map((item) => item.ritual_rank)
-      .filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
     const bayCounts = palaceAxis.map((item) => item.bay_count)
     const minBay = Math.min(...bayCounts)
     const maxBay = Math.max(...bayCounts)
-    const minRank = rankValues.length > 0 ? Math.min(...rankValues) : 0
-    const maxRank = rankValues.length > 0 ? Math.max(...rankValues) : 0
-    const dominantRoof =
-      countBy(palaceAxis, (item) => {
-        if (item.roof_form.includes('庑殿')) return '庑殿'
-        if (item.roof_form.includes('歇山')) return '歇山'
-        if (item.roof_form.includes('攒尖')) return '攒尖'
-        return '其他'
-      })[0]?.label ?? '未标注'
+    const rankedPalaces = globalPalaces.slice().sort((a, b) => b.area_m2 - a.area_m2)
+    const largestPalace = rankedPalaces[0]
+    const forbiddenCity = rankedPalaces.find((item) => item.name.includes('紫禁城')) ?? largestPalace
+    const largestRatio =
+      forbiddenCity && forbiddenCity.area_m2 > 0 ? largestPalace.area_m2 / forbiddenCity.area_m2 : 1
 
     const stats: ChapterFrameStat[] = [
       {
+        label: '全球对照',
+        value: `${globalPalaces.length} 组`,
+        note: 'Day 1 先上线“世界宫殿同尺度擂台”，以同一比例对比皇宫体量。',
+      },
+      {
+        label: '体量极差',
+        value: `${largestRatio.toFixed(2)}x`,
+        note: `相对${forbiddenCity.name}，当前数据里最大宫殿为${largestPalace.name}。`,
+      },
+      {
+        label: '太和殿总高',
+        value: `${taiheHall.total_height_with_platform_m.toFixed(2)} m`,
+        note: `殿体高度 ${taiheHall.height_m.toFixed(2)} m，启动剥层演示时可直接引用。`,
+      },
+      {
         label: '中轴节点',
-        value: String(palaceAxis.length),
-        note: '中轴长卷负责建立礼制等级沿轴线逐步抬升的叙事节奏。',
-      },
-      {
-        label: '开间跨度',
-        value: `${minBay} - ${maxBay}`,
-        note: '开间数决定了中轴节点在立面宽度上的等级差异。',
-      },
-      {
-        label: '礼制区间',
-        value: `${minRank} - ${maxRank}`,
-        note: '礼制等级随轴线推进抬升，并在外朝达到最高点。',
-      },
-      {
-        label: '主导屋顶',
-        value: dominantRoof,
-        note: '庑殿与歇山构成中轴礼制表达的核心屋顶语言。',
+        value: `${palaceAxis.length} 座`,
+        note: `中轴开间跨度 ${minBay}-${maxBay} 间，保留原长卷作为背景叙事。`,
       },
     ]
 
     const sections: ChapterFrameSection[] = [
       {
-        id: 'axis-scroll',
-        label: '中轴长卷',
-        sublabel: 'Forbidden City Axis Scroll',
-        kicker: 'Primary Visual',
-        title: '紫禁城中轴长卷',
-        summary: '主视觉',
-        content: <PalaceAxisScroll items={palaceAxis} />,
+        id: 'global-palace-scale',
+        label: '世界宫殿同尺度擂台',
+        sublabel: 'Installation 05 · Scale Arena',
+        kicker: 'Day 1 / Primary',
+        title: '同尺度体量对比',
+        summary: '第一步主视觉',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Day 1 · Installation 05" title="世界宫殿同尺度擂台" accent="var(--accent-red)">
+              <PalaceGlobalScaleArena items={globalPalaces} />
+            </ChartCard>
+          </div>
+        ),
       },
       {
-        id: 'ritual-charts',
-        label: '礼制图谱',
-        sublabel: 'Supporting Charts',
-        kicker: 'Supporting Charts',
-        title: '礼制图谱',
-        summary: '辅助图',
-        content: <PalaceAxisAdvancedCharts items={palaceAxis} />,
+        id: 'taihe-layer',
+        label: '太和殿剥层启动版',
+        sublabel: 'Installation 02 · Layer Reveal',
+        kicker: 'Day 1 / Kickoff',
+        title: '太和殿剥层（启动）',
+        summary: '第一步启动版',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Day 1-2 · Installation 02" title="太和殿剥层（完整版）" accent="var(--accent-gold)">
+              <TaiheHallLayerReveal hall={taiheHall} events={forbiddenCityEvents} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
+        id: 'roof-rank-game',
+        label: '屋顶等级排序游戏',
+        sublabel: 'Installation 12 · Gamified',
+        kicker: 'Day 2 / Interaction',
+        title: '你来排屋顶等级',
+        summary: '装置 12',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Day 2 · Installation 12" title="你来排屋顶等级" accent="var(--accent-blue)">
+              <RoofRankGame items={roofTypes} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
+        id: 'axis-scroll',
+        label: '中轴长卷（保留）',
+        sublabel: 'Forbidden City Axis Scroll',
+        kicker: 'Primary Visual',
+        title: '紫禁城中轴长卷（原有）',
+        summary: '保留叙事层',
+        content: <PalaceAxisScroll items={palaceAxis} />,
       },
     ]
 
     return { stats, sections }
-  }, [palaceAxis])
+  }, [forbiddenCityEvents, globalPalaces, palaceAxis, roofTypes, taiheHall])
 
   if (!content) {
     return (
       <LoadingState
         title="Loading Palace"
-        body="正在加载宫殿中轴长卷与礼制图谱"
+        body="正在加载 Day 1 数据（全球宫殿擂台 + 太和殿剥层）"
       />
     )
   }

@@ -1,8 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import AncientDensityContourMap from '../components/visualizations/AncientDensityContourMap'
 import { ChartCard, HeatmapChart, StackedBarChart } from '../components/visualizations/DenseCharts'
 import TemporalPanorama from '../components/visualizations/TemporalPanorama'
-import type { BuildingPointProperties, GeoJsonFeatureCollection, TimelineData } from '../types/data'
-import { loadBuildingsGeoJson, loadTimelineData } from '../utils/dataLoader'
+import type {
+  BuildingPointProperties,
+  ChinaProvinceFeatureProperties,
+  GeoJsonFeatureCollection,
+  TimelineData,
+} from '../types/data'
+import { loadBuildingsGeoJson, loadChinaProvinceGeoJson, loadTimelineData } from '../utils/dataLoader'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
 
 function formatNumber(value: number) {
@@ -35,20 +41,23 @@ function buildTimelineGroups(timeline: TimelineData, limit = 8) {
 
 export default function ThemeChapterPrelude() {
   const [buildings, setBuildings] = useState<GeoJsonFeatureCollection<BuildingPointProperties> | null>(null)
+  const [provinces, setProvinces] = useState<GeoJsonFeatureCollection<ChinaProvinceFeatureProperties> | null>(null)
   const [timeline, setTimeline] = useState<TimelineData | null>(null)
 
   useEffect(() => {
     let isMounted = true
 
-    Promise.all([loadBuildingsGeoJson(), loadTimelineData()])
-      .then(([buildingsData, timelineData]) => {
+    Promise.all([loadBuildingsGeoJson(), loadTimelineData(), loadChinaProvinceGeoJson()])
+      .then(([buildingsData, timelineData, provinceData]) => {
         if (!isMounted) return
         setBuildings(buildingsData)
         setTimeline(timelineData)
+        setProvinces(provinceData)
       })
       .catch(() => {
         if (!isMounted) return
         setBuildings(null)
+        setProvinces(null)
         setTimeline(null)
       })
 
@@ -58,7 +67,7 @@ export default function ThemeChapterPrelude() {
   }, [])
 
   const content = useMemo(() => {
-    if (!buildings || !timeline) return null
+    if (!buildings || !timeline || !provinces) return null
 
     const total = buildings.features.length
     const dynastyCount = timeline.timeline.length
@@ -73,7 +82,7 @@ export default function ThemeChapterPrelude() {
       {
         label: '样本总量',
         value: formatNumber(total),
-        note: '序章只保留一张时空泳道主视觉和两张高密度辅助图，用来建立全站阅读基准。',
+        note: '新增装置 07：以等高线密度图替代传统散点总览，强化“空间地形感”。',
       },
       {
         label: '时间层级',
@@ -94,10 +103,19 @@ export default function ThemeChapterPrelude() {
 
     const sections: ChapterFrameSection[] = [
       {
+        id: 'density-contour',
+        label: '密度等高线地图',
+        sublabel: 'Installation 07 · Density Topography',
+        kicker: 'Primary Visual',
+        title: '古建筑分布密度等高线',
+        summary: '装置 07',
+        content: <AncientDensityContourMap buildings={buildings} provinces={provinces} />,
+      },
+      {
         id: 'scope',
         label: '时空泳道',
         sublabel: 'Temporal Panorama',
-        kicker: 'Primary Visual',
+        kicker: 'Supporting Visual',
         title: '千年木石时空总览',
         summary: '主视觉',
         content: <TemporalPanorama data={buildings} />,
@@ -142,7 +160,7 @@ export default function ThemeChapterPrelude() {
     ]
 
     return { stats, sections }
-  }, [buildings, timeline])
+  }, [buildings, provinces, timeline])
 
   if (!content) {
     return (

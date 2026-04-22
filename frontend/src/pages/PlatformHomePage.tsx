@@ -11,7 +11,7 @@ const FILMSTRIP_THUMBNAILS: Record<string, { src: string; alt: string }> = {
   chapter1: { src: '/images/hero/宫门.jpg', alt: '故宫中轴宫门' },
   chapter2: { src: '/images/dwelling/福建承启楼.jpg', alt: '福建承启楼' },
   chapter3: { src: '/images/government/保定直隶总督署二堂.jpg', alt: '直隶总督署' },
-  chapter4: { src: '/images/palace/太和殿.jpg', alt: '故宫太和殿' },
+  chapter4: { src: '/images/palace/太和门.jpg', alt: '故宫太和门' },
   chapter5: { src: '/images/bridge/安平桥桥梁标准照.jpg', alt: '安平桥' },
   chapter6: { src: '/images/craft/营造法式-华拱，慢拱，瓜子拱.jpg', alt: '营造法式图样' },
 }
@@ -23,6 +23,7 @@ export default function PlatformHomePage() {
   const dragStateRef = useRef({
     pointerId: -1,
     startX: 0,
+    startY: 0,
     startScrollLeft: 0,
     moved: false,
     captured: false,
@@ -36,6 +37,7 @@ export default function PlatformHomePage() {
     dragStateRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
+      startY: event.clientY,
       startScrollLeft: container.scrollLeft,
       moved: false,
       captured: false,
@@ -48,7 +50,10 @@ export default function PlatformHomePage() {
     if (!container || dragState.pointerId !== event.pointerId) return
 
     const deltaX = event.clientX - dragState.startX
-    if (Math.abs(deltaX) > 6) {
+    const deltaY = event.clientY - dragState.startY
+    const isHorizontalDrag = Math.abs(deltaX) > Math.abs(deltaY) + 6 && Math.abs(deltaX) > 14
+
+    if (isHorizontalDrag) {
       dragState.moved = true
       if (!dragState.captured) {
         container.setPointerCapture(event.pointerId)
@@ -73,6 +78,7 @@ export default function PlatformHomePage() {
     dragStateRef.current = {
       pointerId: -1,
       startX: 0,
+      startY: 0,
       startScrollLeft: container?.scrollLeft ?? 0,
       moved: false,
       captured: false,
