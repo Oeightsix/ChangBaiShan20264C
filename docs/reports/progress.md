@@ -6,6 +6,49 @@
 
 ---
 
+## 最新追加（2026-04-22 · Ask Ancient Architecture）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 新增右下角浮动入口「问古建·Ask」，以抽屉式问答模块承接 AI 导览能力。
+- 使用 DeepSeek API 代理 + 六章摘要检索增强（轻量 RAG）回答古建问题。
+- 保留 museum catalog 语气与版式，不做 ChatGPT 灰底对话框，不打断现有首页与章节结构。
+
+### 核心文件
+- `frontend/src/components/platform/AskAncientArch.tsx`
+- `frontend/src/components/platform/PlatformLayout.tsx`
+- `frontend/src/content/askAncientArchKnowledge.ts`
+- `frontend/src/styles/platform-shell.css`
+- `api/ask-ancient-arch.ts`
+
+### 实现内容
+- 前端新增「问古建·Ask」按钮，与现有 `⌘K` 目录入口并列，打开后显示 `480×600` 级别的右下角抽屉式问答面板。
+- 对话历史持久化到 `localStorage`，支持示例提问、回车发送、Esc 关闭、清空记录。
+- 每次提问先执行六章摘要检索，向服务端传入 `question + context + history + references`。
+- 服务端新增 `api/ask-ancient-arch.ts`，从 `DEEPSEEK_API_KEY` 读取密钥，代理调用 DeepSeek `chat/completions`，避免前端泄露 key。
+- 每条回答都带 3 个“延伸阅读”章节入口，点击后沿用现有 `toModeRoute(...)` 跳转章节。
+- 当服务端环境变量尚未配置或 API 不可用时，前端自动回退到本地“馆内摘要问答”模式，不阻塞演示。
+
+### 合规备注
+- 已核对 `docs/planning/project-rules.md`：本轮更新已同步写入 `docs/reports/progress.md`，符合流程要求。
+- 已核对 `docs/competition/4c2026-national-notice.md` 与 `docs/planning/改进方案-v5.md`：DeepSeek 在赛事允许使用的国产 AI 工具名单内。
+- 比赛报名表的“AI 使用记录”栏需补充填写：`DeepSeek API`、用途（古建问答/RAG）、实现方式（Vercel Functions 或同类服务端代理 + 前端抽屉问答）。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- `frontend` 目录执行 `npm run build`：通过。
+- `frontend` 目录执行 `npx tsc ../api/ask-ancient-arch.ts --module NodeNext --moduleResolution NodeNext --target ES2022 --noEmit --types node`：通过。
+- `frontend` 目录执行 `npm run lint`：未通过，但均为既有仓库遗留问题，未新增本轮 Ask 模块报错。
+
+### 待补项
+- 在部署平台配置 `DEEPSEEK_API_KEY`，可选补充 `DEEPSEEK_MODEL`、`DEEPSEEK_BASE_URL`。
+- 如正式采用 Vercel Functions 发布，需在部署控制台验证 `/api/ask-ancient-arch` 可直接被前端同源访问。
+- 若后续需要更强 RAG，可继续把六章正文拆成更细颗粒摘要块，而不只是章节级摘要。
+
+---
+
 ## 最新追加（2026-04-22）
 
 ### A. 规则文档修订

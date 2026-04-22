@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { PLATFORM_GROUPS, getPlatformPageBySlug } from '../../content/platformSite'
 import { toModeRoute } from '../../utils/routeMode'
+import AskAncientArch from './AskAncientArch'
 import CommandPalette from './CommandPalette'
 
 export default function PlatformLayout({ presentMode = false }: { presentMode?: boolean }) {
@@ -43,7 +44,12 @@ export default function PlatformLayout({ presentMode = false }: { presentMode?: 
         </div>
       </div>
 
-      <CommandPalette presentMode={presentMode} showTrigger={!presentMode} />
+      {!presentMode ? (
+        <div className="platform-floating-tools" aria-label="展厅辅助入口">
+          <AskAncientArch presentMode={presentMode} showTrigger />
+          <CommandPalette presentMode={presentMode} showTrigger />
+        </div>
+      ) : null}
     </div>
   )
 }
