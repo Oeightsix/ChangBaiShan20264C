@@ -39,6 +39,15 @@ interface PlotPoint {
   color: string
 }
 
+interface EchoPoint {
+  id: string
+  x: number
+  y: number
+  radius: number
+  opacity: number
+  color: string
+}
+
 interface TooltipState {
   visible: boolean
   x: number
@@ -326,15 +335,48 @@ export default function TemporalPanorama({
       }
     })
 
+    const echoes: EchoPoint[] = points.flatMap((point) => {
+      const offsets = [
+        {
+          x: (hashUnit(`echo-a-${point.id}`) - 0.5) * 16,
+          y: (hashUnit(`echo-ay-${point.id}`) - 0.5) * 14,
+          scale: 1.8,
+          opacity: 0.12,
+        },
+        {
+          x: (hashUnit(`echo-b-${point.id}`) - 0.5) * 26,
+          y: (hashUnit(`echo-by-${point.id}`) - 0.5) * 18,
+          scale: 1.35,
+          opacity: 0.09,
+        },
+        {
+          x: (hashUnit(`echo-c-${point.id}`) - 0.5) * 34,
+          y: (hashUnit(`echo-cy-${point.id}`) - 0.5) * 24,
+          scale: 0.9,
+          opacity: 0.07,
+        },
+      ]
+
+      return offsets.map((offset, index) => ({
+        id: `${point.id}-echo-${index}`,
+        x: clamp(point.x + offset.x, 6, chartWidth - 6),
+        y: clamp(point.y + offset.y, 8, plotHeight - 8),
+        radius: point.radius * offset.scale,
+        opacity: offset.opacity,
+        color: point.color,
+      }))
+    })
+
     return {
       chartWidth,
       items,
       segments,
       points,
+      echoes,
       laneCounts,
       densityPaths,
     }
-  }, [data.features, laneHeight, width])
+  }, [data.features, laneHeight, plotHeight, width])
 
   const clearSnapTimer = () => {
     if (snapTimerRef.current !== null) {
@@ -731,6 +773,17 @@ export default function TemporalPanorama({
                       </g>
                     )
                   })}
+
+                  {panorama.echoes.map((point) => (
+                    <circle
+                      key={point.id}
+                      cx={point.x}
+                      cy={point.y}
+                      r={point.radius}
+                      fill={point.color}
+                      opacity={point.opacity}
+                    />
+                  ))}
 
                   {panorama.points.map((point) => (
                     <g key={point.id}>

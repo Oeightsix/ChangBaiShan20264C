@@ -364,6 +364,23 @@
   gap: 16px;
 }
 
+.viz-inline-note {
+  font-size: 12px;
+  line-height: 1.72;
+  color: var(--ink-500);
+}
+
+.viz-empty-state {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  border: 1px dashed rgba(26, 22, 18, 0.14);
+  color: var(--ink-500);
+  font-size: 13px;
+  text-align: center;
+}
+
 .viz-svg {
   width: 100%;
   height: auto;
@@ -866,6 +883,112 @@
 .res-aux-svg {
   width: 100%;
   height: auto;
+}
+
+.province-cartogram {
+  display: grid;
+  gap: 14px;
+}
+
+.province-cartogram__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+}
+
+.province-cartogram__head strong {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--ink-900);
+}
+
+.province-cartogram__clear {
+  padding: 7px 10px;
+  border: 1px solid rgba(26, 22, 18, 0.14);
+  background: rgba(255, 255, 255, 0.32);
+  color: var(--ink-500);
+  font-size: 11px;
+  transition: background var(--transition-base), color var(--transition-base), border-color var(--transition-base);
+}
+
+.province-cartogram__clear.is-active,
+.province-cartogram__clear:hover {
+  background: rgba(255, 255, 255, 0.52);
+  color: var(--ink-900);
+  border-color: rgba(26, 22, 18, 0.24);
+}
+
+.province-cartogram__svg {
+  width: 100%;
+  height: auto;
+}
+
+.province-cartogram__tile {
+  cursor: default;
+  transition: transform var(--transition-base), opacity var(--transition-base);
+}
+
+.province-cartogram__tile.has-value {
+  cursor: pointer;
+}
+
+.province-cartogram__tile.has-value:hover,
+.province-cartogram__tile.is-active {
+  transform: translateY(-2px);
+}
+
+.province-cartogram__label {
+  fill: var(--ink-900);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.province-cartogram__value {
+  fill: var(--ink-700);
+  font-size: 10px;
+  font-family: var(--font-display);
+}
+
+.province-cartogram__legend-label {
+  fill: var(--ink-500);
+  font-size: 10px;
+}
+
+.province-cartogram__rank {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.province-cartogram__chip {
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.24);
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  transition: background var(--transition-base), border-color var(--transition-base);
+}
+
+.province-cartogram__chip span {
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.province-cartogram__chip strong {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--ink-900);
+}
+
+.province-cartogram__chip.is-active,
+.province-cartogram__chip:hover {
+  background: rgba(255, 255, 255, 0.46);
+  border-color: rgba(26, 22, 18, 0.18);
 }
 
 .res-axis-label {
@@ -1657,6 +1780,134 @@
   font-size: 12px;
 }
 
+.bridge-relay-map {
+  display: grid;
+  gap: 12px;
+}
+
+.bridge-relay-map__svg {
+  width: 100%;
+  height: auto;
+}
+
+.bridge-relay-map__grid {
+  stroke: rgba(26, 22, 18, 0.1);
+  stroke-dasharray: 3 6;
+}
+
+.bridge-relay-map__axis {
+  fill: var(--ink-500);
+  font-size: 10px;
+}
+
+.bridge-relay-map__label {
+  fill: var(--ink-700);
+  font-size: 10px;
+}
+
+.bridge-relay-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bridge-relay-map__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  color: var(--ink-700);
+}
+
+.bridge-relay-map__legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.bridge-relay-map__note {
+  font-size: 12px;
+  line-height: 1.72;
+  color: var(--ink-500);
+}
+
+.scientist-timeline {
+  display: grid;
+  gap: 14px;
+}
+
+.scientist-timeline__head {
+  display: grid;
+  gap: 12px;
+}
+
+.scientist-timeline__head strong {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--ink-900);
+}
+
+.scientist-timeline__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scientist-timeline__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-700);
+}
+
+.scientist-timeline__legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.scientist-timeline__svg {
+  width: 100%;
+  height: auto;
+}
+
+.scientist-timeline__dynasty {
+  fill: var(--ink-500);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.scientist-timeline__grid {
+  stroke: rgba(26, 22, 18, 0.08);
+  stroke-dasharray: 3 6;
+}
+
+.scientist-timeline__axis,
+.scientist-timeline__meta {
+  fill: var(--ink-500);
+  font-size: 10px;
+}
+
+.scientist-timeline__name {
+  fill: var(--ink-700);
+  font-size: 11px;
+}
+
+.scientist-timeline__row-line {
+  stroke: rgba(26, 22, 18, 0.06);
+}
+
+.scientist-timeline__note {
+  font-size: 12px;
+  line-height: 1.72;
+  color: var(--ink-500);
+}
+
 .tradition-network-wrap {
   display: grid;
   gap: 12px;
@@ -2274,6 +2525,10 @@
     grid-template-columns: 1fr;
   }
 
+  .province-cartogram__rank {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .ddc-header {
     grid-template-columns: 1fr;
   }
@@ -2400,6 +2655,16 @@
 }
 
 @media (max-width: 768px) {
+  .province-cartogram__head {
+    grid-template-columns: 1fr;
+    display: grid;
+    align-items: start;
+  }
+
+  .province-cartogram__rank {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .bridge-evolution-stage {
     min-height: 660px;
   }
@@ -2441,6 +2706,11 @@
 
   .bridge-evolution-legend__item:last-child {
     border-bottom: none;
+  }
+
+  .bridge-relay-map__legend span,
+  .scientist-timeline__legend span {
+    width: calc(50% - 4px);
   }
 
   .tradition-node-label {
