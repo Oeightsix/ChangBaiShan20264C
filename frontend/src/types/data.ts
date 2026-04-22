@@ -228,6 +228,39 @@ export interface ForbiddenCityEventsData {
   forbidden_city_events: ForbiddenCityEventItem[]
 }
 
+export interface DougongComponentItem {
+  name: string
+  pinyin: string
+  position: string
+  function: string
+}
+
+export interface DougongComponentsData {
+  dougong_components: DougongComponentItem[]
+}
+
+export interface BridgeConstructionData {
+  zhaozhou_bridge_construction: string[]
+}
+
+export interface BridgeTypeItem {
+  type: string
+  structure: string
+}
+
+export interface BridgeTypesData {
+  bridge_types: BridgeTypeItem[]
+}
+
+export interface ArchitectureTermItem {
+  term: string
+  definition: string
+}
+
+export interface ArchitectureTermsData {
+  architecture_terms: ArchitectureTermItem[]
+}
+
 export interface BridgeDetailItem {
   name: string
   dynasty: string

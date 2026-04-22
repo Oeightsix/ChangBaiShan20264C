@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import AncientDensityContourMap from '../components/visualizations/AncientDensityContourMap'
+import AncientCatalogWall from '../components/visualizations/AncientCatalogWall'
 import { ChartCard, HeatmapChart, StackedBarChart } from '../components/visualizations/DenseCharts'
 import TemporalPanorama from '../components/visualizations/TemporalPanorama'
 import type {
@@ -110,6 +111,21 @@ export default function ThemeChapterPrelude() {
         title: '古建筑分布密度等高线',
         summary: '装置 07',
         content: <AncientDensityContourMap buildings={buildings} provinces={provinces} />,
+      },
+      {
+        id: 'atlas-wall',
+        label: '古建筑图鉴墙',
+        sublabel: 'Installation 09 · Atlas Wall',
+        kicker: 'Primary Visual',
+        title: '861 图鉴重组墙',
+        summary: '装置 09',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Installation 09" title="古建筑图鉴墙" accent="var(--accent-red)">
+              <AncientCatalogWall data={buildings} />
+            </ChartCard>
+          </div>
+        ),
       },
       {
         id: 'scope',

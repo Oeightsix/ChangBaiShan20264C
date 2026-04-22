@@ -6,6 +6,71 @@
 
 ---
 
+## 最新追加（2026-04-22 · 装置 10/11/3/8 落地与词典独立路由）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 按 `docs/planning/project-rules.md` 与 `docs/planning/改进方案-v6.md` 继续推进后续装置。
+- 完成装置 10（匠作营建编年河）、11（术语宝典）、3（紫禁城营建时间沙盘）、8（环境因子叠加地图）。
+- 新增独立术语工具路由 `/platform/glossary`（兼容 `/present/glossary`）。
+- 汇总本次对话阶段性成果：累计完成装置 `1/2/3/4/6/7/8/9/10/11/12`。
+
+### 核心文件
+- `frontend/src/components/visualizations/ForbiddenCityTimeSandbox.tsx`（新增）
+- `frontend/src/components/visualizations/EnvLayerCompositeMap.tsx`（新增）
+- `frontend/src/components/visualizations/CraftChronologyRiver.tsx`（新增）
+- `frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx`（新增）
+- `frontend/src/pages/PlatformGlossaryPage.tsx`（新增）
+- `frontend/src/chapters/ThemeDataPages.tsx`（接入装置 3/8）
+- `frontend/src/chapters/ThemeChapterTradition.tsx`（接入装置 10/11）
+- `frontend/src/App.tsx`（新增 glossary 路由）
+- `frontend/src/styles/app-shell.css`（新增装置 3/8/10/11 与 glossary 页样式）
+- `frontend/src/types/data.ts`（沿用并扩展装置相关类型）
+- `frontend/src/utils/dataLoader.ts`（沿用并扩展装置相关加载函数）
+- `frontend/src/components/visualizations/AncientCatalogWall.tsx`（本轮对话既有新增）
+- `frontend/src/components/visualizations/BridgeConstructionAnimator.tsx`（本轮对话既有新增）
+- `frontend/src/components/visualizations/BridgeSpanProfileAxis.tsx`（本轮对话既有新增）
+- `frontend/src/components/visualizations/DougongAnatomyExplorer.tsx`（本轮对话既有新增）
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`（本轮对话既有接入装置 9）
+
+### 实现内容
+- 装置 3（极章）：
+  - 新增“紫禁城营建时间沙盘”组件，支持 `1406-1911` 年份拖动与播放。
+  - 建筑按建成/重修年份渐显，事件年份触发事件卡与建筑脉冲标记。
+  - 接入 `ThemePalacePage`，与既有中轴叙事并行。
+- 装置 8（居章）：
+  - 新增环境叠层地图组件，支持 5 层开关：地形/河流/降水/驿道/建筑点。
+  - 支持四类建筑点位筛选，叠层组合可用于展示“环境-分布”关系。
+  - 接入 `ThemeResidencePage` 的独立 section。
+- 装置 10（传章）：
+  - 新增“匠作营建编年河”组件，以纵向时间河展示人物/著作/事件节点。
+  - 支持分时段过滤、节点点击详情，替代原弱表达时间带 section。
+- 装置 11（传章 + 独立工具）：
+  - 新增交互式术语宝典组件，支持搜索、拼音索引、词条详情与关联术语。
+  - 接入 `ThemeChapterTradition`。
+  - 新增 `PlatformGlossaryPage` 并开通独立路由：
+    - `/platform/glossary`
+    - `/present/glossary`
+    - `/glossary` 重定向到 `/platform/glossary`
+- 规则执行说明：
+  - 本轮开始前已阅读 `docs/planning/project-rules.md`（v1.2）。
+  - 按 `改进方案-v6` 装置定义完成对应实现，不引入 3D/WebGL。
+
+### 验证结果
+- `frontend` 目录执行 `npm.cmd run build`：通过（`tsc + vite build`）。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无需新增档案条目来源登记。
+
+### 待补项
+- 装置 8 当前河流/驿道层为演示层路径，待接入项目原始地理资产后替换为真实矢量数据。
+- 装置 11 当前词条规模受现有数据限制，后续按 v6 目标继续扩充到更高词条量级。
+- 独立 glossary 路由已可用，若需要 `⌘K` 直接检索该路由，可在命令面板入口再补一条工具项。
+
+---
+
 ## 最新追加（2026-04-22 · 数据口径统一与档案规则强化）
 
 ### 日期

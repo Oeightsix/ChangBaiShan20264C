@@ -4,6 +4,7 @@ import PlatformLayout from './components/platform/PlatformLayout'
 import LegacyChapterRedirect from './pages/LegacyChapterRedirect'
 import LegacyPlatformRedirect from './pages/LegacyPlatformRedirect'
 import PlatformArticlePage from './pages/PlatformArticlePage'
+import PlatformGlossaryPage from './pages/PlatformGlossaryPage'
 import PlatformHomePage from './pages/PlatformHomePage'
 import './styles/app-shell.css'
 import './styles/platform-shell.css'
@@ -14,8 +15,10 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/platform" replace />} />
         <Route path="/home" element={<Navigate to="/platform" replace />} />
+        <Route path="/glossary" element={<Navigate to="/platform/glossary" replace />} />
         <Route path="/platform" element={<PlatformLayout />}>
           <Route index element={<PlatformHomePage />} />
+          <Route path="glossary" element={<PlatformGlossaryPage />} />
           <Route path="chapters" element={<Navigate to="/platform" replace />} />
           <Route path="chapters/:pageSlug" element={<LegacyPlatformRedirect />} />
           <Route path="overview" element={<LegacyPlatformRedirect />} />
@@ -30,6 +33,7 @@ export default function App() {
         </Route>
         <Route path="/present" element={<PlatformLayout presentMode />}>
           <Route index element={<PlatformHomePage />} />
+          <Route path="glossary" element={<PlatformGlossaryPage />} />
           <Route path="chapters" element={<Navigate to="/present" replace />} />
           <Route path="chapters/:pageSlug" element={<LegacyPlatformRedirect />} />
           <Route path="overview" element={<LegacyPlatformRedirect />} />

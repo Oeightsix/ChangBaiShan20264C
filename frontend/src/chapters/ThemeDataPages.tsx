@@ -4,8 +4,13 @@ import {
   HeatmapChart,
   ScatterPlotChart,
 } from '../components/visualizations/DenseCharts'
+import BridgeConstructionAnimator from '../components/visualizations/BridgeConstructionAnimator'
 import BridgeEvolutionLinked from '../components/visualizations/BridgeEvolutionLinked'
 import BridgeRelayMap from '../components/visualizations/BridgeRelayMap'
+import BridgeSpanProfileAxis from '../components/visualizations/BridgeSpanProfileAxis'
+import DougongAnatomyExplorer from '../components/visualizations/DougongAnatomyExplorer'
+import EnvLayerCompositeMap from '../components/visualizations/EnvLayerCompositeMap'
+import ForbiddenCityTimeSandbox from '../components/visualizations/ForbiddenCityTimeSandbox'
 import PalaceGlobalScaleArena from '../components/visualizations/PalaceGlobalScaleArena'
 import PalaceAxisScroll from '../components/visualizations/PalaceAxisScroll'
 import ProvinceCartogramMap from '../components/visualizations/ProvinceCartogramMap'
@@ -15,8 +20,12 @@ import RoofRankGame from '../components/visualizations/RoofRankGame'
 import TaiheHallLayerReveal from '../components/visualizations/TaiheHallLayerReveal'
 import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
 import type {
+  ArchitectureTermItem,
   BridgeDetailItem,
+  BridgeTypeItem,
   BuildingPointProperties,
+  ChinaProvinceFeatureProperties,
+  DougongComponentItem,
   ForbiddenCityEventItem,
   GlobalPalaceItem,
   GeoJsonFeatureCollection,
@@ -26,8 +35,13 @@ import type {
   YamenHierarchyItem,
 } from '../types/data'
 import {
+  loadArchitectureTerms,
+  loadBridgeConstructionSteps,
   loadBridgeDetails,
+  loadBridgeTypes,
   loadBuildingsGeoJson,
+  loadChinaProvinceGeoJson,
+  loadDougongComponents,
   loadForbiddenCityEvents,
   loadGlobalPalaces,
   loadRoofTypes,
@@ -197,6 +211,30 @@ function useBuildings() {
   return buildings
 }
 
+function useProvinces() {
+  const [provinces, setProvinces] = useState<GeoJsonFeatureCollection<ChinaProvinceFeatureProperties> | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadChinaProvinceGeoJson()
+      .then((data) => {
+        if (!isMounted) return
+        setProvinces(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setProvinces(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return provinces
+}
+
 function useYamenHierarchy() {
   const [records, setRecords] = useState<YamenHierarchyItem[] | null>(null)
 
@@ -341,6 +379,102 @@ function useForbiddenCityEvents() {
   return records
 }
 
+function useDougongComponents() {
+  const [records, setRecords] = useState<DougongComponentItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadDougongComponents()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function useArchitectureTerms() {
+  const [records, setRecords] = useState<ArchitectureTermItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadArchitectureTerms()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function useBridgeConstructionSteps() {
+  const [records, setRecords] = useState<string[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadBridgeConstructionSteps()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function useBridgeTypeMeta() {
+  const [records, setRecords] = useState<BridgeTypeItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadBridgeTypes()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
 function useBridgeDetails() {
   const [records, setRecords] = useState<BridgeDetailItem[] | null>(null)
 
@@ -426,12 +560,13 @@ function ImmersivePhotoHero({
 
 export function ThemeResidencePage() {
   const buildings = useBuildings()
+  const provinces = useProvinces()
   const spatialSummary = useSpatialSummary()
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null)
   const [heroClimateFocus, setHeroClimateFocus] = useState<ClimateKey | null>(null)
 
   const content = useMemo(() => {
-    if (!buildings) return null
+    if (!buildings || !provinces) return null
 
     const residenceItems = filterBuildingsByType(buildings, '民居')
     const provinceValues = buildProvinceValues(residenceItems, (item) => item.province)
@@ -464,6 +599,11 @@ export function ThemeResidencePage() {
         note: '来自空间摘要数据（active_hubs_count）。',
       },
       {
+        label: '环境叠层',
+        value: '5 层',
+        note: '新增装置 08：地形、河流、降水、驿道与建筑点可自由叠加。 ',
+      },
+      {
         label: '当前筛选',
         value: filteredProvinceLabel,
         note: selectedProvince
@@ -481,6 +621,21 @@ export function ThemeResidencePage() {
         title: '5×5 气候形制矩阵',
         summary: '主视觉',
         content: <ResidenceClimateMatrix items={residenceItems} externalFocusRow={heroClimateFocus} />,
+      },
+      {
+        id: 'env-layer-map',
+        label: '环境因子叠加地图',
+        sublabel: 'Installation 08 · Layered Map',
+        kicker: 'Spatial Overlay',
+        title: '环境因子叠加地图',
+        summary: '装置 08',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Installation 08" title="环境因子叠加地图" accent="var(--accent-green)">
+              <EnvLayerCompositeMap buildings={buildings} provinces={provinces} initialType="民居" />
+            </ChartCard>
+          </div>
+        ),
       },
       {
         id: 'spatial-support',
@@ -526,13 +681,13 @@ export function ThemeResidencePage() {
     ]
 
     return { stats, sections }
-  }, [buildings, selectedProvince, spatialSummary?.active_hubs_count])
+  }, [buildings, heroClimateFocus, provinces, selectedProvince, spatialSummary?.active_hubs_count])
 
   if (!content) {
     return (
       <LoadingState
         title="Loading Residence"
-        body="正在加载民居样本、气候矩阵与省域筛选图"
+        body="正在加载民居样本、气候矩阵与环境叠层地图"
       />
     )
   }
@@ -674,6 +829,8 @@ export function ThemePalacePage() {
   const taiheHall = useTaiheHall()
   const roofTypes = useRoofTypes()
   const forbiddenCityEvents = useForbiddenCityEvents()
+  const dougongComponents = useDougongComponents()
+  const architectureTerms = useArchitectureTerms()
 
   const content = useMemo(() => {
     if (
@@ -684,7 +841,10 @@ export function ThemePalacePage() {
       !taiheHall ||
       !roofTypes ||
       roofTypes.length === 0 ||
-      !forbiddenCityEvents
+      !forbiddenCityEvents ||
+      !dougongComponents ||
+      dougongComponents.length === 0 ||
+      !architectureTerms
     ) {
       return null
     }
@@ -718,6 +878,11 @@ export function ThemePalacePage() {
         label: '中轴节点',
         value: `${palaceAxis.length} 座`,
         note: `中轴开间跨度 ${minBay}-${maxBay} 间，保留原长卷作为背景叙事。`,
+      },
+      {
+        label: '时间沙盘',
+        value: '1406-1911',
+        note: '新增装置 03：拖动时间轴查看紫禁城建筑的渐显/渐暗与事件节点。',
       },
     ]
 
@@ -753,6 +918,21 @@ export function ThemePalacePage() {
         ),
       },
       {
+        id: 'palace-time-sandbox',
+        label: '紫禁城营建时间沙盘',
+        sublabel: 'Installation 03 · Time Sandbox',
+        kicker: 'Chronology Visual',
+        title: '紫禁城营建时间沙盘',
+        summary: '装置 03',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Installation 03" title="紫禁城营建时间沙盘" accent="var(--accent-red)">
+              <ForbiddenCityTimeSandbox items={palaceAxis} events={forbiddenCityEvents} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
         id: 'roof-rank-game',
         label: '屋顶等级排序游戏',
         sublabel: 'Installation 12 · Gamified',
@@ -763,6 +943,21 @@ export function ThemePalacePage() {
           <div className="viz-grid viz-grid--single">
             <ChartCard eyebrow="Day 2 · Installation 12" title="你来排屋顶等级" accent="var(--accent-blue)">
               <RoofRankGame items={roofTypes} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
+        id: 'dougong-anatomy',
+        label: '斗拱解剖仪',
+        sublabel: 'Installation 01 · Anatomy Viz',
+        kicker: 'Day 6 / Signature',
+        title: '斗拱构件解剖',
+        summary: '装置 01',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Installation 01" title="斗拱解剖仪" accent="var(--accent-green)">
+              <DougongAnatomyExplorer components={dougongComponents} terms={architectureTerms} />
             </ChartCard>
           </div>
         ),
@@ -779,7 +974,15 @@ export function ThemePalacePage() {
     ]
 
     return { stats, sections }
-  }, [forbiddenCityEvents, globalPalaces, palaceAxis, roofTypes, taiheHall])
+  }, [
+    architectureTerms,
+    dougongComponents,
+    forbiddenCityEvents,
+    globalPalaces,
+    palaceAxis,
+    roofTypes,
+    taiheHall,
+  ])
 
   if (!content) {
     return (
@@ -812,10 +1015,22 @@ export function ThemePalacePage() {
 export function ThemeBridgePage() {
   const buildings = useBuildings()
   const bridgeDetails = useBridgeDetails()
+  const bridgeConstructionSteps = useBridgeConstructionSteps()
+  const bridgeTypeMeta = useBridgeTypeMeta()
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null)
 
   const content = useMemo(() => {
-    if (!bridgeDetails || !buildings || bridgeDetails.length === 0) return null
+    if (
+      !bridgeDetails ||
+      !buildings ||
+      bridgeDetails.length === 0 ||
+      !bridgeConstructionSteps ||
+      bridgeConstructionSteps.length === 0 ||
+      !bridgeTypeMeta ||
+      bridgeTypeMeta.length === 0
+    ) {
+      return null
+    }
 
     const bridgeCatalog = filterBuildingsByType(buildings, '桥梁')
     const provinceValues = buildProvinceValues(bridgeCatalog, (item) => item.province)
@@ -829,7 +1044,7 @@ export function ThemeBridgePage() {
       {
         label: '实测桥例',
         value: formatNumber(bridgeDetails.length),
-        note: '双联动主图保留，辅助层压缩成省域地图与空间传播图。',
+        note: '装置 6 用桥型剖面替代散点；装置 4 还原赵州桥施工步骤动画。',
       },
       {
         label: '国保桥例',
@@ -850,10 +1065,40 @@ export function ThemeBridgePage() {
 
     const sections: ChapterFrameSection[] = [
       {
+        id: 'span-profile-axis',
+        label: '跨径坐标剖面图',
+        sublabel: 'Installation 06 · Profile Axis',
+        kicker: 'Primary Visual',
+        title: '桥型剖面替代散点',
+        summary: '装置 06',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Installation 06" title="中国桥梁跨径坐标系" accent="var(--accent-blue)">
+              <BridgeSpanProfileAxis items={bridgeDetails} bridgeTypes={bridgeTypeMeta} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
+        id: 'bridge-construction-process',
+        label: '赵州桥架设动画',
+        sublabel: 'Installation 04 · Construction Process',
+        kicker: 'Signature Process',
+        title: '桥梁施工步骤重演',
+        summary: '装置 04',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Installation 04" title="赵州桥架设过程动画" accent="var(--accent-red)">
+              <BridgeConstructionAnimator steps={bridgeConstructionSteps} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
         id: 'bridge-linked',
         label: '结构演化联动图',
         sublabel: 'Evolution Tree + Span Scatter',
-        kicker: 'Primary Visual',
+        kicker: 'Supporting Visual',
         title: '结构演化树 + 跨径散点',
         summary: '主视觉',
         content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
@@ -897,13 +1142,13 @@ export function ThemeBridgePage() {
     ]
 
     return { stats, sections }
-  }, [bridgeDetails, buildings, selectedProvince])
+  }, [bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings, selectedProvince])
 
   if (!content) {
     return (
       <LoadingState
         title="Loading Bridge"
-        body="正在加载桥梁演化主图与省域传播辅助图"
+        body="正在加载桥梁装置数据（跨径剖面 + 施工动画 + 省域传播）"
       />
     )
   }

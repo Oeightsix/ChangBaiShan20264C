@@ -1,10 +1,17 @@
 import type {
+  ArchitectureTermItem,
+  ArchitectureTermsData,
   ChapterArchiveData,
   BookData,
+  BridgeConstructionData,
   ChapterRelationData,
   BridgeDetailItem,
+  BridgeTypeItem,
+  BridgeTypesData,
   BuildingPointProperties,
   ChinaProvinceFeatureProperties,
+  DougongComponentItem,
+  DougongComponentsData,
   ForbiddenCityEventItem,
   ForbiddenCityEventsData,
   GlobalPalaceItem,
@@ -89,6 +96,26 @@ export async function loadRoofTypes() {
 export async function loadForbiddenCityEvents() {
   const data = await loadJson<ForbiddenCityEventsData>('/data/add/forbidden_city_events.json')
   return (data.forbidden_city_events ?? []) as ForbiddenCityEventItem[]
+}
+
+export async function loadDougongComponents() {
+  const data = await loadJson<DougongComponentsData>('/data/add/dougong_components.json')
+  return (data.dougong_components ?? []) as DougongComponentItem[]
+}
+
+export async function loadBridgeConstructionSteps() {
+  const data = await loadJson<BridgeConstructionData>('/data/add/bridge_construction.json')
+  return (data.zhaozhou_bridge_construction ?? []) as string[]
+}
+
+export async function loadBridgeTypes() {
+  const data = await loadJson<BridgeTypesData>('/data/add/bridge_types.json')
+  return (data.bridge_types ?? []) as BridgeTypeItem[]
+}
+
+export async function loadArchitectureTerms() {
+  const data = await loadJson<ArchitectureTermsData>('/data/add/architecture_terms.json')
+  return (data.architecture_terms ?? []) as ArchitectureTermItem[]
 }
 
 export function loadBridgeDetails() {
