@@ -1,94 +1,55 @@
-import React, { useEffect } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import React, { useEffect, useMemo } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { PLATFORM_GROUPS, getPlatformPageBySlug } from '../../content/platformSite'
+import { toModeRoute } from '../../utils/routeMode'
+import AskAncientArch from './AskAncientArch'
+import CommandPalette from './CommandPalette'
 
-const CHAPTER_GROUP = PLATFORM_GROUPS[0]
-
-function formatChapterNumber(index: number) {
-  return String(index + 1).padStart(2, '0')
-}
-
-function PlatformSidebar() {
+export default function PlatformLayout({ presentMode = false }: { presentMode?: boolean }) {
   const location = useLocation()
-  const segments = location.pathname.split('/').filter(Boolean)
-  const activePage = getPlatformPageBySlug(segments[2])
-
-  return (
-    <aside className="platform-sidebar">
-      <div className="platform-sidebar-header">
-        <span className="platform-sidebar-kicker">Contents</span>
-        <h2>{activePage?.title ?? '六章'}</h2>
-      </div>
-
-      <div className="platform-sidebar-pages">
-        {CHAPTER_GROUP.pages.map((page, index) => (
-          <NavLink
-            key={page.id}
-            to={page.route}
-            className={({ isActive }) => `platform-sidebar-page-link${isActive ? ' is-active' : ''}`}
-          >
-            <span
-              className="platform-sidebar-page-index"
-              style={{ '--page-accent': page.accent } as React.CSSProperties}
-            >
-              {formatChapterNumber(index)}
-            </span>
-            <span className="platform-sidebar-page-copy">
-              <strong>{page.title}</strong>
-            </span>
-          </NavLink>
-        ))}
-      </div>
-
-      <Link to="/platform" className="platform-sidebar-home">
-        首页
-      </Link>
-    </aside>
-  )
-}
-
-export default function PlatformLayout() {
-  const location = useLocation()
-  const showSidebar = location.pathname !== '/platform'
+  const activePage = useMemo(() => {
+    const segments = location.pathname.split('/').filter(Boolean)
+    const slug = segments[segments.length - 1]
+    return getPlatformPageBySlug(slug)
+  }, [location.pathname])
+  const homeRoute = toModeRoute('/platform', presentMode)
 
   useEffect(() => {
-    document.body.dataset.route = 'platform'
+    document.body.dataset.route = presentMode ? 'present' : 'platform'
     document.documentElement.style.overflow = ''
     document.body.style.overflow = ''
 
     return () => {
       delete document.body.dataset.route
     }
-  }, [])
+  }, [presentMode])
 
   return (
-    <div className={`platform-shell${showSidebar ? ' platform-shell--nested' : ''}`}>
-      <header className="platform-topbar">
-        <Link to="/platform" className="platform-brand">
-          <strong>筑迹千年</strong>
-        </Link>
-
-        <nav className="platform-topnav" aria-label="平台导航">
-          <NavLink to="/platform" end className={({ isActive }) => `platform-topnav-link${isActive ? ' is-active' : ''}`}>
-            首页
-          </NavLink>
-          <NavLink
-            to={`/platform/${CHAPTER_GROUP.slug}`}
-            className={({ isActive }) =>
-              `platform-topnav-link${isActive || location.pathname.startsWith('/platform/chapters/') ? ' is-active' : ''}`
-            }
-          >
-            目录
-          </NavLink>
-        </nav>
-      </header>
+    <div className={`platform-shell${presentMode ? ' platform-shell--present' : ''}`}>
+      {!presentMode ? (
+        <header className="museum-header">
+          <Link to={homeRoute} className="platform-brand">
+            <span className="mh-left">Museum Catalog Interface · 2026 4C</span>
+            <strong>筑迹千年</strong>
+          </Link>
+          <span className="mh-right">
+            {activePage?.title ?? PLATFORM_GROUPS[0]?.title ?? 'Digital Exhibition'}
+          </span>
+        </header>
+      ) : null}
 
       <div className="platform-body">
-        {showSidebar && <PlatformSidebar />}
         <div className="platform-main">
           <Outlet />
         </div>
       </div>
+
+      {!presentMode ? (
+        <div className="platform-floating-tools" aria-label="展厅辅助入口">
+          <AskAncientArch presentMode={presentMode} showTrigger />
+          <CommandPalette presentMode={presentMode} showTrigger />
+        </div>
+      ) : null}
     </div>
   )
 }

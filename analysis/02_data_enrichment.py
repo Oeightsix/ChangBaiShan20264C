@@ -19,12 +19,12 @@ import rasterio
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 
-CLASSIFIED_CSV = ROOT / "data/processed/classified_buildings.csv"
-MANUAL_CSV     = ROOT / "data/processed/classified_manual_review.csv"
+CONFIRMED_CSV  = ROOT / "data/processed/confirmed_v2.csv"   # 高置信自动分类
+MANUAL_CSV     = ROOT / "data/processed/alreadyclass.csv"   # 人工审核（bld_type 已直接填写）
 SHP_PATH       = ROOT / "数据/01_国保单位/CulRelPro_China_1961-2019shp/CulRelPro_China_1961-2019.shp"
 DEM_PATH       = ROOT / "数据/06_DEM数字地形图/2019年中国30米ASTER GDEM V3拼接数据集-01/中国DEM.tif"
-BIO1_PATH      = ROOT / "数据/07_年均降水量/wc2.1_2.5m_bio_1.tif"
-BIO12_PATH     = ROOT / "数据/07_年均降水量/wc2.1_2.5m_bio_12.tif"
+BIO1_PATH      = ROOT / "数据/07_年均降水量/温度栅格/wc2.1_2.5m_bio_1.tif"
+BIO12_PATH     = ROOT / "数据/07_年均降水量/温度栅格/wc2.1_2.5m_bio_12.tif"
 
 OUT_DIR     = ROOT / "data/processed"
 OUT_CSV     = OUT_DIR / "buildings.csv"
@@ -41,41 +41,48 @@ log = logging.getLogger(__name__)
 
 
 # ══════════════════════════════════════════════════════════════
-# 步骤 1.5b  合并人工审核结果
+# 步骤 1.5b  合并人工审核结果（新流程）
 # ══════════════════════════════════════════════════════════════
 def merge_manual_review() -> pd.DataFrame:
-    log.info("=== 步骤 1.5b：合并人工审核结果 ===")
+    """
+    新流程：
+      confirmed_v2.csv  → 高置信度自动分类（type_conf >= 0.8，非候补审核）
+      alreadyclass.csv  → 人工审核结果，bld_type 已直接填写（type_conf=1.0）
+    两者纵向拼接后，去掉 bld_type=='排除' 的条目。
+    """
+    log.info("=== 步骤 1.5b：合并人工审核结果（新流程）===")
 
-    df = pd.read_csv(CLASSIFIED_CSV, encoding="utf-8-sig")
+    # ── 读取高置信自动分类 ──
+    df_confirm = pd.read_csv(CONFIRMED_CSV, encoding="utf-8-sig")
+    log.info(f"  → confirmed_v2.csv: {len(df_confirm)} 条（高置信自动分类）")
+
+    # ── 读取人工审核结果 ──
     df_manual = pd.read_csv(MANUAL_CSV, encoding="utf-8-sig")
+    log.info(f"  → alreadyclass.csv: {len(df_manual)} 条（人工审核）")
 
-    # 按名称合并审核结果
-    review_map = {}
-    for _, row in df_manual.iterrows():
-        name = str(row["name"]).strip()
-        note = str(row["review_note"]).strip()
-        if note:
-            review_map[name] = note
+    # 统一 source_tag
+    df_confirm["source_tag"] = df_confirm.get("source_tag", "自动分类")
+    df_manual["source_tag"]  = "人工审核"
 
-    updated = 0
-    for name, bld_type in review_map.items():
-        mask = df["name"].astype(str).str.strip() == name
-        if mask.any():
-            df.loc[mask, "bld_type"] = bld_type
-            df.loc[mask, "type_conf"] = 1.0
-            updated += mask.sum()
+    # 拼接（取两个文件公共列的并集，缺失列填 NaN）
+    df = pd.concat([df_confirm, df_manual], ignore_index=True, sort=False)
+    log.info(f"  → 拼接后总数: {len(df)} 条")
 
-    log.info(f"  → 审核覆盖：{updated} 条")
-
-    # 排除不合规
+    # 排除不合规类型（bld_type == '排除'）
     before = len(df)
     df = df[df["bld_type"] != "排除"].copy()
     excluded = before - len(df)
-    log.info(f"  → 排除：{excluded} 条，保留：{len(df)} 条")
+    log.info(f"  → 排除 '排除' 类: {excluded} 条，保留: {len(df)} 条")
+
+    # 也排除仍标为 '待审核' 的（理论上不应有，但兜底）
+    leftover = (df["bld_type"] == "待审核").sum()
+    if leftover > 0:
+        log.warning(f"  ⚠ 仍有 {leftover} 条 bld_type='待审核'，将一并排除")
+        df = df[df["bld_type"] != "待审核"].copy()
 
     # 最终类型分布
     type_counts = df["bld_type"].value_counts()
-    log.info(f"  → 类型分布：\n{type_counts.to_string()}")
+    log.info(f"  → 最终类型分布：\n{type_counts.to_string()}")
 
     return df
 
@@ -252,7 +259,7 @@ def step_1_7_spatial(df: pd.DataFrame) -> pd.DataFrame:
             median = df[col].median()
             filled = df[col].isna().sum()
             if filled > 0:
-                df[col].fillna(median, inplace=True)
+                df[col] = df[col].fillna(median)
                 log.info(f"  → {col} 缺失 {filled} 条，用中位数 {median:.1f} 填充")
 
     return df

@@ -1,0 +1,1011 @@
+{
+  "generatedAt": "2026-04-19T05:36:33.755Z",
+  "scientists": [
+    {
+      "id": 1,
+      "name": "公输般（鲁班）",
+      "dynasty": "春秋",
+      "chronologyText": "前507—前444年",
+      "startYear": -507,
+      "endYear": -444,
+      "origin": "鲁国曲阜（山东）",
+      "originProvince": "山东",
+      "role": "工匠、百工宗师",
+      "roleTags": [
+        "工匠",
+        "百工宗师"
+      ],
+      "achievement": "发明墨斗、曲尺、锯、刨、凿；完善榫卯体系；确立规矩绳墨营造准则；奠定中国木构建筑基础理论",
+      "projects": [
+        "鲁国宗庙",
+        "楚国宫室",
+        "云梯",
+        "木鸢"
+      ],
+      "works": [
+        "《鲁班经》（后世汇编）"
+      ],
+      "status": "中华百工之祖、木工祖师，中国营造技术奠基人",
+      "source": "中国大百科全书、《事物绀珠》、曲阜鲁班官网",
+      "focusTypes": []
+    },
+    {
+      "id": 2,
+      "name": "阳城延",
+      "dynasty": "汉",
+      "chronologyText": "？—前188年",
+      "startYear": -188,
+      "endYear": null,
+      "origin": "吴人",
+      "originProvince": "未详",
+      "role": "将作少府（皇家营造最高长官）",
+      "roleTags": [
+        "将作少府（皇家营造最高长官）"
+      ],
+      "achievement": "开创西汉都城宫室规划制度；完善夯土、木构、石作施工体系",
+      "projects": [
+        "西汉长安城",
+        "长乐宫",
+        "未央宫"
+      ],
+      "works": [
+        "无传世专著"
+      ],
+      "status": "西汉都城营造体系开创者",
+      "source": "《汉书・百官公卿表》、刘敦桢《中国古代建筑史》",
+      "focusTypes": [
+        "官府",
+        "皇宫"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "郭安兴",
+      "dynasty": "北魏",
+      "chronologyText": "？—534年",
+      "startYear": 534,
+      "endYear": null,
+      "origin": "洛阳",
+      "originProvince": "未详",
+      "role": "永宁寺都料匠、佛塔总工程师",
+      "roleTags": [
+        "永宁寺都料匠",
+        "佛塔总工程师"
+      ],
+      "achievement": "首创超高木塔结构稳定技术；解决百米木塔抗风、抗震、层叠受力问题；北魏佛塔技术集大成者",
+      "projects": [
+        "洛阳永宁寺塔（136.7米",
+        "古代最高木塔）"
+      ],
+      "works": [
+        "《永宁寺塔营造法式》（佚）"
+      ],
+      "status": "北魏佛塔建筑巅峰宗师，古代超高木塔技术第一人",
+      "source": "《洛阳伽蓝记》、中国建筑史研究所史料",
+      "focusTypes": []
+    },
+    {
+      "id": 4,
+      "name": "宇文恺",
+      "dynasty": "隋",
+      "chronologyText": "555—612年",
+      "startYear": 555,
+      "endYear": 612,
+      "origin": "夏州朔方（陕西靖边）",
+      "originProvince": "陕西",
+      "role": "将作大匠、工部尚书",
+      "roleTags": [
+        "将作大匠",
+        "工部尚书"
+      ],
+      "achievement": "创立中轴对称、三城相套、棋盘坊制都城规划范式；首创平地建都城模数；设计可移动宫殿；完善城市排水、路网体系",
+      "projects": [
+        "隋大兴城（唐长安",
+        "84km²世界最大古都）",
+        "东都洛阳",
+        "观风行殿",
+        "广通渠"
+      ],
+      "works": [
+        "《东都图记》《明堂图议》《明堂议表》"
+      ],
+      "status": "隋唐都城规划总奠基人，影响东亚千年都城格局",
+      "source": "《隋书》、中国大百科全书、学习强国、刘敦桢建筑史",
+      "focusTypes": [
+        "官府",
+        "皇宫"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "李春",
+      "dynasty": "隋",
+      "chronologyText": "595—605年在世",
+      "startYear": 595,
+      "endYear": 605,
+      "origin": "赵州（河北赵县）",
+      "originProvince": "河北",
+      "role": "民间桥梁工匠",
+      "roleTags": [
+        "民间桥梁工匠"
+      ],
+      "achievement": "世界首创敞肩拱石桥结构；首创拱券减载、抗震、泄洪一体化设计；开创石拱桥科学力学体系",
+      "projects": [
+        "赵州桥（安济桥",
+        "世界现存最古老敞肩石拱桥）"
+      ],
+      "works": [
+        "无传世专著"
+      ],
+      "status": "世界古代桥梁科学第一人，中国石拱桥技术鼻祖",
+      "source": "《赵州桥史》、中国大百科全书、建筑工业出版社",
+      "focusTypes": [
+        "桥梁"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "阎立德",
+      "dynasty": "唐",
+      "chronologyText": "？—656年",
+      "startYear": 656,
+      "endYear": null,
+      "origin": "雍州万年（陕西西安）",
+      "originProvince": "陕西",
+      "role": "将作大匠、工部尚书",
+      "roleTags": [
+        "将作大匠",
+        "工部尚书"
+      ],
+      "achievement": "完善唐代宫殿模数；继承宇文恺规划体系；擅长帝王陵寝建筑力学与布局",
+      "projects": [
+        "唐长安宫殿",
+        "翠微宫",
+        "玉华宫",
+        "昭陵（唐太宗陵）"
+      ],
+      "works": [
+        "《大唐建筑制度》（佚）"
+      ],
+      "status": "初唐宫殿、帝陵营造集大成者",
+      "source": "《旧唐书》、中国大百科全书",
+      "focusTypes": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "杨衒之",
+      "dynasty": "北魏",
+      "chronologyText": "？—555年",
+      "startYear": 555,
+      "endYear": null,
+      "origin": "北平",
+      "originProvince": "未详",
+      "role": "抚军府司马、建筑史学家",
+      "roleTags": [
+        "抚军府司马",
+        "建筑史学家"
+      ],
+      "achievement": "系统记录北魏洛阳城市、佛塔、宫殿形制；整理古代建筑史料；是北魏建筑唯一权威文献作者",
+      "projects": [
+        "洛阳城建筑调研记录"
+      ],
+      "works": [
+        "《洛阳伽蓝记》"
+      ],
+      "status": "中国古代第一位建筑史学家，北魏建筑史料唯一留存者",
+      "source": "《洛阳伽蓝记》原文、知网学术文献",
+      "focusTypes": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "喻皓（喻浩）",
+      "dynasty": "五代",
+      "chronologyText": "？—989年",
+      "startYear": 989,
+      "endYear": null,
+      "origin": "吴越杭州（浙江）",
+      "originProvince": "浙江",
+      "role": "都料匠（建筑总匠首）",
+      "roleTags": [
+        "都料匠（建筑总匠首）"
+      ],
+      "achievement": "创立木塔三分受力理论；解决木塔倾斜、风振稳定；首创先做模型后施工；著《木经》奠定《营造法式》基础",
+      "projects": [
+        "杭州梵天寺木塔",
+        "开封开宝寺灵感木塔"
+      ],
+      "works": [
+        "《木经》3卷（沈括《梦溪笔谈》辑录）"
+      ],
+      "status": "北宋木结构宗师，欧阳修评：国朝木工一人而已",
+      "source": "《梦溪笔谈》、欧阳修《归田录》、中国大百科全书",
+      "focusTypes": []
+    },
+    {
+      "id": 9,
+      "name": "李诫（李明仲）",
+      "dynasty": "北宋",
+      "chronologyText": "约1060—1110年",
+      "startYear": 1060,
+      "endYear": 1110,
+      "origin": "郑州管城（河南新郑）",
+      "originProvince": "河南",
+      "role": "将作监少监（全国营造最高长官）",
+      "roleTags": [
+        "将作监少监（全国营造最高长官）"
+      ],
+      "achievement": "编修官方建筑法典；确立材分模数制（以材为祖）；规范13工种工料、工艺、图样；541张工程制图，世界最早系统化建筑规范",
+      "projects": [
+        "开封辟雍",
+        "尚书省",
+        "太庙",
+        "龙德宫",
+        "五王邸"
+      ],
+      "works": [
+        "《营造法式》34卷（1103刊行",
+        "完整传世）"
+      ],
+      "status": "中国古代建筑科学标准化之父，世界最早官方建筑技术百科全书",
+      "source": "《宋史》、中国大百科全书、国务院外文局官方资料",
+      "focusTypes": []
+    },
+    {
+      "id": 10,
+      "name": "刘秉忠",
+      "dynasty": "元",
+      "chronologyText": "1216—1274年",
+      "startYear": 1216,
+      "endYear": 1274,
+      "origin": "邢州（河北邢台）",
+      "originProvince": "河北",
+      "role": "太保、都城总规划师",
+      "roleTags": [
+        "太保",
+        "都城总规划师"
+      ],
+      "achievement": "继承《周礼》都城礼制；规划元大都整体格局；确立前朝后市、左祖右社、中轴线九宫布局",
+      "projects": [
+        "元大都（明清北京前身）",
+        "元上都"
+      ],
+      "works": [
+        "《大都宫城规制》（佚）"
+      ],
+      "status": "元代都城规划宗师，奠定北京城市基底",
+      "source": "《元史》、中国大百科全书",
+      "focusTypes": [
+        "官府",
+        "皇宫"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "也黑迭儿丁",
+      "dynasty": "元",
+      "chronologyText": "？—1282年",
+      "startYear": 1282,
+      "endYear": null,
+      "origin": "阿拉伯大食",
+      "originProvince": "未详",
+      "role": "茶迭儿局总管、宫殿总监",
+      "roleTags": [
+        "茶迭儿局总管",
+        "宫殿总监"
+      ],
+      "achievement": "中外建筑融合；完善元大都街巷、排水、宫城细节；统筹全城施工营造",
+      "projects": [
+        "元大都宫城",
+        "皇城",
+        "街道水系"
+      ],
+      "works": [
+        "《元大都营造图记》（佚）"
+      ],
+      "status": "元代中外建筑交流核心、元大都实际营造主持者",
+      "source": "中国大百科全书、故宫博物院档案",
+      "focusTypes": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "阿尼哥",
+      "dynasty": "元",
+      "chronologyText": "1244—1306年",
+      "startYear": 1244,
+      "endYear": 1306,
+      "origin": "尼泊尔帕坦",
+      "originProvince": "未详",
+      "role": "大司徒、领将作院事",
+      "roleTags": [
+        "大司徒",
+        "领将作院事"
+      ],
+      "achievement": "引入尼泊尔覆钵式喇嘛塔技术；融合藏汉建筑；创立西天梵相造像与塔寺体系",
+      "projects": [
+        "妙应寺白塔（元大都最大喇嘛塔）",
+        "大护国仁王寺"
+      ],
+      "works": [
+        "无专著",
+        "技艺图谱佚"
+      ],
+      "status": "中尼建筑交流使者，元代藏传佛塔体系开创者",
+      "source": "中国大百科全书、故宫博物院",
+      "focusTypes": []
+    },
+    {
+      "id": 13,
+      "name": "刘元",
+      "dynasty": "元",
+      "chronologyText": "1240—1324年",
+      "startYear": 1240,
+      "endYear": 1324,
+      "origin": "保定（河北）",
+      "originProvince": "河北",
+      "role": "将作院工匠、阿尼哥弟子",
+      "roleTags": [
+        "将作院工匠",
+        "阿尼哥弟子"
+      ],
+      "achievement": "继承阿尼哥佛塔、造像技术；完善藏汉融合寺观建筑结构",
+      "projects": [
+        "元大都各大寺观",
+        "佛塔造像"
+      ],
+      "works": [
+        "无专著"
+      ],
+      "status": "元代藏汉建筑融合第二代宗师",
+      "source": "中国大百科全书",
+      "focusTypes": []
+    },
+    {
+      "id": 14,
+      "name": "张志纯",
+      "dynasty": "金",
+      "chronologyText": "1220—1316年",
+      "startYear": 1220,
+      "endYear": 1316,
+      "origin": "山东泰安",
+      "originProvince": "山东",
+      "role": "崇真保德大师、道教建筑宗师",
+      "roleTags": [
+        "崇真保德大师",
+        "道教建筑宗师"
+      ],
+      "achievement": "开创泰山山岳建筑选址、依山营造力学体系；完善道教宫室规制",
+      "projects": [
+        "泰山岱庙",
+        "碧霞祠",
+        "朝元观",
+        "泰山全部道教建筑群"
+      ],
+      "works": [
+        "《泰山宫室规制》（佚）"
+      ],
+      "status": "泰山古建筑总营造宗师",
+      "source": "泰山博物院史料、知网文献",
+      "focusTypes": []
+    },
+    {
+      "id": 15,
+      "name": "蒯富",
+      "dynasty": "明",
+      "chronologyText": "1356—1420年",
+      "startYear": 1356,
+      "endYear": 1420,
+      "origin": "苏州香山（江苏）",
+      "originProvince": "江苏",
+      "role": "营缮所木工首",
+      "roleTags": [
+        "营缮所木工首"
+      ],
+      "achievement": "香山帮木构技术奠基人；蒯祥之父，明初北京宫殿初代主持工匠",
+      "projects": [
+        "南京故宫",
+        "北京故宫前期工程"
+      ],
+      "works": [
+        "无专著"
+      ],
+      "status": "香山帮鼻祖、明初皇家营造初代宗师",
+      "source": "故宫档案、苏州香山帮史料",
+      "focusTypes": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "蒯祥",
+      "dynasty": "明",
+      "chronologyText": "1398—1481年",
+      "startYear": 1398,
+      "endYear": 1481,
+      "origin": "苏州香山（江苏）",
+      "originProvince": "江苏",
+      "role": "工部左侍郎、营缮总管",
+      "roleTags": [
+        "工部左侍郎",
+        "营缮总管"
+      ],
+      "achievement": "完善香山帮榫卯、宫殿大木作；精准测绘设计；随手绘图皆合规制；修复太和殿；被誉为蒯鲁班",
+      "projects": [
+        "北京紫禁城（故宫）",
+        "天安门（承天门）",
+        "长陵",
+        "裕陵",
+        "西苑三海"
+      ],
+      "works": [
+        "《蒯祥营造图册》（佚）"
+      ],
+      "status": "明代皇家建筑巅峰宗师，天安门设计者，香山帮集大成者",
+      "source": "《明史》、故宫博物院、中国大百科全书",
+      "focusTypes": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "阮安",
+      "dynasty": "明",
+      "chronologyText": "？—1453年",
+      "startYear": 1453,
+      "endYear": null,
+      "origin": "交趾（越南入仕明朝）",
+      "originProvince": "未详",
+      "role": "工部营缮官员",
+      "roleTags": [
+        "工部营缮官员"
+      ],
+      "achievement": "主持北京内城城墙、城门、街道、护城河重建；完善北京城防御建筑体系；高效节约工料规划",
+      "projects": [
+        "北京内城九门",
+        "城墙",
+        "皇城街道",
+        "三大殿修复"
+      ],
+      "works": [
+        "《北京城垣规制》（佚）"
+      ],
+      "status": "明代北京城完善定型总工程师",
+      "source": "《明史》、建筑工业出版社",
+      "focusTypes": [
+        "官府",
+        "皇宫"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "徐杲",
+      "dynasty": "明",
+      "chronologyText": "？—1572年",
+      "startYear": 1572,
+      "endYear": null,
+      "origin": "苏州香山",
+      "originProvince": "未详",
+      "role": "工部尚书、皇家营造总管",
+      "roleTags": [
+        "工部尚书",
+        "皇家营造总管"
+      ],
+      "achievement": "明代后期最高建筑官；精通太和殿大木作重建；完善明清官式建筑晚期模数；香山帮顶级宗师",
+      "projects": [
+        "故宫太和殿重建",
+        "长陵修缮",
+        "西苑工程"
+      ],
+      "works": [
+        "《明代官式营造则例》（佚）"
+      ],
+      "status": "明中后期皇家建筑第一宗师，官至工部尚书顶级匠人",
+      "source": "《明史》、故宫档案",
+      "focusTypes": [
+        "官府",
+        "皇宫"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "释妙峰",
+      "dynasty": "明",
+      "chronologyText": "1519—1591年",
+      "startYear": 1519,
+      "endYear": 1591,
+      "origin": "山西",
+      "originProvince": "山西",
+      "role": "高僧、佛塔建筑大师",
+      "roleTags": [
+        "高僧",
+        "佛塔建筑大师"
+      ],
+      "achievement": "开创明代砖石塔科学营造技术；解决砖石塔抗震、收分、稳定体系",
+      "projects": [
+        "山西永济莺莺塔",
+        "五台山佛塔",
+        "多处明代砖塔"
+      ],
+      "works": [
+        "《砖塔营造心法》（佚）"
+      ],
+      "status": "明代砖石佛塔技术宗师",
+      "source": "山西古建研究所史料",
+      "focusTypes": []
+    },
+    {
+      "id": 20,
+      "name": "梁九",
+      "dynasty": "清",
+      "chronologyText": "1622—1708年",
+      "startYear": 1622,
+      "endYear": 1708,
+      "origin": "顺天（北京）",
+      "originProvince": "未详",
+      "role": "样式房掌案、清初皇家总设计师",
+      "roleTags": [
+        "样式房掌案",
+        "清初皇家总设计师"
+      ],
+      "achievement": "继承明代官式；首创1:100木模型烫样前身；主持康熙朝故宫太和殿重建；清代样式雷先驱",
+      "projects": [
+        "康熙太和殿重建",
+        "紫禁城修缮",
+        "景山宫殿"
+      ],
+      "works": [
+        "无专著"
+      ],
+      "status": "清初皇家建筑宗师，烫样技术开创者",
+      "source": "故宫档案、样式雷史料",
+      "focusTypes": [
+        "官府",
+        "皇宫"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "雷发达",
+      "dynasty": "清",
+      "chronologyText": "1619—1693年",
+      "startYear": 1619,
+      "endYear": 1693,
+      "origin": "江西南康",
+      "originProvince": "江西",
+      "role": "样式房首任掌案（样式雷始祖）",
+      "roleTags": [
+        "样式房首任掌案（样式雷始祖）"
+      ],
+      "achievement": "创立样式雷家族体系；正式定型烫样（建筑模型）技术；皇家建筑全流程设计（图纸+烫样+施工指导）",
+      "projects": [
+        "故宫重建",
+        "圆明园初创",
+        "清东陵"
+      ],
+      "works": [
+        "样式雷初代图档"
+      ],
+      "status": "样式雷家族奠基人，清代皇家建筑设计体系开创者",
+      "source": "中国大百科全书、故宫样式雷档案、学习强国",
+      "focusTypes": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "雷金玉",
+      "dynasty": "清",
+      "chronologyText": "1659—1729年",
+      "startYear": 1659,
+      "endYear": 1729,
+      "origin": "江西南康",
+      "originProvince": "江西",
+      "role": "样式房掌案（样式雷二代）",
+      "roleTags": [
+        "样式房掌案（样式雷二代）"
+      ],
+      "achievement": "完善烫样制图、透视、比例技术；圆明园全盛时期总设计师；定型清代园林营造模数",
+      "projects": [
+        "圆明园全盛规划",
+        "畅春园",
+        "清东陵裕陵"
+      ],
+      "works": [
+        "样式雷二代图档"
+      ],
+      "status": "样式雷巅峰奠基人，圆明园总设计师",
+      "source": "故宫样式雷全集、知网文献",
+      "focusTypes": [
+        "皇宫",
+        "民居"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "雷家玺",
+      "dynasty": "清",
+      "chronologyText": "1764—1825年",
+      "startYear": 1764,
+      "endYear": 1825,
+      "origin": "江西南康",
+      "originProvince": "江西",
+      "role": "样式房掌案（样式雷五代）",
+      "roleTags": [
+        "样式房掌案（样式雷五代）"
+      ],
+      "achievement": "主持颐和园、承德避暑山庄、清西陵总体规划；完善园林山水建筑一体化设计",
+      "projects": [
+        "颐和园",
+        "避暑山庄",
+        "昌陵"
+      ],
+      "works": [
+        "样式雷五代图档"
+      ],
+      "status": "清代园林建筑巅峰宗师",
+      "source": "故宫样式雷档案",
+      "focusTypes": [
+        "皇宫",
+        "民居"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "雷景修",
+      "dynasty": "清",
+      "chronologyText": "1803—1866年",
+      "startYear": 1803,
+      "endYear": 1866,
+      "origin": "江西南康",
+      "originProvince": "江西",
+      "role": "样式房掌案（样式雷六代）",
+      "roleTags": [
+        "样式房掌案（样式雷六代）"
+      ],
+      "achievement": "整理编纂全部样式雷图档2万余件；系统保存清代皇家建筑技术；完善图纸规范",
+      "projects": [
+        "清西陵",
+        "圆明园修缮",
+        "图档整理归档"
+      ],
+      "works": [
+        "《样式雷图档总目》"
+      ],
+      "status": "样式雷技术保存第一人，世界最大古代建筑档案整理者",
+      "source": "故宫博物院、世界记忆遗产样式雷档案",
+      "focusTypes": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "雷廷昌",
+      "dynasty": "清",
+      "chronologyText": "1845—1907年",
+      "startYear": 1845,
+      "endYear": 1907,
+      "origin": "江西南康",
+      "originProvince": "江西",
+      "role": "样式房掌案（样式雷七代）",
+      "roleTags": [
+        "样式房掌案（样式雷七代）"
+      ],
+      "achievement": "清末最后一位样式雷掌案；主持慈禧陵、光绪陵、颐和园重修；截至1907年（1911前）最后皇家建筑宗师",
+      "projects": [
+        "慈禧定东陵",
+        "光绪崇陵",
+        "颐和园重修"
+      ],
+      "works": [
+        "样式雷末代图档"
+      ],
+      "status": "样式雷家族七代收官宗师，清末皇家建筑总设计师",
+      "source": "故宫样式雷档案、截至1911年有效",
+      "focusTypes": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "计成",
+      "dynasty": "明",
+      "chronologyText": "1582—？",
+      "startYear": 1582,
+      "endYear": null,
+      "origin": "苏州吴江（江苏）",
+      "originProvince": "江苏",
+      "role": "园林营造大师、造园理论家",
+      "roleTags": [
+        "园林营造大师",
+        "造园理论家"
+      ],
+      "achievement": "世界最早系统园林科学理论；创立虽由人作，宛自天开造园原理；总结园林选址、叠山、理水、布局体系",
+      "projects": [
+        "苏州多处私家园林",
+        "扬州园林"
+      ],
+      "works": [
+        "《园冶》3卷（完整传世）"
+      ],
+      "status": "世界园林科学之父，中国古代造园第一理论宗师",
+      "source": "中国大百科全书、建筑工业出版社",
+      "focusTypes": [
+        "民居"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "张涟",
+      "dynasty": "明",
+      "chronologyText": "1587—1671年",
+      "startYear": 1587,
+      "endYear": 1671,
+      "origin": "松江华亭（上海）",
+      "originProvince": "上海",
+      "role": "叠山造园宗师",
+      "roleTags": [
+        "叠山造园宗师"
+      ],
+      "achievement": "开创江南园林叠山科学技法；完善假山受力、自然形态营造体系",
+      "projects": [
+        "江南各大私家园林",
+        "苏州园林叠山工程"
+      ],
+      "works": [
+        "《叠山心法》（佚）"
+      ],
+      "status": "江南园林叠山技术第一人",
+      "source": "知网园林史文献",
+      "focusTypes": [
+        "民居"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "石涛",
+      "dynasty": "清",
+      "chronologyText": "1642—1707年",
+      "startYear": 1642,
+      "endYear": 1707,
+      "origin": "广西全州",
+      "originProvince": "广西",
+      "role": "画家、园林建筑理论家",
+      "roleTags": [
+        "画家",
+        "园林建筑理论家"
+      ],
+      "achievement": "完善园林画意营造理论；融合书画与建筑空间美学",
+      "projects": [
+        "扬州个园",
+        "片石山房叠山造园"
+      ],
+      "works": [
+        "《苦瓜和尚语录》（含造园理论）"
+      ],
+      "status": "江南文人园林美学宗师",
+      "source": "中国园林史权威资料",
+      "focusTypes": [
+        "民居"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "姚承祖",
+      "dynasty": "清",
+      "chronologyText": "1856—1939年（1911前活跃）",
+      "startYear": 1856,
+      "endYear": 1939,
+      "origin": "苏州吴县",
+      "originProvince": "未详",
+      "role": "香山帮宗师、鲁班会会长、建筑教育家",
+      "roleTags": [
+        "香山帮宗师",
+        "鲁班会会长",
+        "建筑教育家"
+      ],
+      "achievement": "总结江南民居、香山帮全部传统技术；是古代最后一位营造大师；1911前完整传承古建体系",
+      "projects": [
+        "苏州大量民居",
+        "寺观",
+        "园林"
+      ],
+      "works": [
+        "《营造法原》（完整传世",
+        "江南民居权威典籍）"
+      ],
+      "status": "中国古代营造体系收官宗师，江南民居技术总结第一人",
+      "source": "建筑工业出版社、苏州古建研究所",
+      "focusTypes": [
+        "民居"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "喻应亨",
+      "dynasty": "宋",
+      "chronologyText": "？—1220年",
+      "startYear": 1220,
+      "endYear": null,
+      "origin": "杭州",
+      "originProvince": "未详",
+      "role": "都料匠、木塔宗师",
+      "roleTags": [
+        "都料匠",
+        "木塔宗师"
+      ],
+      "achievement": "继承喻皓木塔技术；完善南宋南方木塔抗潮、抗风体系",
+      "projects": [
+        "杭州六和塔",
+        "南宋多处木塔砖塔"
+      ],
+      "works": [
+        "《南宋木塔制度》（佚）"
+      ],
+      "status": "南宋木塔技术集大成者",
+      "source": "浙江古建史料",
+      "focusTypes": []
+    },
+    {
+      "id": 31,
+      "name": "陈守真",
+      "dynasty": "金",
+      "chronologyText": "？—1230年",
+      "startYear": 1230,
+      "endYear": null,
+      "origin": "山西",
+      "originProvince": "山西",
+      "role": "佛塔工匠宗师",
+      "roleTags": [
+        "佛塔工匠宗师"
+      ],
+      "achievement": "开创金代砖石塔仿木构技术；解决砖石仿木受力难题",
+      "projects": [
+        "山西应县木塔修缮",
+        "金代大同佛塔"
+      ],
+      "works": [
+        "《金代砖塔营造录》（佚）"
+      ],
+      "status": "金代北方佛塔技术宗师",
+      "source": "山西古建研究所",
+      "focusTypes": []
+    },
+    {
+      "id": 32,
+      "name": "王浩",
+      "dynasty": "明",
+      "chronologyText": "？—1425年",
+      "startYear": 1425,
+      "endYear": null,
+      "origin": "山东",
+      "originProvince": "山东",
+      "role": "长城营造总工程师",
+      "roleTags": [
+        "长城营造总工程师"
+      ],
+      "achievement": "完善明长城砖石夯土复合结构；创立长城敌台、关隘科学防御体系",
+      "projects": [
+        "明长城山东段",
+        "蓟镇长城主干"
+      ],
+      "works": [
+        "《长城营造规制》（佚）"
+      ],
+      "status": "明代长城建筑技术宗师",
+      "source": "长城博物院史料",
+      "focusTypes": []
+    },
+    {
+      "id": 33,
+      "name": "陆祥",
+      "dynasty": "明",
+      "chronologyText": "？—1470年",
+      "startYear": 1470,
+      "endYear": null,
+      "origin": "无锡",
+      "originProvince": "未详",
+      "role": "工部营缮官员、石作宗师",
+      "roleTags": [
+        "工部营缮官员",
+        "石作宗师"
+      ],
+      "achievement": "精通宫殿石作、台基、栏杆、须弥座力学；参与故宫全部石作工程",
+      "projects": [
+        "故宫汉白玉台基",
+        "栏杆",
+        "天安门前石狮华表"
+      ],
+      "works": [
+        "《石作制度辑要》（佚）"
+      ],
+      "status": "明代皇家石作技术第一人",
+      "source": "《明史》、故宫档案",
+      "focusTypes": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "华拱",
+      "dynasty": "宋",
+      "chronologyText": "？—1180年",
+      "startYear": 1180,
+      "endYear": null,
+      "origin": "福建",
+      "originProvince": "福建",
+      "role": "桥梁工匠宗师",
+      "roleTags": [
+        "桥梁工匠宗师"
+      ],
+      "achievement": "完善南宋石梁桥、跨海桥技术；创立泉州洛阳桥防潮、跨海桩基技术",
+      "projects": [
+        "泉州洛阳桥修缮",
+        "福建跨海石桥"
+      ],
+      "works": [
+        "《闽南桥梁营造法》（佚）"
+      ],
+      "status": "南宋东南沿海桥梁科学宗师",
+      "source": "福建古建研究所",
+      "focusTypes": [
+        "桥梁"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "陈璧",
+      "dynasty": "元",
+      "chronologyText": "？—1300年",
+      "startYear": 1300,
+      "endYear": null,
+      "origin": "山西",
+      "originProvince": "山西",
+      "role": "寺观营造宗师",
+      "roleTags": [
+        "寺观营造宗师"
+      ],
+      "achievement": "完善元代晋祠、山西木构寺观技术；解决北方寒冷地区木构保温耐久体系",
+      "projects": [
+        "晋祠重修",
+        "山西元代各大寺观"
+      ],
+      "works": [
+        "《晋地木作制度》（佚）"
+      ],
+      "status": "元代北方木构寺观宗师",
+      "source": "山西古建史料",
+      "focusTypes": []
+    },
+    {
+      "id": 36,
+      "name": "沈括（建筑理论）",
+      "dynasty": "北宋",
+      "chronologyText": "1031—1095年",
+      "startYear": 1031,
+      "endYear": 1095,
+      "origin": "钱塘（浙江）",
+      "originProvince": "浙江",
+      "role": "科学家、建筑理论家",
+      "roleTags": [
+        "科学家",
+        "建筑理论家"
+      ],
+      "achievement": "辑录《木经》原文；科学分析木塔力学、建筑材料、结构原理；古代建筑力学研究第一人",
+      "projects": [
+        "无直接工程",
+        "建筑理论总结"
+      ],
+      "works": [
+        "《梦溪笔谈》（含建筑力学章节）"
+      ],
+      "status": "中国古代建筑力学科学研究开创者",
+      "source": "《梦溪笔谈》原文、中国大百科全书",
+      "focusTypes": []
+    }
+  ]
+}

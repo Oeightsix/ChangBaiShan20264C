@@ -18,7 +18,7 @@ export default function LoadingScreen() {
 
     gsap.to(ref.current, {
       opacity: 0,
-      duration: 0.4,
+      duration: 0.6,
       delay: 1.6,
       ease: 'power2.in',
       onComplete: () => {

@@ -1,0 +1,461 @@
+# 项目进展总记录（完整倒序）
+
+> 生成时间：2026-04-22  
+> 记录范围：仓库自初始提交（2026-04-11）至当前工作区状态  
+> 记录原则：最新变更在前；覆盖 Git 拉取/合并、前端界面、数据、目录、方案与规则
+
+---
+
+## 最新追加（2026-04-22 · Ask Ancient Architecture 补充修正）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 将用户提供的 DeepSeek API key 接入本地环境变量文件。
+- 修正问答抽屉发送后的滚动定位，从“直接跳到底部”改为“定位到提问消息上沿”。
+
+### 核心文件
+- `.env.local`
+- `frontend/src/components/platform/AskAncientArch.tsx`
+- `frontend/vite.config.ts`
+
+### 实现内容
+- 在仓库根目录新增 `.env.local`，写入 `DEEPSEEK_API_KEY` 与默认 `DEEPSEEK_MODEL`，继续通过服务端 `process.env` 读取，不改前端密钥暴露方式。
+- 由于 `.gitignore` 已忽略 `.env.local`，本次 key 接入仅用于本地/部署环境，不进入版本控制。
+- `frontend/vite.config.ts` 增加本地 dev API 中间件，并把 `envDir` 指向仓库根目录，使 `vite dev` 也能直接复用 `api/ask-ancient-arch.ts` 与根目录 `.env.local`。
+- 问答发送后不再自动滚动到底部，而是以当前“用户问题”消息块为滚动锚点，停在问题上沿；回答和延伸阅读保留在其下方，由用户自行下滑查看。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- `frontend` 目录执行 `npm run build`：通过。
+
+### 待补项
+- 部署环境继续使用同一套 `DEEPSEEK_API_KEY` 配置即可；若改为 Vercel 控制台环境变量，可保留本地 `.env.local` 仅做开发用途。
+
+---
+
+## 最新追加（2026-04-22 · Ask Ancient Architecture）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 新增右下角浮动入口「问古建·Ask」，以抽屉式问答模块承接 AI 导览能力。
+- 使用 DeepSeek API 代理 + 六章摘要检索增强（轻量 RAG）回答古建问题。
+- 保留 museum catalog 语气与版式，不做 ChatGPT 灰底对话框，不打断现有首页与章节结构。
+
+### 核心文件
+- `frontend/src/components/platform/AskAncientArch.tsx`
+- `frontend/src/components/platform/PlatformLayout.tsx`
+- `frontend/src/content/askAncientArchKnowledge.ts`
+- `frontend/src/styles/platform-shell.css`
+- `api/ask-ancient-arch.ts`
+
+### 实现内容
+- 前端新增「问古建·Ask」按钮，与现有 `⌘K` 目录入口并列，打开后显示 `480×600` 级别的右下角抽屉式问答面板。
+- 对话历史持久化到 `localStorage`，支持示例提问、回车发送、Esc 关闭、清空记录。
+- 每次提问先执行六章摘要检索，向服务端传入 `question + context + history + references`。
+- 服务端新增 `api/ask-ancient-arch.ts`，从 `DEEPSEEK_API_KEY` 读取密钥，代理调用 DeepSeek `chat/completions`，避免前端泄露 key。
+- 每条回答都带 3 个“延伸阅读”章节入口，点击后沿用现有 `toModeRoute(...)` 跳转章节。
+- 当服务端环境变量尚未配置或 API 不可用时，前端自动回退到本地“馆内摘要问答”模式，不阻塞演示。
+
+### 合规备注
+- 已核对 `docs/planning/project-rules.md`：本轮更新已同步写入 `docs/reports/progress.md`，符合流程要求。
+- 已核对 `docs/competition/4c2026-national-notice.md` 与 `docs/planning/改进方案-v5.md`：DeepSeek 在赛事允许使用的国产 AI 工具名单内。
+- 比赛报名表的“AI 使用记录”栏需补充填写：`DeepSeek API`、用途（古建问答/RAG）、实现方式（Vercel Functions 或同类服务端代理 + 前端抽屉问答）。
+
+### 验证结果
+- `frontend` 目录执行 `npx tsc --noEmit`：通过。
+- `frontend` 目录执行 `npm run build`：通过。
+- `frontend` 目录执行 `npx tsc ../api/ask-ancient-arch.ts --module NodeNext --moduleResolution NodeNext --target ES2022 --noEmit --types node`：通过。
+- `frontend` 目录执行 `npm run lint`：未通过，但均为既有仓库遗留问题，未新增本轮 Ask 模块报错。
+
+### 待补项
+- 在部署平台配置 `DEEPSEEK_API_KEY`，可选补充 `DEEPSEEK_MODEL`、`DEEPSEEK_BASE_URL`。
+- 如正式采用 Vercel Functions 发布，需在部署控制台验证 `/api/ask-ancient-arch` 可直接被前端同源访问。
+- 若后续需要更强 RAG，可继续把六章正文拆成更细颗粒摘要块，而不只是章节级摘要。
+
+---
+
+## 最新追加（2026-04-22）
+
+### A. 规则文档修订
+- 已更新 `docs/planning/project-rules.md` 到 `v1.1`（日期 2026-04-22）。
+- 新增强制流程规则：
+  - 每次更新前先阅读 `project-rules.md`
+  - 每次更新后必须同步写入 `docs/reports/progress.md`
+  - 进展记录需含日期、目标、核心文件、验证结果、待补项
+
+### B. 章节过渡与导航（本轮延续）
+- 已落地章节页底部「上一章 / 下一章」整屏过渡区（`ChapterFlowNav`）。
+- 保留 `⌘K` 命令面板，右下角入口文案调整为更克制的“目录”。
+
+### C. 新增典藏档案系统（本轮核心）
+- 新增组件：
+  - `frontend/src/components/platform/ArchiveDrawer.tsx`
+  - `frontend/src/components/platform/ChapterArchiveBlock.tsx`
+- 在 `ThemeChapterFrame` 末尾统一插入「Collection Archive · 典藏档案」区块，覆盖六章页面。
+- 抽屉能力：
+  - 右侧滑出，宽度 480px（移动端全宽）
+  - 四区结构：图集 / 介绍 / 故事 / 出处与延伸
+- 序章档案区：
+  - 改为全样本检索表（支持类型 / 省份 / 朝代筛选 + 关键词搜索）
+  - 支持行点击打开档案抽屉
+
+### D. 档案数据结构与首批数据
+- 新增目录：`frontend/public/data/archives/`
+- 已创建 6 个章节档案 JSON：
+  - `prologue_archive.json`
+  - `dwelling_archive.json`
+  - `governance_archive.json`
+  - `palace_archive.json`
+  - `bridge_archive.json`
+  - `tradition_archive.json`
+- 每条条目字段遵循：
+  - `id / name / dynasty / province / type / intro_short / intro_long / images[] / story / coords / refs`
+
+### E. 类型与加载层同步
+- `frontend/src/types/data.ts`：新增 `ArchiveItem / ChapterArchiveData` 等类型。
+- `frontend/src/utils/dataLoader.ts`：新增 `loadChapterArchive(chapterId)` 与章节档案路径映射。
+
+### F. 样式层更新
+- `frontend/src/styles/app-shell.css`：
+  - 新增档案网格卡片样式
+  - 新增 `ArchiveDrawer` 抽屉样式
+  - 新增序章全样本表筛选与表格样式
+
+### G. 验证
+- 前端构建验证：`frontend` 目录执行 `npm run build` 成功通过。
+
+### H. 待补项（人工）
+- 当前六个档案 JSON 为首批样例数据，尚未达到“每章 12-15 条，共 60-80 条”目标。
+- 后续需按章节批量补录并人工核对来源与文案长度。
+
+---
+
+## 0. 当前状态快照（最新）
+
+- 分支状态：`master...origin/master`
+- 历史提交总数：`60`
+- 当前未提交改动（本地工作区）：
+  - `D VISUAL/chapter3_palace_axis.json`
+  - `D VISUAL/palace-axis-scrollytelling.html`
+  - `D VISUAL/variant-a-minimal-editorial.html`
+  - `D VISUAL/variant-b-cinematic-light.html`
+  - `D VISUAL/variant-c-museum-catalog.html`
+  - `D docs/reports/progress.md`（本文件正在重建）
+
+---
+
+## 1. 最新变更（重点，按时间倒序）
+
+### 1.1 2026-04-22 00:19（`b0f2cb7`）
+- 主题可视化强化：
+  - 「居」章节矩阵由 `3×5` 调整为 `5×5`
+  - 「传」章节增加关系强度筛选
+  - 「政」「跨」章节区分“实测”与“参照/补点”表达
+- 主要改动文件：
+  - `frontend/src/components/visualizations/ResidenceClimateMatrix.tsx`
+  - `frontend/src/components/visualizations/ResidenceAuxCharts.tsx`
+  - `frontend/src/components/visualizations/TraditionKnowledgeNetwork.tsx`
+  - `frontend/src/components/visualizations/YamenHierarchyAxis.tsx`
+  - `frontend/src/components/visualizations/BridgeEvolutionLinked.tsx`
+  - `frontend/src/chapters/ThemeDataPages.tsx`
+
+### 1.2 2026-04-21 23:50（`b8942e4`）
+- 「极·礼制之巅」章节补充高级可视化图组。
+- 新增：
+  - `frontend/src/components/visualizations/PalaceAxisAdvancedCharts.tsx`
+- 同步更新章节挂载与样式：
+  - `frontend/src/chapters/ThemeDataPages.tsx`
+  - `frontend/src/styles/app-shell.css`
+
+### 1.3 2026-04-21 21:02（`4e65ddf`，rebase 后）
+- 删除“说教型文字”、删除章节目录页入口 `/platform/chapters` 的页面承载。
+- 首页与序章交互修订（泳道图/长卷相关交互入口调整）。
+- 关键路由与页面变化：
+  - `frontend/src/App.tsx`：`/platform/chapters` 重定向到 `/platform`
+  - `frontend/src/pages/PlatformSectionPage.tsx`：删除
+  - `frontend/src/pages/PlatformHomePage.tsx`：首页 filmstrip 跳转、拖拽逻辑
+  - `frontend/src/components/visualizations/TemporalPanorama.tsx`
+  - `frontend/src/components/visualizations/PalaceAxisScroll.tsx`
+
+---
+
+## 2. 前端界面变更总览（从头到尾）
+
+### 2.1 架构与路由
+- 初期（2026-04-16）完成 React + 多章节骨架（Cover/Chapter/Epilogue）。
+- 中期（2026-04-18 ~ 2026-04-20）转向平台化：
+  - 引入 `PlatformLayout`、`PlatformHomePage`、`PlatformSectionPage`
+  - 首页/章节页分离
+- 后期（2026-04-21）统一入口：
+  - `/platform` 作为首页与导航中枢
+  - `/platform/chapters` 被重定向并最终移除对应页面文件
+  - 新增 `/present` 全屏答辩模式（保留路由壳，供演示使用）
+
+### 2.2 视觉系统迁移（variant-c 语言）
+- 视觉 token 文档化并落地至样式层：
+  - `docs/planning/design.md`
+  - `frontend/src/styles/app-shell.css`
+  - `frontend/src/styles/platform-shell.css`
+- 全站趋向 museum-catalog 风格：
+  - 宣纸底色、墨色层级、章节强调色
+  - museum header / museum label / filmstrip 入口
+  - 命令面板（`CommandPalette.tsx`）承担跳转能力
+
+### 2.3 首页（Hero + Filmstrip）
+- Hero 改为紫禁城语义主视觉（SVG + 照片层叠）。
+- Filmstrip 六章入口接入真实路由（按 `platformSite.ts`）。
+- 交互历史：
+  - 首屏错峰淡入
+  - 横向拖拽（pointer 事件）
+  - hover 轻微变色
+  - 图片懒加载（`loading="lazy"`）
+
+### 2.4 六章可视化主线（现状）
+- 序：`TemporalPanorama.tsx`（千年木石时间泳道）
+- 居：`ResidenceClimateMatrix.tsx` + `ResidenceAuxCharts.tsx`
+- 政：`YamenHierarchyAxis.tsx`
+- 极：`PalaceAxisScroll.tsx` + `PalaceAxisAdvancedCharts.tsx`
+- 跨：`BridgeEvolutionLinked.tsx`
+- 传：`TraditionKnowledgeNetwork.tsx`
+
+### 2.5 与“精简文案”相关改动
+- 2026-04-21 提交明确删除大量阐述性文本，并删目录页入口。
+- 章节文本结构被压缩，主视觉优先级提升。
+
+---
+
+## 3. 数据变更总览（从头到尾）
+
+### 3.1 原始数据接入期（2026-04-11 ~ 2026-04-13）
+- 首批导入竞赛通知、国保/行政区划/河流水系等源数据。
+- 多次增删 zip/shp 过程后，形成较稳定 `source_assets` 基础。
+
+### 3.2 数据清洗与分类期（2026-04-13 ~ 2026-04-16）
+- 完成古建筛选、朝代标准化、自动分类、人工复核流程。
+- 代表提交：
+  - `2f01a85`：步骤 1.1~1.5
+  - `41af748`：权重分类器与白名单逻辑
+  - `f52876e`：数据工程完成（多章输出）
+
+### 3.3 章节数据标准化期（2026-04-20）
+- `ReSTART` 后核心章节数据集中到 `data/`：
+  - `data/chapter2_yamen_hierarchy.json`
+  - `data/chapter3_palace_axis.json`
+  - `data/chapter4_bridges_detail.json`
+  - `data/books.json`
+  - `data/scientists.json`
+- 同步保留 CSV：
+  - `chapter2_yamen_hierarchy.csv`
+  - `chapter3_palace_axis.csv`
+  - `chapter4_bridges_detail.csv`
+  - `chapter5_relations.csv`
+
+### 3.4 当前数据目录结果
+- 主数据：
+  - `data/processed/buildings.csv`
+  - `data/processed/buildings.geojson`
+  - `data/output/buildings_points.geojson`
+- 章节/人物书籍：
+  - 见 `data/chapter*.json`、`data/books.json`、`data/scientists.json`
+- 审计文档：
+  - `data/audit.md`
+
+---
+
+## 4. 目录结构与命名演化
+
+### 4.1 历史重构节点
+- `39b6aae`（2026-04-11）：首次大规模目录重组与命名清晰化。
+- `662b076`（2026-04-20）：`ReSTART`，移除超大源数据文件，重建轻量可交付结构。
+- `d18bfc8`（2026-04-21）：规划文档迁入 `docs/planning`、进展迁入 `docs/reports`。
+
+### 4.2 当前根目录（结果）
+- `.agents/`
+- `analysis/`
+- `archive/`
+- `backend/`
+- `data/`
+- `docs/`
+- `frontend/`
+- `README.md`
+- `variant-c-museum-catalog.html`
+
+### 4.3 当前文档分层（结果）
+- `docs/competition/`：赛事通知、模板、报名相关材料
+- `docs/planning/`：`design.md`、`project-plan-v4.md`、`project-rules.md`
+- `docs/reports/`：项目进展文档（本文件）
+
+---
+
+## 5. 项目方案与规则变更（从头到尾）
+
+### 5.1 方案主线
+- 初期：`[项目] 初始化项目结构与任务规划`（`83d5e30`）
+- 修订：`[项目] 修正方案`（`db25624`）
+- 定稿化：
+  - `docs/planning/project-plan-v4.md`
+  - `docs/planning/design.md`
+  - `docs/planning/project-rules.md`
+
+### 5.2 当前方案文档状态
+- `project-plan-v4.md`：12 步路线图，覆盖六章主视觉、交互硬约束、答辩准备。
+- `project-rules.md`：统一规则（技术边界、视觉约束、路由与动画规范）。
+- `design.md`：token 与视觉系统唯一来源（颜色、字体、间距、动效）。
+
+---
+
+## 6. Git 拉取记录（reflog，最新在前）
+
+| 时间 | 记录 |
+|---|---|
+| 2026-04-22 00:19:55 | `b0f2cb7` `pull: Fast-forward` |
+| 2026-04-21 21:02:47 | `4e65ddf` `pull --rebase origin master (finish)` |
+| 2026-04-21 21:02:47 | `4e65ddf` `pull --rebase origin master (pick): 删去说教文字，目录页，泳道图修改` |
+| 2026-04-21 16:42:42 | `463afec` `pull --rebase origin master (start)` |
+| 2026-04-19 16:30:29 | `9dedd89` `pull origin master: Merge made by the 'ort' strategy.` |
+| 2026-04-19 13:08:05 | `ca12a03` `pull: Fast-forward` |
+| 2026-04-18 21:23:33 | `1a0ccf1` `pull: Fast-forward` |
+| 2026-04-18 21:17:07 | `c5407c1` `pull: Fast-forward` |
+| 2026-04-18 20:01:48 | `401f14c` `pull: Fast-forward` |
+| 2026-04-17 17:11:05 | `73ce56b` `pull: Fast-forward` |
+| 2026-04-13 11:39:28 | `58e4ac6` `pull: Merge made by the 'ort' strategy.` |
+| 2026-04-12 21:23:57 | `6527b40` `pull: Fast-forward` |
+| 2026-04-11 16:27:06 | `b5abc61` `pull: Fast-forward` |
+| 2026-04-11 16:25:05 | `804dc14` `pull origin master: Merge made by the 'ort' strategy.` |
+
+---
+
+## 7. 合并记录（merge commits，最新在前）
+
+| 时间 | 提交 | 作者 | 说明 |
+|---|---|---|---|
+| 2026-04-21 16:42:42 | `463afec` | jjt | Merge branch 'master' |
+| 2026-04-20 20:01:00 | `6c146c1` | jjt | Merge branch 'master' |
+| 2026-04-19 17:23:04 | `e528463` | jjt | Merge branch 'master' |
+| 2026-04-19 15:42:31 | `83d93f7` | Fang Jinyi | Merge branch 'master' |
+| 2026-04-13 11:39:28 | `58e4ac6` | Oeight | Merge branch 'master' |
+| 2026-04-11 16:25:05 | `804dc14` | Oeight | Merge branch 'master' |
+
+---
+
+## 8. 关键 Git 操作补充（非 pull）
+
+- 分支重命名轨迹（reflog）：
+  - `master -> main -> master`（2026-04-20）
+- 历史回退与重建：
+  - 存在 `reset HEAD~1`、`revert`、`ReSTART` 等操作，用于清理大文件与重整结构。
+- 与你本地报错相关的关键事实：
+  - 本地曾产生 `7db11e4`，随后通过 `pull --rebase` 重放为 `4e65ddf`，属于正常 rebase 结果。
+
+---
+
+## 9. 全量提交清单（60 条，最新在前）
+
+1. `b0f2cb7` | 2026-04-22 00:19:55 +0800 | jjt | 居章节从 3×5 升到了 5×5，传 章节加了关系强度筛选，政 和 跨 章节把“实测”和“参照/补点”分开表达了
+2. `b8942e4` | 2026-04-21 23:50:35 +0800 | jjt | 极·礼制之巅部分加可视化
+3. `4e65ddf` | 2026-04-21 21:02:47 +0800 | Oeight | 删去说教文字，目录页，泳道图修改
+4. `463afec` | 2026-04-21 16:42:42 +0800 | jjt | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+5. `d18bfc8` | 2026-04-21 16:31:07 +0800 | Oeight | 再次优化
+6. `c75dd2b` | 2026-04-20 23:46:24 +0800 | Oeight | 粗略的插入了图片
+7. `662b076` | 2026-04-20 23:36:07 +0800 | Oeight | ReSTART (移除超大源数据文件)
+8. `6c146c1` | 2026-04-20 20:01:00 +0800 | jjt | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+9. `78dcce2` | 2026-04-20 09:45:30 +0800 | Oeight | 前端设计完毕，重新开始数据清理和数据收集
+10. `e528463` | 2026-04-19 17:23:04 +0800 | jjt | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+11. `c425597` | 2026-04-19 16:26:53 +0800 | Oeight | 简化整合
+12. `83d93f7` | 2026-04-19 15:42:31 +0800 | Fang Jinyi | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+13. `c152fd4` | 2026-04-19 15:39:34 +0800 | Fang Jinyi | sunday完全简化但运行有错
+14. `2d43ed0` | 2026-04-19 13:17:27 +0800 | Oeight | zkr汇集本地文件与当前
+15. `ca12a03` | 2026-04-19 13:08:05 +0800 | Fang Jinyi | 早上最新
+16. `3b39394` | 2026-04-18 22:06:51 +0800 | Oeight | 数据收集DONE
+17. `1a0ccf1` | 2026-04-18 21:23:33 +0800 | jjt | 更新数据-科学家/专著csv版本
+18. `c5407c1` | 2026-04-18 21:17:07 +0800 | jjt | 更新数据-科学家和专著
+19. `d58e701` | 2026-04-18 21:14:34 +0800 | Fang Jinyi | 新主题带地图
+20. `401f14c` | 2026-04-18 20:01:48 +0800 | Fang Jinyi | 改主题前最后一版
+21. `7a38829` | 2026-04-18 15:59:02 +0800 | Fang Jinyi | 新增内容
+22. `51348f8` | 2026-04-18 14:33:27 +0800 | Fang Jinyi | 山西
+23. `ee8b052` | 2026-04-18 14:01:02 +0800 | Fang Jinyi | 导引栏设计 内容分栏设计
+24. `3b551ab` | 2026-04-18 12:24:26 +0800 | Oeight | 260418前端改版
+25. `46664fb` | 2026-04-17 21:47:02 +0800 | Oeight | 解决前端问题“
+26. `73ce56b` | 2026-04-17 17:11:05 +0800 | jjt | 第二版本pro
+27. `60e5458` | 2026-04-17 16:54:41 +0800 | jjt | 第二版本：拆开了主页面和五个模块
+28. `62a5b2a` | 2026-04-17 16:00:31 +0800 | jjt | 第一版本：带卡片旋转，整体还是一个滑动
+29. `f9ec0da` | 2026-04-17 15:39:20 +0800 | jjt | 地图底色更改
+30. `3d6e9d4` | 2026-04-16 17:02:32 +0800 | jjt | jjt-run
+31. `25f0c92` | 2026-04-16 08:55:21 +0800 | Oeight | 20260416初版v1DONE
+32. `30dd36d` | 2026-04-16 08:54:47 +0800 | Oeight | 20260416初版v1DONE
+33. `40cada0` | 2026-04-16 05:24:08 +0800 | Oeight | [前端] 完成五章 scrollytelling 骨架（GSAP+Lenis+Mapbox+D3）
+34. `3854c68` | 2026-04-16 01:30:08 +0800 | Oeight | 阶段二分析（2.1-2.9） │ ✅ Hexbin GWR、ECDF、桑基图、风险指数
+35. `f52876e` | 2026-04-16 01:09:25 +0800 | Oeight | 数据工程完成
+36. `41af748` | 2026-04-15 21:21:34 +0800 | Oeight | [数据] 合并权重分类器+白名单优先排除逻辑，保留957条古建筑
+37. `2f01a85` | 2026-04-13 19:09:34 +0800 | Oeight | [数据] 完成步骤1.1-1.5：解析国保名录、朝代标准化、筛选古建筑、自动分类
+38. `db25624` | 2026-04-13 19:01:41 +0800 | Oeight | [项目] 修正方案：赛事时间节点、排除范围、配色方案二、生存分析说明、交付物清单
+39. `83d5e30` | 2026-04-13 18:16:36 +0800 | Oeight | [项目] 初始化项目结构与任务规划
+40. `58e4ac6` | 2026-04-13 11:39:28 +0800 | Oeight | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+41. `331a877` | 2026-04-13 11:34:50 +0800 | Oeight | 5058
+42. `9ad4380` | 2026-04-12 22:44:21 +0800 | jjt | 四个完成
+43. `fcc49c8` | 2026-04-12 22:04:15 +0800 | jjt | DEM
+44. `038f0eb` | 2026-04-12 21:51:43 +0800 | jjt | 添加明代驿道路网
+45. `12ad6f1` | 2026-04-12 21:44:32 +0800 | jjt | 添加数据，河流水系 SHP
+46. `ad03740` | 2026-04-12 21:27:20 +0800 | Weslie | Delete 数据/04_河流水系/v6_1820_coded_rvr_lin_utf.zip
+47. `5f70c20` | 2026-04-12 21:25:53 +0800 | Weslie | Delete 数据/04_河流水系/test
+48. `ce33ac7` | 2026-04-12 21:25:34 +0800 | Weslie | 河流水系 SHP - 1820
+49. `a877669` | 2026-04-12 21:25:03 +0800 | Weslie | Delete 数据/v6_1820_coded_rvr_lin_utf.zip
+50. `6527b40` | 2026-04-12 21:23:57 +0800 | Weslie | test
+51. `4574e35` | 2026-04-12 21:21:37 +0800 | Weslie | 河流水系 SHP
+52. `271654e` | 2026-04-12 21:15:52 +0800 | Weslie | Delete 数据/v6_1820_coded_rvr_lin_utf.zip
+53. `b8cac3e` | 2026-04-12 21:11:03 +0800 | Weslie | 河流水系 SHP
+54. `ae95787` | 2026-04-11 17:31:18 +0800 | Oeight | 重写 README：补充数据目录详细说明
+55. `39b6aae` | 2026-04-11 17:27:53 +0800 | Oeight | 重组项目目录结构，清晰化文件命名
+56. `b5abc61` | 2026-04-11 16:27:06 +0800 | Oeight | Create README.md
+57. `804dc14` | 2026-04-11 16:25:05 +0800 | Oeight | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+58. `b021406` | 2026-04-11 16:22:45 +0800 | Oeight | 补全数据
+59. `b489a35` | 2026-04-11 15:55:35 +0800 | Weslie | Add files via upload
+60. `ace4c67` | 2026-04-11 15:46:50 +0800 | Oeight | Initial commit: 上传比赛通知和数据步骤
+
+---
+
+## 10. 当前目录结果（用于后续协作核对）
+
+### 10.1 docs
+- `docs/competition/`：赛事通知、模板、报名与版权材料
+- `docs/planning/`：
+  - `design.md`
+  - `project-plan-v4.md`
+  - `project-rules.md`
+- `docs/reports/`：
+  - `progress.md`（本文件）
+
+### 10.2 data
+- 关键章节数据：
+  - `chapter2_yamen_hierarchy.{csv,json}`
+  - `chapter3_palace_axis.{csv,json}`
+  - `chapter4_bridges_detail.{csv,json}`
+- 关联数据：
+  - `books.json`
+  - `scientists.json`
+  - `chapter5_relations.csv`
+- 工程输出：
+  - `processed/`（buildings、quality report、review）
+  - `output/`（buildings_points 等）
+  - `source_assets/`（12 类原始资产）
+
+### 10.3 frontend/src
+- 页面层：`PlatformHomePage.tsx`、`PlatformArticlePage.tsx`、redirect 页
+- 可视化层：7 个主视觉组件 + 章节装配页
+- 样式层：`app-shell.css`、`platform-shell.css`、`variables.css`
+
+---
+
+## 11. 备注
+
+- 本文由仓库内 `git log / git reflog / 当前目录与关键源码` 复盘生成，已覆盖你要求的：
+  - Git 拉取记录
+  - 前端界面改动
+  - 数据改动
+  - 目录结构结果
+  - 方案与规则文档演进
+- 后续若继续迭代，建议每次提交后在本文件顶部追加“`新增记录块`”，并保持倒序。

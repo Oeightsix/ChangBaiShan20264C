@@ -1,16 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import {
   ChartCard,
-  DataTable,
   HorizontalBarRankChart,
-  LollipopChart,
   StackedBarChart,
 } from '../components/visualizations/DenseCharts'
-import type {
-  BookData,
-  ScienceKnowledgeData,
-  ScientistData,
-} from '../types/data'
+import ScientistTimelineBands from '../components/visualizations/ScientistTimelineBands'
+import TraditionKnowledgeNetwork from '../components/visualizations/TraditionKnowledgeNetwork'
+import type { BookData, ScienceKnowledgeData, ScientistData } from '../types/data'
 import { loadBooks, loadScienceKnowledge, loadScientists } from '../utils/dataLoader'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
 
@@ -111,15 +107,11 @@ export default function ThemeChapterTradition() {
   const content = useMemo(() => {
     if (!science || !scientists || !books) return null
 
-    const techCategoryCounts = countBy(science.techTags, (item) => item.category).slice(0, 8)
     const structuralCounts = countBy(science.engineering, (item) => item.structuralElement).slice(0, 8)
     const scienceTypeGroups = buildTypeGroups(science)
-    const scientistDynasties = countBy(scientists.scientists, (item) => item.dynasty).slice(0, 10)
-    const scientistRoles = countBy(scientists.scientists, (item) => item.role).slice(0, 8)
-    const bookCategories = countBy(books.books, (item) => item.category).slice(0, 10)
-    const bookDatabases = countBy(books.books, (item) => item.database).slice(0, 8)
-
+    const bookCategories = countBy(books.books, (item) => item.category).slice(0, 8)
     const dynasties = new Set<string>()
+
     scientists.scientists.forEach((item) => {
       if (item.dynasty) dynasties.add(item.dynasty)
     })
@@ -131,68 +123,83 @@ export default function ThemeChapterTradition() {
       {
         label: '营造参数',
         value: formatNumber(science.engineering.length),
-        note: '结构参数、模数制度与典型工程构成本章的技术基础。',
+        note: '结构参数、模数制度与气候策略共同构成“营造之道”的可计算基础。',
       },
       {
         label: '人物条目',
         value: formatNumber(scientists.scientists.length),
-        note: '营造者、工匠与制度性角色共同构成知识生产网络。',
+        note: '这一轮把人物朝代柱图替换为时间带图，直接展示知识链条的延续长度。',
       },
       {
         label: '著作目录',
         value: formatNumber(books.books.length),
-        note: '书目与文本把技术经验从工程现场转入可传播的知识形态。',
+        note: '书目从“谁在做”延伸到“经验如何被记录并再传播”。',
       },
       {
         label: '覆盖朝代',
         value: formatNumber(dynasties.size),
-        note: '技术、人物与文本一起跨越多个历史阶段持续积累。',
+        note: '人物、知识与文献共同跨越多个历史阶段积累成体系。',
       },
     ]
 
     const sections: ChapterFrameSection[] = [
       {
+        id: 'knowledge-network',
+        label: '知识网络',
+        sublabel: 'People · Books · Buildings',
+        kicker: 'Primary Visual',
+        title: '主视觉：传承知识网络，保留一张真正负责叙事联动的主图',
+        summary: '跨越人物、著作与代表建筑的 force 网络仍然保留，它负责承担本章“知识如何生成、归档并再传递”的主叙事。',
+        content: (
+          <TraditionKnowledgeNetwork
+            scientists={scientists.scientists}
+            books={books.books}
+          />
+        ),
+      },
+      {
+        id: 'timeline',
+        label: '人物时间带',
+        sublabel: 'Scientist Timeline',
+        kicker: 'Supporting Chart',
+        title: '用人物时间带替代朝代柱状图，直接展示营造谱系的持续时间',
+        summary: '相比简单统计某朝代有多少人，时间带更能回答“谁与谁在时间上接续、哪些类型在更长时段内持续活跃”。',
+        content: (
+          <ChartCard eyebrow="Figure Bands" title="营造人物时间带" accent="var(--accent-green)">
+            <ScientistTimelineBands scientists={scientists.scientists} />
+          </ChartCard>
+        ),
+      },
+      {
         id: 'science',
-        label: '营造科学',
-        sublabel: '技术体系从哪里来',
-        kicker: 'Science',
-        title: '工程参数、技术标签与气候策略构成可比较的技术体系',
-        summary:
-          '这一章先回答「营造之道」本身是什么。工程参数、技术标签和气候策略一起构成了可比较、可复用的技术系统，而不只是零散知识点。',
+        label: '技术结构',
+        sublabel: 'Science Layers',
+        kicker: 'Supporting Charts',
+        title: '技术结构压缩成两张图：高频构件 + 跨类型覆盖层',
+        summary: '删去重复的人物角色柱图和目录表，只保留最能说明“技术是如何跨类型共享”的两张高密度图。',
         content: (
           <div className="viz-grid">
             <ChartCard
               eyebrow="Structural Elements"
               title="高频结构要素"
-              description="先看最常出现的结构元素，理解这套技术体系究竟围绕哪些工程问题展开。"
               accent="var(--accent-red)"
             >
               <HorizontalBarRankChart items={structuralCounts} accent="#B8472A" />
             </ChartCard>
 
             <ChartCard
-              eyebrow="Knowledge Tags"
-              title="技术标签分布"
-              description="技术标签把结构、材料、工法与环境适应压缩成可检索的知识颗粒。"
-              accent="var(--accent-brown)"
-            >
-              <HorizontalBarRankChart items={techCategoryCounts} accent="#9C7A4F" />
-            </ChartCard>
-
-            <ChartCard
               eyebrow="Type Coverage"
-              title="四类建筑共享的技术层"
-              description="工程参数、技术标签、气候策略各自覆盖四类建筑的程度，说明技术知识并非附属于单一类型。"
+              title="营造知识跨类型覆盖"
               accent="var(--accent-blue)"
             >
               <StackedBarChart
                 groups={scienceTypeGroups}
                 keys={['民居', '官府', '皇宫', '桥梁', '综合']}
                 colors={{
-                  民居: '#6B8E6B',
-                  官府: '#2D5F8A',
+                  民居: '#8B7355',
+                  官府: '#6B8E6B',
                   皇宫: '#B8472A',
-                  桥梁: '#9C7A4F',
+                  桥梁: '#2D5F8A',
                   综合: '#7A5C3E',
                 }}
                 yLabel="条目数量"
@@ -202,151 +209,20 @@ export default function ThemeChapterTradition() {
         ),
       },
       {
-        id: 'figures',
-        label: '人物与匠作',
-        sublabel: '知识由谁生产与总结',
-        kicker: 'Figures',
-        title: '技术系统不是自发出现的，它总是由工匠、营造机构、制度性角色不断总结和传承',
-        summary:
-          '技术体系不是自发出现的。它总是由工匠、营造机构、制度角色和关键人物不断试错和传承，最后才变成可引用的知识。',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Dynasty Spread"
-              title="人物条目的朝代分布"
-              description="这张图回答知识生产最密集地出现在哪些历史阶段。"
-              accent="var(--accent-green)"
-            >
-              <LollipopChart items={scientistDynasties} color="#6B8E6B" height={380} />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Role Structure"
-              title="角色结构"
-              description="除了知名人物，制度性的营造角色和工匠身份同样构成知识生产的主体。"
-              accent="var(--accent-blue)"
-            >
-              <HorizontalBarRankChart items={scientistRoles} accent="#2D5F8A" />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Representative Figures"
-              title="代表人物索引"
-              description="把关键人物压缩为可浏览的目录，便于这一章同时承接技术与文本。"
-              accent="var(--accent-gold)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'name', label: '人物' },
-                  { key: 'dynasty', label: '朝代' },
-                  { key: 'role', label: '角色' },
-                  { key: 'types', label: '关联类型' },
-                ]}
-                rows={scientists.scientists.slice(0, 10).map((item) => ({
-                  name: <strong>{item.name}</strong>,
-                  dynasty: item.dynasty,
-                  role: item.roleTags[0] ?? item.role,
-                  types: item.focusTypes.length > 0 ? item.focusTypes.join(' / ') : '综合',
-                }))}
-              />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
         id: 'texts',
-        label: '著作与传播',
-        sublabel: '经验如何进入文本世界',
-        kicker: 'Texts',
-        title: '工程经验与人物网络推进到著作系统里',
-        summary:
-          '这一章的第三层把工程经验和人物网络推进到著作系统里。著作目录、数据库入口与分类结构一起说明：营造知识如何被记录、整理并继续传播。',
+        label: '文本传播',
+        sublabel: 'Textual Transmission',
+        kicker: 'Supporting Chart',
+        title: '著作分层只保留一张目录结构图，把知识网络收束到文献层',
+        summary: '文本层不再堆叠数据库入口、代表书表等重复信息，而是只保留最能说明文献结构的分类图。',
         content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Book Categories"
-              title="著作类别分布"
-              description="不同类别的著作共同构成建筑知识的文本层。"
-              accent="var(--accent-red)"
-            >
-              <HorizontalBarRankChart items={bookCategories} accent="#B8472A" />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Databases"
-              title="主要检索入口"
-              description="现代数据库入口决定这些古代文本如何重新进入今天的研究与展示系统。"
-              accent="var(--accent-blue)"
-            >
-              <LollipopChart items={bookDatabases} color="#2D5F8A" height={380} />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Representative Texts"
-              title="代表著作目录"
-              description="目录页保留核心文献，收束于一条更短的知识叙事链里。"
-              accent="var(--accent-brown)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'title', label: '书名' },
-                  { key: 'era', label: '时代' },
-                  { key: 'category', label: '类别' },
-                  { key: 'database', label: '入口' },
-                ]}
-                rows={books.books.slice(0, 10).map((item) => ({
-                  title: <strong>{item.title}</strong>,
-                  era: item.era,
-                  category: item.category,
-                  database: item.database,
-                }))}
-              />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'synthesis',
-        label: '知识收束',
-        sublabel: '三层知识如何形成闭环',
-        kicker: 'Synthesis',
-        title: '技术、人物与文本共同回答了建筑成就如何被生产、总结并延续',
-        summary:
-          '把技术、人物与文本拆开看会显得像三个附录；合并之后，它们共同回答了「建筑成就如何被生产、总结并延续下来」这一整部作品最后的问题。',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard
-              eyebrow="Knowledge Chain"
-              title="三层知识链对照表"
-              description="用一张表把本章的三层结构压缩成可直接复述的结论。"
-              accent="var(--accent-gold)"
-            >
-              <DataTable
-                columns={[
-                  { key: 'layer', label: '层次' },
-                  { key: 'focus', label: '核心问题' },
-                  { key: 'evidence', label: '当前证据' },
-                ]}
-                rows={[
-                  {
-                    layer: <strong>营造科学</strong>,
-                    focus: '结构、材料与环境适应如何形成稳定技术体系',
-                    evidence: `${science.engineering.length} 条工程参数 / ${science.techTags.length} 条技术标签`,
-                  },
-                  {
-                    layer: <strong>人物与匠作</strong>,
-                    focus: '是谁在生产、总结并组织这些经验',
-                    evidence: `${scientists.scientists.length} 位人物 / ${scientistRoles.length} 类角色结构`,
-                  },
-                  {
-                    layer: <strong>著作与传播</strong>,
-                    focus: '这些经验如何被写下来并进入长期传播',
-                    evidence: `${books.books.length} 条书目 / ${bookDatabases.length} 个公开检索入口`,
-                  },
-                ]}
-              />
-            </ChartCard>
-          </div>
+          <ChartCard
+            eyebrow="Book Categories"
+            title="著作分类分布"
+            accent="var(--accent-brown)"
+          >
+            <HorizontalBarRankChart items={bookCategories} accent="#9C7A4F" />
+          </ChartCard>
         ),
       },
     ]
@@ -358,7 +234,7 @@ export default function ThemeChapterTradition() {
     return (
       <div className="theme-story-loading">
         <span>Loading Tradition</span>
-        <strong>正在加载营造科学、人物匠作与著作传播的数据</strong>
+        <strong>正在加载营造科学、人物谱系与著作传播数据</strong>
       </div>
     )
   }
@@ -366,7 +242,7 @@ export default function ThemeChapterTradition() {
   return (
     <ThemeChapterFrame
       chapterId="chapter6"
-      intro="「传·营造之道」把技术、人物和著作重组为一条完整的知识链：建筑经验如何形成技术体系、由谁生产，并通过文本继续延续。"
+      intro="“传·营造之道”把重复统计压缩到最低：保留知识网络主图，加入人物时间带替代朝代柱图，再用两组三四级辅助图把技术结构与文本传播收束成更清晰的层次。"
       stats={content.stats}
       sections={content.sections}
     />

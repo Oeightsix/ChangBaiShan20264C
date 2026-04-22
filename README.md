@@ -1,117 +1,215 @@
-# 筑迹千年：中国古代建筑成就平台
+# 筑迹千年（ChangBaiShan20264C）
 
-> 2026 中国大学生计算机设计大赛 4C 方向项目  
-> 主题聚焦：中国古代建筑成就
+「筑迹千年」是一个面向 1911 年前中国古建筑成就的数字叙事项目，当前以 React 前端为主，围绕六章内容进行可视化表达：
 
-## 项目简介
+- 序：千年木石
+- 居：栖居之智
+- 政：治理之序
+- 极：礼制之巅
+- 跨：工程之巧
+- 传：营造之道
 
-这是一个围绕中国古代建筑成就构建的交互叙事与可视化平台。项目以 **1911 年以前** 的四类古代建筑为核心样本范围：
+---
 
-- 民居
-- 官府
-- 皇宫
-- 桥梁
+## 1. 项目现状（快速了解）
 
-平台将空间分布、时间结构、建筑类型、材料环境、营造技术、人物匠作与著作传播组织成一条连续的六章阅读路径，用于展示中国古代建筑的整体格局与知识体系。
+- 前端主入口：`/platform`
+- 演示模式入口：`/present`
+- 当前无独立后端服务（`backend/` 仅保留占位目录）
+- 核心数据分两层：
+  - 原始与加工数据：`data/`
+  - 前端运行时数据：`frontend/public/data/`
 
-## 当前章节结构
+---
 
-| 顺序 | 标题 | 核心内容 |
-|---|---|---|
-| 序章 | 千年木石 | 建立题界、样本边界、时间坐标与整体图谱 |
-| 一 | 居·栖居之智 | 民居、聚落、地域环境与日常生活空间 |
-| 二 | 政·治理之序 | 官府、制度层级、治理节点与礼序空间 |
-| 三 | 极·礼制之巅 | 皇宫、权力中心、礼制秩序与总体工程 |
-| 四 | 跨·工程之巧 | 桥梁、结构参数、交通网络与工程智慧 |
-| 五 | 传·营造之道 | 营造科学、人物匠作、著作系统与知识传播 |
+## 2. 目录结构
 
-## 平台结构
+```text
+.
+├─ analysis/                  # 数据清洗、增强、空间分析脚本（Python）
+├─ archive/                   # 历史归档
+├─ backend/                   # 后端预留（当前仅占位）
+├─ data/                      # 数据总仓（source_assets / processed / output / chapter*.json）
+├─ docs/
+│  ├─ competition/            # 赛事通知与申报材料
+│  ├─ planning/               # 方案、设计规范、项目规则
+│  └─ reports/                # 进展报告
+├─ frontend/                  # React + Vite 前端
+│  ├─ public/
+│  │  ├─ data/                # 前端读取的数据（/data/*）
+│  │  └─ images/              # 章节图片素材
+│  ├─ src/
+│  │  ├─ chapters/            # 六章页面装配
+│  │  ├─ components/          # 布局、UI、可视化组件
+│  │  ├─ pages/               # 路由页面
+│  │  ├─ styles/              # 样式系统
+│  │  └─ utils/               # 数据加载与工具函数
+│  └─ references/             # 视觉参考原型（HTML）
+├─ .gitignore
+└─ README.md
+```
 
-- 平台首页：六章总览与核心统计信息
-- 章节目录：统一展示六章入口
-- 章节正文：每章采用分段滚动叙事与图表卡片组织内容
-- 路由结构：
-  ` /platform `
-  ` /platform/chapters `
-  ` /platform/chapters/:pageSlug `
+---
 
-## 运行方式
+## 3. 技术栈
 
-前端项目位于 `frontend/`。
+### 前端
 
-```bash
+- React 18
+- React Router 6
+- Vite 5
+- TypeScript 5
+- D3 / Scrollama / GSAP / Lenis / Mapbox GL（按章节使用）
+
+### 数据分析
+
+- Python（见 `analysis/requirements.txt`）
+- pandas / geopandas / rasterio / pysal / mgwr / lifelines 等
+
+---
+
+## 4. 本地运行（前端）
+
+### 4.1 环境要求
+
+- Node.js 18+（建议 20+）
+- npm 9+
+
+### 4.2 安装与启动
+
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-生产构建：
+默认访问：
 
-```bash
+- `http://localhost:5173/platform`（主站入口）
+- `http://localhost:5173/present`（演示模式）
+
+### 4.3 构建与预览
+
+```powershell
 cd frontend
 npm run build
-```
-
-本地预览构建结果：
-
-```bash
-cd frontend
 npm run preview
 ```
 
-## 目录说明
+---
 
-```text
-frontend/
-  public/data/              前端直接读取的数据文件
-  src/
-    chapters/               六章页面与专题内容组件
-    components/             通用 UI、平台外壳与可视化组件
-    content/                章节配置与平台目录配置
-    pages/                  平台首页、章节目录、文章页与兼容跳转页
-    styles/                 全局样式与平台样式
-    utils/                  数据加载与通用工具
+## 5. 路由说明（当前实现）
 
-data/                       分析与处理后的数据产物
-数据/                        原始与专题资料
-analysis/                   数据生成与处理脚本
+- `/`、`/home` 会重定向到 `/platform`
+- `/platform`：首页
+- `/platform/:pageSlug`：章节文章页
+- `/platform/chapters`：重定向到 `/platform`（目录页已移除）
+- `/present`：全屏演示模式（隐藏部分全局 UI）
+
+六章 `pageSlug`：
+
+- `millennial-wood-stone`
+- `dwelling-wisdom`
+- `governance-order`
+- `ritual-apex`
+- `engineering-ingenuity`
+- `craft-tradition`
+
+---
+
+## 6. 数据说明
+
+### 6.1 关键章节数据（仓库主数据）
+
+- `data/chapter2_yamen_hierarchy.json`
+- `data/chapter3_palace_axis.json`
+- `data/chapter4_bridges_detail.json`
+- `data/books.json`
+- `data/scientists.json`
+
+### 6.2 前端运行时数据位置
+
+前端通过 `fetch('/data/...')` 读取，实际文件位于：
+
+- `frontend/public/data/`
+
+例如：
+
+- `/data/buildings_points.geojson` -> `frontend/public/data/buildings_points.geojson`
+- `/data/chapter3_palace_axis.json` -> `frontend/public/data/chapter3_palace_axis.json`
+
+### 6.3 数据同步（手动）
+
+当你更新 `data/` 下关键 JSON 后，请同步到 `frontend/public/data/`。
+
+PowerShell 示例：
+
+```powershell
+Copy-Item ..\data\chapter2_yamen_hierarchy.json .\frontend\public\data\chapter2_yamen_hierarchy.json -Force
+Copy-Item ..\data\chapter3_palace_axis.json .\frontend\public\data\chapter3_palace_axis.json -Force
+Copy-Item ..\data\chapter4_bridges_detail.json .\frontend\public\data\chapter4_bridges_detail.json -Force
+Copy-Item ..\data\books.json .\frontend\public\data\chapter9\books.json -Force
+Copy-Item ..\data\scientists.json .\frontend\public\data\chapter8\scientists.json -Force
 ```
 
-## 关键文件
+---
 
-- `frontend/src/content/chapters.ts`：六章元数据与章节顺序
-- `frontend/src/content/platformSite.ts`：平台目录、页面 slug 与跳转映射
-- `frontend/src/chapters/ThemeChapterPrelude.tsx`：序章页面
-- `frontend/src/chapters/ThemeDataPages.tsx`：民居、官府、皇宫、桥梁章节内容
-- `frontend/src/chapters/ThemeKnowledgePages.tsx`：营造科学、人物、著作专题内容
-- `frontend/src/chapters/ThemeChapterTradition.tsx`：第五章“传·营造之道”
+## 7. 可视化组件地图（核心）
 
-## 数据内容
+位于 `frontend/src/components/visualizations/`：
 
-当前前端主要使用以下数据方向：
+- `TemporalPanorama.tsx`：序章时空泳道
+- `ResidenceClimateMatrix.tsx`：居章节矩阵主视觉
+- `ResidenceAuxCharts.tsx`：居章节辅助图
+- `YamenHierarchyAxis.tsx`：政章节衙署等级轴
+- `PalaceAxisScroll.tsx`：极章节中轴长卷
+- `PalaceAxisAdvancedCharts.tsx`：极章节辅助图组
+- `BridgeEvolutionLinked.tsx`：跨章节联动图
+- `TraditionKnowledgeNetwork.tsx`：传章节知识网络
 
-- 建筑点位与基础属性
-- 朝代时间线与类型分布
-- 空间统计摘要与地理分布信息
-- 桥梁结构流向与类型关系数据
-- 营造技术知识条目
-- 建筑人物与匠作资料
-- 古代建筑著作与传播目录
+---
 
-## 技术栈
+## 8. 规范文档（开发前必读）
 
-- React 18
-- TypeScript
-- Vite
-- React Router
-- GSAP
-- Mapbox GL JS
-- D3
+- 项目方案：[docs/planning/project-plan-v4.md](docs/planning/project-plan-v4.md)
+- 视觉规范：[docs/planning/design.md](docs/planning/design.md)
+- 项目规则：[docs/planning/project-rules.md](docs/planning/project-rules.md)
+- 项目进展：[docs/reports/progress.md](docs/reports/progress.md)
 
-## 项目目标
+---
 
-项目目标是把中国古代建筑成就组织成一套可阅读、可展示、可继续扩展的数据叙事平台：
+## 9. 常见问题
 
-1. 以四类古代建筑为主线建立清晰的研究边界。
-2. 用六章结构串联空间、类型、工程与知识传统。
-3. 让可视化页面既能服务展示，也能继续承载后续专题扩展。
+### 9.1 页面打开空白或数据不显示
+
+- 先确认 `frontend/public/data/` 下对应文件是否存在。
+- 再确认 `dataLoader.ts` 中路径与文件名一致。
+
+### 9.2 链接显示可跳转但点击不跳
+
+- 首页 filmstrip 采用拖拽与点击共存逻辑；
+- 若发生“拖拽误判”，检查 pointer 事件阈值与 `preventDefault` 逻辑。
+
+### 9.3 修改了 `data/*.json` 但页面没变化
+
+- 前端读取的是 `frontend/public/data/`，不是根目录 `data/`；
+- 同步文件后刷新页面（必要时清缓存）再验证。
+
+---
+
+## 10. 协作约定（简版）
+
+- 文档统一放在 `docs/` 三层：
+  - `planning` / `reports` / `competition`
+- 提交前至少检查：
+  - 路由可达
+  - 关键数据可加载
+  - 六章入口可跳转
+- 进展与大改动写入：
+  - `docs/reports/progress.md`
+
+---
+
+## 11. License
+
+当前仓库未单独声明开源许可证。若用于公开发布，请补充 `LICENSE` 文件并统一素材版权说明。
