@@ -22,6 +22,7 @@ import type {
 import {
   loadBridgeDetails,
   loadBuildingsGeoJson,
+  loadSpatialSummary,
   loadPalaceAxis,
   loadYamenHierarchy,
 } from '../utils/dataLoader'
@@ -40,6 +41,10 @@ interface HierarchyLevel {
   levelLabel: string
   halls: string[]
   sourceKind: 'measured' | 'proxy'
+}
+
+interface SpatialSummaryData {
+  active_hubs_count?: number
 }
 
 function formatNumber(value: number) {
@@ -263,6 +268,30 @@ function LoadingState({ title, body }: { title: string; body: string }) {
   )
 }
 
+function useSpatialSummary() {
+  const [summary, setSummary] = useState<SpatialSummaryData | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadSpatialSummary<SpatialSummaryData>()
+      .then((data) => {
+        if (!isMounted) return
+        setSummary(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setSummary(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return summary
+}
+
 function ImmersivePhotoHero({
   title,
   subtitle,
@@ -291,6 +320,7 @@ function ImmersivePhotoHero({
 
 export function ThemeResidencePage() {
   const buildings = useBuildings()
+  const spatialSummary = useSpatialSummary()
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null)
   const [heroClimateFocus, setHeroClimateFocus] = useState<ClimateKey | null>(null)
 
@@ -321,6 +351,11 @@ export function ThemeResidencePage() {
         label: '环境带',
         value: formatNumber(climateCount),
         note: '按温度、降水、海拔与 climate_zone 共同切分为多个居住环境带。',
+      },
+      {
+        label: '空间热点',
+        value: formatNumber(spatialSummary?.active_hubs_count ?? 0),
+        note: '来自空间摘要数据（active_hubs_count）。',
       },
       {
         label: '当前筛选',
@@ -385,7 +420,7 @@ export function ThemeResidencePage() {
     ]
 
     return { stats, sections }
-  }, [buildings, selectedProvince])
+  }, [buildings, selectedProvince, spatialSummary?.active_hubs_count])
 
   if (!content) {
     return (

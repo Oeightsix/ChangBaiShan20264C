@@ -6,6 +6,92 @@
 
 ---
 
+## 最新追加（2026-04-22 · 数据口径统一与档案规则强化）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 一次性修复“前端文案与数据口径不一致”的主要问题。
+- 统一 books/scientists 数据路径与数据内容。
+- 清理序章档案遗留分支与冗余数据。
+- 把“新增档案必须记录来源”写入项目强制规则。
+
+### 核心文件
+- `frontend/src/utils/dataLoader.ts`
+- `frontend/src/components/platform/ChapterArchiveBlock.tsx`
+- `frontend/public/data/archives/prologue_archive.json`（删除）
+- `frontend/public/data/scientists.json`（新增）
+- `frontend/public/data/books.json`（新增）
+- `frontend/public/data/chapter8/scientists.json`（删除）
+- `frontend/public/data/chapter9/books.json`（删除）
+- `data/scientists.json`（同步为 36 条）
+- `data/books.json`（同步为 91 条）
+- `data/audit.md`（重写）
+- `docs/planning/project-rules.md`
+- `docs/reports/数据说明.md`
+- `docs/reports/页面模块说明.md`
+- `docs/planning/改进方案-v5.md`
+- `README.md`
+
+### 实现内容
+- 前端知识网络数据路径改为统一读取：
+  - `/data/scientists.json`
+  - `/data/books.json`
+- 新增并同步上述两份前端数据文件，同时删除旧路径 `chapter8/chapter9` 副本，避免双口径。
+- 根目录 `data/scientists.json`、`data/books.json` 与前端版本同步，消除“根目录 20 条 vs 前端 36/91 条”冲突。
+- 序章档案冗余彻底清理：
+  - 删除 `prologue_archive.json`
+  - 删除 `ChapterArchiveBlock` 中 chapter1 全样本表分支，仅保留 chapter2~6 档案网格与抽屉
+  - 同步移除 `dataLoader` 的 chapter1 档案路径映射
+- 重写 `data/audit.md` 为“前端 861 + 离线 433”双口径说明。
+- 更新 `README.md` 数据同步命令，改为新统一路径。
+- 在 `project-rules.md` 增加硬性规则：
+  - 每次新增/修改档案数据，必须在 `progress.md` 记录条目与来源（含站点/文献/URL 或上游文件路径）。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过。
+
+### 档案来源记录
+- 本轮**未新增**档案条目，仅执行序章档案删除与路径清理，无新增来源条目需要登记。
+
+### 待补项
+- `chapter2/spatial_summary.json` 与 `data/chapter5_relations.csv` 仍未接入前端渲染，后续可按章节需求决定接入或归档。
+
+---
+
+## 最新追加（2026-04-22 · 数据说明与页面模块文档）
+
+### 日期
+- 2026-04-22
+
+### 改动目标
+- 输出一份完整的数据说明文档（规模、种类、字段、口径）。
+- 输出一份页面模块文档（逐页模块与图表清单）。
+- 明确“前端文案/逻辑与数据不匹配”问题点。
+
+### 核心文件
+- `docs/reports/数据说明.md`
+- `docs/reports/页面模块说明.md`
+
+### 实现内容
+- 盘点前端运行时数据 `frontend/public/data/**` 的真实规模与字段结构。
+- 盘点仓库 `data/**` 的离线/原始数据规模，并标注与前端口径差异。
+- 新增“前端文案/逻辑与数据不匹配清单”，覆盖：
+  - `audit.md` 的 433 口径与前端 861 口径冲突
+  - `data/books.json`、`data/scientists.json` 与前端 chapter8/9 数据集不一致
+  - 序章档案已隐藏但数据与分支仍保留
+  - 档案目标数量与当前实际数量差距
+- 逐页整理首页、六章、present 模式及全局壳层模块，重点拆解图表组件、交互和数据来源。
+
+### 验证结果
+- 本次为文档补充，不涉及运行时代码逻辑变更。
+
+### 待补项
+- 如需落地修复，可按文档中的“不匹配清单”逐项改代码/改数据口径。
+
+---
+
 ## 最新追加（2026-04-22 · 序章档案模块移除）
 
 ### 日期

@@ -178,10 +178,14 @@
 1. 每次开始任何更新前，必须先阅读本文件 `docs/planning/project-rules.md` 最新版本。
 2. 每次完成任何更新后，必须同步更新 `docs/reports/progress.md`，且最新记录置顶。
 3. `progress.md` 每条新增记录至少包含：日期、改动目标、核心文件、验证结果、待补项。
-4. 若本次更新涉及方案或视觉规范变化，必须同步检查并按需更新：
-5. `docs/planning/project-plan-v4.md`
-6. `docs/planning/design.md`
-7. `docs/planning/project-rules.md`
+4. 每次新增或修改任何档案数据（`frontend/public/data/archives/*.json`），`progress.md` 必须额外记录：
+5. 本次新增/修改的档案条目 ID 列表（或数量统计）
+6. 每条档案所用来源（至少写明来源站点或文献名；若有 URL 需附 URL）
+7. 若条目来源为项目内数据二次整理，需写明上游文件路径（例如 `data/output/buildings_points.geojson`）
+8. 若本次更新涉及方案或视觉规范变化，必须同步检查并按需更新：
+9. `docs/planning/project-plan-v4.md`
+10. `docs/planning/design.md`
+11. `docs/planning/project-rules.md`
 
 ## 15. 交付验收清单（发布前逐条自检）
 

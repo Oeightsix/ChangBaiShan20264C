@@ -6,8 +6,8 @@ import {
 } from '../components/visualizations/DenseCharts'
 import ScientistTimelineBands from '../components/visualizations/ScientistTimelineBands'
 import TraditionKnowledgeNetwork from '../components/visualizations/TraditionKnowledgeNetwork'
-import type { BookData, ScienceKnowledgeData, ScientistData } from '../types/data'
-import { loadBooks, loadScienceKnowledge, loadScientists } from '../utils/dataLoader'
+import type { BookData, ChapterRelationData, ScienceKnowledgeData, ScientistData } from '../types/data'
+import { loadBooks, loadChapterRelations, loadScienceKnowledge, loadScientists } from '../utils/dataLoader'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
 
 function formatNumber(value: number) {
@@ -81,22 +81,25 @@ export default function ThemeChapterTradition() {
   const [science, setScience] = useState<ScienceKnowledgeData | null>(null)
   const [scientists, setScientists] = useState<ScientistData | null>(null)
   const [books, setBooks] = useState<BookData | null>(null)
+  const [relations, setRelations] = useState<ChapterRelationData | null>(null)
 
   useEffect(() => {
     let isMounted = true
 
-    Promise.all([loadScienceKnowledge(), loadScientists(), loadBooks()])
-      .then(([scienceData, scientistData, bookData]) => {
+    Promise.all([loadScienceKnowledge(), loadScientists(), loadBooks(), loadChapterRelations()])
+      .then(([scienceData, scientistData, bookData, relationData]) => {
         if (!isMounted) return
         setScience(scienceData)
         setScientists(scientistData)
         setBooks(bookData)
+        setRelations(relationData)
       })
       .catch(() => {
         if (!isMounted) return
         setScience(null)
         setScientists(null)
         setBooks(null)
+        setRelations(null)
       })
 
     return () => {
@@ -139,6 +142,11 @@ export default function ThemeChapterTradition() {
         label: '覆盖朝代',
         value: formatNumber(dynasties.size),
         note: '人物、知识与文献共同跨越多个历史阶段积累成体系。',
+      },
+      {
+        label: '关系边',
+        value: formatNumber(relations?.items.length ?? 0),
+        note: '来自 chapter5_relations 数据表。',
       },
     ]
 
@@ -228,7 +236,7 @@ export default function ThemeChapterTradition() {
     ]
 
     return { stats, sections }
-  }, [books, science, scientists])
+  }, [books, relations?.items.length, science, scientists])
 
   if (!content) {
     return (

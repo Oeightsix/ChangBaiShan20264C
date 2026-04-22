@@ -1,6 +1,7 @@
 import type {
   ChapterArchiveData,
   BookData,
+  ChapterRelationData,
   BridgeDetailItem,
   BuildingPointProperties,
   ChinaProvinceFeatureProperties,
@@ -47,11 +48,11 @@ export function loadScienceKnowledge() {
 }
 
 export function loadScientists() {
-  return loadJson<ScientistData>('/data/chapter8/scientists.json')
+  return loadJson<ScientistData>('/data/scientists.json')
 }
 
 export function loadBooks() {
-  return loadJson<BookData>('/data/chapter9/books.json')
+  return loadJson<BookData>('/data/books.json')
 }
 
 export function loadYamenHierarchy() {
@@ -66,12 +67,15 @@ export function loadBridgeDetails() {
   return loadJson<BridgeDetailItem[]>('/data/chapter4_bridges_detail.json')
 }
 
+export function loadChapterRelations() {
+  return loadJson<ChapterRelationData>('/data/chapter5_relations.json')
+}
+
 export function loadChinaProvinceGeoJson() {
   return loadJson<GeoJsonFeatureCollection<ChinaProvinceFeatureProperties>>('/data/china-provinces.json')
 }
 
 const CHAPTER_ARCHIVE_PATHS: Record<string, string> = {
-  chapter1: '/data/archives/prologue_archive.json',
   chapter2: '/data/archives/dwelling_archive.json',
   chapter3: '/data/archives/governance_archive.json',
   chapter4: '/data/archives/palace_archive.json',

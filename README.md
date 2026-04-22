@@ -148,8 +148,8 @@ PowerShell 示例：
 Copy-Item ..\data\chapter2_yamen_hierarchy.json .\frontend\public\data\chapter2_yamen_hierarchy.json -Force
 Copy-Item ..\data\chapter3_palace_axis.json .\frontend\public\data\chapter3_palace_axis.json -Force
 Copy-Item ..\data\chapter4_bridges_detail.json .\frontend\public\data\chapter4_bridges_detail.json -Force
-Copy-Item ..\data\books.json .\frontend\public\data\chapter9\books.json -Force
-Copy-Item ..\data\scientists.json .\frontend\public\data\chapter8\scientists.json -Force
+Copy-Item ..\data\books.json .\frontend\public\data\books.json -Force
+Copy-Item ..\data\scientists.json .\frontend\public\data\scientists.json -Force
 ```
 
 ---

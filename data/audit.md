@@ -1,244 +1,72 @@
-# 筑迹千年 · 数据盘点报告
+# 筑迹千年 · 数据审计（现行口径）
 
-> 更新日期：2026-04-20  
-> 基准数据集：`data/processed/buildings.csv`（433 条，全量 SHP 精确坐标 + 环境富化）  
-> 前次版本（2026-04-13）旧数字已全面作废，以本文件为准。
-
----
-
-## 数据文件清单
-
-| 文件 | 大小 | 说明 |
-|---|---|---|
-| `data/processed/raw_heritage.csv` | 575 KB | 原始国保名录全量（管道起点，勿删） |
-| `data/processed/confirmed_v2.csv` | 51 KB | 高置信度自动分类，321 条 |
-| `data/processed/review_v2.csv` | 128 KB | 人工审核原始表，1027 条（备查） |
-| `data/processed/alreadyclass.csv` | 125 KB | 人工审核最终结果，1027 条（`bld_type` 已填写；6 条粮仓已改为 `官府`） |
-| `data/processed/buildings.csv` | 93 KB | **主数据集**：433 条，含坐标 / 海拔 / 温度 / 降水 / 气候分区 |
-| `data/processed/buildings.geojson` | 322 KB | GeoJSON（供地图组件） |
-| `data/processed/data_quality_report.json` | 1.7 KB | 质量报告（类型 / 朝代 / 省份分布） |
-| `data/output/buildings_points.geojson` | 435 KB | 同 GeoJSON（output 目录副本） |
-
-### buildings.csv 字段一览
-
-```
-num, name, period_raw, dynasty, year_start, year_end, build_century,
-is_multi_dynasty, province, city, county, address, category, batch,
-bld_type, type_conf, material, longitude, latitude, coord_source,
-elevation, temperature, precipitation, climate_zone_id, climate_zone,
-source_tag
-```
-
-#### 气候分区 ID 映射（5-means 聚类）
-
-| id | 名称 | 数量 | 典型省份 |
-|---|---|---|---|
-| 0 | 寒冷干燥区 | 58 | 辽宁、山西、甘肃、新疆、西藏 |
-| 1 | 暖温带半湿润区（偏干） | 52 | 广东、广西、福建南部 |
-| 2 | 温带半干旱区 | 76 | 河北、河南、山东、陕西 |
-| 3 | 暖温带半湿润区 | 127 | 江苏、浙江、安徽、湖南 |
-| 4 | 亚热带湿润区 | 120 | 四川、贵州、云南、湖北南部 |
-
-> **注意**：id=1 和 id=3 的 `climate_zone` 文本相同（均为"暖温带半湿润区"），是 K-means 两个相近聚类落入同一命名阈值的产物。前端使用时应以 **`climate_zone_id` 为准**，通过 id 区分两个子区。
+> 更新日期：2026-04-22  
+> 本文用于统一“前端展示口径”与“离线清洗口径”，避免答辩时数字冲突。
 
 ---
 
-## 四类建筑总量
+## 1. 口径说明（必须区分）
 
-| 类型 | 数量 | 占比 |
-|---|---|---|
-| 民居 | 274 | 63.3% |
-| 桥梁 | 88 | 20.3% |
-| 官府 | 51 | 11.8% |
-| 皇宫 | 20 | 4.6% |
-| **合计** | **433** | 100% |
+## 1.1 前端展示主口径（当前页面真实使用）
+- 主文件：`frontend/public/data/buildings_points.geojson`
+- 总样本：`861`
+- 四类分布：
+  - 民居：`408`
+  - 官府：`308`
+  - 皇宫：`30`
+  - 桥梁：`115`
+- 覆盖朝代：`18`
+- 覆盖省份：`31`
 
----
+## 1.2 离线清洗主口径（分析产物）
+- 主文件：`data/processed/buildings.csv`
+- 总样本：`433`
+- 用途：数据清洗过程、方法追溯、脚本复现实验
 
-## 各章数据盘点
-
----
-
-### 序 · 千年木石
-
-**主视觉需求**：横向时间长卷——四类建筑 × 朝代分布圆点；省份 TOP10 水平条；各类样本量对照卡。
-
-#### 字段状态：**基本可用（朝代精度，年份不足）**
-
-| 字段 | 状态 | 备注 |
-|---|---|---|
-| `dynasty`（朝代） | ✅ 齐全 | 433 条全部有值，10 个朝代区间 |
-| `bld_type`（四类） | ✅ 齐全 | 民居 274 / 桥梁 88 / 官府 51 / 皇宫 20 |
-| `province`（省份） | ✅ 齐全 | 433 条全部有值 |
-| `longitude/latitude` | ✅ 全部精确 | 433 条全为 `shp_exact`，无近似坐标 |
-| `year_start/year_end` | ⚠️ 严重缺失 | 仅 122 / 433（**28.2%**）有具体起止年；人工审核批次（311 条）均无年份 |
-| `build_century` | ⚠️ 同上 | 28.2% 有值 |
-| `is_multi_dynasty` | ⚠️ 同上 | 28.2% 有值 |
-
-**朝代 × 类型样本矩阵（当前）**：
-
-| 朝代 | 官府 | 桥梁 | 民居 | 皇宫 |
-|---|---|---|---|---|
-| 隋 | 0 | 1 | 0 | 0 |
-| 唐 | 0 | 1 | 1 | 0 |
-| 宋 | 0 | 17 | 0 | 0 |
-| 北宋 | 0 | 1 | 0 | 0 |
-| 南宋 | 0 | 3 | 0 | 0 |
-| 金 | 2 | 3 | 0 | 0 |
-| 元 | 5 | 4 | 9 | 0 |
-| 明 | 14 | 27 | 124 | 5 |
-| 清 | 30 | 31 | 139 | 15 |
-| 汉 | 0 | 0 | 1 | 0 |
-
-**省份 TOP 15**：浙江 57 · 江苏 51 · 山西 30 · 湖南 28 · 福建 27 · 安徽 25 · 云南 22 · 河北 22 · 江西 21 · 四川 19 · 河南 17 · 广东 16 · 北京 14 · 贵州 13 · 湖北 13
-
-**缺口**：`year_start/year_end` 对人工审核批次（311 条）缺失，时间轴须降级到**朝代分档精度**。若需要年份精确定位，需从 `review_v2.csv` 补充朝代区间中点估算。
+> 结论：前端页面与答辩截图以 **861** 为准；`433` 仅用于说明离线清洗阶段。
 
 ---
 
-### 一 · 居 · 栖居之智
+## 2. 前端关键数据文件（运行时）
 
-**主视觉需求**：气候带 × 形制 small multiples 矩阵（5 气候带 × 5 形制变量）；降水 × 海拔散点；省份分布地图。
-
-#### 字段状态：**环境数据齐全，建筑形制字段全缺**
-
-民居子集：**274 条**
-
-| 字段 | 状态 | 当前值 |
-|---|---|---|
-| `climate_zone_id`（气候带） | ✅ 齐全 | 5 个区，寒冷干燥区 31 / 暖温带(id1) 38 / 温带半干旱 29 / 暖温带(id3) 96 / 亚热带湿润 80 |
-| `material`（建材） | ✅ 齐全 | 木构 137 · 砖木构 114 · 土构 11 · 石构 6 · 石木构 6 |
-| `elevation`（海拔） | ✅ 齐全 | 274 条，DEM 栅格采样 |
-| `precipitation`（降水） | ✅ 齐全 | 274 条，WorldClim bio12 |
-| `temperature`（年均温） | ✅ 齐全 | 274 条，WorldClim bio1 |
-| `longitude/latitude` | ✅ 齐全 | 274 条全为 shp_exact |
-| `province`（省份） | ✅ 齐全 | — |
-| `roof_form`（屋顶形态） | ❌ 完全缺失 | 5×5 矩阵关键变量之一 |
-| `window_ratio`（开窗率） | ❌ 完全缺失 | 5×5 矩阵关键变量之一 |
-| `courtyard_form`（院落形态） | ❌ 完全缺失 | 5×5 矩阵关键变量之一 |
-| `closure_degree`（平面封闭度） | ❌ 完全缺失 | 5×5 矩阵关键变量之一 |
-| `roof_slope`（屋顶坡度） | ❌ 完全缺失 | 5×5 矩阵关键变量之一 |
-
-**结论**：散点图（降水 × 海拔、气候带 × 建材）可直接渲染，无需补数据。  
-5×5 形制矩阵所需的 5 个建筑形制变量**全部缺失**，须改为 SVG 示意插图 + 文字描述路线（不依赖数据）。
+| 文件 | 规模 | 备注 |
+|---|---:|---|
+| `frontend/public/data/buildings_points.geojson` | 861 features | 全站基础样本点 |
+| `frontend/public/data/chapter1/timeline.json` | 18 朝代段 | 序章热度与堆叠 |
+| `frontend/public/data/chapter2_yamen_hierarchy.json` | 4 条 | 政章层级轴 |
+| `frontend/public/data/chapter3_palace_axis.json` | 8 条 | 极章中轴节点 |
+| `frontend/public/data/chapter4_bridges_detail.json` | 20 条 | 跨章实测桥例 |
+| `frontend/public/data/chapter7/science_knowledge.json` | 29/29/30/30 | 传章参数与术语 |
+| `frontend/public/data/scientists.json` | 36 条 | 传章人物 |
+| `frontend/public/data/books.json` | 91 条 | 传章著作 |
+| `frontend/public/data/china-provinces.json` | 35 features | 省级边界底图 |
+| `frontend/public/data/archives/*.json` | 5 章 × 各 3 条 | chapter2~6 档案 |
 
 ---
 
-### 二 · 政 · 治理之序
+## 3. 档案数据现状
 
-**主视觉需求**：衙署等级展开轴（县 → 府 → 省 → 督抚四级），按真实尺度缩放的 footprint SVG。
-
-#### 字段状态：**基础字段齐全，等级与尺度字段全缺**
-
-官府子集：**51 条**（含 6 条粮仓，清代为主）
-
-| 字段 | 状态 | 备注 |
-|---|---|---|
-| `name`（名称） | ✅ 齐全 | 51 条 |
-| `dynasty`（朝代） | ✅ 齐全 | 清 30 · 明 14 · 元 5 · 金 2 |
-| `province`（省份） | ✅ 齐全 | 河北 9 · 山西 6 · 河南/云南/江苏各 5 |
-| `longitude/latitude` | ✅ 齐全 | 51 条全为 shp_exact |
-| `level`（行政等级：县/府/省/督抚） | ❌ 完全缺失 | 主视觉灵魂字段 |
-| `footprint_length_m` | ❌ 完全缺失 | 规划方案第3步补全目标 |
-| `footprint_width_m` | ❌ 完全缺失 | 规划方案第3步补全目标 |
-| `main_halls`（大堂/二堂/花厅列表） | ❌ 完全缺失 | 规划方案第3步补全目标 |
-
-**可名称推断等级的关键词**：
-- 县级：`县衙` `县署` `知县`
-- 府级：`府衙` `知府` `府城` `学政` `道署`
-- 省级：`布政使` `按察使` `巡抚` `提督`
-- 督抚：`总督` `将军府` `督办` `宣抚`
-
-**结论**：等级可通过名称关键词脚本推断（核查后写入），尺度数据须手工整理 4 个代表案例至 `data/chapter2_yamen_hierarchy.json`（规划方案第3.3节）。
+- 页面显示范围：`chapter2~chapter6`（序章档案模块已移除）
+- 数据目录：`frontend/public/data/archives/`
+- 当前数量：
+  - `dwelling_archive.json`：3
+  - `governance_archive.json`：3
+  - `palace_archive.json`：3
+  - `bridge_archive.json`：3
+  - `tradition_archive.json`：3
+- 合计：`15` 条
 
 ---
 
-### 三 · 极 · 礼制之巅（紫禁城中轴）
+## 4. 一致性修复结果（本轮）
 
-**主视觉需求**：横向滚动长卷，沿中轴 7‒8 节点，scrollama 触发高亮 + 信息卡。
+1. `books/scientists` 已统一口径：  
+   - 前端读取路径：`/data/books.json`、`/data/scientists.json`  
+   - 根目录 `data/books.json`、`data/scientists.json` 与前端版本已同步。
 
-#### 字段状态：**完全缺失**
+2. 序章档案分支已下线：  
+   - 序章不再渲染档案模块；`prologue_archive.json` 已移除。
 
-| 所需数据 | 状态 | 说明 |
-|---|---|---|
-| `data/chapter3_palace_axis.json` | ❌ 文件不存在 | 目标：7‒8 条节点 JSON |
-| 节点列表 | ❌ 缺失 | 大清门 / 天安门 / 午门 / 太和门 / 太和殿 / 中和殿 / 保和殿 / 乾清宫 |
-| `roof_form`（屋顶形制） | ❌ 缺失 | 庑殿顶 / 歇山顶等 |
-| `bay_count`（开间数） | ❌ 缺失 | — |
-| `terrace_tiers`（台基层数） | ❌ 缺失 | — |
-| `ritual_rank`（礼制等级 1‒9） | ❌ 缺失 | — |
-| `built_year`（始建年） | ❌ 缺失 | — |
-| `function`（功能描述） | ❌ 缺失 | — |
+3. 规则已补充：  
+   - 新增“每次新增/修改档案必须在 `progress.md` 记录来源”的强制条款。
 
-> `buildings.csv` 中皇宫 **20 条**（清 15 · 明 5），包含故宫、沈阳故宫、颐和园等，但**不以中轴节点为粒度**，且缺乏礼制专项字段。
-
-**结论**：此章数据**完全需要新建**。来源：故宫博物院官网 + 维基中文，按规划方案第3.1节模板整理 8 条 JSON 存入 `data/chapter3_palace_axis.json`。人工耗时约 1 小时。
-
----
-
-### 四 · 跨 · 工程之巧
-
-**主视觉需求**：结构演化树（梁/拱/浮/索四支）+ 跨径 × 年代散点，双图联动。
-
-#### 字段状态：**样本量充足，专项字段全缺**
-
-桥梁子集：**88 条**（样本量充足 ✅）
-
-| 字段 | 状态 | 说明 |
-|---|---|---|
-| `name`（名称） | ✅ 齐全 | 88 条 |
-| `dynasty`（朝代） | ✅ 齐全 | 清 31 · 明 27 · 宋 17 · 元 4 · 南宋 3 · 金 3 · 其他 3 |
-| `province`（省份） | ✅ 齐全 | 88 条 |
-| `material`（建材） | ✅ 齐全 | 石构 80 · 木构 8 |
-| `longitude/latitude` | ✅ 齐全 | 88 条全为 shp_exact |
-| `span_m`（主跨径，米） | ❌ 完全缺失 | 散点 Y 轴核心字段 |
-| `structure_type`（梁/拱/浮/索） | ❌ 完全缺失 | 演化树分支依据 |
-| `arch_count`（拱/孔数） | ❌ 完全缺失 | — |
-| `year_start`（建成年） | ⚠️ 部分缺失 | 多数条目无精确年份，依赖朝代推断 |
-
-**结论**：88 条样本量**已满足**散点图需求（旧版仅 23 条）。`span_m` 和 `structure_type` 完全缺失，须按规划方案第3.2节从维基/百度百科手工补全 20 座代表桥梁至 `data/chapter4_bridges_detail.json`。
-
----
-
-### 五 · 传 · 营造之道
-
-**主视觉需求**：D3 force-directed 知识网络——著作（方）/ 人物（圆）/ 代表建筑（三角）三类节点。
-
-#### 字段状态：**完全缺失**
-
-| 所需数据 | 状态 | 说明 |
-|---|---|---|
-| `data/scientists.json`（人物） | ❌ 文件不存在 | 目标 10‒15 条 |
-| `data/books.json`（著作） | ❌ 文件不存在 | 目标 10‒15 条 |
-| 人物–著作–建筑关联边 | ❌ 完全缺失 | — |
-
-> `buildings.csv` 中的 433 条建筑名称可作为"代表建筑"节点候选池，但与人物 / 著作的关联关系**完全缺失**。
-
-**建议核心条目**：
-- 著作（5条）：《营造法式》《工程做法则例》《园冶》《天工开物》《考工记》
-- 人物（6条）：李诫（宋）、计成（明）、宋应星（明）、样式雷·雷金玉（清）、梁思成（近代）、喻皓（五代）
-- 关联类型：参编 / 指导 / 总结 / 设计
-
-**结论**：此章数据**完全需要新建**。建议整理 10‒15 人/书，40‒60 条关联边。
-
----
-
-## 总览与优先级
-
-| 章节 | 现有数据充分度 | 最关键缺口 | 紧急程度 |
-|---|---|---|---|
-| 序·千年木石 | 🟡 朝代维可渲，年份28%缺 | `year_start`（311 条缺失） | 中 |
-| 一·居 | 🟡 环境数据齐全，形制全缺 | 5 个形制变量 → 改走 SVG 路线 | 中（可规避） |
-| 二·政 | 🟡 基础字段完整，等级/尺度缺 | `level`、`footprint_*` | 高 |
-| 三·极 | 🔴 完全缺失 | 整个 `chapter3_palace_axis.json` | **最高** |
-| 四·跨 | 🟡 样本量 OK，专项字段缺 | `span_m`、`structure_type` | 高 |
-| 五·传 | 🔴 完全缺失 | `scientists.json`、`books.json` | **最高** |
-
-### 建议行动（按优先级）
-
-1. **立即**：手工整理 `data/chapter3_palace_axis.json`（8 条中轴节点，约 1 小时）→ 规划方案第3.1节
-2. **立即**：手工整理 `data/chapter4_bridges_detail.json`（20 座桥，补 `span_m` + `structure_type`，约 2 小时）→ 规划方案第3.2节
-3. **立即**：手工整理 `data/chapter2_yamen_hierarchy.json`（4 个衙署代表案例 footprint，约 1 小时）→ 规划方案第3.3节
-4. **近期**：脚本推断官府 51 条 `level` 字段（关键词匹配 + 人工核查，约 30 分钟）
-5. **近期**：新建 `data/scientists.json` + `data/books.json`（约 10‒15 人/书，约 2 小时）
-6. **可推迟**：民居 5 个形制变量改走 SVG 插图路线，**无需补数据**
