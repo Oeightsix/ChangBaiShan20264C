@@ -6,13 +6,20 @@
       "properties": {
         "entity_id": "yamen-平遥县衙",
         "name": "平遥县衙",
-        "level": "县"
+        "level": "县",
+        "dynasty": "明",
+        "start_year": 1346,
+        "end_year": 1912,
+        "status": "active",
+        "coord_type": "exact",
+        "source_ref": "平遥县志",
+        "confidence": "high"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          null,
-          null
+          112.18,
+          37.19
         ]
       }
     },
@@ -21,13 +28,20 @@
       "properties": {
         "entity_id": "yamen-内乡县衙",
         "name": "内乡县衙",
-        "level": "县"
+        "level": "县",
+        "dynasty": "元",
+        "start_year": 1340,
+        "end_year": 1912,
+        "status": "active",
+        "coord_type": "exact",
+        "source_ref": "内乡县志",
+        "confidence": "high"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          null,
-          null
+          111.85,
+          33.05
         ]
       }
     },
@@ -58,6 +72,622 @@
         "coordinates": [
           null,
           null
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y001",
+        "name": "淮安府衙",
+        "level": "府",
+        "dynasty": "明",
+        "start_year": 1370,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "exact",
+        "source_ref": "淮安府志",
+        "confidence": "high"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.8,
+          33.3
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y002",
+        "name": "密县县衙",
+        "level": "县",
+        "dynasty": "隋",
+        "start_year": 616,
+        "end_year": 1912,
+        "status": "active",
+        "coord_type": "exact",
+        "source_ref": "密县志",
+        "confidence": "high"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.39,
+          34.54
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y005",
+        "name": "开封府衙",
+        "level": "府",
+        "dynasty": "宋",
+        "start_year": 960,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "宋史",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3,
+          34.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y006",
+        "name": "成都府衙",
+        "level": "府",
+        "dynasty": "唐",
+        "start_year": 618,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "成都志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.06,
+          30.67
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y007",
+        "name": "广州府衙",
+        "level": "府",
+        "dynasty": "汉",
+        "start_year": -214,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "广州志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.27,
+          23.13
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y008",
+        "name": "西安府衙",
+        "level": "府",
+        "dynasty": "唐",
+        "start_year": 618,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "长安志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.94,
+          34.34
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y009",
+        "name": "苏州府衙",
+        "level": "府",
+        "dynasty": "隋",
+        "start_year": 589,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "苏州府志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.62,
+          31.32
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y010",
+        "name": "杭州府衙",
+        "level": "府",
+        "dynasty": "宋",
+        "start_year": 1127,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "杭州志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.15,
+          30.28
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y011",
+        "name": "长沙府衙",
+        "level": "府",
+        "dynasty": "隋",
+        "start_year": 589,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "长沙志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.93,
+          28.23
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y012",
+        "name": "南昌府衙",
+        "level": "府",
+        "dynasty": "隋",
+        "start_year": 589,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "南昌志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.85,
+          28.68
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y013",
+        "name": "济南府衙",
+        "level": "府",
+        "dynasty": "宋",
+        "start_year": 1117,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "济南志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.12,
+          36.65
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y014",
+        "name": "青州府衙",
+        "level": "府",
+        "dynasty": "隋",
+        "start_year": 589,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "青州志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.47,
+          36.68
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y015",
+        "name": "太原府衙",
+        "level": "府",
+        "dynasty": "唐",
+        "start_year": 617,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "太原志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.55,
+          37.87
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y016",
+        "name": "洛阳府衙",
+        "level": "府",
+        "dynasty": "隋",
+        "start_year": 605,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "洛阳志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.45,
+          34.62
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y017",
+        "name": "襄阳府衙",
+        "level": "府",
+        "dynasty": "隋",
+        "start_year": 607,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "襄阳志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.12,
+          32.01
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y018",
+        "name": "重庆府衙",
+        "level": "府",
+        "dynasty": "宋",
+        "start_year": 1189,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "重庆志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.55,
+          29.56
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y019",
+        "name": "福州府衙",
+        "level": "府",
+        "dynasty": "唐",
+        "start_year": 725,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "福州志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.3,
+          26.08
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y020",
+        "name": "桂林府衙",
+        "level": "府",
+        "dynasty": "汉",
+        "start_year": -214,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "桂林志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.29,
+          25.27
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y021",
+        "name": "兰州府衙",
+        "level": "府",
+        "dynasty": "宋",
+        "start_year": 1117,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "兰州志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.83,
+          36.06
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y022",
+        "name": "昆明府衙",
+        "level": "府",
+        "dynasty": "元",
+        "start_year": 1276,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "云南志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.71,
+          25.04
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y023",
+        "name": "沈阳府衙",
+        "level": "府",
+        "dynasty": "清",
+        "start_year": 1625,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "盛京志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          123.43,
+          41.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y024",
+        "name": "哈尔滨府署",
+        "level": "府",
+        "dynasty": "清",
+        "start_year": 1907,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "清史稿",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.53,
+          45.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y025",
+        "name": "合肥府衙",
+        "level": "府",
+        "dynasty": "隋",
+        "start_year": 581,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "合肥志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.28,
+          31.86
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y026",
+        "name": "扬州府衙",
+        "level": "府",
+        "dynasty": "隋",
+        "start_year": 589,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "扬州志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.42,
+          32.39
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y027",
+        "name": "宁波府衙",
+        "level": "府",
+        "dynasty": "唐",
+        "start_year": 738,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "宁波志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.55,
+          29.88
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y028",
+        "name": "温州府衙",
+        "level": "府",
+        "dynasty": "唐",
+        "start_year": 675,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "温州志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.7,
+          27.99
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y029",
+        "name": "嘉兴府衙",
+        "level": "府",
+        "dynasty": "明",
+        "start_year": 1368,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "嘉兴志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.75,
+          30.75
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "yamen-y030",
+        "name": "湖州府衙",
+        "level": "府",
+        "dynasty": "隋",
+        "start_year": 589,
+        "end_year": 1913,
+        "status": "abolished",
+        "coord_type": "proxy",
+        "source_ref": "湖州志",
+        "confidence": "medium"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1,
+          30.86
         ]
       }
     }

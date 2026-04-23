@@ -16,6 +16,7 @@ import ResidenceClimateMatrix, { type ClimateKey } from '../components/visualiza
 import ResidenceRibbonHero from '../components/visualizations/ResidenceRibbonHero'
 import TaiheHallLayerReveal from '../components/visualizations/TaiheHallLayerReveal'
 import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
+import YamenTimeMachine from '../components/visualizations/YamenTimeMachine'
 import type {
   ArchitectureTermItem,
   BridgeDetailItem,
@@ -29,6 +30,7 @@ import type {
   PalaceAxisItem,
   TaiheHallMetrics,
   YamenHierarchyItem,
+  YamenTimeMachineData,
 } from '../types/data'
 import {
   loadArchitectureTerms,
@@ -44,6 +46,7 @@ import {
   loadPalaceAxis,
   loadTaiheHall,
   loadYamenHierarchy,
+  loadYamenTimeMachineData,
 } from '../utils/dataLoader'
 import { formatProvinceLabel, normalizeProvinceName } from '../utils/provinceUtils'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
@@ -194,6 +197,30 @@ function useYamenHierarchy() {
   }, [])
 
   return records
+}
+
+function useYamenTimeMachine() {
+  const [data, setData] = useState<YamenTimeMachineData | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadYamenTimeMachineData()
+      .then((payload) => {
+        if (!isMounted) return
+        setData(payload)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setData(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return data
 }
 
 function usePalaceAxis() {
@@ -619,9 +646,10 @@ export function ThemeResidencePage() {
 export function ThemeGovernmentPage() {
   const buildings = useBuildings()
   const yamenHierarchy = useYamenHierarchy()
+  const yamenTimeMachine = useYamenTimeMachine()
 
   const content = useMemo(() => {
-    if (!buildings || !yamenHierarchy) return null
+    if (!buildings || !yamenHierarchy || !yamenTimeMachine) return null
 
     const governmentItems = filterBuildingsByType(buildings, '官府')
     const countyRecords = yamenHierarchy.filter((item) => item.level.includes('县'))
@@ -641,6 +669,11 @@ export function ThemeGovernmentPage() {
         note: '县、府、省、督抚四层沿同一轴线展开，突出尺度与秩序差异。',
       },
       {
+        label: '时光机样本',
+        value: formatNumber(yamenTimeMachine.total_records),
+        note: `时间范围 ${yamenTimeMachine.year_range.min ?? '-'}-${yamenTimeMachine.year_range.max ?? '-'}，支持按年份回放官府点位演化。`,
+      },
+      {
         label: '尺度跨度',
         value: `${Math.round(countyLength)}m → ${Math.round(governorLength)}m`,
         note: '由县级与督抚级实测尺度锚定，府级与省级仅作比例参照。',
@@ -657,16 +690,25 @@ export function ThemeGovernmentPage() {
         summary: '装置 11',
         content: <YamenHierarchyAxis records={yamenHierarchy} />,
       },
+      {
+        id: 'yamen-time-machine',
+        label: '官府点位时光机',
+        sublabel: 'Installation · Governance Time Machine',
+        kicker: 'New Installation',
+        title: '按朝代滑动查看官府网络铺展',
+        summary: '时序点位',
+        content: <YamenTimeMachine data={yamenTimeMachine} />,
+      },
     ]
 
     return { stats, sections }
-  }, [buildings, yamenHierarchy])
+  }, [buildings, yamenHierarchy, yamenTimeMachine])
 
   if (!content) {
     return (
       <LoadingState
         title="Loading Government"
-        body="正在加载官府样本、衙署等级轴与省域辅助图"
+        body="正在加载官府样本、衙署等级轴与点位时光机数据"
       />
     )
   }

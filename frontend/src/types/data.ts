@@ -158,6 +158,48 @@ export interface YamenHierarchyItem {
   note: string
 }
 
+export interface YamenTimeMachineRecord {
+  entity_id: string
+  site_id: string
+  name: string
+  level: string
+  dynasty: string
+  start_year: number | null
+  end_year: number | null
+  status: string
+  coord_type: string
+  source_ref: string
+  confidence: string
+  note: string
+  lon: number | null
+  lat: number | null
+}
+
+export interface YamenTimeMachineEvent {
+  entity_id: string
+  site_id: string
+  entity_type: 'yamen' | string
+  year: number
+  year_end: number | null
+  event_type: string
+  title: string
+  source: string
+  confidence: string
+  description: string
+}
+
+export interface YamenTimeMachineData {
+  generated_at: string
+  total_records: number
+  total_events: number
+  year_range: {
+    min: number | null
+    max: number | null
+  }
+  records: YamenTimeMachineRecord[]
+  events: YamenTimeMachineEvent[]
+}
+
 export interface PalaceAxisItem {
   id: string
   name_zh: string

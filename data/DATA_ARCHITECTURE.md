@@ -31,9 +31,10 @@ data/
 │   ├── yamen_points.geojson         4 个衙署点位（坐标待补）
 │   ├── palace_zones.geojson         8 个宫城区块（多边形待补）
 │   ├── global_palace_footprints.geojson  5 个世界宫殿轮廓（待补）
-│   ├── rivers.geojson               河流（待从 SHP 转换）
-│   ├── historical_roads.geojson     驿道（待从 SHP 转换）
-│   └── contour_lines.geojson        等高线（待从 TIF 转换）
+│   ├── rivers_system.geojson        河流
+│   ├── ming_roads.geojson           驿道
+│   ├── annual_rainfall.geojson      年均降水量
+│   └── dem_topo.geojson           拓扑DEM
 │
 ├── layer3_media/           ← 媒体层：它有哪些图
 │   └── media_registry.json    96 张图片注册表

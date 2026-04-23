@@ -1993,6 +1993,226 @@
   transform: translateY(-2px);
 }
 
+.yamen-time-machine {
+  border: 1px solid var(--rule);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(244, 238, 223, 0.92)),
+    linear-gradient(90deg, rgba(68, 122, 138, 0.06), rgba(255, 255, 255, 0));
+  padding: 20px 20px 18px;
+  display: grid;
+  gap: 16px;
+}
+
+.yamen-time-machine__head {
+  display: grid;
+  gap: 6px;
+}
+
+.yamen-time-machine__kicker {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.yamen-time-machine__title {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.1vw, 28px);
+  color: var(--ink-900);
+}
+
+.yamen-time-machine__desc {
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--ink-600);
+  max-width: 68ch;
+}
+
+.yamen-time-machine__controls {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 1fr) 130px 130px;
+  gap: 10px;
+  align-items: end;
+}
+
+.yamen-time-machine__play {
+  height: 36px;
+  border: 1px solid rgba(26, 22, 18, 0.2);
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--ink-900);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  transition: background var(--transition-base), border-color var(--transition-base);
+}
+
+.yamen-time-machine__play:hover {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(26, 22, 18, 0.3);
+}
+
+.yamen-time-machine__slider-wrap,
+.yamen-time-machine__select-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.yamen-time-machine__slider-wrap span,
+.yamen-time-machine__select-wrap span {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.yamen-time-machine__slider {
+  width: 100%;
+  accent-color: #447a8a;
+}
+
+.yamen-time-machine__select-wrap select {
+  height: 36px;
+  border: 1px solid rgba(26, 22, 18, 0.14);
+  background: rgba(255, 255, 255, 0.56);
+  padding: 0 9px;
+  color: var(--ink-700);
+  font-size: 12px;
+}
+
+.yamen-time-machine__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+}
+
+.yamen-time-machine__map-wrap {
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.56);
+  min-width: 0;
+}
+
+.yamen-time-machine__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.yamen-time-machine__grid {
+  stroke: rgba(26, 22, 18, 0.12);
+  stroke-width: 1;
+}
+
+.yamen-time-machine__axis-label {
+  fill: var(--ink-500);
+  font-size: 10px;
+}
+
+.yamen-time-machine__point {
+  transition: transform var(--transition-base), fill-opacity var(--transition-base);
+}
+
+.yamen-time-machine__point:hover {
+  transform: scale(1.08);
+  fill-opacity: 1;
+}
+
+.yamen-time-machine__panel {
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.58);
+  padding: 12px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.yamen-time-machine__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.yamen-time-machine__stats div {
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.62);
+  padding: 9px 8px;
+  display: grid;
+  gap: 4px;
+}
+
+.yamen-time-machine__stats span {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.yamen-time-machine__stats strong {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--ink-900);
+}
+
+.yamen-time-machine__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.yamen-time-machine__chips span {
+  border: 1px solid rgba(26, 22, 18, 0.18);
+  background: rgba(255, 255, 255, 0.66);
+  padding: 5px 8px;
+  font-size: 11px;
+  color: var(--ink-700);
+}
+
+.yamen-time-machine__events {
+  display: grid;
+  gap: 8px;
+}
+
+.yamen-time-machine__events h5 {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--ink-900);
+}
+
+.yamen-time-machine__events ul {
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+
+.yamen-time-machine__events li {
+  border-left: 2px solid rgba(68, 122, 138, 0.3);
+  padding-left: 8px;
+  display: grid;
+  gap: 2px;
+}
+
+.yamen-time-machine__events strong {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--ink-700);
+}
+
+.yamen-time-machine__events p {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-800);
+}
+
+.yamen-time-machine__events small {
+  font-size: 10px;
+  color: var(--ink-500);
+}
+
+.yamen-time-machine__empty,
+.yamen-time-machine__meta {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-500);
+}
+
 .palace-axis-wrap {
   display: grid;
   gap: 32px;
@@ -5710,6 +5930,24 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .yamen-time-machine__controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .yamen-time-machine__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yamen-time-machine__panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+    row-gap: 12px;
+  }
+
+  .yamen-time-machine__events {
+    grid-column: 1 / -1;
+  }
+
   .chapter-archive-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5840,6 +6078,22 @@
   .yamen-axis-inspector {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px;
+  }
+
+  .yamen-time-machine {
+    padding: 14px 12px 12px;
+  }
+
+  .yamen-time-machine__controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yamen-time-machine__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yamen-time-machine__panel {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bridge-evolution-legend {
