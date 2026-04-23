@@ -45,6 +45,13 @@ function sortItems(items: BuildingPointProperties[], mode: SortMode) {
   })
 }
 
+function getFeatureClass(index: number) {
+  if (index === 0) return ' is-featured'
+  if (index % 17 === 0) return ' is-tall'
+  if (index % 11 === 0) return ' is-wide'
+  return ''
+}
+
 export default function AncientCatalogWall({ data }: AncientCatalogWallProps) {
   const [mode, setMode] = useState<SortMode>('dynasty')
   const [query, setQuery] = useState('')
@@ -118,7 +125,7 @@ export default function AncientCatalogWall({ data }: AncientCatalogWallProps) {
 
       <div className="catalog-wall__grid">
         {sorted.map((item, index) => (
-          <article key={`${item.name}-${index}`} className="catalog-wall__card">
+          <article key={`${item.name}-${index}`} className={`catalog-wall__card${getFeatureClass(index)}`}>
             <span className="catalog-wall__num">{String(index + 1).padStart(3, '0')}</span>
             <h5>{item.name}</h5>
             <p>{`${normalize(item.dynasty)} · ${normalize(item.bld_type)}`}</p>

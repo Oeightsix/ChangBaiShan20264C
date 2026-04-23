@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import AncientDensityContourMap from '../components/visualizations/AncientDensityContourMap'
 import AncientCatalogWall from '../components/visualizations/AncientCatalogWall'
-import { ChartCard } from '../components/visualizations/DenseCharts'
 import TemporalPanorama3D from '../components/visualizations/TemporalPanorama3D'
 import type {
   BuildingPointProperties,
@@ -102,10 +101,8 @@ export default function ThemeChapterPrelude() {
         title: '古建筑图鉴重组墙',
         summary: '装置 09',
         content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard accent="var(--accent-red)">
-              <AncientCatalogWall data={buildings} />
-            </ChartCard>
+          <div className="prelude-atlas-shell">
+            <AncientCatalogWall data={buildings} />
           </div>
         ),
       },
@@ -130,6 +127,7 @@ export default function ThemeChapterPrelude() {
       stats={content.stats}
       sections={content.sections}
       showSignatureVisual={false}
+      wallLabelBackgroundImage="/images/hero/古建群横向长景.jpg"
     />
   )
 }
