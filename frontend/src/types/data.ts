@@ -253,8 +253,21 @@ export interface BridgeTypesData {
 }
 
 export interface ArchitectureTermItem {
+  id?: string
   term: string
+  pinyin?: string
+  english?: string
   definition: string
+  usage?: string
+  dynastyRange?: string
+  category?: string
+  relatedBuildingTypes?: string[]
+  relatedBuildingIds?: string[]
+  sourceBook?: string
+  illustration?: string
+  description?: string
+  relatedTerms?: string[]
+  chapters?: string[]
 }
 
 export interface ArchitectureTermsData {

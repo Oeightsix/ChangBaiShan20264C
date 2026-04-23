@@ -6,6 +6,162 @@
 
 ---
 
+## 最新追加（2026-04-24 · Installation 11 展陈级 UI 精修）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 在 Installation 11 已完成展陈式重构的基础上，继续去除“产品后台占位感”，把词条浏览体验压到更克制、更精确的展柜语言。
+
+### 核心文件
+- `frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 去除术语封面中的泛化占位英文与冗余提示文案，词头元信息只在真实字段存在时显示。
+- 将封面事实卡的第三项从“章节入口数量”改为“拼音索引”，弱化统计面板味道，强化术语编目感。
+- 术语卡副标题改为优先显示 `pinyin / english`，缺失时退回到 `dynastyRange / category`，避免出现低质占位词。
+- 为封面图版与术语卡补充轻微放大动效、聚焦态描边、卡题阴影与图版角尺线，提高画面层次。
+- 清理样式文件中遗留的旧版 glossary 响应式规则引用，避免新旧布局类名并存造成后续维护混乱。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-24 · Installation 11 展陈级 UI 重构）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 将 Installation 11 重构为极致效率的“三栏 IDE 布局 (Explorer / List / Viewer)”。
+- 解决信息层级单薄、术语图片与章节跳转弱化的问题，提供可拖拽分割线的专业沉浸式查阅体验。
+
+### 核心文件
+- `frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- `ArchitectureGlossaryAtlas` 重构为三栏 IDE 布局：
+  - 左栏 `Explorer` 提供门类索引过滤。
+  - 中栏 `List` 提供拼音去调检索与核心数据流预览。
+  - 右栏 `Viewer` 承担术语详情渲染、章节跳转与全屏/收藏动作。
+- 新增 `category / relatedBuildings / sourceBook / description / chapters / tone` 等视图字段承接，详情不再丢失数据列。
+- 术语卡片与封面使用真实图片，失败时回退 SVG 构件示意图。
+- 相关术语仅在当前词库中存在时才可点击，否则渲染为静态标签，避免伪交互。
+- 修复拼音首字母索引：对声调拼音先做 Unicode 去音标归一化，再生成 A-Z 索引。
+- 传章中的 Installation 11 去掉通用 `ChartCard` 壳体，改为独立展陈容器。
+- 平台独立术语页头部同步换成同一视觉系统。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-24 · Installation 11 术语详情字段全量上屏）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 修复术语详情面板仅展示部分字段的问题，确保 `architecture_terms.json` 的关键列可见。
+
+### 核心文件
+- `frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx`
+
+### 实现内容
+- 术语详情新增展示：`术语分类(category)`、`关联建筑(relatedBuildingTypes)`、`出处典籍(sourceBook)`。
+- 在 `usage` 之外增加 `description` 展示（当 description 与 usage 不同）。
+- 扩展 `GlossaryEntry` 结构以承接上述字段，数据直接取自术语单源。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-24 · Installation 11 术语补录 CSV 回写前端 + 图片落库）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 将人工补录的 `09_terms.csv` 字段完整同步到前端术语单源。
+- 将术语图片批量接入前端可访问目录，并自动补全 `illustration` 字段。
+- 修复 CSV 中部分行存在的列位右移问题，避免字段错写到图片路径。
+
+### 核心文件
+- `data/ai_workbench/worksheets/09_terms.csv`
+- `frontend/public/data/add/architecture_terms.json`
+- `frontend/public/images/terms/*`
+- `frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 从 `09_terms.csv` 读取并回写术语字段：`pinyin / english / usage / dynastyRange / category / relatedBuildingTypes / sourceBook / relatedTerms / description`。
+- 自动识别并修复 8 行“待补列整体右移一格”的记录（原表现为典籍名写入插图路径）。
+- 从 `data/ai_workbench/candidates/图片/术语词典` 批量复制 37 张图片到 `frontend/public/images/terms`。
+- 为 37 条术语自动补全 `illustration` 为 `/images/terms/<文件名>`，无缺失。
+- 术语详情组件改为优先渲染 `illustration` 图片，图片加载失败时回退原 SVG 示意图。
+
+### 验证结果
+- 数据验证：`architecture_terms.json` 共 37 条，`illustration` 覆盖 37/37。
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-24 · Installation 11 删除“斗拱/斗栱”双词条）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 按人工校对结果移除 `斗拱` 与 `斗栱` 两个术语词条，避免继续要求补图与补录。
+
+### 核心文件
+- `frontend/public/data/add/architecture_terms.json`
+- `data/ai_workbench/worksheets/09_terms.csv`
+- `data/ai_workbench/worksheets/09_terms_fill_template.csv`
+
+### 实现内容
+- 从 Installation 11 术语单源中删除 `斗拱`、`斗栱` 两条记录，并重排术语 id。
+- 同步从两份术语补录表删除对应行，保证前端与人工补录清单一致。
+- 术语总量由 39 条更新为 37 条。
+
+---
+
+## 最新追加（2026-04-23 · Installation 11 术语数据改为单源 + 人工补录模板）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 将 Installation 11 的术语数据整理为单一文件来源，避免前端同时依赖两份术语源。
+- 按要求提供“待补字段留空”的人工补录文件，不自动代填待补列。
+
+### 核心文件
+- `frontend/public/data/add/architecture_terms.json`
+- `data/ai_workbench/worksheets/09_terms.csv`
+- `data/ai_workbench/worksheets/09_terms_fill_template.csv`
+- `frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+- `frontend/src/pages/PlatformGlossaryPage.tsx`
+- `frontend/src/types/data.ts`
+
+### 实现内容
+- 将 `data/layer1_entity/terms.json`（10 条）与 `science_knowledge.json.glossary`（30 条）去重合并到 `architecture_terms.json`，得到 39 条术语单源。
+- 合并后仅保留“已有字段”数据；`category / relatedBuildingTypes / relatedBuildingIds / sourceBook / illustration / relatedTerms / chapters` 等待补字段统一置空，交由人工补录。
+- 生成并覆盖术语补录表 `09_terms.csv`，新增同结构备份模板 `09_terms_fill_template.csv`，待补列全部空白。
+- `ArchitectureGlossaryAtlas` 改为只消费 `terms` 单源数据，不再接收 `scienceGlossary`。
+- 章节页与独立术语页改为只加载 `loadArchitectureTerms()`，消除双源合并逻辑。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
 ## 最新追加（2026-04-23 · 序章装置视觉中轴修正）
 
 ### 日期
