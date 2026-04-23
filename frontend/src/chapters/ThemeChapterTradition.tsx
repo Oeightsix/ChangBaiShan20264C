@@ -127,7 +127,7 @@ export default function ThemeChapterTradition() {
         summary: '装置 10',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Installation 10" title="匠作营建编年河" accent="var(--accent-green)">
+            <ChartCard accent="var(--accent-green)">
               <CraftChronologyRiver scientists={scientists.scientists} books={books.books} />
             </ChartCard>
           </div>
@@ -142,7 +142,7 @@ export default function ThemeChapterTradition() {
         summary: '装置 11',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Installation 11" title="中国古建筑术语宝典" accent="var(--accent-blue)">
+            <ChartCard accent="var(--accent-blue)">
               <ArchitectureGlossaryAtlas
                 terms={architectureTerms}
                 scienceGlossary={science.glossary}

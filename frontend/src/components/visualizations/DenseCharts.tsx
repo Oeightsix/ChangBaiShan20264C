@@ -11,8 +11,8 @@ export function ChartCard({
   accent,
   children,
 }: {
-  eyebrow: string
-  title: string
+  eyebrow?: string
+  title?: string
   description?: string
   accent?: string
   children: React.ReactNode
@@ -20,10 +20,12 @@ export function ChartCard({
   void description
   return (
     <article className="viz-card" style={{ '--viz-accent': accent ?? 'var(--accent-gold)' } as React.CSSProperties}>
-      <div className="viz-card__head">
-        <span className="viz-card__eyebrow">{eyebrow}</span>
-        <h4 className="viz-card__title">{title}</h4>
-      </div>
+      {eyebrow || title ? (
+        <div className="viz-card__head">
+          {eyebrow ? <span className="viz-card__eyebrow">{eyebrow}</span> : null}
+          {title ? <h4 className="viz-card__title">{title}</h4> : null}
+        </div>
+      ) : null}
       <div className="viz-card__body">{children}</div>
     </article>
   )

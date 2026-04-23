@@ -111,11 +111,6 @@ export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps)
 
   return (
     <div className="yamen-axis-wrap">
-      <header className="yamen-axis-head">
-        <p className="yamen-axis-head__kicker">Installation 11 · Hierarchy Footprints</p>
-        <h3 className="yamen-axis-head__title">四级衙署等级展开轴</h3>
-      </header>
-
       <div className="yamen-axis-layout">
         <div className="yamen-axis-canvas">
           <svg viewBox={`0 0 ${canvas.width} ${canvas.height}`} className="yamen-axis-svg">

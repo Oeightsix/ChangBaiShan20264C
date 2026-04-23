@@ -28,12 +28,6 @@ export default function DougongAnatomyExplorer({ components, terms }: DougongAna
 
   return (
     <div className="dougong-anatomy">
-      <div className="dougong-anatomy__head">
-        <p className="dougong-anatomy__kicker">Installation 01 · Anatomy Viz</p>
-        <h4>斗拱解剖仪</h4>
-        <p>点击热点查看构件名称、位置与受力功能。</p>
-      </div>
-
       <div className="dougong-anatomy__layout">
         <div className="dougong-anatomy__stage">
           <svg className="viz-svg" viewBox="0 0 620 320" role="img" aria-label="斗拱构件解剖图">

@@ -16,6 +16,12 @@ const FILMSTRIP_THUMBNAILS: Record<string, { src: string; alt: string }> = {
   chapter6: { src: '/images/craft/营造法式-华拱，慢拱，瓜子拱.jpg', alt: '营造法式图样' },
 }
 
+const HOME_HERO_STATS = [
+  { label: 'Samples', value: '433', note: '全样本' },
+  { label: 'Before', value: '1911', note: '中国古建' },
+  { label: 'Chapters', value: '06', note: '六章装置' },
+]
+
 export default function PlatformHomePage() {
   const location = useLocation()
   const presentMode = isPresentPath(location.pathname)
@@ -201,56 +207,77 @@ export default function PlatformHomePage() {
           </div>
         </div>
 
+        <aside className="hero-proof-grid home-fade home-fade--4" aria-label="首页关键指标">
+          {HOME_HERO_STATS.map((item) => (
+            <article key={item.label} className="hero-proof-card">
+              <span>{item.label}</span>
+              <strong>{item.value}</strong>
+              <em>{item.note}</em>
+            </article>
+          ))}
+        </aside>
+
+        <div className="hero-scroll-cue home-fade home-fade--4" aria-hidden="true">
+          Scroll to Index
+        </div>
+
         <div className="hero-mist" aria-hidden="true" />
       </section>
 
-      <div
-        ref={filmstripRef}
-        className="filmstrip home-fade home-fade--4"
-        aria-label="六章入口"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
-      >
-        <div className="fs-row">
-          {PLATFORM_PAGES.map((page, index) => (
-            <Link
-              key={page.id}
-              to={toModeRoute(page.route, presentMode)}
-              className="fs-item"
-              style={{ '--page-accent': page.accent } as React.CSSProperties}
-              onClick={(event) => {
-                if (suppressClickRef.current) {
-                  event.preventDefault()
-                  suppressClickRef.current = false
-                }
-              }}
-            >
-              <span className="fs-thumb" aria-hidden="true">
-                <img
-                  src={FILMSTRIP_THUMBNAILS[page.chapterId]?.src}
-                  alt={FILMSTRIP_THUMBNAILS[page.chapterId]?.alt ?? page.title}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                />
-              </span>
-              <span className="fs-cat t-num">{formatChapterNumber(index)}</span>
-              <span className="fs-stripe" style={{ background: page.accent }} />
-              <strong className="fs-title">{page.title}</strong>
-              <span className="fs-en">{page.summary}</span>
-              <span className="fs-dot-row" aria-hidden="true">
-                <i className="fs-dot fs-dot--fill" />
-                <i className="fs-dot fs-dot--fill" />
-                <i className="fs-dot" />
-                <i className="fs-dot" />
-                <i className="fs-dot" />
-              </span>
-            </Link>
-          ))}
+      <section className="chapter-dock home-fade home-fade--4" aria-label="六章入口">
+        <div className="chapter-dock__head">
+          <span>Exhibition Index</span>
+          <strong>六章入口</strong>
+          <em>Drag horizontally</em>
         </div>
-      </div>
+
+        <div
+          ref={filmstripRef}
+          className="filmstrip"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+        >
+          <div className="fs-row">
+            {PLATFORM_PAGES.map((page, index) => (
+              <Link
+                key={page.id}
+                to={toModeRoute(page.route, presentMode)}
+                className="fs-item"
+                style={{ '--page-accent': page.accent } as React.CSSProperties}
+                onClick={(event) => {
+                  if (suppressClickRef.current) {
+                    event.preventDefault()
+                    suppressClickRef.current = false
+                  }
+                }}
+              >
+                <span className="fs-thumb" aria-hidden="true">
+                  <img
+                    src={FILMSTRIP_THUMBNAILS[page.chapterId]?.src}
+                    alt={FILMSTRIP_THUMBNAILS[page.chapterId]?.alt ?? page.title}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                  />
+                </span>
+                <span className="fs-cat t-num">{formatChapterNumber(index)}</span>
+                <span className="fs-stripe" style={{ background: page.accent }} />
+                <strong className="fs-title">{page.title}</strong>
+                <span className="fs-en">{page.summary}</span>
+                <span className="fs-dot-row" aria-hidden="true">
+                  <i className="fs-dot fs-dot--fill" />
+                  <i className="fs-dot fs-dot--fill" />
+                  <i className="fs-dot" />
+                  <i className="fs-dot" />
+                  <i className="fs-dot" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

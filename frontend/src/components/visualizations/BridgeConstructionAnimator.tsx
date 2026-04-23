@@ -24,11 +24,7 @@ export default function BridgeConstructionAnimator({ steps }: BridgeConstruction
 
   return (
     <div className="bridge-construction">
-      <div className="bridge-construction__head">
-        <p className="bridge-construction__kicker">Installation 04 · Process Animation</p>
-        <h4>赵州桥架设过程动画</h4>
-        <p>{`当前步骤：${steps[activeStep]}`}</p>
-      </div>
+      <p className="bridge-construction__status">{`当前步骤：${steps[activeStep]}`}</p>
 
       <div className="bridge-construction__stage">
         <svg className="viz-svg" viewBox="0 0 760 260" role="img" aria-label="赵州桥施工步骤动画">

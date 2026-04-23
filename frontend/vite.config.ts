@@ -92,6 +92,7 @@ export default defineConfig({
           if (!id.includes('node_modules')) return
 
           if (id.includes('mapbox-gl')) return 'mapbox'
+          if (id.includes('three')) return 'three'
           if (id.includes('d3')) return 'd3'
           if (id.includes('gsap')) return 'gsap'
 

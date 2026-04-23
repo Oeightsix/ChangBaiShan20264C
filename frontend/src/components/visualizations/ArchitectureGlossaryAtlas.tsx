@@ -197,12 +197,6 @@ export default function ArchitectureGlossaryAtlas({
 
   return (
     <div className="glossary-atlas">
-      <div className="glossary-atlas__head">
-        <p className="glossary-atlas__kicker">Installation 11 · Interactive Glossary</p>
-        <h4>中国古建筑术语宝典</h4>
-        <p>{`当前词条 ${entries.length} 条 · 支持模糊搜索与拼音索引跳转`}</p>
-      </div>
-
       <div className="glossary-atlas__search">
         <input
           type="text"

@@ -6,6 +6,378 @@
 
 ---
 
+## 最新追加（2026-04-23 · 首页六章索引一屏完整显示）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 去掉 `/platform` 首页六章索引下方无意义留白边。
+- 桌面与平板端保证第六章无需横向滑动即可直接显示。
+
+### 核心文件
+- `frontend/src/styles/platform-shell.css`
+
+### 实现内容
+- 为包含 `.platform-home` 的首页主体清除底部 `padding-bottom`，避免六章索引之后继续露出空白纸边。
+- 将桌面端 `filmstrip` 从横向 `flex + overflow-x` 改为 `grid-template-columns: repeat(6, minmax(0, 1fr))`，六章卡片固定一屏六等分。
+- 桌面端关闭 filmstrip 横向滚动与 grab cursor，避免交互暗示与实际需求冲突。
+- 平板端压缩章节索引左侧展签宽度、卡片 padding、图片高度与标题字号，继续保证六章可见。
+- 移动端保留横向拖动降级，避免小屏强行六列导致内容不可读。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-23 · 首页封面与六章索引重构）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 从首页开始进行全站视觉优化，先将 `/platform` 首页从“雾化背景 + 普通章节列表”改为更有封面感的展览入口。
+- 强化首屏层级：封面标题、展览证据、六章入口三层分离。
+
+### 核心文件
+- `frontend/src/pages/PlatformHomePage.tsx`
+- `frontend/src/styles/platform-shell.css`
+
+### 实现内容
+- 首页新增 `HOME_HERO_STATS` 三组封面指标：`433 Samples`、`1911 Before`、`06 Chapters`，作为首屏右下证据牌。
+- Hero 视觉重调：提高宫门照片对比与饱和，降低过度雾化；标题 `筑迹千年` 改为更大、更压低、更接近展览封面构图。
+- 增加 `hero-scroll-cue` 细线动效，用极弱动态提示向下进入目录，不再依赖显眼按钮。
+- 六章入口从普通横向 filmstrip 改为 `chapter-dock`：左侧固定“Exhibition Index / 六章入口”，右侧横向可拖动章节卡片。
+- 章节卡片重新设定尺寸、图片高度、悬停上移、色条与编号层级，减少素材列表感。
+- 补充桌面、平板、移动端响应式规则；移动端将证据牌压到首屏底部，章节索引头部改为横排。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+### 素材备注
+- 本轮未要求新增素材，先基于现有 `frontend/public/images/` 资产优化版式与层级。
+- 若继续深化首页，可补一张更高质量、横向、低游客干扰的古建筑群远景作为 hero 主图，建议最短边不低于 `2000px`。
+
+---
+
+## 最新追加（2026-04-23 · 时空长卷去黑框与纸墨色系优化）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 去掉时空长卷外部与内部的黑色背景框，回到纸本长卷的纸、墨、朱、淡金视觉体系。
+- 优化长卷本身的字体与颜色，使其符合 `Noto Serif SC / Noto Sans SC / Playfair Display` 的项目字体规则。
+
+### 核心文件
+- `frontend/src/components/visualizations/TemporalPanorama3D/index.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 将 `.temporal-showcase__stage` 从深黑舞台改为浅纸色展台，并把边缘呼吸渐变从黑色阴影改为低透明土色纸边。
+- 将 `.temporal-showcase__reading` 从黑底白字改为浅纸底深墨字，四枚读图铭牌不再形成底部黑条。
+- 将 `.tp3d-wrap` 与 `.tp3d-svg` 的背景从深色 `stage-bg/stage-fg` 改为暖纸色渐变，移除长卷外侧黑框感。
+- 调整 `TemporalPanorama3D` 作用域变量：`--stage-*`、`--chrome-*`、`--ink-*` 全部改为低饱和纸墨体系；图例浮层从黑底白字改为半透明纸底深墨字。
+- 将长卷元数据字体从 `JetBrains Mono` 改为 `Playfair Display` / `Noto Serif SC`，并收紧顶部 chrome 的字距、字号与文案。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-23 · 序章长卷文案瘦身与启卷动画）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 删除长卷展陈壳中过度解释性的策展文案与说明段落。
+- 将长卷尺寸从压迫式全屏改为更克制的装裱式横卷。
+- 为长卷增加克制的进入动画与边缘呼吸动画，提示“可拖动/可滚轮推进”。
+
+### 核心文件
+- `frontend/src/chapters/ThemeChapterFrame.tsx`
+- `frontend/src/components/visualizations/TemporalPanorama3D/index.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 上方文案压缩为“时空长卷”与三枚硬指标：`433 样本`、`11 朝代`、`4 类型`。
+- 下方说明从四段解释文字改为四枚短图例：`山势 / 民居`、`丘陵 / 官府`、`宫阙 / 皇宫`、`桥拱 / 桥梁`。
+- 长卷舞台从 `100vw` 全屏压迫感改为 `min(1680px, calc(100vw - 72px))` 的居中装裱尺寸，并将高度收束为 `clamp(520px, 44vw, 760px)`。
+- 新增 `temporal-stage-arrive` 入场动画：轻微上浮、裁切展开、透明度进入。
+- 新增 `temporal-edge-breathe` 边缘呼吸动画，弱化黑框感并暗示卷轴边界。
+- `TemporalPanorama3D` 新增 2.2 秒初始“启卷”推进：组件挂载后轻推到 `panProgress=0.055`；用户滚轮或拖拽后立即取消自动推进并交还控制。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-23 · 序章长卷展陈壳大幅优化）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 对四类建筑全样本时空平移长卷的上下文进行大幅优化，不再让签名装置套用普通 `data-display-case` 图表模板。
+- 强化长卷作为序章核心装置的策展气质、信息层级和读法提示。
+
+### 核心文件
+- `frontend/src/chapters/ThemeChapterFrame.tsx`
+- `frontend/src/components/visualizations/TemporalPanorama3D/index.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 在 `ThemeChapterFrame` 中为 `chapter1 / temporal-lanes` 增加专属渲染分支：上方改为全宽 `temporal-showcase__intro`，下方增加 `temporal-showcase__reading` 四段读法说明。
+- 上方展陈壳加入策展导语、Cat 编号、433 全样本 / 11 朝代断面 / 4 类型泳道三组关键指标，避免普通标题重复堆叠。
+- 下方读法明确解释山势、朝代尺、滚轮路径与后续证据屏的关系，让长卷不只是“好看”，而是可被理解。
+- `TemporalPanorama3D` 图例改为可换行并占据左右安全边距，减少小屏或窄视口下溢出风险。
+- 样式新增 `temporal-showcase` 专属视觉系统：全宽纸面导语、深色读法条、响应式指标网格，桌面与移动端均有降级。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+### 待补项
+- 重启本地 Vite dev server 后在 `/platform/millennial-wood-stone` 目测新展陈壳；如果用户实际指的是 `/platform` 首页，需要再将该长卷提炼为首页预览装置或入口模块。
+
+---
+
+## 最新追加（2026-04-23 · 序章长卷全屏响应式修复）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 修复 `/platform/millennial-wood-stone` 中 Installation 01 长卷被压缩在黑框中央的问题。
+- 让长卷以全宽舞台呈现，去掉旧 iframe/canvas 固定高度与外层 `scale()` 缩放方案。
+- 修复下方朝代更迭进度条与上方长卷视窗不同步的观感问题。
+
+### 核心文件
+- `frontend/src/components/visualizations/TemporalPanorama3D/index.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 将长卷主体改为单个响应式 SVG：使用 `viewBox="0 0 1920 1080"` 承载可视窗口，内部 `<g>` 按 `panProgress` 横向平移超宽长卷内容。
+- 将 `RiverDefs` 放入同一个主 SVG 的 `<defs>` 中，避免跨 SVG / SVG 外部 defs 引用导致渐变、滤镜或主体不可见。
+- 删除组件外层 1920×1080 画布的 `transform: scale(...)`、`ResizeObserver` 高度计算和缩放版拖拽换算，改为按容器宽度换算滚轮/拖拽进度。
+- `DynastyRulerR` 新增同源 `panProgress` 进度填充条，并继续使用同一个视窗中心计算 active dynasty，保证底部标尺与长卷移动同步。
+- `.tp3d` 破出章节内容宽度限制到 `100vw`，`.tp3d-wrap` 改为沉浸式全宽舞台高度 `clamp(620px, 56.25vw, 96vh)`，移除黑色 iframe 背景与固定 620px 框架。
+- 将长卷专用 CSS 变量作用域从 `:root` 收敛到 `.tp3d`，避免该装置调色污染全站。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+- 当前访问 `http://localhost:5173/platform/millennial-wood-stone` 返回 `502 Bad Gateway`，无法在本轮直接浏览器目测；需重启本地 Vite dev server 后查看新实现。
+
+### 待补项
+- 重启开发服务器后进行一次页面实测，重点检查桌面 1440px / 1920px 下的舞台高度、底部标尺可读性与滚轮推进速度。
+
+---
+
+## 最新追加（2026-04-23 · 序章长卷装置改为 React TSX 内联渲染）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 将 Installation 01 · Temporal Lanes Panorama 从 iframe 方案彻底改为 React 内联渲染。
+- 将 CBS-handoff.zip 中的 5 个 JSX 文件（animations/data/motifs/scroll/riverScene）完整移植为单个 TypeScript React 组件。
+
+### 核心文件
+- `frontend/src/components/visualizations/TemporalPanorama3D/index.tsx`（全量重写，1190 行）
+
+### 实现内容
+- `RiverScene` 山水长卷主体：11 朝代横向卷轴，山峦/官府/皇宫/桥梁分层 SVG 绘制，与样本密度成比例。
+- `Stage` → RAF 循环（`requestAnimationFrame`），time 0→duration 自动循环，localStorage 持久化进度。
+- `ResizeObserver` 动态计算 scale，内画布 1920×1080 按容器宽度等比缩小。
+- `HeaderChromeR`（朝代 HUD）、`LegendR`（图例）、`DynastyRulerR`（标尺）、`PlaybackStrip`（进度条）均内联实现。
+- CSS 变量（`--paper-0` / `--ink-minju` / `--stage-bg` 等）沿用宿主 CSS，无额外注入。
+- 构建验证：`vite build` 零错误，1.90s，ThemeChapterPrelude chunk 31.96 kB。
+
+### 验证结果
+- `npx vite build` 通过，无 TypeScript / lint 报错。
+- iframe 方案已废弃；`frontend/public/temporal-panorama-scroll.html` 及 JSX 文件仍保留但不再被引用。
+
+### 待补项
+- 在开发服务器下目测验证山水长卷动画与设计稿一致。
+
+---
+
+## 最新追加（2026-04-23 · 序章长卷从 CBS-handoff.zip 更新）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 将序章 Installation 01 · Temporal Lanes Panorama 替换为 CBS-handoff.zip 中的最新设计版本。
+- 新版本将脚本拆分为 5 个独立 JSX 文件，内容与交互更完整。
+
+### 核心文件
+- `frontend/public/temporal-panorama-scroll.html`（更新，来自 `CBS-handoff.zip/cbs/project/长卷.html`）
+- `frontend/public/animations.jsx`（新增）
+- `frontend/public/data.jsx`（新增）
+- `frontend/public/motifs.jsx`（新增）
+- `frontend/public/scroll.jsx`（新增）
+- `frontend/public/riverScene.jsx`（新增）
+
+### 实现内容
+- 用 handoff zip 中的 `长卷.html` 替换已有 `temporal-panorama-scroll.html`，保持 iframe 挂载方式不变。
+- 将 handoff zip 中的 5 个 JSX 文件（animations/data/motifs/scroll/riverScene）复制到 `frontend/public/`，与 HTML 同目录，使相对路径引用生效。
+- 关闭 tweaks 调试面板（`class="tweaks on"` → `class="tweaks"`）。
+- `TemporalPanorama3D/index.tsx` 与 `app-shell.css` 无需改动，iframe 继续正常承载。
+
+### 验证结果
+- 所有 JSX 文件已就位于 `frontend/public/`，路径与 HTML 中 `src` 属性一致（`/animations.jsx` 等）。
+- Babel Standalone 将在运行时转译，React 重新挂载渲染。
+
+### 待补项
+- 确认开发服务器运行后 `/temporal-panorama-scroll.html` iframe 正常加载所有 5 个 JSX 文件（无 404）。
+
+---
+
+## 最新追加（2026-04-23 · 序章长卷替换为用户提供版本）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 按用户提供的 `长卷.html` 替换序章当前 3D 长卷实现。
+- 保留序章装置挂载位置不变，直接呈现用户指定视觉与交互。
+
+### 核心文件
+- `frontend/public/temporal-panorama-scroll.html`（新增，来自用户给定 HTML）
+- `frontend/src/components/visualizations/TemporalPanorama3D/index.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 将 `e:/下载/长卷.html` 复制到前端静态目录，路径为 `/temporal-panorama-scroll.html`。
+- 对复制文件做最小清洗：移除 5 个缺失的本地 `text/babel` 外链脚本标签，避免运行时 404 噪声；将 tweaks 面板默认状态由 `on` 改为关闭。
+- `TemporalPanorama3D` 从 Three.js 场景改为 iframe 承载：
+  - 直接加载 `/temporal-panorama-scroll.html`；
+  - 序章调用点无需改动，继续使用同一组件入口。
+- 样式层补充 `.tp3d-iframe` 并接入已有响应式高度策略（620/560/520）。
+
+### 验证结果
+- 前端构建通过：`frontend` 目录执行 `npm run build`（`tsc + vite build`）成功。
+- 序章装置脚本体积显著下降（移除本地 three 依赖打包链路）。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`。
+
+### 待补项
+- 若后续需要与站内状态深度联动（筛选、模式、埋点），建议将该长卷 HTML 逐步模块化迁回 React 组件树。
+
+---
+
+## 最新追加（2026-04-23 · 全站重复标题清理）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 清理章节页中“外层 section 标题 + 组件内 Installation 标题 + ChartCard 标题”的重复展示。
+- 保留 `ThemeChapterFrame` 作为唯一章节级标题源，减少视觉冗余。
+
+### 核心文件
+- `frontend/src/components/visualizations/DenseCharts.tsx`
+- `frontend/src/components/visualizations/AncientDensityContourMap.tsx`
+- `frontend/src/components/visualizations/AncientCatalogWall.tsx`
+- `frontend/src/components/visualizations/EnvLayerCompositeMap.tsx`
+- `frontend/src/components/visualizations/YamenHierarchyAxis.tsx`
+- `frontend/src/components/visualizations/ForbiddenCityTimeSandbox.tsx`
+- `frontend/src/components/visualizations/TaiheHallLayerReveal.tsx`
+- `frontend/src/components/visualizations/DougongAnatomyExplorer.tsx`
+- `frontend/src/components/visualizations/BridgeSpanProfileAxis.tsx`
+- `frontend/src/components/visualizations/BridgeConstructionAnimator.tsx`
+- `frontend/src/components/visualizations/CraftChronologyRiver.tsx`
+- `frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx`
+- `frontend/src/components/visualizations/TemporalPanorama3D/index.tsx`
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- `ChartCard` 改为“头部可选”：`eyebrow/title` 支持省略，未提供时不渲染卡片头。
+- 批量移除已启用装置组件内部重复的 `Installation + 标题` 头部（保留组件功能区与交互区）。
+- 序章/居章/极章/跨章/传章中，针对装置型单卡模块，去除 `ChartCard` 自身标题层，仅保留外层 section 标题。
+- `TemporalPanorama3D` 顶部文案收敛为状态信息（样本数 + 当前朝代），移除重复主标题语句。
+
+### 验证结果
+- 前端构建通过：`frontend` 目录执行 `npm run build`（`tsc + vite build`）成功。
+- 全仓检索复核：组件层已不再保留重复的 `Installation xx` 顶部标题（未挂载装置除外）。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`。
+
+### 待补项
+- 若后续新增装置组件，默认遵循“section 外层统一标题、组件内不重复标题”的规范。
+
+---
+
+## 最新追加（2026-04-23 · 序章 TemporalPanorama3D 样式补全与接入）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 为新建的 `TemporalPanorama3D` 组件补全样式并接入序章装置位。
+- 确保序章 Installation 01 可正常渲染 3D 时空长卷场景。
+
+### 核心文件
+- `frontend/src/components/visualizations/TemporalPanorama3D/useTemporalScene.ts`
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- `useTemporalScene.ts`：补充 `RefObject` 类型导入，修复 canvasRef 类型声明。
+- `ThemeChapterPrelude.tsx`：将序章 Installation 01 从 `TemporalPanorama` 切换为 `TemporalPanorama3D`。
+- `app-shell.css`：新增 `.tp3d*` 样式组，覆盖 3D 场景容器、HUD、图例、控制器、进度条、朝代 ruler 与移动端响应式。
+
+### 验证结果
+- 前端构建通过：在 `frontend` 执行 `npm run build`（`tsc + vite build`）成功。
+- 构建产物包含序章章节脚本与 three 依赖，说明 3D 装置已进入打包链路。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`。
+
+### 待补项
+- 建议后续按性能策略对 three 相关代码做按路由懒加载，降低非序章首屏 JS 体积。
+
+---
+
+## 最新追加（2026-04-23 · 序章地图唯一空间真源收敛）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 将序章地图相关空间数据口径收敛为单一真源：`frontend/public/data/buildings_points.geojson`。
+- 消除 `dynasty_points.json` 与主样本 433 口径的潜在冲突风险。
+
+### 核心文件
+- `frontend/public/data/buildings_points.geojson`（唯一空间真源，未改）
+- `frontend/public/data/chapter1/dynasty_points.json`（由真源重建）
+- `docs/reports/progress.md`
+
+### 实现内容
+- 以 `buildings_points.geojson` 为唯一输入，重建 `chapter1/dynasty_points.json`：
+  - 保持“按朝代分组”结构不变（兼容潜在旧读取逻辑）；
+  - 条目字段统一为 `id/name/lng/lat/type/material`；
+  - 样本总量从历史 861 收敛为 433，与前端主口径一致。
+- 代码层复核：前端地图组件继续仅通过 `loadBuildingsGeoJson()` 读取 `/data/buildings_points.geojson`，无直接消费 `dynasty_points.json` 的现存调用。
+
+### 验证结果
+- 脚本验证：`dynasty_points.json` 重建后共 10 个朝代分组、433 条样本。
+- 全仓检索：`frontend/src` 中无 `dynasty_points.json` 直接读取。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`。
+
+### 待补项
+- 建议后续将 `dynasty_points.json` 纳入构建脚本自动派生，避免人工维护造成再次分叉。
+
+---
+
 ## 最新追加（2026-04-23 · data 目录清理）
 
 ### 日期

@@ -544,7 +544,7 @@ export function ThemeResidencePage() {
         summary: '装置 08',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Installation 08" title="环境因子叠加地图" accent="var(--accent-green)">
+            <ChartCard accent="var(--accent-green)">
               <EnvLayerCompositeMap buildings={buildings} provinces={provinces} initialType="民居" />
             </ChartCard>
           </div>
@@ -761,7 +761,7 @@ export function ThemePalacePage() {
         summary: '第一步启动版',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Day 1-2 · Installation 02" title="太和殿剥层（完整版）" accent="var(--accent-gold)">
+            <ChartCard accent="var(--accent-gold)">
               <TaiheHallLayerReveal hall={taiheHall} events={forbiddenCityEvents} />
             </ChartCard>
           </div>
@@ -776,7 +776,7 @@ export function ThemePalacePage() {
         summary: '装置 03',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Installation 03" title="紫禁城营建时间沙盘" accent="var(--accent-red)">
+            <ChartCard accent="var(--accent-red)">
               <ForbiddenCityTimeSandbox items={palaceAxis} events={forbiddenCityEvents} />
             </ChartCard>
           </div>
@@ -791,7 +791,7 @@ export function ThemePalacePage() {
         summary: '装置 01',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Installation 01" title="斗拱解剖仪" accent="var(--accent-green)">
+            <ChartCard accent="var(--accent-green)">
               <DougongAnatomyExplorer components={dougongComponents} terms={architectureTerms} />
             </ChartCard>
           </div>
@@ -806,7 +806,7 @@ export function ThemePalacePage() {
         summary: '装置 05',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Installation 05" title="世界宫殿同尺度擂台" accent="var(--accent-red)">
+            <ChartCard accent="var(--accent-red)">
               <PalaceGlobalScaleArena items={globalPalaces} />
             </ChartCard>
           </div>
@@ -911,7 +911,7 @@ export function ThemeBridgePage() {
         summary: '装置 06',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Installation 06" title="中国桥梁跨径坐标系" accent="var(--accent-blue)">
+            <ChartCard accent="var(--accent-blue)">
               <BridgeSpanProfileAxis items={bridgeDetails} bridgeTypes={bridgeTypeMeta} />
             </ChartCard>
           </div>
@@ -926,7 +926,7 @@ export function ThemeBridgePage() {
         summary: '装置 04',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Installation 04" title="赵州桥架设过程动画" accent="var(--accent-red)">
+            <ChartCard accent="var(--accent-red)">
               <BridgeConstructionAnimator steps={bridgeConstructionSteps} />
             </ChartCard>
           </div>

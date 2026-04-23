@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import AncientDensityContourMap from '../components/visualizations/AncientDensityContourMap'
 import AncientCatalogWall from '../components/visualizations/AncientCatalogWall'
 import { ChartCard } from '../components/visualizations/DenseCharts'
-import TemporalPanorama from '../components/visualizations/TemporalPanorama'
+import TemporalPanorama3D from '../components/visualizations/TemporalPanorama3D'
 import type {
   BuildingPointProperties,
   ChinaProvinceFeatureProperties,
@@ -83,7 +83,7 @@ export default function ThemeChapterPrelude() {
         kicker: 'Spatial Panorama',
         title: '四类建筑全样本时空平移长卷',
         summary: '装置 01',
-        content: <TemporalPanorama data={buildings} />,
+        content: <TemporalPanorama3D data={buildings} />,
       },
       {
         id: 'density-contour',
@@ -103,7 +103,7 @@ export default function ThemeChapterPrelude() {
         summary: '装置 09',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Installation 09" title="古建筑图鉴墙" accent="var(--accent-red)">
+            <ChartCard accent="var(--accent-red)">
               <AncientCatalogWall data={buildings} />
             </ChartCard>
           </div>

@@ -144,8 +144,6 @@ export default function TaiheHallLayerReveal({ hall, events = [] }: TaiheHallLay
 
       <div className="taihe-layer-panel">
         <div className="taihe-layer-panel__head">
-          <p className="taihe-layer-panel__kicker">Installation 02 · Layer Reveal</p>
-          <h4>{`${hall.name}剥层动画`}</h4>
           <p>{`${hall.common_name ?? hall.name} · 建于 ${hall.built_year ?? '未知'} · 现存形制 ${
             hall.rebuild_year ?? '未知'
           }`}</p>

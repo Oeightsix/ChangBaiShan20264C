@@ -153,21 +153,8 @@ export default function EnvLayerCompositeMap({
     )
   }, [projection])
 
-  const layerStory = useMemo(() => {
-    if (layers.rivers && layers.points && selectedTypes.桥梁) return '河流 + 桥梁：桥梁样本沿水系骨架聚集。'
-    if (layers.rainfall && layers.points && selectedTypes.民居) return '降水 + 民居：高降水带与民居密集区高度重叠。'
-    if (layers.routes && layers.points && selectedTypes.官府) return '驿道 + 官府：官府节点集中于干线组织轴。'
-    return '自由开关图层，验证“环境条件如何塑造建筑分布”。'
-  }, [layers.points, layers.rainfall, layers.rivers, layers.routes, selectedTypes])
-
   return (
     <div className="env-layer-map">
-      <div className="env-layer-map__head">
-        <p className="env-layer-map__kicker">Installation 08 · Layered Environment Map</p>
-        <h4>环境因子叠加地图</h4>
-        <p>{layerStory}</p>
-      </div>
-
       <div className="env-layer-map__toolbar">
         <div className="env-layer-map__layer-toggles">
           {[

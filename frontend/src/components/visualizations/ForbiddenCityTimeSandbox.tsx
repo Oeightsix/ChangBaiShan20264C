@@ -70,12 +70,6 @@ export default function ForbiddenCityTimeSandbox({
 
   return (
     <div className="palace-time-sandbox">
-      <div className="palace-time-sandbox__head">
-        <p className="palace-time-sandbox__kicker">Installation 03 · Temporal Sandbox</p>
-        <h4>紫禁城营建时间沙盘</h4>
-        <p>{`时间轴：1406 → 1911 · 当前年份 ${year}`}</p>
-      </div>
-
       <div className="palace-time-sandbox__controls">
         <button type="button" onClick={() => setPlaying((prev) => !prev)}>
           {playing ? '暂停播放' : '播放时间'}

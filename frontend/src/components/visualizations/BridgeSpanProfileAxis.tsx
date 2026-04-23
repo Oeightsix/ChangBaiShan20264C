@@ -64,12 +64,6 @@ export default function BridgeSpanProfileAxis({ items, bridgeTypes }: BridgeSpan
 
   return (
     <div className="bridge-span-axis">
-      <div className="bridge-span-axis__head">
-        <p className="bridge-span-axis__kicker">Installation 06 · Span Coordinate</p>
-        <h4>中国桥梁跨径坐标系（剖面替代散点）</h4>
-        <p>横轴为朝代，纵轴为跨径；每个点位改为桥型剖面符号。</p>
-      </div>
-
       <svg className="viz-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="桥梁跨径坐标剖面对比图">
         <g transform={`translate(${margin.left},${margin.top})`}>
           {y.ticks(6).map((tick) => (

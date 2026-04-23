@@ -424,38 +424,93 @@ export default function ThemeChapterFrame({
         </section>
       ) : null}
 
-      {sections.map((section, index) => (
-        <section
-          key={section.id}
-          ref={(node) => {
-            sectionRefs.current[index] = node
-          }}
-          className="theme-story-section rx"
-        >
-          <div className="section-label">
-            <span className="sl-num t-num">{String(index + 2).padStart(2, '0')}</span>
-            <div className="sl-line" />
-            <span className="sl-text">
-              {section.kicker} · {section.label}
-            </span>
-            <div className="sl-line" />
-          </div>
+      {sections.map((section, index) => {
+        const catNumber = `Cat. ${chapterMeta.roman}-${String(index + 2).padStart(2, '0')}`
+        const isTemporalPanorama = chapterId === 'chapter1' && section.id === 'temporal-lanes'
 
-          <div className="data-display-case">
-            <div className="ddc-header">
-              <div>
-                <p className="t-over">{section.sublabel}</p>
-                <h3 className="ddc-title">{section.title}</h3>
-              </div>
-              <div className="ddc-source">
-                <span className="t-label">Cat. {chapterMeta.roman}-{String(index + 2).padStart(2, '0')}</span>
-              </div>
+        return (
+          <section
+            key={section.id}
+            ref={(node) => {
+              sectionRefs.current[index] = node
+            }}
+            className={`theme-story-section rx${isTemporalPanorama ? ' theme-story-section--temporal' : ''}`}
+          >
+            <div className="section-label">
+              <span className="sl-num t-num">{String(index + 2).padStart(2, '0')}</span>
+              <div className="sl-line" />
+              <span className="sl-text">
+                {section.kicker} · {section.label}
+              </span>
+              <div className="sl-line" />
             </div>
 
-            <div className="theme-story-section__content">{section.content}</div>
-          </div>
-        </section>
-      ))}
+            {isTemporalPanorama ? (
+              <div className="temporal-showcase">
+                <header className="temporal-showcase__intro">
+                  <div className="temporal-showcase__copy">
+                    <div className="temporal-showcase__overline">
+                      <span>{section.sublabel}</span>
+                      <span>{catNumber}</span>
+                    </div>
+                    <h2 className="temporal-showcase__title">时空长卷</h2>
+                  </div>
+
+                  <div className="temporal-showcase__metrics" aria-label="长卷关键指标">
+                    <article>
+                      <strong>433</strong>
+                      <span>样本</span>
+                    </article>
+                    <article>
+                      <strong>11</strong>
+                      <span>朝代</span>
+                    </article>
+                    <article>
+                      <strong>4</strong>
+                      <span>类型</span>
+                    </article>
+                  </div>
+                </header>
+
+                <div className="temporal-showcase__stage">{section.content}</div>
+
+                <footer className="temporal-showcase__reading" aria-label="长卷读法">
+                  <article>
+                    <span>山势</span>
+                    <strong>民居</strong>
+                  </article>
+                  <article>
+                    <span>丘陵</span>
+                    <strong>官府</strong>
+                  </article>
+                  <article>
+                    <span>宫阙</span>
+                    <strong>皇宫</strong>
+                  </article>
+                  <article>
+                    <span>桥拱</span>
+                    <strong>桥梁</strong>
+                  </article>
+                </footer>
+              </div>
+            ) : (
+              <div className="data-display-case">
+                <div className="ddc-header">
+                  <div>
+                    <p className="t-over">{section.sublabel}</p>
+                    <h3 className="ddc-title">{section.title}</h3>
+                  </div>
+                  <div className="ddc-source">
+                    <span className="t-label">{catNumber}</span>
+                  </div>
+                </div>
+
+                <div className="theme-story-section__content">{section.content}</div>
+              </div>
+            )}
+          </section>
+        )
+      })}
 
       {showArchive ? (
         <section className="theme-story-section rx">

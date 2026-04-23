@@ -99,17 +99,8 @@ export default function AncientDensityContourMap({
     .scaleSequential<string>(d3.interpolateRgbBasis(['#F3E8CA', '#E4C78D', '#C89A5B', '#8C4C2E']))
     .domain([0, maxValue || 1])
 
-  const shownCount = filteredPoints.length
-  const typesOn = TYPE_META.filter((item) => selectedTypes[item.key]).length
-
   return (
     <div className="density-contour">
-      <div className="density-contour__head">
-        <p className="density-contour__kicker">Installation 07 · Topography</p>
-        <h4>中国古建筑分布密度等高线地图</h4>
-        <p>{`当前显示 ${shownCount} 个样本点 · 已开启 ${typesOn}/4 类型`}</p>
-      </div>
-
       <div className="density-contour__controls">
         <div className="density-contour__chips">
           {TYPE_META.map((type) => (

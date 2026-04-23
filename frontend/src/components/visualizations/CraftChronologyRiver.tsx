@@ -210,12 +210,6 @@ export default function CraftChronologyRiver({ scientists, books }: CraftChronol
 
   return (
     <div className="craft-river">
-      <div className="craft-river__head">
-        <p className="craft-river__kicker">Installation 10 · Chronology River</p>
-        <h4>匠作营建编年河</h4>
-        <p>{`纵向时间轴：先秦 → 清末 · 节点 ${placedStones.length}（人物/著作/营建事件）`}</p>
-      </div>
-
       <div className="craft-river__filters">
         <button
           type="button"

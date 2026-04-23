@@ -88,12 +88,6 @@ export default function AncientCatalogWall({ data }: AncientCatalogWallProps) {
 
   return (
     <div className="catalog-wall">
-      <div className="catalog-wall__head">
-        <p className="catalog-wall__kicker">Installation 09 · Encyclopedia Wall</p>
-        <h4>古建筑图鉴墙</h4>
-        <p>{`同屏 ${sorted.length} 条，支持多维重组（朝代 / 类型 / 省份 / 材料 / 批次）。`}</p>
-      </div>
-
       <div className="catalog-wall__toolbar">
         <div className="catalog-wall__modes">
           {(Object.keys(SORT_LABELS) as SortMode[]).map((key) => (
