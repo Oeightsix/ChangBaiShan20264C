@@ -28,6 +28,7 @@ function formatMeters(value: number) {
 
 export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps) {
   const [hoveredZone, setHoveredZone] = useState<{ levelIndex: number; zoneIndex: number } | null>(null)
+  const [focusedLevelIndex, setFocusedLevelIndex] = useState<number | null>(null)
 
   const levels = useMemo(() => {
     const countyRecords = records.filter((item) => item.level.includes('县'))
@@ -101,103 +102,172 @@ export default function YamenHierarchyAxis({ records }: YamenHierarchyAxisProps)
   const levelCenters = [780, 580, 380, 180]
   const maxLength = Math.max(...levels.map((level) => level.length), 1)
   const scale = 520 / maxLength
+  const activeLevelIndex = hoveredZone?.levelIndex ?? focusedLevelIndex ?? levels.length - 1
+  const activeLevel = levels[activeLevelIndex] ?? levels[levels.length - 1]
+  const activeHall =
+    hoveredZone && levels[hoveredZone.levelIndex]
+      ? levels[hoveredZone.levelIndex].halls[hoveredZone.zoneIndex]
+      : null
 
   return (
     <div className="yamen-axis-wrap">
-      <svg viewBox={`0 0 ${canvas.width} ${canvas.height}`} className="yamen-axis-svg">
-        <line
-          x1={90}
-          x2={90}
-          y1={70}
-          y2={canvas.height - 70}
-          stroke="var(--ch-2)"
-          strokeOpacity={0.34}
-          strokeWidth={1.5}
-        />
+      <header className="yamen-axis-head">
+        <p className="yamen-axis-head__kicker">Installation 11 · Hierarchy Footprints</p>
+        <h3 className="yamen-axis-head__title">四级衙署等级展开轴</h3>
+      </header>
 
+      <div className="yamen-axis-layout">
+        <div className="yamen-axis-canvas">
+          <svg viewBox={`0 0 ${canvas.width} ${canvas.height}`} className="yamen-axis-svg">
+            <line
+              x1={90}
+              x2={90}
+              y1={70}
+              y2={canvas.height - 70}
+              stroke="var(--ch-2)"
+              strokeOpacity={0.34}
+              strokeWidth={1.5}
+            />
+
+            {levels.map((level, index) => {
+              const rectWidth = level.length * scale
+              const rectHeight = level.width * scale
+              const rectX = xCenter - rectWidth / 2
+              const rectY = levelCenters[index] - rectHeight / 2
+              const hallCount = Math.max(level.halls.length, 1)
+              const labelX = rectX + rectWidth + 72
+              const hallGap = Math.max(18, Math.min(26, (rectHeight - 32) / Math.max(1, hallCount - 1)))
+              const isActiveLevel = activeLevelIndex === index
+
+              return (
+                <g
+                  key={level.key}
+                  className={`yamen-level-group${isActiveLevel ? ' is-active' : ''}`}
+                  onMouseEnter={() => setFocusedLevelIndex(index)}
+                  onMouseLeave={() => {
+                    setFocusedLevelIndex(null)
+                    setHoveredZone(null)
+                  }}
+                >
+                  <text x={76} y={levelCenters[index] + 4} textAnchor="end" className="yamen-level-label">
+                    {level.levelLabel}
+                  </text>
+
+                  <rect
+                    x={rectX}
+                    y={rectY}
+                    width={rectWidth}
+                    height={rectHeight}
+                    fill={level.sourceKind === 'proxy' ? 'rgba(107,142,107,0.05)' : 'rgba(107,142,107,0.02)'}
+                    stroke="var(--ch-2)"
+                    strokeWidth={isActiveLevel ? 2 : 1.5}
+                    strokeDasharray={level.sourceKind === 'proxy' ? '6 5' : undefined}
+                  />
+
+                  {level.halls.map((hall, hallIndex) => {
+                    const segmentX = rectX + (rectWidth / hallCount) * hallIndex
+                    const segmentWidth = rectWidth / hallCount
+                    const segmentCenterX = segmentX + segmentWidth / 2
+                    const labelY = rectY + 18 + hallGap * hallIndex
+                    const isActive =
+                      hoveredZone?.levelIndex === index && hoveredZone.zoneIndex === hallIndex
+
+                    return (
+                      <g key={`${level.key}-${hall}-${hallIndex}`}>
+                        <rect
+                          x={segmentX}
+                          y={rectY}
+                          width={segmentWidth}
+                          height={rectHeight}
+                          fill={isActive ? 'rgba(107,142,107,0.2)' : 'transparent'}
+                          stroke="var(--ch-2)"
+                          strokeWidth={1}
+                          strokeDasharray={level.sourceKind === 'proxy' ? '5 4' : undefined}
+                          onMouseEnter={() => {
+                            setFocusedLevelIndex(index)
+                            setHoveredZone({ levelIndex: index, zoneIndex: hallIndex })
+                          }}
+                          onMouseLeave={() => setHoveredZone(null)}
+                        />
+                        <line
+                          x1={segmentCenterX}
+                          x2={labelX - 10}
+                          y1={rectY + 10}
+                          y2={labelY - 4}
+                          stroke="var(--ch-2)"
+                          strokeOpacity={isActive ? 0.72 : 0.32}
+                          strokeWidth={1}
+                        />
+                        <text
+                          x={labelX}
+                          y={labelY}
+                          className={`yamen-hall-label${isActive ? ' is-active' : ''}`}
+                          onMouseEnter={() => {
+                            setFocusedLevelIndex(index)
+                            setHoveredZone({ levelIndex: index, zoneIndex: hallIndex })
+                          }}
+                          onMouseLeave={() => setHoveredZone(null)}
+                        >
+                          {hall}
+                        </text>
+                      </g>
+                    )
+                  })}
+
+                  <text x={rectX} y={rectY - 12} className="yamen-footprint-title">
+                    {level.title}
+                  </text>
+                  <text
+                    x={rectX + rectWidth}
+                    y={rectY - 12}
+                    textAnchor="end"
+                    className={`yamen-source-badge yamen-source-badge--${level.sourceKind}`}
+                  >
+                    {level.sourceKind === 'measured' ? `实测样本 ${level.sampleCount}` : '比例参照'}
+                  </text>
+                  <text x={rectX} y={rectY + rectHeight + 18} className="yamen-footprint-meta">
+                    {`footprint ${formatMeters(level.length)} × ${formatMeters(level.width)}`}
+                  </text>
+                </g>
+              )
+            })}
+          </svg>
+        </div>
+
+        <aside className="yamen-axis-inspector">
+          <p className="yamen-axis-inspector__kicker">Level Focus</p>
+          <h4 className="yamen-axis-inspector__title">{activeLevel.levelLabel}</h4>
+          <p className="yamen-axis-inspector__meta">
+            {`${formatMeters(activeLevel.length)} × ${formatMeters(activeLevel.width)} · ${
+              activeLevel.sourceKind === 'measured' ? `实测 ${activeLevel.sampleCount} 例` : '比例参照'
+            }`}
+          </p>
+          <p className="yamen-axis-inspector__note">{activeLevel.note}</p>
+          <p className="yamen-axis-inspector__hall">
+            {activeHall ? `当前分区：${activeHall}` : '悬停分区标签查看功能区高亮'}
+          </p>
+        </aside>
+      </div>
+
+      <div className="yamen-axis-levels" aria-label="四级衙署切换">
         {levels.map((level, index) => {
-          const rectWidth = level.length * scale
-          const rectHeight = level.width * scale
-          const rectX = xCenter - rectWidth / 2
-          const rectY = levelCenters[index] - rectHeight / 2
-          const hallCount = Math.max(level.halls.length, 1)
-          const labelX = rectX + rectWidth + 72
-          const hallGap = Math.max(18, Math.min(26, (rectHeight - 32) / Math.max(1, hallCount - 1)))
-
+          const isActive = index === activeLevelIndex
           return (
-            <g key={level.key}>
-              <text x={76} y={levelCenters[index] + 4} textAnchor="end" className="yamen-level-label">
-                {level.levelLabel}
-              </text>
-
-              <rect
-                x={rectX}
-                y={rectY}
-                width={rectWidth}
-                height={rectHeight}
-                fill={level.sourceKind === 'proxy' ? 'rgba(107,142,107,0.05)' : 'rgba(107,142,107,0.02)'}
-                stroke="var(--ch-2)"
-                strokeWidth={1.5}
-                strokeDasharray={level.sourceKind === 'proxy' ? '6 5' : undefined}
-              />
-
-              {level.halls.map((hall, hallIndex) => {
-                const segmentX = rectX + (rectWidth / hallCount) * hallIndex
-                const segmentWidth = rectWidth / hallCount
-                const segmentCenterX = segmentX + segmentWidth / 2
-                const labelY = rectY + 18 + hallGap * hallIndex
-                const isActive =
-                  hoveredZone?.levelIndex === index && hoveredZone.zoneIndex === hallIndex
-
-                return (
-                  <g key={`${level.key}-${hall}`}>
-                    <rect
-                      x={segmentX}
-                      y={rectY}
-                      width={segmentWidth}
-                      height={rectHeight}
-                      fill={isActive ? 'rgba(107,142,107,0.18)' : 'transparent'}
-                      stroke="var(--ch-2)"
-                      strokeWidth={1}
-                      strokeDasharray={level.sourceKind === 'proxy' ? '5 4' : undefined}
-                      onMouseEnter={() => setHoveredZone({ levelIndex: index, zoneIndex: hallIndex })}
-                      onMouseLeave={() => setHoveredZone(null)}
-                    />
-                    <line
-                      x1={segmentCenterX}
-                      x2={labelX - 10}
-                      y1={rectY + 10}
-                      y2={labelY - 4}
-                      stroke="var(--ch-2)"
-                      strokeOpacity={isActive ? 0.72 : 0.38}
-                      strokeWidth={1}
-                    />
-                    <text
-                      x={labelX}
-                      y={labelY}
-                      className={`yamen-hall-label${isActive ? ' is-active' : ''}`}
-                      onMouseEnter={() => setHoveredZone({ levelIndex: index, zoneIndex: hallIndex })}
-                      onMouseLeave={() => setHoveredZone(null)}
-                    >
-                      {hall}
-                    </text>
-                  </g>
-                )
-              })}
-
-              <text x={rectX} y={rectY - 12} className="yamen-footprint-title">
-                {level.title}
-              </text>
-              <text x={rectX + rectWidth} y={rectY - 12} textAnchor="end" className={`yamen-source-badge yamen-source-badge--${level.sourceKind}`}>
-                {level.sourceKind === 'measured' ? `实测样本 ${level.sampleCount}` : '比例参照'}
-              </text>
-              <text x={rectX} y={rectY + rectHeight + 18} className="yamen-footprint-meta">
-                {`footprint ${formatMeters(level.length)} × ${formatMeters(level.width)}`}
-              </text>
-            </g>
+            <button
+              key={level.key}
+              type="button"
+              className={`yamen-axis-level-chip${isActive ? ' is-active' : ''}`}
+              onMouseEnter={() => setFocusedLevelIndex(index)}
+              onMouseLeave={() => setFocusedLevelIndex(null)}
+              onFocus={() => setFocusedLevelIndex(index)}
+              onBlur={() => setFocusedLevelIndex(null)}
+            >
+              <span>{level.levelLabel}</span>
+              <strong>{`${formatMeters(level.length)} × ${formatMeters(level.width)}`}</strong>
+            </button>
           )
         })}
-      </svg>
+      </div>
     </div>
   )
 }

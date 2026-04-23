@@ -48,7 +48,11 @@
 .platform-body {
   width: min(var(--container), calc(100% - 48px));
   margin: 0 auto;
-  padding: 0 0 128px;
+  padding: 0 0 40px;
+}
+
+.platform-body--article {
+  padding-bottom: 24px;
 }
 
 .platform-main {
@@ -1104,7 +1108,11 @@
 
   .platform-body {
     width: calc(100% - 24px);
-    padding-bottom: 104px;
+    padding-bottom: 32px;
+  }
+
+  .platform-body--article {
+    padding-bottom: 16px;
   }
 
   .platform-home-hero {
@@ -1196,6 +1204,16 @@
   .ask-msg__bubble,
   .ask-msg__refs {
     width: 100%;
+  }
+}
+
+.platform-body--article .platform-article-main .theme-story-page {
+  padding-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+  .platform-body--article .platform-article-main .theme-story-page {
+    padding-bottom: 16px;
   }
 }
 

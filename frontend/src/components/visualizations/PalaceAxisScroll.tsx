@@ -5,7 +5,6 @@ interface PalaceAxisScrollProps {
   items: PalaceAxisItem[]
 }
 
-const ROOF_HIERARCHY = ['庑殿顶', '歇山顶', '悬山顶', '硬山顶'] as const
 const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif'] as const
 
 const NODE_IMAGE_ALIASES: Record<string, string[]> = {
@@ -17,14 +16,6 @@ const NODE_IMAGE_ALIASES: Record<string, string[]> = {
   zhonghedian: ['中和殿'],
   baohedian: ['保和殿'],
   qianqinggong: ['乾清宫'],
-}
-
-function roofCategory(roofForm: string) {
-  if (roofForm.includes('庑殿')) return '庑殿顶'
-  if (roofForm.includes('歇山')) return '歇山顶'
-  if (roofForm.includes('悬山')) return '悬山顶'
-  if (roofForm.includes('硬山')) return '硬山顶'
-  return '其他'
 }
 
 function formatYear(item: PalaceAxisItem) {
@@ -291,29 +282,6 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
 
   const timelineProgress = safeItems.length > 1 ? (boundedIndex / (safeItems.length - 1)) * 100 : 0
 
-  const rankColumns = useMemo(() => {
-    return Array.from(
-      new Set(
-        safeItems
-          .map((item) => item.ritual_rank)
-          .filter((rank): rank is number => typeof rank === 'number' && Number.isFinite(rank)),
-      ),
-    ).sort((a, b) => a - b)
-  }, [safeItems])
-
-  const bayRows = useMemo(() => {
-    return Array.from(new Set(safeItems.map((item) => item.bay_count))).sort((a, b) => b - a)
-  }, [safeItems])
-
-  const roofCounts = useMemo(() => {
-    return ROOF_HIERARCHY.map((roof) => ({
-      roof,
-      count: safeItems.filter((item) => roofCategory(item.roof_form) === roof).length,
-    }))
-  }, [safeItems])
-
-  const activeRoof = roofCategory(activeItem?.roof_form ?? '')
-
   if (!activeItem) return null
 
   return (
@@ -530,58 +498,6 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
         </div>
       </div>
 
-      <div className="palace-axis-support">
-        <section className="palace-axis-spectrum">
-          <div className="palace-axis-support__head">
-            <p className="t-over">Roof Hierarchy</p>
-            <h4>屋顶等级色谱条</h4>
-          </div>
-          <div className="palace-axis-spectrum__bar">
-            {roofCounts.map((item, index) => (
-              <div
-                key={item.roof}
-                className={`palace-axis-spectrum__item ${activeRoof === item.roof ? 'is-current' : ''}`}
-                style={{ '--roof-alpha': `${0.24 + index * 0.18}` } as React.CSSProperties}
-              >
-                <strong>{item.roof}</strong>
-                <span>{item.count} 例</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="palace-axis-contrast">
-          <div className="palace-axis-support__head">
-            <p className="t-over">Bay Count × Ritual Rank</p>
-            <h4>开间数 × 礼制等级对照表</h4>
-          </div>
-          <div className="palace-axis-table-wrap">
-            <table className="palace-axis-table">
-              <thead>
-                <tr>
-                  <th>开间数</th>
-                  {rankColumns.map((rank) => (
-                    <th key={`rank-${rank}`}>等级 {rank}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {bayRows.map((bay) => (
-                  <tr key={`bay-${bay}`}>
-                    <th>{bay} 间</th>
-                    {rankColumns.map((rank) => {
-                      const names = safeItems
-                        .filter((item) => item.bay_count === bay && item.ritual_rank === rank)
-                        .map((item) => item.name_zh)
-                      return <td key={`bay-${bay}-rank-${rank}`}>{names.length ? names.join(' / ') : '—'}</td>
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
     </div>
   )
 }

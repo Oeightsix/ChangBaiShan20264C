@@ -1,9 +1,0 @@
-{
-  "global_palaces": [
-    {"name": "紫禁城", "country": "中国", "area_m2": 720000},
-    {"name": "凡尔赛宫", "country": "法国", "area_m2": 1110000},
-    {"name": "克里姆林宫", "country": "俄罗斯", "area_m2": 275000},
-    {"name": "白金汉宫", "country": "英国", "area_m2": 180000},
-    {"name": "托普卡帕宫", "country": "土耳其", "area_m2": 700000}
-  ]
-}

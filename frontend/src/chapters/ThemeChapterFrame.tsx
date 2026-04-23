@@ -26,6 +26,9 @@ interface ThemeChapterFrameProps {
   stats: ChapterFrameStat[]
   sections: ChapterFrameSection[]
   heroContent?: React.ReactNode
+  showSignatureVisual?: boolean
+  showArtifacts?: boolean
+  wallLabelBackgroundImage?: string
 }
 
 interface ArtifactCardData {
@@ -245,6 +248,9 @@ export default function ThemeChapterFrame({
   stats,
   sections,
   heroContent,
+  showSignatureVisual = true,
+  showArtifacts = true,
+  wallLabelBackgroundImage,
 }: ThemeChapterFrameProps) {
   const chapterMeta = useMemo(
     () => CHAPTER_DEFINITIONS.find((item) => item.id === chapterId) ?? null,
@@ -320,79 +326,103 @@ export default function ThemeChapterFrame({
 
   if (!chapterMeta) return null
   const showArchive = chapterId !== 'chapter1'
+  const showHero = showSignatureVisual
 
   return (
     <div className="theme-story-page">
-      <section ref={headerRef} className="ch-wall-label rx">
-        <div className="ch-wall-label__intro">
-          <p className="t-over">Chapter {String(chapterMeta.order).padStart(2, '0')}</p>
-          <div className="ch-cat-box">
-            <span className="ch-cat-num t-num">{chapterMeta.roman}</span>
-            <div>
-              <h1 className="t-h1">{chapterMeta.title}</h1>
-              <p className="ch-cat-en t-label">{CHAPTER_ENGLISH[chapterId] ?? chapterMeta.subtitle}</p>
+      <section
+        ref={headerRef}
+        className={`ch-wall-label rx${wallLabelBackgroundImage ? ' ch-wall-label--with-bg' : ''}`}
+      >
+        {wallLabelBackgroundImage ? (
+          <>
+            <img
+              src={wallLabelBackgroundImage}
+              alt=""
+              className="ch-wall-label__bg"
+              loading="eager"
+              decoding="async"
+              aria-hidden="true"
+            />
+            <div className="ch-wall-label__veil" aria-hidden="true" />
+          </>
+        ) : null}
+
+        <div className="ch-wall-label__content">
+          <div className="ch-wall-label__intro">
+            <p className="t-over">Chapter {String(chapterMeta.order).padStart(2, '0')}</p>
+            <div className="ch-cat-box">
+              <span className="ch-cat-num t-num">{chapterMeta.roman}</span>
+              <div>
+                <h1 className="t-h1">{chapterMeta.title}</h1>
+                <p className="ch-cat-en t-label">{CHAPTER_ENGLISH[chapterId] ?? chapterMeta.subtitle}</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="ch-wall-label__meta">
-          {stats.map((item) => (
-            <article key={item.label} className="ch-fact">
-              <span className="t-over">{item.label}</span>
-              <strong className="t-num">{item.value}</strong>
-            </article>
-          ))}
+          <div className="ch-wall-label__meta">
+            {stats.map((item) => (
+              <article key={item.label} className="ch-fact">
+                <span className="t-over">{item.label}</span>
+                <strong className="t-num">{item.value}</strong>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      {heroContent ? (
-        <div className={`sig-vis sig-vis--custom sig-vis--${chapterId} rx d1`}>{heroContent}</div>
-      ) : (
-        <div className={`sig-vis sig-vis--${chapterId} rx d1`}>
-          <SignatureVisual chapterId={chapterId} />
-          <div className="museum-frame" />
-          <div className="museum-wall-label">
-            <div className="mwl-left">
-              <div className="mwl-title">{chapterMeta.title}</div>
-              <div className="mwl-date">{CHAPTER_ENGLISH[chapterId] ?? chapterMeta.subtitle}</div>
-            </div>
-            <div className="mwl-right">
-              <div className="mwl-stat t-label">Cat. {chapterMeta.roman}-00</div>
-              <div className="mwl-stat t-label">{chapterMeta.subtitle}</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <section className="theme-story-artifacts rx d2">
-        <div className="section-label">
-          <span className="sl-num t-num">01</span>
-          <div className="sl-line" />
-          <span className="sl-text">Artifact Spotlight · 章节线索</span>
-          <div className="sl-line" />
-        </div>
-
-        <div className="artifact-row">
-          {artifactCards.map((item) => (
-            <article key={item.num} className="artifact-card">
-              <div className="artifact-media">
-                <img
-                  src={item.imageSrc}
-                  alt={item.imageAlt}
-                  loading="lazy"
-                  decoding="async"
-                  className="artifact-photo"
-                />
-                <div className="artifact-info artifact-info--overlay">
-                  <div className="artifact-num">{item.num}</div>
-                  <div className="artifact-name">{item.title}</div>
-                  <p className="artifact-desc">{item.description}</p>
+      {showHero
+        ? heroContent ? (
+            <div className={`sig-vis sig-vis--custom sig-vis--${chapterId} rx d1`}>{heroContent}</div>
+          ) : (
+            <div className={`sig-vis sig-vis--${chapterId} rx d1`}>
+              <SignatureVisual chapterId={chapterId} />
+              <div className="museum-frame" />
+              <div className="museum-wall-label">
+                <div className="mwl-left">
+                  <div className="mwl-title">{chapterMeta.title}</div>
+                  <div className="mwl-date">{CHAPTER_ENGLISH[chapterId] ?? chapterMeta.subtitle}</div>
+                </div>
+                <div className="mwl-right">
+                  <div className="mwl-stat t-label">Cat. {chapterMeta.roman}-00</div>
+                  <div className="mwl-stat t-label">{chapterMeta.subtitle}</div>
                 </div>
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
+            </div>
+          )
+        : null}
+
+      {showArtifacts ? (
+        <section className="theme-story-artifacts rx d2">
+          <div className="section-label">
+            <span className="sl-num t-num">01</span>
+            <div className="sl-line" />
+            <span className="sl-text">Artifact Spotlight · 章节线索</span>
+            <div className="sl-line" />
+          </div>
+
+          <div className="artifact-row">
+            {artifactCards.map((item) => (
+              <article key={item.num} className="artifact-card">
+                <div className="artifact-media">
+                  <img
+                    src={item.imageSrc}
+                    alt={item.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    className="artifact-photo"
+                  />
+                  <div className="artifact-info artifact-info--overlay">
+                    <div className="artifact-num">{item.num}</div>
+                    <div className="artifact-name">{item.title}</div>
+                    <p className="artifact-desc">{item.description}</p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {sections.map((section, index) => (
         <section

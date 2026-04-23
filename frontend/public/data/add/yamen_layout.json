@@ -1,11 +1,11 @@
-"yamen_layout": [
 {
-    {"name": "大门", "function": "入口"},
-    {"name": "仪门", "function": "礼仪过渡"},
-    {"name": "大堂", "function": "审案"},
-    {"name": "二堂", "function": "办公"},
-    {"name": "三堂", "function": "内务"},
-    {"name": "内宅", "function": "居住"},
-    {"name": "后花园", "function": "休闲"}
+  "yamen_layout": [
+    { "name": "大门", "function": "入口" },
+    { "name": "仪门", "function": "礼仪过渡" },
+    { "name": "大堂", "function": "审案" },
+    { "name": "二堂", "function": "办公" },
+    { "name": "三堂", "function": "内务" },
+    { "name": "内宅", "function": "居住" },
+    { "name": "后花园", "function": "休闲" }
   ]
 }

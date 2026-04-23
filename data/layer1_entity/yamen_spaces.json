@@ -1,0 +1,86 @@
+[
+  {
+    "id": "yspace-01",
+    "yamen_id": "yamen-内乡县衙",
+    "name": "大门",
+    "function": "入口",
+    "visit_order": 1,
+    "axis_position": "",
+    "area_sqm": null,
+    "description": "",
+    "image_ref": "",
+    "story": ""
+  },
+  {
+    "id": "yspace-02",
+    "yamen_id": "yamen-内乡县衙",
+    "name": "仪门",
+    "function": "礼仪过渡",
+    "visit_order": 2,
+    "axis_position": "",
+    "area_sqm": null,
+    "description": "",
+    "image_ref": "",
+    "story": ""
+  },
+  {
+    "id": "yspace-03",
+    "yamen_id": "yamen-内乡县衙",
+    "name": "大堂",
+    "function": "审案",
+    "visit_order": 3,
+    "axis_position": "",
+    "area_sqm": null,
+    "description": "",
+    "image_ref": "",
+    "story": ""
+  },
+  {
+    "id": "yspace-04",
+    "yamen_id": "yamen-内乡县衙",
+    "name": "二堂",
+    "function": "办公",
+    "visit_order": 4,
+    "axis_position": "",
+    "area_sqm": null,
+    "description": "",
+    "image_ref": "",
+    "story": ""
+  },
+  {
+    "id": "yspace-05",
+    "yamen_id": "yamen-内乡县衙",
+    "name": "三堂",
+    "function": "内务",
+    "visit_order": 5,
+    "axis_position": "",
+    "area_sqm": null,
+    "description": "",
+    "image_ref": "",
+    "story": ""
+  },
+  {
+    "id": "yspace-06",
+    "yamen_id": "yamen-内乡县衙",
+    "name": "内宅",
+    "function": "居住",
+    "visit_order": 6,
+    "axis_position": "",
+    "area_sqm": null,
+    "description": "",
+    "image_ref": "",
+    "story": ""
+  },
+  {
+    "id": "yspace-07",
+    "yamen_id": "yamen-内乡县衙",
+    "name": "后花园",
+    "function": "休闲",
+    "visit_order": 7,
+    "axis_position": "",
+    "area_sqm": null,
+    "description": "",
+    "image_ref": "",
+    "story": ""
+  }
+]

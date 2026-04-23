@@ -1,0 +1,82 @@
+[
+  {
+    "id": "bstep-01",
+    "bridge_id": "bridge-安济桥大石桥",
+    "step_order": 1,
+    "title": "选址与设计",
+    "description": "",
+    "duration_note": "",
+    "image_ref": "",
+    "svg_keyframe_ref": ""
+  },
+  {
+    "id": "bstep-02",
+    "bridge_id": "bridge-安济桥大石桥",
+    "step_order": 2,
+    "title": "夯实地基",
+    "description": "",
+    "duration_note": "",
+    "image_ref": "",
+    "svg_keyframe_ref": ""
+  },
+  {
+    "id": "bstep-03",
+    "bridge_id": "bridge-安济桥大石桥",
+    "step_order": 3,
+    "title": "修建桥台",
+    "description": "",
+    "duration_note": "",
+    "image_ref": "",
+    "svg_keyframe_ref": ""
+  },
+  {
+    "id": "bstep-04",
+    "bridge_id": "bridge-安济桥大石桥",
+    "step_order": 4,
+    "title": "搭建支架",
+    "description": "",
+    "duration_note": "",
+    "image_ref": "",
+    "svg_keyframe_ref": ""
+  },
+  {
+    "id": "bstep-05",
+    "bridge_id": "bridge-安济桥大石桥",
+    "step_order": 5,
+    "title": "砌筑主拱",
+    "description": "",
+    "duration_note": "",
+    "image_ref": "",
+    "svg_keyframe_ref": ""
+  },
+  {
+    "id": "bstep-06",
+    "bridge_id": "bridge-安济桥大石桥",
+    "step_order": 6,
+    "title": "砌筑副拱",
+    "description": "",
+    "duration_note": "",
+    "image_ref": "",
+    "svg_keyframe_ref": ""
+  },
+  {
+    "id": "bstep-07",
+    "bridge_id": "bridge-安济桥大石桥",
+    "step_order": 7,
+    "title": "铺设桥面",
+    "description": "",
+    "duration_note": "",
+    "image_ref": "",
+    "svg_keyframe_ref": ""
+  },
+  {
+    "id": "bstep-08",
+    "bridge_id": "bridge-安济桥大石桥",
+    "step_order": 8,
+    "title": "拆除支架",
+    "description": "",
+    "duration_note": "",
+    "image_ref": "",
+    "svg_keyframe_ref": ""
+  }
+]

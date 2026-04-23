@@ -32,10 +32,66 @@
 }
 
 .ch-wall-label {
+  display: block;
+  padding-top: 16px;
+}
+
+.ch-wall-label__content {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
   gap: 40px;
-  padding-top: 16px;
+  width: 100%;
+}
+
+.ch-wall-label--with-bg {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(247, 241, 225, 0.28);
+  min-height: 80vh;
+  padding: 34px 36px 30px;
+  align-items: end;
+}
+
+.ch-wall-label__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.88) contrast(1.02) brightness(0.62);
+}
+
+.ch-wall-label__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(16, 12, 8, 0.22), rgba(16, 12, 8, 0.55)),
+    linear-gradient(90deg, rgba(16, 12, 8, 0.46), rgba(16, 12, 8, 0.24) 44%, rgba(16, 12, 8, 0.4));
+}
+
+.ch-wall-label--with-bg .ch-wall-label__content {
+  position: relative;
+  z-index: 1;
+}
+
+.ch-wall-label--with-bg .t-over,
+.ch-wall-label--with-bg .ch-cat-en,
+.ch-wall-label--with-bg .ch-fact span {
+  color: rgba(247, 241, 225, 0.82);
+}
+
+.ch-wall-label--with-bg .t-h1,
+.ch-wall-label--with-bg .ch-cat-num,
+.ch-wall-label--with-bg .ch-fact strong {
+  color: rgba(255, 255, 255, 0.98);
+}
+
+.ch-wall-label--with-bg .ch-fact {
+  border-top-color: rgba(247, 241, 225, 0.28);
+}
+
+.ch-wall-label--with-bg .ch-fact:last-child {
+  border-bottom-color: rgba(247, 241, 225, 0.28);
 }
 
 .ch-wall-label__intro {
@@ -108,6 +164,19 @@
 
 .sig-vis--custom > * {
   height: 100%;
+}
+
+.sig-vis--chapter1.sig-vis--custom,
+.sig-vis--chapter3.sig-vis--custom {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.sig-vis--chapter1.sig-vis--custom > *,
+.sig-vis--chapter3.sig-vis--custom > * {
+  height: auto;
 }
 
 .sig-vis svg {
@@ -1062,12 +1131,99 @@
 
 .yamen-axis-wrap {
   border: 1px solid var(--rule);
-  padding: 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(247, 241, 225, 0.88)),
+    linear-gradient(90deg, rgba(107, 142, 107, 0.05), rgba(255, 255, 255, 0));
+  padding: 22px 22px 18px;
+  display: grid;
+  gap: 18px;
+}
+
+.yamen-axis-head {
+  display: grid;
+  gap: 6px;
+}
+
+.yamen-axis-head__kicker {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.yamen-axis-head__title {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.2vw, 28px);
+  line-height: 1.25;
+  color: var(--ink-900);
+}
+
+.yamen-axis-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.yamen-axis-canvas {
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.56);
+  min-width: 0;
+}
+
+.yamen-axis-inspector {
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.54);
+  padding: 14px 14px 16px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.yamen-axis-inspector__kicker {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.yamen-axis-inspector__title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--ink-900);
+}
+
+.yamen-axis-inspector__meta,
+.yamen-axis-inspector__note,
+.yamen-axis-inspector__hall {
+  font-size: 12px;
+  line-height: 1.72;
+  color: var(--ink-700);
+}
+
+.yamen-axis-inspector__note {
+  color: var(--ink-500);
+}
+
+.yamen-axis-inspector__hall {
+  margin-top: 2px;
+  border-top: 1px solid rgba(26, 22, 18, 0.1);
+  padding-top: 8px;
 }
 
 .yamen-axis-svg {
   width: 100%;
   height: auto;
+}
+
+.yamen-level-group {
+  opacity: 0.36;
+  transition: opacity 680ms var(--ease-out);
+}
+
+.yamen-level-group.is-active {
+  opacity: 1;
 }
 
 .yamen-level-label {
@@ -1106,25 +1262,51 @@
   fill: var(--ink-700);
   font-size: 11px;
   cursor: default;
-  transition: fill var(--transition-base);
+  transition: fill 680ms var(--ease-out);
 }
 
 .yamen-hall-label.is-active {
   fill: var(--ch-2);
 }
 
-.yamen-axis-note {
-  margin-top: 12px;
-  border-top: 1px solid var(--rule);
-  padding-top: 12px;
+.yamen-axis-levels {
   display: grid;
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.yamen-axis-note p {
+.yamen-axis-level-chip {
+  border: 1px solid rgba(26, 22, 18, 0.12);
+  background: rgba(255, 255, 255, 0.5);
+  padding: 10px 10px 11px;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  transition:
+    border-color 680ms var(--ease-out),
+    background 680ms var(--ease-out),
+    transform 680ms var(--ease-out);
+}
+
+.yamen-axis-level-chip span {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--ink-500);
-  font-size: 12px;
-  line-height: 1.7;
+}
+
+.yamen-axis-level-chip strong {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--ink-900);
+}
+
+.yamen-axis-level-chip.is-active,
+.yamen-axis-level-chip:hover,
+.yamen-axis-level-chip:focus-visible {
+  border-color: rgba(107, 142, 107, 0.54);
+  background: rgba(107, 142, 107, 0.12);
+  transform: translateY(-2px);
 }
 
 .palace-axis-wrap {
@@ -4118,7 +4300,7 @@
     gap: 80px;
   }
 
-  .ch-wall-label {
+  .ch-wall-label__content {
     grid-template-columns: 1fr;
   }
 
@@ -4284,6 +4466,26 @@
     padding: 30px 24px 24px;
   }
 
+  .yamen-axis-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yamen-axis-inspector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    row-gap: 8px;
+    align-items: start;
+  }
+
+  .yamen-axis-inspector__kicker,
+  .yamen-axis-inspector__title {
+    grid-column: 1 / -1;
+  }
+
+  .yamen-axis-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .chapter-archive-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -4332,6 +4534,19 @@
 
   .bridge-tree-label--structure {
     font-size: 13px;
+  }
+
+  .yamen-axis-wrap {
+    padding: 16px 14px 14px;
+  }
+
+  .yamen-axis-levels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yamen-axis-inspector {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
   }
 
   .bridge-evolution-legend {
@@ -4500,6 +4715,11 @@
   .ch-cat-box {
     grid-template-columns: 56px minmax(0, 1fr);
     gap: 18px;
+  }
+
+  .ch-wall-label--with-bg {
+    min-height: 72vh;
+    padding: 22px 18px 20px;
   }
 
   .res-matrix-grid {

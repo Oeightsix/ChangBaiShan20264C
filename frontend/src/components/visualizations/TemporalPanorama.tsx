@@ -204,7 +204,6 @@ export default function TemporalPanorama({
   height = 612,
 }: TemporalPanoramaProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null)
-  const snapTimerRef = useRef<number | null>(null)
   const dragStateRef = useRef({
     active: false,
     moved: false,
@@ -378,13 +377,6 @@ export default function TemporalPanorama({
     }
   }, [data.features, laneHeight, plotHeight, width])
 
-  const clearSnapTimer = () => {
-    if (snapTimerRef.current !== null) {
-      window.clearTimeout(snapTimerRef.current)
-      snapTimerRef.current = null
-    }
-  }
-
   const scrollToSegment = (index: number, behavior: ScrollBehavior = 'smooth') => {
     const node = scrollRef.current
     const segment = panorama.segments[index]
@@ -401,17 +393,6 @@ export default function TemporalPanorama({
       behavior,
     })
     setActiveSegmentIndex(index)
-  }
-
-  const scheduleSnap = (delay = 140) => {
-    clearSnapTimer()
-    snapTimerRef.current = window.setTimeout(() => {
-      const node = scrollRef.current
-      if (!node || panorama.segments.length === 0) return
-      const viewportCenter = node.scrollLeft + node.clientWidth / 2
-      const nextIndex = findNearestSegmentIndex(panorama.segments, viewportCenter)
-      scrollToSegment(nextIndex, 'smooth')
-    }, delay)
   }
 
   useEffect(() => {
@@ -434,10 +415,8 @@ export default function TemporalPanorama({
 
       if (Math.abs(dominantDelta) < 1) return
       event.preventDefault()
-      clearSnapTimer()
       node.scrollLeft += dominantDelta * 1.12
       syncScrollState()
-      scheduleSnap()
     }
 
     syncScrollState()
@@ -445,7 +424,6 @@ export default function TemporalPanorama({
     node.addEventListener('wheel', handleWheel, { passive: false })
 
     return () => {
-      clearSnapTimer()
       node.removeEventListener('scroll', syncScrollState)
       node.removeEventListener('wheel', handleWheel)
     }
@@ -455,7 +433,7 @@ export default function TemporalPanorama({
     const node = scrollRef.current
     if (!node) return
 
-    const stopDrag = (shouldSnap = true) => {
+    const stopDrag = () => {
       dragStateRef.current = {
         active: false,
         moved: false,
@@ -466,13 +444,9 @@ export default function TemporalPanorama({
         startScrollLeft: scrollRef.current?.scrollLeft ?? 0,
       }
       setIsDragging(false)
-      if (shouldSnap) {
-        scheduleSnap(120)
-      }
     }
 
     const beginDrag = (clientX: number, clientY: number, mode: 'mouse' | 'touch', touchId = -1) => {
-      clearSnapTimer()
       dragStateRef.current = {
         active: true,
         moved: false,
@@ -501,7 +475,7 @@ export default function TemporalPanorama({
       if (!dragState.moved) {
         if (Math.abs(deltaX) < 5) return
         if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 10) {
-          stopDrag(false)
+          stopDrag()
           return
         }
         dragState.moved = true
@@ -536,7 +510,7 @@ export default function TemporalPanorama({
       if (!dragState.moved) {
         if (Math.abs(deltaX) < 5) return
         if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 10) {
-          stopDrag(false)
+          stopDrag()
           return
         }
         dragState.moved = true
@@ -565,7 +539,6 @@ export default function TemporalPanorama({
     window.addEventListener('touchcancel', handleTouchEnd)
 
     return () => {
-      clearSnapTimer()
       node.removeEventListener('mousedown', handleMouseDown)
       node.removeEventListener('touchstart', handleTouchStart)
       window.removeEventListener('mousemove', handleMouseMove)
@@ -607,7 +580,7 @@ export default function TemporalPanorama({
           <div className="temporal-panorama-meta__tools" aria-label="交互方式">
             <span>拖拽</span>
             <span>滚轮横移</span>
-            <span>朝代吸附</span>
+            <span>自由平移</span>
           </div>
         </div>
 
@@ -643,13 +616,11 @@ export default function TemporalPanorama({
                 if (event.key === 'ArrowRight') {
                   event.preventDefault()
                   node.scrollLeft += 220
-                  scheduleSnap(100)
                 }
 
                 if (event.key === 'ArrowLeft') {
                   event.preventDefault()
                   node.scrollLeft -= 220
-                  scheduleSnap(100)
                 }
 
                 if (event.key === 'Home') {

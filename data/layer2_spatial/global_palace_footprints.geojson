@@ -1,0 +1,65 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "gpalace-紫禁城",
+        "name": "紫禁城",
+        "country": "中国"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": []
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "gpalace-凡尔赛宫",
+        "name": "凡尔赛宫",
+        "country": "法国"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": []
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "gpalace-克里姆林宫",
+        "name": "克里姆林宫",
+        "country": "俄罗斯"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": []
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "gpalace-白金汉宫",
+        "name": "白金汉宫",
+        "country": "英国"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": []
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "gpalace-托普卡帕宫",
+        "name": "托普卡帕宫",
+        "country": "土耳其"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": []
+      }
+    }
+  ]
+}

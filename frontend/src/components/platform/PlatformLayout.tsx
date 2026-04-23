@@ -12,6 +12,7 @@ export default function PlatformLayout({ presentMode = false }: { presentMode?: 
     const slug = segments[segments.length - 1]
     return getPlatformPageBySlug(slug)
   }, [location.pathname])
+  const isChapterArticle = Boolean(activePage)
   const homeRoute = toModeRoute('/platform', presentMode)
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export default function PlatformLayout({ presentMode = false }: { presentMode?: 
         </header>
       ) : null}
 
-      <div className="platform-body">
+      <div className={`platform-body${isChapterArticle ? ' platform-body--article' : ''}`}>
         <div className="platform-main">
           <Outlet />
         </div>

@@ -39,14 +39,14 @@ export const FALLBACK_HOME_STATS: HomeStat[] = [
   },
   {
     id: 'sample',
-    value: 861,
+    value: 433,
     label: '样本数',
     description: '古建筑样本。',
     accent: CHAPTER_COLORS.blue,
   },
   {
     id: 'dynasties',
-    value: 18,
+    value: 10,
     label: '年代层次',
     description: '多朝代样本分布。',
     accent: CHAPTER_COLORS.red,

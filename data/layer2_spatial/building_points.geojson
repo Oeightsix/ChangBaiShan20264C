@@ -1,0 +1,6500 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-58",
+        "name": "安济桥（大石桥）",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.764552,
+          37.722137
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-59",
+        "name": "安平桥（五里桥）",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.439843,
+          24.709594
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-60",
+        "name": "永通桥（小石桥）",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.009014,
+          37.605646
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-97",
+        "name": "观星台",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.140574,
+          34.402197
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-100",
+        "name": "故宫",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.389614,
+          39.921862
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-112",
+        "name": "沈阳故宫",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          123.449463,
+          41.796345
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-120",
+        "name": "杜甫草堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.025021,
+          30.664362
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-122",
+        "name": "颐和园",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.250758,
+          39.984311
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-123",
+        "name": "避暑山庄",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.927333,
+          40.995168
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-213",
+        "name": "定州贡院",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.019931,
+          38.506527
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-285",
+        "name": "宝带桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.646574,
+          31.271202
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-289",
+        "name": "古月桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.068922,
+          29.167891
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-296",
+        "name": "如龙桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.146144,
+          27.624797
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-301",
+        "name": "八字桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.58752,
+          30.002424
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-312",
+        "name": "嘉业堂藏书楼及小莲庄",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.422862,
+          30.872109
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-332",
+        "name": "江东桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.77869,
+          24.515688
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-344",
+        "name": "小商桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.961639,
+          33.719227
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-378",
+        "name": "岜团桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.498994,
+          25.74492
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-402",
+        "name": "地坪风雨桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.245131,
+          25.842942
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-79",
+        "name": "龙脑桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.346904,
+          29.196978
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-117",
+        "name": "绛州大堂",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.216153,
+          35.640492
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-119",
+        "name": "霍州州署大堂",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.722401,
+          36.570125
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-130",
+        "name": "北京鼓楼、钟楼",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.389702,
+          39.939366
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-153",
+        "name": "莫土司衙署",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.670452,
+          24.062882
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-161",
+        "name": "西安钟楼、鼓楼",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.942369,
+          34.261004
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-180",
+        "name": "满堂围",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.10369,
+          24.849103
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-68",
+        "name": "洛阳桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.589398,
+          24.898727
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-69",
+        "name": "广济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.64835,
+          23.665693
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-710",
+        "name": "琉璃河大桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.023503,
+          39.603144
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-745",
+        "name": "下胡良桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.969253,
+          39.530766
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-753",
+        "name": "方顺桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.252294,
+          38.783069
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-754",
+        "name": "登瀛桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.729404,
+          38.338995
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-761",
+        "name": "衡水安济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.698263,
+          37.725834
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-790",
+        "name": "襄垣永惠桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.046338,
+          36.536552
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-898",
+        "name": "平遥惠济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.188829,
+          37.209258
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-949",
+        "name": "思本桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.640961,
+          31.140897
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-956",
+        "name": "七桥瓮",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.820191,
+          32.005855
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-957",
+        "name": "蒲塘桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.988389,
+          31.562193
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-972",
+        "name": "杨氏宅第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.474484,
+          31.901773
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-999",
+        "name": "八卦桥和河西桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.651191,
+          27.781987
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1001",
+        "name": "西山桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.276163,
+          29.477442
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1030",
+        "name": "双林三桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.325743,
+          30.774706
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1032",
+        "name": "马上桥花厅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.382291,
+          29.184177
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1050",
+        "name": "奕世尚书坊和胡炳衡宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.57367,
+          30.070195
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1067",
+        "name": "北岸廊桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.576632,
+          29.909886
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1072",
+        "name": "龙江桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.379422,
+          25.723875
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1075",
+        "name": "宁海桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.085035,
+          25.419657
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1104",
+        "name": "逢渠桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.79849,
+          28.397028
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1122",
+        "name": "太平桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.785079,
+          24.91395
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1124",
+        "name": "永镇桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.388805,
+          25.139562
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1125",
+        "name": "玉带桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.087746,
+          25.101612
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1128",
+        "name": "驿前石屋里民宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.320172,
+          26.555642
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1146",
+        "name": "平阴永济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.261837,
+          36.169905
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1152",
+        "name": "大汶口古石桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.096876,
+          35.963445
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1189",
+        "name": "永济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.974116,
+          39.51027
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1218",
+        "name": "禹稷行宫",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.213268,
+          30.556365
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1262",
+        "name": "兵书阁与文星桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.779842,
+          26.161369
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1263",
+        "name": "广利桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.173889,
+          26.383101
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1268",
+        "name": "安化风雨桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.20743,
+          28.377443
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1286",
+        "name": "富川瑶族风雨桥群",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.268333,
+          24.819601
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1289",
+        "name": "惠爱桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.189417,
+          21.675384
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1321",
+        "name": "泸县龙桥群",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.378307,
+          29.154325
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1348",
+        "name": "川北道贡院",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.964562,
+          31.579807
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1367",
+        "name": "金勾风雨桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.901319,
+          25.756227
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1380",
+        "name": "侬氏土司衙署",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.052027,
+          24.048598
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1382",
+        "name": "沘江古桥梁群",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.438377,
+          26.083675
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1389",
+        "name": "星宿桥和丰裕桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.077381,
+          25.152876
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1442",
+        "name": "桥上桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.633022,
+          34.505878
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1444",
+        "name": "毓秀桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.430623,
+          35.455121
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1471",
+        "name": "保安古屯田寨堡古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.016428,
+          35.51647
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-332",
+        "name": "永济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.974116,
+          39.51027
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-341",
+        "name": "单桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.134931,
+          38.143554
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-342",
+        "name": "弘济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.769921,
+          36.722836
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-347",
+        "name": "伍仁桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.324274,
+          38.302455
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-489",
+        "name": "绥远城墙和将军衙署",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.681837,
+          40.824321
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-515",
+        "name": "太仓石拱桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.095664,
+          31.445525
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-527",
+        "name": "张溥宅第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.147805,
+          31.567993
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-534",
+        "name": "吴氏宅第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.446899,
+          32.395615
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-538",
+        "name": "甘熙宅第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.776527,
+          32.027999
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-541",
+        "name": "新河闸桥群",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.410167,
+          28.397521
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-543",
+        "name": "寿昌桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.977637,
+          30.512377
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-544",
+        "name": "赤溪五洞桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.490148,
+          27.358837
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-558",
+        "name": "泰顺廊桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.897935,
+          27.574551
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-583",
+        "name": "三坊七巷和朱紫坊建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.298279,
+          26.084305
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-593",
+        "name": "闽东北廊桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.010896,
+          26.957803
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-604",
+        "name": "鸣水桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.576484,
+          27.89067
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-605",
+        "name": "清华彩虹桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.92233,
+          29.32862
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-613",
+        "name": "卞桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.495017,
+          35.633035
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-675",
+        "name": "坪坦风雨桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.712999,
+          26.048169
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-720",
+        "name": "波日桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.279738,
+          30.942374
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-737",
+        "name": "葛镜桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.526055,
+          26.684923
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-755",
+        "name": "金龙桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.388987,
+          26.783803
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-758",
+        "name": "双龙桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.765629,
+          23.615001
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-211",
+        "name": "原平普济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.704488,
+          38.730762
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-263",
+        "name": "永安石桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          123.302211,
+          41.791427
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-264",
+        "name": "垂虹断桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.640961,
+          31.140897
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-274",
+        "name": "杭州忠义桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.051718,
+          30.243315
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-277",
+        "name": "南渡广济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.435307,
+          29.711228
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-281",
+        "name": "湖州潮音桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.09493,
+          30.859202
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-289",
+        "name": "余姚通济桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.152908,
+          30.049379
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-290",
+        "name": "金清大桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.381196,
+          28.375562
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-292",
+        "name": "兰溪通洲桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.455433,
+          29.211546
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-301",
+        "name": "池河太平桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.940491,
+          32.522476
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-304",
+        "name": "屯溪镇海桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.310166,
+          29.698553
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-310",
+        "name": "歙县太平桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.551376,
+          29.796261
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-316",
+        "name": "休宁登封桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.045699,
+          29.818366
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-324",
+        "name": "建瓯值庆桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.300059,
+          27.025995
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-352",
+        "name": "安阳永和桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.123964,
+          36.130428
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-359",
+        "name": "汝宁石桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.356627,
+          33.00845
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-362",
+        "name": "龙泉澧河石桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.426316,
+          33.488302
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-386",
+        "name": "许家桥将军府",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.488239,
+          26.129463
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-390",
+        "name": "杉木桥胡家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.831012,
+          26.331414
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-394",
+        "name": "澧县多安桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.763947,
+          29.640007
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-447",
+        "name": "叶枝土司衙署",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.046414,
+          27.702467
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-448",
+        "name": "洄澜桥阁",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.493603,
+          23.708618
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-476",
+        "name": "张掖高总兵宅院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.476437,
+          38.929192
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-106",
+        "name": "北海及团城",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.385687,
+          39.931934
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-107",
+        "name": "布达拉宫",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          91.117381,
+          29.656908
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-121",
+        "name": "拙政园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.624862,
+          31.326458
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-124",
+        "name": "留园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.588346,
+          31.317452
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-196",
+        "name": "可园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.395452,
+          39.935075
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-197",
+        "name": "孚王府",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.418691,
+          39.923305
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-198",
+        "name": "景山",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.398582,
+          39.925028
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-211",
+        "name": "鸡鸣驿城",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.308919,
+          40.451867
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-221",
+        "name": "腰山王氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.211967,
+          38.891796
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-222",
+        "name": "古莲花池",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.492732,
+          38.856746
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-256",
+        "name": "临晋县衙",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.547753,
+          35.096542
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-262",
+        "name": "乔家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.43535,
+          37.406
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-280",
+        "name": "和硕恪靖公主府",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.646981,
+          40.821329
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-283",
+        "name": "徐霞客故居及晴山堂石刻",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.318416,
+          31.71175
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-284",
+        "name": "退思园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.715514,
+          31.160053
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-286",
+        "name": "耦园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.63411,
+          31.318409
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-288",
+        "name": "水绘园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.564794,
+          32.398137
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-290",
+        "name": "黄山八面厅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.907799,
+          29.341417
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-299",
+        "name": "文澜阁",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.138324,
+          30.25302
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-300",
+        "name": "俞源村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.663701,
+          28.77041
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-302",
+        "name": "吕府",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.570593,
+          30.010011
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-306",
+        "name": "郑义门古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.899522,
+          29.522888
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-308",
+        "name": "绮园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.942697,
+          30.519096
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-309",
+        "name": "斯氏古民居建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.446191,
+          29.571608
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-311",
+        "name": "永昌堡",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.813664,
+          27.911468
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-317",
+        "name": "程氏三宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.31373,
+          29.711785
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-318",
+        "name": "呈坎村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.279891,
+          29.924108
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-320",
+        "name": "宏村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.976943,
+          29.991416
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-321",
+        "name": "西递村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.991607,
+          29.905496
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-323",
+        "name": "查济古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.033819,
+          30.518535
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-325",
+        "name": "安贞堡",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.760895,
+          25.988871
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-327",
+        "name": "蔡氏古民居建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.595811,
+          24.846085
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-333",
+        "name": "赵家堡－－诒安堡",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.814474,
+          24.176449
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-334",
+        "name": "流坑村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.770472,
+          27.266035
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-335",
+        "name": "关西新围、燕翼围",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.940716,
+          24.848738
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-337",
+        "name": "临清运河钞关",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.700694,
+          36.861891
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-340",
+        "name": "康百万庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.944627,
+          34.764002
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-345",
+        "name": "南阳知府衙门",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.525338,
+          33.003217
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-349",
+        "name": "荆紫关古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.473954,
+          34.15269
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-360",
+        "name": "大水井古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.816291,
+          30.236494
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-367",
+        "name": "张谷英村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.475852,
+          29.009741
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-368",
+        "name": "芋头侗寨古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.73348,
+          26.212768
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-369",
+        "name": "东莞可园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.738651,
+          23.044027
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-371",
+        "name": "东华里古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.118081,
+          22.807375
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-395",
+        "name": "罨画池",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.671425,
+          30.63113
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-398",
+        "name": "云山屯古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.085188,
+          26.292084
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-404",
+        "name": "喜洲白族古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.12676,
+          25.853924
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-407",
+        "name": "朗色林庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          91.337979,
+          29.253014
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-427",
+        "name": "党家村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.471089,
+          35.527537
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-431",
+        "name": "胡氏古民居建筑",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.719086,
+          34.58185
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-115",
+        "name": "姬氏居民",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.059348,
+          35.866168
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-137",
+        "name": "彩衣堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.757356,
+          31.66935
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-138",
+        "name": "诸葛、长乐村民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.274949,
+          29.259729
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-142",
+        "name": "老屋阁及绿绕亭",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.346892,
+          29.823848
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-151",
+        "name": "许附马府",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.642323,
+          23.672775
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-164",
+        "name": "鲁土司衙门旧址",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.836436,
+          36.589036
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-170",
+        "name": "盂城驿",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.441257,
+          32.765768
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-171",
+        "name": "玉海楼",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.629588,
+          27.784645
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-172",
+        "name": "二宜楼",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.686596,
+          25.023478
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-173",
+        "name": "魏氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.746957,
+          37.290236
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-174",
+        "name": "丁氏故宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.524006,
+          37.650873
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-177",
+        "name": "内乡县衙",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.835125,
+          33.219936
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-184",
+        "name": "夕佳山民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.109884,
+          28.601623
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-186",
+        "name": "中心镇公堂",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.706347,
+          27.815047
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-188",
+        "name": "伊犁将军府",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          81.279554,
+          44.013394
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-67",
+        "name": "观音桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.012253,
+          29.512997
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-71",
+        "name": "直隶总督署",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.490794,
+          38.85835
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-72",
+        "name": "卓克基土司官寨",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.290634,
+          31.867706
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-73",
+        "name": "大屯土司庄园",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.75234,
+          27.664999
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-86",
+        "name": "泰宁尚书第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.172424,
+          26.902
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-87",
+        "name": "丁村民宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.413609,
+          35.840882
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-88",
+        "name": "潜口民宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.288086,
+          29.87136
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-89",
+        "name": "东阳卢宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.24109,
+          29.265369
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-90",
+        "name": "祥集弄民宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.208262,
+          29.288289
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-92",
+        "name": "牟氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.829166,
+          37.3189
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-93",
+        "name": "寄畅园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.26585,
+          31.582287
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-94",
+        "name": "环秀山庄",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.609327,
+          31.312847
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-95",
+        "name": "十笏园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.098618,
+          36.714302
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-96",
+        "name": "罗布林卡",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          91.091073,
+          29.654349
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-97",
+        "name": "何园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.443456,
+          32.387716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-98",
+        "name": "个园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.438271,
+          32.401066
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-714",
+        "name": "克勤郡王府",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.363037,
+          39.903193
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-719",
+        "name": "张家口堡",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.881427,
+          40.823092
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-763",
+        "name": "淮军公所",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.482929,
+          38.856504
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-764",
+        "name": "清河道署",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.485818,
+          38.855027
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-868",
+        "name": "陈廷敬故居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.408328,
+          35.486136
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-899",
+        "name": "雷履泰旧居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.169763,
+          37.188952
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-909",
+        "name": "闫景李家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.718752,
+          35.289993
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-913",
+        "name": "奈曼蒙古王府",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.656974,
+          42.84332
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-919",
+        "name": "四子王旗王府",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.699653,
+          41.531566
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-942",
+        "name": "延吉边务督办公署旧址",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          129.502015,
+          42.888795
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-943",
+        "name": "乌拉街清代建筑群",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.465561,
+          44.082037
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-950",
+        "name": "东庙桥",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.364057,
+          30.899965
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-959",
+        "name": "玉燕堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.97641,
+          31.387623
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-964",
+        "name": "日涉园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.913169,
+          32.489567
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-968",
+        "name": "近园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.970241,
+          31.781652
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-969",
+        "name": "杨柳村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.922905,
+          31.86043
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-970",
+        "name": "苏州织造署旧址",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.630362,
+          31.301597
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-971",
+        "name": "卫道观前潘宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.630249,
+          31.315775
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-973",
+        "name": "燕园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.738722,
+          31.650645
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-974",
+        "name": "敬业堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.97641,
+          31.387623
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-976",
+        "name": "耕乐堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.711313,
+          31.159982
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-977",
+        "name": "学政试院",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.916112,
+          32.492971
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-978",
+        "name": "适园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.280323,
+          31.922618
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-980",
+        "name": "汪氏盐商住宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.435427,
+          32.385701
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-981",
+        "name": "贾氏盐商住宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.440343,
+          32.38943
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-982",
+        "name": "卢氏盐商住宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.446475,
+          32.385933
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-983",
+        "name": "逸圃",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.426395,
+          32.396617
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-987",
+        "name": "汪氏小苑",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.441547,
+          32.39769
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1006",
+        "name": "七家厅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.566919,
+          29.089223
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1007",
+        "name": "关西世家",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.1672,
+          29.03111
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1013",
+        "name": "鸡鸣山民居苑",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.179864,
+          29.026371
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1015",
+        "name": "河阳村乡土建筑",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.005164,
+          28.727494
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1019",
+        "name": "世德堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.455433,
+          29.211546
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1021",
+        "name": "积庆堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.455433,
+          29.211546
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1022",
+        "name": "余庆堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.455433,
+          29.211546
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1024",
+        "name": "三槐堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.1672,
+          29.03111
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1025",
+        "name": "新叶村乡土建筑",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.332343,
+          29.330845
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1027",
+        "name": "林宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.546911,
+          29.862358
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1028",
+        "name": "雪溪胡氏大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.92364,
+          27.391016
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1029",
+        "name": "陈阁老宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.54098,
+          30.409024
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1035",
+        "name": "三门源叶氏民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.103259,
+          29.210336
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1038",
+        "name": "泰顺土楼",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.962854,
+          27.423406
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1045",
+        "name": "程大位故居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.32341,
+          29.713664
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1046",
+        "name": "黄村进士第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.16007,
+          29.832095
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1054",
+        "name": "棠樾古民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.410084,
+          29.863619
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1056",
+        "name": "上庄古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.433313,
+          30.12427
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1083",
+        "name": "大田土堡群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.842288,
+          25.695739
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1088",
+        "name": "漈下建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.981127,
+          26.91166
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1089",
+        "name": "蓝廷珍府第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.609089,
+          24.120005
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1090",
+        "name": "九头马民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.518656,
+          25.966019
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1091",
+        "name": "亭店杨氏民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.552431,
+          24.886794
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1092",
+        "name": "南安林氏民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.38139,
+          24.963017
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1093",
+        "name": "南安中宪第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.426671,
+          24.630225
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1095",
+        "name": "玉井坊郑氏大厝",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.185548,
+          26.173324
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1099",
+        "name": "凤岐吴氏大宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.896289,
+          27.237362
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1110",
+        "name": "明园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.17844,
+          29.276085
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1118",
+        "name": "羊角水堡",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.781218,
+          25.603182
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1123",
+        "name": "羽琌山馆和云亭别墅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.264585,
+          28.370206
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1134",
+        "name": "东生围",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.320751,
+          25.00297
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1198",
+        "name": "寨卜昌村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.111095,
+          35.140432
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1200",
+        "name": "临沣寨",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.265039,
+          33.892916
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1202",
+        "name": "密县县衙",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.361475,
+          34.51511
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1208",
+        "name": "邓城叶氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.469666,
+          33.656983
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1210",
+        "name": "西蒋村马氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.145818,
+          36.151493
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1211",
+        "name": "庙上村地坑窑院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.206869,
+          34.615117
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1219",
+        "name": "杨家湾老屋",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.054564,
+          31.015003
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1220",
+        "name": "百宝寨岩屋",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.686478,
+          30.94987
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1225",
+        "name": "沈鸿宾故居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.293338,
+          29.855399
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1226",
+        "name": "王明璠府第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.448726,
+          29.62584
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1227",
+        "name": "彭家寨古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.609622,
+          29.669223
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1239",
+        "name": "龙溪李家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.031193,
+          26.48629
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1240",
+        "name": "涧岩头周家大院古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.508277,
+          26.024745
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1242",
+        "name": "濂溪故里古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.588134,
+          25.527267
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1243",
+        "name": "荆坪村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.934504,
+          27.426515
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1246",
+        "name": "龙家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.119685,
+          25.818948
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1247",
+        "name": "黔城古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.813341,
+          27.195653
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1252",
+        "name": "荫家堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.974466,
+          27.144382
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1257",
+        "name": "岁圆楼古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.654675,
+          25.965168
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1267",
+        "name": "田家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.532357,
+          29.122885
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1269",
+        "name": "石堰坪古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.532357,
+          29.122885
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1274",
+        "name": "潮州老城古民居建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.618238,
+          23.659696
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1279",
+        "name": "清晖园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.249636,
+          22.838401
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1280",
+        "name": "长围村围屋",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.056506,
+          24.955674
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1282",
+        "name": "大湾古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.685575,
+          22.944349
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1285",
+        "name": "大芦村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.337294,
+          22.454171
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1290",
+        "name": "西林岑氏家族建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.090775,
+          24.492574
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1310",
+        "name": "拉日马石板藏寨",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.31006,
+          30.941593
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1312",
+        "name": "乡城夯土碉楼",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.797303,
+          28.934422
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1328",
+        "name": "尧坝镇古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.640713,
+          28.743389
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1337",
+        "name": "青林口古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.743081,
+          31.780221
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1345",
+        "name": "寿安陈家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.834955,
+          30.693143
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1354",
+        "name": "泸县屈氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.451079,
+          29.274563
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1359",
+        "name": "隆里古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.102905,
+          26.416816
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1361",
+        "name": "榕江大利村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.638638,
+          26.041135
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1362",
+        "name": "楼上村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.140629,
+          27.451828
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1363",
+        "name": "岩门长官司城",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.912381,
+          26.909041
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1370",
+        "name": "三门塘古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.329727,
+          26.782255
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1379",
+        "name": "诺邓白族乡土建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.378994,
+          25.919239
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1385",
+        "name": "云南驿古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.549956,
+          25.486977
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1391",
+        "name": "建水朱家花园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.825605,
+          23.618679
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1393",
+        "name": "南诏镇古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.307764,
+          25.240521
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1394",
+        "name": "团山民居建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.738531,
+          23.645935
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1397",
+        "name": "红河县东门楼及迤萨民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.41906,
+          23.371673
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1400",
+        "name": "拉让宁巴",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          91.132587,
+          29.651956
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1402",
+        "name": "邦达仓",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          91.13308,
+          29.651456
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1404",
+        "name": "桑珠颇章",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          91.138905,
+          29.657525
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1406",
+        "name": "冲赛康",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          91.132757,
+          29.653866
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1407",
+        "name": "拉鲁颇章",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          91.11621,
+          29.670987
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1445",
+        "name": "绥德党氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.380383,
+          37.460769
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1459",
+        "name": "青城古民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.186167,
+          36.330482
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-302",
+        "name": "中南海",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.383022,
+          39.922297
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-305",
+        "name": "静明园",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.241979,
+          39.99319
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-309",
+        "name": "醇亲王府",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.378338,
+          39.942763
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-312",
+        "name": "爨底下村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.639859,
+          39.994025
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-315",
+        "name": "石家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.00459,
+          39.133577
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-333",
+        "name": "西古堡",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.429321,
+          39.802571
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-365",
+        "name": "张壁古堡",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.96743,
+          36.961421
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-384",
+        "name": "汾城古建筑群",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.373116,
+          35.867981
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-447",
+        "name": "碛口古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.888962,
+          37.9562
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-451",
+        "name": "柳氏民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.144003,
+          35.559073
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-452",
+        "name": "湘峪古堡",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.364427,
+          35.745773
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-453",
+        "name": "郭壁村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.530628,
+          35.610732
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-454",
+        "name": "窦庄古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.51695,
+          35.644357
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-459",
+        "name": "王家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.868809,
+          36.896365
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-460",
+        "name": "郭峪村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.573844,
+          35.508697
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-463",
+        "name": "曹家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.507306,
+          37.390854
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-471",
+        "name": "砥洎城",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.521051,
+          35.497008
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-474",
+        "name": "潞安府衙",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.107058,
+          36.195755
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-475",
+        "name": "渠家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.321033,
+          37.356607
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-481",
+        "name": "师家沟古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.470325,
+          36.636243
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-495",
+        "name": "僧格林沁王府",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          122.337542,
+          42.982514
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-508",
+        "name": "沧浪亭",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.621468,
+          31.296753
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-517",
+        "name": "狮子林",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.624526,
+          31.323103
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-521",
+        "name": "户部山古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.182169,
+          34.257224
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-522",
+        "name": "瞻园",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.780152,
+          32.023212
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-525",
+        "name": "昭嗣堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.447759,
+          31.454089
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-526",
+        "name": "赵用贤宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.820773,
+          31.665218
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-528",
+        "name": "东山民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.357746,
+          31.053266
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-529",
+        "name": "艺圃",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.604738,
+          31.315099
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-531",
+        "name": "淮安府衙",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.018266,
+          33.601652
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-532",
+        "name": "师俭堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.499641,
+          30.914941
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-536",
+        "name": "小盘谷",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.440729,
+          32.388691
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-548",
+        "name": "芝堰村建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.350198,
+          29.362413
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-549",
+        "name": "芙蓉村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.726466,
+          28.333207
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-553",
+        "name": "慈城古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.461033,
+          29.98387
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-559",
+        "name": "仕水矴步",
+        "type": "桥梁"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.898603,
+          27.363471
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-562",
+        "name": "崇仁村建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.750687,
+          29.587614
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-564",
+        "name": "顺溪古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.193507,
+          27.567172
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-565",
+        "name": "莫氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.015051,
+          30.700152
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-568",
+        "name": "许村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.321751,
+          29.993076
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-570",
+        "name": "南屏村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.900288,
+          29.901491
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-571",
+        "name": "江村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.388648,
+          30.217629
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-576",
+        "name": "黄田村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.496208,
+          30.461559
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-577",
+        "name": "世太史第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.042191,
+          30.507972
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-584",
+        "name": "培田村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.634237,
+          25.642468
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-609",
+        "name": "理坑村民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.824127,
+          29.52806
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-620",
+        "name": "蒲松龄故宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.005684,
+          36.629826
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-637",
+        "name": "叶县县衙",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.337741,
+          33.546786
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-660",
+        "name": "鱼木寨",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.641207,
+          30.518823
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-667",
+        "name": "凤凰山古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.981688,
+          30.830287
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-670",
+        "name": "上甘棠村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.182354,
+          25.151912
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-671",
+        "name": "高椅村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.012011,
+          26.954581
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-674",
+        "name": "洪江古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.001226,
+          27.118389
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-683",
+        "name": "南社村和塘尾村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.896141,
+          23.067748
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-685",
+        "name": "道韵楼",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.823054,
+          23.977183
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-687",
+        "name": "陈芳家宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.515338,
+          22.289963
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-688",
+        "name": "江头村和长岗岭村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.279415,
+          43.477978
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-707",
+        "name": "日斯满巴碉房",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.066493,
+          31.796276
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-727",
+        "name": "宝箴塞",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.067563,
+          30.351366
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-729",
+        "name": "马头寨古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.9737,
+          27.059634
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-732",
+        "name": "寨英村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.908562,
+          27.943802
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-735",
+        "name": "旧州古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.858725,
+          26.950494
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-745",
+        "name": "宝山石头城",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.429644,
+          27.475258
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-753",
+        "name": "西门街古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.902681,
+          26.535861
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-756",
+        "name": "孟连宣抚司署",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.560014,
+          22.348219
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-791",
+        "name": "盘龙山古建筑群",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.174311,
+          37.758402
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-792",
+        "name": "姜氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.174788,
+          37.821671
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-808",
+        "name": "董府",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.079903,
+          37.922208
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-31",
+        "name": "天一阁",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.534691,
+          29.873709
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-39",
+        "name": "豫园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.487891,
+          31.229198
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-40",
+        "name": "恭王府及花园",
+        "type": "皇宫"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.380052,
+          39.935412
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-41",
+        "name": "网师园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.62919,
+          31.30028
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-253",
+        "name": "于成龙故居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.237783,
+          37.894005
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-257",
+        "name": "曲沃薛家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.466389,
+          35.638122
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-270",
+        "name": "常州唐氏民宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.970241,
+          31.781652
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-283",
+        "name": "紫薇山民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.132067,
+          29.173018
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-285",
+        "name": "赤岸朱宅建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.032367,
+          29.152286
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-286",
+        "name": "厚吴村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.065872,
+          28.801062
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-293",
+        "name": "雅端村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.906382,
+          29.248775
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-296",
+        "name": "东阳白坦民宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.396761,
+          29.310652
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-311",
+        "name": "巴慰祖宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.410084,
+          29.863619
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-313",
+        "name": "唐模檀干园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.331538,
+          29.829664
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-317",
+        "name": "休宁同安堂",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.193989,
+          29.791551
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-325",
+        "name": "安溪土楼",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.135633,
+          25.03647
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-330",
+        "name": "坂埔古厝",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.38139,
+          24.963017
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-332",
+        "name": "永泰庄寨建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.928043,
+          25.869863
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-334",
+        "name": "水美土堡群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.609798,
+          26.565815
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-339",
+        "name": "龙南乌石围",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.66969,
+          24.632756
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-341",
+        "name": "棠阴古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.217276,
+          27.549372
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-343",
+        "name": "十都王家大屋",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.400478,
+          28.3465
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-344",
+        "name": "奎璧联辉民宅",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.320897,
+          26.840562
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-345",
+        "name": "浮梁县衙",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.209814,
+          29.354329
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-350",
+        "name": "洄村古楼",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.91812,
+          36.592214
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-351",
+        "name": "王渔洋故居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.938048,
+          36.950848
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-381",
+        "name": "高家花屋",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.712053,
+          32.497238
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-382",
+        "name": "南边民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.320609,
+          30.772339
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-383",
+        "name": "丹江口饶氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.507248,
+          32.542362
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-385",
+        "name": "中田村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.515724,
+          26.174601
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-387",
+        "name": "板梁村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.862341,
+          26.082017
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-388",
+        "name": "勾蓝瑶寨",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.177472,
+          25.098073
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-397",
+        "name": "桃树湾刘氏大屋",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.673943,
+          27.926939
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-398",
+        "name": "浦市镇古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.102543,
+          28.083255
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-399",
+        "name": "宝镜何家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.574151,
+          25.18862
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-404",
+        "name": "联丰花萼楼",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.919084,
+          24.262478
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-409",
+        "name": "大埔泰安楼",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.67804,
+          24.353209
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-411",
+        "name": "龙门鹤湖围",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.250016,
+          23.730338
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-412",
+        "name": "大埔光禄第",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.726554,
+          24.46352
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-416",
+        "name": "贺州江氏客家围屋",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.652894,
+          24.429977
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-417",
+        "name": "乐湾村古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.80588,
+          24.813232
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-419",
+        "name": "琼山侯家大院",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.349554,
+          20.005152
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-421",
+        "name": "湾底谭氏民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.109492,
+          30.001736
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-430",
+        "name": "福宝古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.827552,
+          28.814529
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-432",
+        "name": "井研雷氏民居",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.067257,
+          29.653838
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-433",
+        "name": "屏山龙氏山庄",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.259522,
+          28.790131
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-442",
+        "name": "新安所古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.435874,
+          23.321088
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-443",
+        "name": "期纳古建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.625404,
+          26.309742
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-446",
+        "name": "云南提督府旧址",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.26654,
+          25.60952
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-454",
+        "name": "同乐傈僳族民居建筑群",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.05162,
+          27.683541
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-459",
+        "name": "达律王府",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.27058,
+          30.862652
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-468",
+        "name": "米脂常氏庄园",
+        "type": "民居"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.178118,
+          37.754722
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-765",
+        "name": "深州盈亿义仓",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.553695,
+          38.000994
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-1222",
+        "name": "大丰仓",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.806722,
+          32.836913
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-339",
+        "name": "常平仓",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.564758,
+          39.843174
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-793",
+        "name": "丰图义仓",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.114235,
+          34.785333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-256",
+        "name": "解州同善义仓",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.850801,
+          34.90983
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "entity_id": "bld-472",
+        "name": "张掖东仓",
+        "type": "官府"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.476437,
+          38.929192
+        ]
+      }
+    }
+  ]
+}

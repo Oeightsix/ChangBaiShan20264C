@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import {
   ChartCard,
-  HeatmapChart,
   ScatterPlotChart,
 } from '../components/visualizations/DenseCharts'
 import BridgeConstructionAnimator from '../components/visualizations/BridgeConstructionAnimator'
 import BridgeEvolutionLinked from '../components/visualizations/BridgeEvolutionLinked'
-import BridgeRelayMap from '../components/visualizations/BridgeRelayMap'
 import BridgeSpanProfileAxis from '../components/visualizations/BridgeSpanProfileAxis'
 import DougongAnatomyExplorer from '../components/visualizations/DougongAnatomyExplorer'
 import EnvLayerCompositeMap from '../components/visualizations/EnvLayerCompositeMap'
@@ -16,7 +14,6 @@ import PalaceAxisScroll from '../components/visualizations/PalaceAxisScroll'
 import ProvinceCartogramMap from '../components/visualizations/ProvinceCartogramMap'
 import ResidenceClimateMatrix, { type ClimateKey } from '../components/visualizations/ResidenceClimateMatrix'
 import ResidenceRibbonHero from '../components/visualizations/ResidenceRibbonHero'
-import RoofRankGame from '../components/visualizations/RoofRankGame'
 import TaiheHallLayerReveal from '../components/visualizations/TaiheHallLayerReveal'
 import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
 import type {
@@ -30,7 +27,6 @@ import type {
   GlobalPalaceItem,
   GeoJsonFeatureCollection,
   PalaceAxisItem,
-  RoofTypeItem,
   TaiheHallMetrics,
   YamenHierarchyItem,
 } from '../types/data'
@@ -44,7 +40,6 @@ import {
   loadDougongComponents,
   loadForbiddenCityEvents,
   loadGlobalPalaces,
-  loadRoofTypes,
   loadSpatialSummary,
   loadPalaceAxis,
   loadTaiheHall,
@@ -58,13 +53,6 @@ const MATERIAL_COLORS: Record<string, string> = {
   砖木构: '#9C7A4F',
   石构: '#2D5F8A',
   土坯构: '#B8472A',
-}
-
-interface HierarchyLevel {
-  key: 'county' | 'prefecture' | 'province' | 'governor'
-  levelLabel: string
-  halls: string[]
-  sourceKind: 'measured' | 'proxy'
 }
 
 interface SpatialSummaryData {
@@ -134,57 +122,6 @@ function buildProvinceValues<T>(items: T[], getProvince: (item: T) => string | u
   return Array.from(counts.entries())
     .map(([province, value]) => ({ province, value }))
     .sort((a, b) => b.value - a.value)
-}
-
-function buildYamenLevels(records: YamenHierarchyItem[]): HierarchyLevel[] {
-  const countyRecords = records.filter((item) => item.level.includes('县'))
-  const governorRecords = records.filter((item) => item.level.includes('督抚'))
-  const countyReference = countyRecords[0]
-  const governorReference = governorRecords[0]
-
-  return [
-    {
-      key: 'county',
-      levelLabel: '县级',
-      halls: countyReference?.main_halls ?? ['大门', '仪门', '大堂', '二堂', '内宅'],
-      sourceKind: 'measured',
-    },
-    {
-      key: 'prefecture',
-      levelLabel: '府级',
-      halls: ['大门', '仪门', '大堂', '二堂', '后署'],
-      sourceKind: 'proxy',
-    },
-    {
-      key: 'province',
-      levelLabel: '省级',
-      halls: ['辕门', '仪门', '正堂', '签押房', '后署'],
-      sourceKind: 'proxy',
-    },
-    {
-      key: 'governor',
-      levelLabel: '督抚级',
-      halls: governorReference?.main_halls ?? ['大门', '仪门', '大堂', '二堂', '官邸'],
-      sourceKind: 'measured',
-    },
-  ]
-}
-
-function buildHallHeatmap(levels: HierarchyLevel[]) {
-  const rows = levels.map((level) => level.levelLabel)
-  const cols = Array.from(
-    new Set(levels.flatMap((level) => level.halls)),
-  )
-
-  const values = rows.flatMap((row) =>
-    cols.map((col) => ({
-      row,
-      col,
-      value: levels.find((level) => level.levelLabel === row)?.halls.includes(col) ? 1 : 0,
-    })),
-  )
-
-  return { rows, cols, values }
 }
 
 function useBuildings() {
@@ -329,30 +266,6 @@ function useTaiheHall() {
   }, [])
 
   return record
-}
-
-function useRoofTypes() {
-  const [records, setRecords] = useState<RoofTypeItem[] | null>(null)
-
-  useEffect(() => {
-    let isMounted = true
-
-    loadRoofTypes()
-      .then((data) => {
-        if (!isMounted) return
-        setRecords(data)
-      })
-      .catch(() => {
-        if (!isMounted) return
-        setRecords(null)
-      })
-
-    return () => {
-      isMounted = false
-    }
-  }, [])
-
-  return records
 }
 
 function useForbiddenCityEvents() {
@@ -706,19 +619,11 @@ export function ThemeResidencePage() {
 export function ThemeGovernmentPage() {
   const buildings = useBuildings()
   const yamenHierarchy = useYamenHierarchy()
-  const [selectedProvince, setSelectedProvince] = useState<string | null>(null)
 
   const content = useMemo(() => {
     if (!buildings || !yamenHierarchy) return null
 
     const governmentItems = filterBuildingsByType(buildings, '官府')
-    const provinceValues = buildProvinceValues(governmentItems, (item) => item.province)
-    const filteredItems = selectedProvince
-      ? governmentItems.filter((item) => normalizeProvinceName(item.province) === selectedProvince)
-      : governmentItems
-    const yamenLevels = buildYamenLevels(yamenHierarchy)
-    const hallHeatmap = buildHallHeatmap(yamenLevels)
-    const dominantDynasty = countBy(filteredItems, (item) => item.dynasty)[0]
     const countyRecords = yamenHierarchy.filter((item) => item.level.includes('县'))
     const governorRecords = yamenHierarchy.filter((item) => item.level.includes('督抚'))
     const countyLength = average(countyRecords.map((item) => item.footprint_length_m))
@@ -728,7 +633,7 @@ export function ThemeGovernmentPage() {
       {
         label: '官府样本',
         value: formatNumber(governmentItems.length),
-        note: '主视觉保留衙署等级展开轴，辅助图只保留省域地图与功能分区矩阵。',
+        note: '核心装置为衙署等级展开轴，展示县、府、省、督抚四层尺度与秩序差异。',
       },
       {
         label: '展开层级',
@@ -740,69 +645,22 @@ export function ThemeGovernmentPage() {
         value: `${Math.round(countyLength)}m → ${Math.round(governorLength)}m`,
         note: '由县级与督抚级实测尺度锚定，府级与省级仅作比例参照。',
       },
-      {
-        label: '当前筛选',
-        value: selectedProvince ? formatProvinceLabel(selectedProvince) : '全国样本',
-        note: dominantDynasty
-          ? `${dominantDynasty.label}是当前筛选省域里最集中的官府朝代。`
-          : '未选省份时，地图显示全国官府样本的省域热度。 ',
-      },
     ]
 
     const sections: ChapterFrameSection[] = [
       {
-        id: 'yamen-axis',
+        id: 'hierarchy-axis',
         label: '衙署等级展开轴',
-        sublabel: 'Hierarchy Footprint Axis',
-        kicker: 'Primary Visual',
-        title: '四级衙署等级轴',
-        summary: '主视觉',
+        sublabel: 'Installation 11 · Hierarchy Footprints',
+        kicker: 'Core Installation',
+        title: '四级衙署 footprint 比例对照',
+        summary: '装置 11',
         content: <YamenHierarchyAxis records={yamenHierarchy} />,
-      },
-      {
-        id: 'government-support',
-        label: '省域与分区',
-        sublabel: 'Province Filter + Hall Matrix',
-        kicker: 'Supporting Charts',
-        title: '省域地图 + 分区矩阵',
-        summary: '辅助图',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Province Choropleth"
-              title="官府省域分布"
-              accent="var(--accent-green)"
-            >
-              <ProvinceCartogramMap
-                values={provinceValues}
-                activeProvince={selectedProvince}
-                onSelectProvince={setSelectedProvince}
-                accent="#6B8E6B"
-              />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Hall Structure"
-              title="衙署功能分区矩阵"
-              accent="var(--accent-blue)"
-            >
-              <HeatmapChart
-                rows={hallHeatmap.rows}
-                cols={hallHeatmap.cols}
-                values={hallHeatmap.values}
-                height={380}
-                minColor="rgba(255,255,255,0.18)"
-                maxColor="#6B8E6B"
-                valueFormatter={(value) => (value > 0 ? '●' : '')}
-              />
-            </ChartCard>
-          </div>
-        ),
       },
     ]
 
     return { stats, sections }
-  }, [buildings, selectedProvince, yamenHierarchy])
+  }, [buildings, yamenHierarchy])
 
   if (!content) {
     return (
@@ -819,6 +677,7 @@ export function ThemeGovernmentPage() {
       intro="政·治理之序"
       stats={content.stats}
       sections={content.sections}
+      showSignatureVisual={false}
     />
   )
 }
@@ -827,7 +686,6 @@ export function ThemePalacePage() {
   const palaceAxis = usePalaceAxis()
   const globalPalaces = useGlobalPalaces()
   const taiheHall = useTaiheHall()
-  const roofTypes = useRoofTypes()
   const forbiddenCityEvents = useForbiddenCityEvents()
   const dougongComponents = useDougongComponents()
   const architectureTerms = useArchitectureTerms()
@@ -839,8 +697,6 @@ export function ThemePalacePage() {
       !globalPalaces ||
       globalPalaces.length === 0 ||
       !taiheHall ||
-      !roofTypes ||
-      roofTypes.length === 0 ||
       !forbiddenCityEvents ||
       !dougongComponents ||
       dougongComponents.length === 0 ||
@@ -888,19 +744,13 @@ export function ThemePalacePage() {
 
     const sections: ChapterFrameSection[] = [
       {
-        id: 'global-palace-scale',
-        label: '世界宫殿同尺度擂台',
-        sublabel: 'Installation 05 · Scale Arena',
-        kicker: 'Day 1 / Primary',
-        title: '同尺度体量对比',
-        summary: '第一步主视觉',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Day 1 · Installation 05" title="世界宫殿同尺度擂台" accent="var(--accent-red)">
-              <PalaceGlobalScaleArena items={globalPalaces} />
-            </ChartCard>
-          </div>
-        ),
+        id: 'axis-scroll',
+        label: '中轴长卷',
+        sublabel: 'Forbidden City Axis Scroll',
+        kicker: 'Primary Visual',
+        title: '紫禁城中轴叙事长卷',
+        summary: '主视觉',
+        content: <PalaceAxisScroll items={palaceAxis} />,
       },
       {
         id: 'taihe-layer',
@@ -933,21 +783,6 @@ export function ThemePalacePage() {
         ),
       },
       {
-        id: 'roof-rank-game',
-        label: '屋顶等级排序游戏',
-        sublabel: 'Installation 12 · Gamified',
-        kicker: 'Day 2 / Interaction',
-        title: '你来排屋顶等级',
-        summary: '装置 12',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard eyebrow="Day 2 · Installation 12" title="你来排屋顶等级" accent="var(--accent-blue)">
-              <RoofRankGame items={roofTypes} />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
         id: 'dougong-anatomy',
         label: '斗拱解剖仪',
         sublabel: 'Installation 01 · Anatomy Viz',
@@ -963,13 +798,19 @@ export function ThemePalacePage() {
         ),
       },
       {
-        id: 'axis-scroll',
-        label: '中轴长卷（保留）',
-        sublabel: 'Forbidden City Axis Scroll',
-        kicker: 'Primary Visual',
-        title: '紫禁城中轴长卷（原有）',
-        summary: '保留叙事层',
-        content: <PalaceAxisScroll items={palaceAxis} />,
+        id: 'global-palace-scale',
+        label: '世界宫殿同尺度擂台',
+        sublabel: 'Installation 05 · Scale Arena',
+        kicker: 'Comparison Visual',
+        title: '同尺度体量对比',
+        summary: '装置 05',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard eyebrow="Installation 05" title="世界宫殿同尺度擂台" accent="var(--accent-red)">
+              <PalaceGlobalScaleArena items={globalPalaces} />
+            </ChartCard>
+          </div>
+        ),
       },
     ]
 
@@ -980,7 +821,6 @@ export function ThemePalacePage() {
     forbiddenCityEvents,
     globalPalaces,
     palaceAxis,
-    roofTypes,
     taiheHall,
   ])
 
@@ -999,15 +839,7 @@ export function ThemePalacePage() {
       intro="极·礼制之巅"
       stats={content.stats}
       sections={content.sections}
-      heroContent={
-        <ImmersivePhotoHero
-          title="极·礼制之巅"
-          subtitle="紫禁城太和殿俯瞰"
-          imageSrc="/images/palace/紫禁城俯瞰.png"
-          imageAlt="紫禁城太和殿俯瞰"
-          tone="palace"
-        />
-      }
+      showSignatureVisual={false}
     />
   )
 }
@@ -1017,7 +849,6 @@ export function ThemeBridgePage() {
   const bridgeDetails = useBridgeDetails()
   const bridgeConstructionSteps = useBridgeConstructionSteps()
   const bridgeTypeMeta = useBridgeTypeMeta()
-  const [selectedProvince, setSelectedProvince] = useState<string | null>(null)
 
   const content = useMemo(() => {
     if (
@@ -1033,8 +864,6 @@ export function ThemeBridgePage() {
     }
 
     const bridgeCatalog = filterBuildingsByType(buildings, '桥梁')
-    const provinceValues = buildProvinceValues(bridgeCatalog, (item) => item.province)
-    const filteredProvinceLabel = selectedProvince ? formatProvinceLabel(selectedProvince) : '全国样本'
     const maxSpan = Math.max(...bridgeDetails.map((item) => item.span_m))
     const minSpan = Math.min(...bridgeDetails.map((item) => item.span_m))
     const structureCounts = countBy(bridgeDetails, (item) => item.structure_type)
@@ -1065,10 +894,19 @@ export function ThemeBridgePage() {
 
     const sections: ChapterFrameSection[] = [
       {
+        id: 'bridge-linked',
+        label: '结构演化联动图',
+        sublabel: 'Evolution Tree + Span Scatter',
+        kicker: 'Primary Visual',
+        title: '结构演化树 + 跨径散点',
+        summary: '主视觉',
+        content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
+      },
+      {
         id: 'span-profile-axis',
         label: '跨径坐标剖面图',
         sublabel: 'Installation 06 · Profile Axis',
-        kicker: 'Primary Visual',
+        kicker: 'Installation Visual',
         title: '桥型剖面替代散点',
         summary: '装置 06',
         content: (
@@ -1094,55 +932,10 @@ export function ThemeBridgePage() {
           </div>
         ),
       },
-      {
-        id: 'bridge-linked',
-        label: '结构演化联动图',
-        sublabel: 'Evolution Tree + Span Scatter',
-        kicker: 'Supporting Visual',
-        title: '结构演化树 + 跨径散点',
-        summary: '主视觉',
-        content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
-      },
-      {
-        id: 'bridge-support',
-        label: '省域与传播',
-        sublabel: 'Province Filter + Relay Map',
-        kicker: 'Supporting Charts',
-        title: '省域地图 + 传播路径',
-        summary: '辅助图',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Province Choropleth"
-              title="桥梁省域分布"
-              accent="var(--accent-blue)"
-            >
-              <ProvinceCartogramMap
-                values={provinceValues}
-                activeProvince={selectedProvince}
-                onSelectProvince={setSelectedProvince}
-                accent="#2D5F8A"
-              />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Structure Relay"
-              title={`${filteredProvinceLabel}在全国桥梁传播链中的位置`}
-              accent="var(--accent-gold)"
-            >
-              <BridgeRelayMap
-                items={bridgeDetails}
-                catalog={bridgeCatalog}
-                activeProvince={selectedProvince}
-              />
-            </ChartCard>
-          </div>
-        ),
-      },
     ]
 
     return { stats, sections }
-  }, [bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings, selectedProvince])
+  }, [bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings])
 
   if (!content) {
     return (

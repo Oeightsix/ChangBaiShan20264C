@@ -1,0 +1,233 @@
+[
+  {
+    "id": "dougong-01",
+    "name": "斗",
+    "pinyin": "dou",
+    "position": "基础承托",
+    "function": "承接上部荷载并分散到柱子",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-02",
+    "name": "拱",
+    "pinyin": "gong",
+    "position": "横向出挑",
+    "function": "支撑屋檐外挑部分",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-03",
+    "name": "昂",
+    "pinyin": "ang",
+    "position": "斜向上",
+    "function": "增强挑出结构稳定性",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-04",
+    "name": "翘",
+    "pinyin": "qiao",
+    "position": "斜向上",
+    "function": "辅助出挑、承托上层拱斗",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-05",
+    "name": "枋",
+    "pinyin": "fang",
+    "position": "横梁",
+    "function": "连接柱子并分散荷载",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-06",
+    "name": "替木",
+    "pinyin": "timu",
+    "position": "斗拱间",
+    "function": "填补空间与传力",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-07",
+    "name": "铺作",
+    "pinyin": "puzuo",
+    "position": "整体单位",
+    "function": "斗拱组合单元",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-08",
+    "name": "柱头科",
+    "pinyin": "zhutouke",
+    "position": "柱顶",
+    "function": "承重主结构",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-09",
+    "name": "平身科",
+    "pinyin": "pingshenke",
+    "position": "柱间",
+    "function": "连接与装饰",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-10",
+    "name": "转角科",
+    "pinyin": "zhuanjiaoke",
+    "position": "转角",
+    "function": "加强角部结构",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-11",
+    "name": "挑檐枋",
+    "pinyin": "tiaoyanfang",
+    "position": "檐口",
+    "function": "承托屋檐",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-12",
+    "name": "雀替",
+    "pinyin": "queti",
+    "position": "梁柱之间",
+    "function": "装饰与辅助承重",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-13",
+    "name": "托木",
+    "pinyin": "tuomu",
+    "position": "下层",
+    "function": "支撑斗拱",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-14",
+    "name": "垫板",
+    "pinyin": "dianban",
+    "position": "底部",
+    "function": "分散压力",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-15",
+    "name": "大斗",
+    "pinyin": "dadou",
+    "position": "底部",
+    "function": "主承重",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-16",
+    "name": "小斗",
+    "pinyin": "xiaodou",
+    "position": "上层",
+    "function": "辅助承重",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-17",
+    "name": "横拱",
+    "pinyin": "henggong",
+    "position": "横向",
+    "function": "支撑",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-18",
+    "name": "纵拱",
+    "pinyin": "zonggong",
+    "position": "纵向",
+    "function": "支撑",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-19",
+    "name": "插拱",
+    "pinyin": "chagong",
+    "position": "连接",
+    "function": "稳定结构",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-20",
+    "name": "丁头拱",
+    "pinyin": "dingtougong",
+    "position": "突出",
+    "function": "增强承重",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  },
+  {
+    "id": "dougong-21",
+    "name": "斗底",
+    "pinyin": "doudi",
+    "position": "底层",
+    "function": "基础承重",
+    "force_direction": "",
+    "position_index": null,
+    "related_components": [],
+    "image_ref": ""
+  }
+]

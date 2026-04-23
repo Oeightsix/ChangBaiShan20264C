@@ -1,8 +1,688 @@
 # 项目进展总记录（完整倒序）
 
-> 生成时间：2026-04-22  
+> 生成时间：2026-04-23  
 > 记录范围：仓库自初始提交（2026-04-11）至当前工作区状态  
 > 记录原则：最新变更在前；覆盖 Git 拉取/合并、前端界面、数据、目录、方案与规则
+
+---
+
+## 最新追加（2026-04-23 · data 目录清理）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+删除已迁移进四层结构的旧数据文件，保持 `data/` 目录干净。
+
+### 删除文件
+- `data/add/`（整个目录，9 个 JSON，内容已迁移进 `layer1_entity/`）
+- `data/books.json`、`data/scientists.json`
+- `data/chapter2_yamen_hierarchy.json/.csv`、`data/chapter2_yamen_levels.csv`
+- `data/chapter3_palace_axis.json/.csv`
+- `data/chapter4_bridges_detail.json/.csv`
+- `data/chapter5_relations.csv`
+
+### 保留文件
+- `data/processed/`、`data/output/`、`data/source_assets/`（原始素材与中间产物，不动）
+- `data/audit.md`
+
+### 验证结果
+- `data/` 根目录现只剩四层目录、`scripts/`、`ai_workbench/`、`processed/`、`output/`、`source_assets/`、`DATA_ARCHITECTURE.md`、`audit.md`，结构清晰。
+
+---
+
+## 最新追加（2026-04-23 · 四层数据架构建立 + AI 补全工作表生成）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+按项目执行说明建立正式四层生产数据结构（实体/空间/媒体/时间），从现有数据迁移并补齐空缺字段骨架。同时生成 15 张 AI 补全工作表（CSV），供网页版 AI 按任务逐张填写。
+
+### 核心文件
+
+**四层正式数据**
+- `data/layer1_entity/`：14 个 JSON（buildings 433、bridges 20、yamens 4、palaces 8、global_palaces 5、persons 36、books 91、terms 10、dougong 21、roof_types 8、bridge_types 4、yamen_spaces 7、bridge_construction_steps 8、relations 83）
+- `data/layer2_spatial/`：8 个 GeoJSON（building_points 433、bridge_points 20、yamen_points 4、palace_zones 8、global_palace_footprints 5、rivers/roads/contour 待转换）
+- `data/layer3_media/`：media_registry.json（96 张图片注册表）
+- `data/layer4_timeline/`：events.json（103 条事件）
+
+**AI 补全工作台**
+- `data/ai_workbench/worksheets/`：15 张 CSV 工作表
+- `data/ai_workbench/candidates/`：候选结果目录（空，等 AI 输出）
+
+**构建脚本**
+- `data/scripts/build_layer1.py`
+- `data/scripts/build_layer2.py`
+- `data/scripts/build_layer3.py`
+- `data/scripts/build_layer4.py`
+- `data/scripts/build_worksheets.py`
+
+**架构文档**
+- `data/DATA_ARCHITECTURE.md`
+
+### 实现内容
+
+**分层原则**
+- Layer 1 实体层：每个对象有唯一 id，业务属性集中管理
+- Layer 2 空间层：只存 entity_id + 几何坐标，不重复业务属性
+- Layer 3 媒体层：图片注册表，每张图通过 entity_id 关联到对象，区分用途（cover/detail/section/plan/diagram/portrait 等）
+- Layer 4 时间层：统一事件模型（建造/重建/灾害/成书/在世等），通过 entity_id 关联
+
+**AI 工作表设计**
+- 按对象摊平，同一对象的已有信息和待补字段集中到一行
+- 一张表只做一种补全任务
+- 每行带 AI置信度/AI依据/需人工复核 三列
+- CSV 格式（非 JSON），方便网页版 AI 直接读写
+
+**工作表清单（15 张）**
+01 桥梁基础信息、02 桥梁坐标、03 衙署基础信息、04 县衙空间节点、05 紫禁城建筑、06 紫禁城事件关联、07 世界宫殿对比、08 斗拱构件、09 术语、10 图片归属、11 赵州桥施工步骤、12 桥梁类型、13 屋顶类型、14 人物师承、15 民居流派
+
+### 验证结果
+- 5 个构建脚本全部运行成功
+- Layer 1 共 14 个文件，覆盖全部实体类型
+- Layer 2 共 8 个 GeoJSON，building_points 已有完整坐标，其余待补
+- Layer 3 扫描到 96 张图片并注册
+- Layer 4 汇总 103 条事件（palace 45、person 36、book 22）
+- 15 张工作表共覆盖 556 行待补数据
+
+### 档案来源记录
+- 本轮未新增外部数据，全部从现有文件迁移
+
+### 待补项
+- 15 张工作表需逐张交给 AI 补全，补完后存入 candidates/ 人工复核
+- Layer 2 中 bridge_points/yamen_points/palace_zones/global_palace_footprints 坐标待补
+- Layer 2 中 rivers/historical_roads/contour_lines 需从 source_assets SHP/TIF 转换
+- Layer 3 media_registry 中 96 张图片的 entity_id 归属待补（对应工作表 10）
+- terms.json 当前仅 10 条，目标 120+ 条，需大量扩充
+
+---
+
+## 最新追加（2026-04-23 · 极章背景图移除 + 政章省域图删除 + 传章 Artifact 隐藏 + 数据缺口整理 + 861 口径统一）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+1. 极章首部栏目移除背景图，与其他章节样式统一。
+2. 政章删除"省域分布 / Province Filter"section 及相关状态逻辑。
+3. 传章隐藏"Artifact Spotlight · 章节线索"图片卡片区域（夹在数字统计与正文装置之间）。
+4. 将项目文档中残留的"861 个样本"口径全部修正为 433。
+5. 整理全项目数据缺口报告（按章节顺序）。
+
+### 核心文件
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/chapters/ThemeChapterFrame.tsx`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+- `docs/planning/改进方案-v6.md`
+
+### 实现内容
+
+**极章背景图移除**
+- `ThemeDataPages.tsx`：`ThemePalacePage` 的 `ThemeChapterFrame` 调用中删除 `wallLabelBackgroundImage="/images/palace/紫禁城俯瞰.png"` prop。
+- 极章首部栏目现在与居、政、跨、传章样式完全一致（纯 `--paper-100` 底色 + 墨色文字）。
+
+**政章省域分布删除**
+- `ThemeDataPages.tsx`：`ThemeGovernmentPage` 中删除：
+  - `useState<string | null>` 的 `selectedProvince` 状态
+  - `buildProvinceValues` 调用及 `provinceValues` 变量
+  - `filteredItems` / `dominantDynasty` 计算
+  - "当前筛选"stat 条目
+  - `government-support` section（含 `ProvinceCartogramMap` 组件）
+  - `useMemo` 依赖数组中的 `selectedProvince`
+- stats 从 4 条精简为 3 条（官府样本 / 展开层级 / 尺度跨度）。
+
+**传章 Artifact Spotlight 隐藏**
+- `ThemeChapterFrame.tsx`：
+  - `ThemeChapterFrameProps` 新增可选 prop `showArtifacts?: boolean`（默认 `true`）。
+  - 函数参数解构加入 `showArtifacts = true`。
+  - `theme-story-artifacts` section 用 `{showArtifacts ? (...) : null}` 包裹。
+- `ThemeChapterTradition.tsx`：`ThemeChapterFrame` 调用加入 `showArtifacts={false}`。
+
+**861 口径统一**
+- `docs/planning/改进方案-v6.md` 中 8 处"861"全部替换为 433，涉及：
+  - 装置族 A 命运点阵描述
+  - 序章"命运之河"描述
+  - 评委记忆点结语
+  - 装置 7 等高线地图数据说明
+  - 装置 9 图鉴墙数据说明（2 处）
+  - 河流图描述
+
+### 数据现状确认
+- `buildings_points.geojson` 实际有效样本：**433 条**（民居 88 / 官府 51 / 皇宫 20 / 桥梁 274）。
+- 433 条对于等高线地图和图鉴墙装置已足够，桥梁 274 条密度充分，民居 88 条在南方聚集区可形成有效等高线。
+- 旧版"861"为数据未筛干净时的口径，已废弃。
+
+### 验证结果
+- 代码修改均为结构性删减，无新增逻辑，TypeScript 类型安全（新增 prop 有默认值，不影响其他章节）。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项（数据缺口，按章节顺序）
+
+**序章**
+- `buildings_points.geojson` 无建筑缩略图字段，图鉴墙目前只能显示文字卡片。
+- `timeline.json` 仅 10 个时间节点，时光回放粒度粗。
+
+**居章**
+- 河流水系 / DEM / 降水 / 驿道均为 SHP/TIF，未转 GeoJSON，叠层地图装置无法加载任何环境图层。
+- 民居构造分层数据（装置 01）完全缺失，无剖面 SVG 素材。
+
+**政章**
+- `chapter2_yamen_hierarchy.json` 仅 4 条，缺各级衙署院落平面 SVG 轮廓。
+- `yamen_layout.json` 7 个节点仅有 name + function，缺图片、叙事文字、坐标、游览顺序。
+- 官府时光机所需时序数据完全缺失（CHGIS SHP 未解压转换）。
+
+**极章**
+- `taihe_hall.json` 为单对象，缺分层结构数组，无各层剖面插图。
+- `forbidden_city_events.json` 缺建筑群 ID 和区域坐标，时间沙盘无法在平面图上定位。
+- `global_palaces.json` 仅 5 条且无 footprint polygon，世界宫殿擂台只能显示面积数字。
+- `dougong_components.json` 缺受力方向、构件坐标、插图路径，爆炸分解动画无法驱动。
+
+**跨章**
+- `bridge_construction.json` 步骤为字符串数组，缺 SVG 关键帧和插图路径。
+- 桥梁剖面 SVG 完全缺失（装置 06 需要 20 张剖面小图）。
+- 结构受力可视化数据完全缺失。
+- 桥梁版叠层地图依赖河流 GeoJSON（同居章问题）。
+
+**传章**
+- `architecture_terms.json` 仅 10 条，合并 science glossary 后共 39 条，远低于目标 120–150 条。
+- 术语缺拼音、插图、出处、关联建筑 ID、相关术语字段。
+- 《营造法式》卷目沙盘数据完全缺失。
+- 人物时间带尚未作为独立 section 挂载。
+
+---
+
+
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 将「政·治理之序」的衙署 footprint 轴从顶部 hero 区移到 `Artifact Spotlight · 章节线索` 下方，解除对主视觉区的结构依赖。
+- 对 footprint 装置做一轮 UI 强化，提升信息层级与可读性。
+
+### 核心文件
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/components/visualizations/YamenHierarchyAxis.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 章节结构调整（政章）：
+  - `ThemeGovernmentPage` 新增首个 section：`hierarchy-axis`（Installation 11）。
+  - 移除政章 `heroContent` 中的 `YamenHierarchyAxis`。
+  - 设置 `showSignatureVisual={false}`，避免抽象占位图干扰阅读主线。
+- 文案口径修正：
+  - 统计注释中“主视觉保留衙署等级展开轴”改为“核心装置为衙署等级展开轴”。
+- footprint 装置 UI 重构：
+  - 新增顶部装置头（编号 + 标题）。
+  - 新增「图面 + 右侧检视面板 + 底部层级切换 chip」布局。
+  - 增加层级聚焦态：非当前层降透明，当前层强调线宽与分区高亮。
+  - 悬停功能分区时，右侧检视面板同步显示当前分区信息。
+  - 过渡时长统一用 `680ms var(--ease-out)`，符合动效规范。
+  - 增加平板/移动端响应式降级（检视面板与层级 chip 自动换列）。
+
+### 验证结果
+- 本地构建通过：
+  - `frontend` 执行 `npm run build`（`tsc + vite build`）成功。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- 建议你在浏览器实测政章两项交互：
+  - 悬停分区时是否能快速理解功能分区与尺度关系；
+  - 底部层级 chip 的焦点切换是否符合你的演示节奏。
+
+---
+
+## 最新追加（2026-04-23 · 序章泳道图去主视觉化 + 自由平移拖拽修复）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 去掉序章“主视觉区”对泳道图的结构绑定：泳道图改为独立章节装置，不再挂在 Signature Visual 容器内。
+- 修复“泳道图拖不动/拖拽体验差”的问题，改为纯横向自由平移，不再强制朝代吸附回弹。
+- 保证泳道图具备明确标题与编号（沿用章节装置编号体系）。
+
+### 核心文件
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`
+- `frontend/src/components/visualizations/TemporalPanorama.tsx`
+
+### 实现内容
+- 序章结构调整：
+  - 关闭序章默认 Signature Visual：`showSignatureVisual={false}`。
+  - 将 `TemporalPanorama` 改为序章正文中的独立装置 section（带编号、标题、副标题）。
+  - 位置决策：放在 `Artifact Spotlight · 章节线索` 下方，作为编号化数据装置阅读入口。
+- 交互修复（TemporalPanorama）：
+  - 移除 `scheduleSnap` / `clearSnapTimer` / `snapTimerRef` 相关“朝代吸附”逻辑。
+  - 拖拽、滚轮、键盘横移均改为自由平移，不再在松手后强制吸附回段。
+  - 交互提示由“朝代吸附”改为“自由平移”。
+
+### 验证结果
+- 本地构建通过：
+  - `frontend` 执行 `npm run build`（`tsc + vite build`）成功。
+- 代码层行为确认：
+  - 序章已不再渲染默认抽象 Signature Visual；
+  - 泳道图不再受 hero 区容器语义约束；
+  - 拖拽结束不再自动回弹吸附。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- 浏览器人工复核（桌面 + 触控）：
+  - 拖拽方向与手感是否符合你的直觉；
+  - 若仍需更“惯性滑动”手感，可再加轻量动量滚动（不做 bounce）。
+
+---
+
+## 最新追加（2026-04-23 · 序/政主视觉上移 + 极章顶部背景替换 + Signature Visual 清理）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 修正“序章与政章主视觉被折线/占位图替代”的问题：将真实主视觉放回 Artifact Spotlight 上方区域。
+- 将极章顶部统计栏改为实景背景图，并按要求删除极章 Signature Visual 区块。
+- 继续执行 v6 提到的删除项，清理极章中轴模块里的弱辅助内容。
+
+### 核心文件
+- `frontend/src/chapters/ThemeChapterFrame.tsx`
+- `frontend/src/styles/app-shell.css`
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/components/visualizations/PalaceAxisScroll.tsx`
+
+### 实现内容
+- 通用章节框架能力增强：
+  - `ThemeChapterFrame` 新增 `showSignatureVisual` 开关；
+  - 新增 `wallLabelBackgroundImage` 顶部背景图能力（用于章节标题 + 统计栏区域）。
+- 序章修正：
+  - 将 `TemporalPanorama` 从章节正文区上移到顶部主视觉区（Artifact Spotlight 上方）。
+  - 移除序章正文中的重复“时空泳道”段落。
+- 政章修正：
+  - 将 `YamenHierarchyAxis` 从正文区上移到顶部主视觉区。
+  - 删除正文里的重复“四级衙署等级轴”段落，避免同页重复展示。
+- 极章修正：
+  - 顶部统计栏区域启用 `/images/palace/紫禁城俯瞰.png` 作为背景图；
+  - 极章 `Signature Visual` 区块不再渲染（`showSignatureVisual=false`）。
+- 按 v6 删除项继续清理：
+  - 在 `PalaceAxisScroll` 中删除“屋顶等级色谱条”；
+  - 删除“开间数 × 礼制等级对照表”。
+
+### 验证结果
+- 本地构建通过：
+  - `frontend` 执行 `npm run build`（`tsc + vite build`）成功。
+- 章节主视觉链路确认：
+  - 序章顶部已由时空泳道承担；
+  - 政章顶部已由四级等级轴承担；
+  - 极章顶部为背景统计栏，Signature Visual 已关闭。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- 继续对照 `改进方案-v6.md` 清点其余“应删除图片/弱视觉”残留项，并逐章清理。
+
+---
+
+## 最新追加（2026-04-23 · v6 对照文档按原章节与装置顺序重排）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 将 `docs/reports/v6章节装置原构思与当前实现对照.md` 调整为“原先章节顺序 + 原先装置顺序”结构。
+- 解决原文中“原顺序与当前实现顺序混排”导致的阅读困难。
+
+### 核心文件
+- `docs/reports/v6章节装置原构思与当前实现对照.md`
+
+### 实现内容
+- 文档结构重排为固定章节顺序：`序 → 居 → 政 → 极 → 跨 → 传`。
+- 每章统一改为两段：
+  - `v6 原先装置顺序`
+  - `当前实现对应位置（代码顺序）`
+- 新增“装置编号顺序对照（01-12）”，统一编号映射、章节归属与当前状态。
+- 保留并明确“未实现项/已下线项/已删除弱图”在对应章节中的位置说明。
+
+### 验证结果
+- 人工核对通过：
+  - 文档章节顺序与 v6 叙事顺序一致；
+  - 每章均先写原顺序再写当前位置；
+  - 装置编号对照表与当前实现状态一致。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- 若后续章节装配顺序再次调整，需同步更新本对照文档与 `progress.md`，避免文档与页面顺序脱节。
+
+---
+
+## 最新追加（2026-04-23 · 首页留白收紧 + 章节模块重排与图表瘦身）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 修复首页底部“仍有明显空白尾部”的问题。
+- 按 `改进方案-v6` 与当前实现状态，重排章节装置顺序并删除弱信息图，提升“装置优先”比例。
+
+### 核心文件
+- `frontend/src/styles/platform-shell.css`
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+
+### 实现内容
+- 首页留白收紧：
+  - `.platform-body` 底部留白由 `128px` 调整为 `40px`（桌面）。
+  - 移动端 `.platform-body` 底部留白由 `104px` 调整为 `32px`。
+  - 章节页专用 `platform-body--article` 小留白策略继续保留（桌面 `24px` / 移动 `16px`）。
+- 序章（chapter1）重排与删减：
+  - 顺序调整为：`时空泳道` → `密度等高线地图` → `古建筑图鉴墙`。
+  - 删除普通图表模块：`结构总览（朝代热度矩阵 + 类型堆叠）`。
+- 政章（chapter3）瘦身：
+  - 保留 `衙署等级展开轴` 主视觉。
+  - 将辅助区从“省域地图 + 功能分区矩阵”精简为“仅省域地图”。
+  - 删除 `衙署功能分区矩阵`（弱辅助图）。
+- 极章（chapter4）重排与删减：
+  - 新顺序：`中轴长卷` → `太和殿剥层` → `营建时间沙盘` → `斗拱解剖仪` → `世界宫殿同尺度擂台`。
+  - 删除 `屋顶等级排序游戏`，集中高价值装置。
+- 跨章（chapter5）重排与瘦身：
+  - 新顺序：`结构演化联动图`（主视觉） → `跨径坐标剖面图` → `赵州桥架设动画`。
+  - 删除 `省域地图 + 传播路径` 辅助区，避免弱图抢占阅读节奏。
+- 传章（chapter6）瘦身：
+  - 保留三件核心装置：`知识网络`、`匠作编年河`、`术语宝典`。
+  - 删除普通统计图模块：`技术结构`、`文本传播`。
+
+### 验证结果
+- 本地构建通过：
+  - `frontend` 执行 `npm run build`（`tsc + vite build`）成功。
+- 构建产物体积变化符合预期（章节脚本体积下降，弱图组件依赖减少）。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- 需在浏览器做人工复核：
+  - 首页底部空白是否已达到“无明显尾巴”；
+  - 6 章阅读节奏是否更聚焦主装置；
+  - 若首页仍有观感冗余，可将桌面底部留白继续压到 `24px-32px`。
+
+---
+
+## 最新追加（2026-04-23 · 修复章节页末尾空白滚动）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 修复 `/platform/:chapter-slug` 章节页在最后可见模块后仍可继续下滑的冗余空白问题。
+- 将章节页尾部留白收敛为“极小留白”策略（桌面约 `24px`，移动约 `16px`），并保持首页与非章节页布局不变。
+
+### 核心文件
+- `frontend/src/components/platform/PlatformLayout.tsx`
+- `frontend/src/styles/platform-shell.css`
+
+### 实现内容
+- 在 `PlatformLayout` 增加章节页态判断：
+  - 基于 `getPlatformPageBySlug` 命中结果，新增 `isChapterArticle` 布尔状态。
+  - 命中六章真实 slug 时，为壳层容器追加 `platform-body--article` class。
+- 在 `platform-shell.css` 实施分层留白策略：
+  - 保持默认 `.platform-body` 的原有大留白（首页/非章节页继续沿用）。
+  - 新增 `.platform-body--article`：桌面端 `padding-bottom: 24px`。
+  - 移动端（`<=768px`）新增 `.platform-body--article`：`padding-bottom: 16px`。
+- 收紧章节内部末段冗余间距（仅章节页作用域）：
+  - 新增 `.platform-body--article .platform-article-main .theme-story-page { padding-bottom: 24px; }`
+  - 移动端对应覆盖为 `16px`，避免与壳层底部留白叠加造成“空白尾巴”。
+- 保持 `ChapterFlowNav` 结构、交互、路由逻辑不变。
+
+### 验证结果
+- 本地构建通过：
+  - `frontend` 执行 `npm run build`（`tsc + vite build`）成功，无编译报错。
+- 变更影响范围受控：
+  - 仅修改章节页容器 class 与局部样式覆盖；
+  - 未改动公共 API、React Router slug、第三方依赖。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- 需要在浏览器中补做人工观感复核（桌面与移动）：
+  - 6 章末尾滚动应仅剩极小留白；
+  - 右下目录入口不遮挡章节过渡区关键信息；
+  - `/present` 模式章节页不出现额外底部占位。
+
+---
+
+## 最新追加（2026-04-23 · 放开技术边界：允许 3D/WebGL 与组件库）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 根据最新口头决策，取消“技术栈硬限制”：
+  - 允许重型 3D / WebGL 作为主实现
+  - 允许 Material UI / Ant Design 组件库
+- 将“技术选型由 AI 判断是否更优”写入规则层，避免后续被旧禁令阻断。
+
+### 核心文件
+- `docs/planning/project-rules.md`
+- `docs/planning/design.md`
+- `docs/planning/改进方案-v6.md`
+
+### 实现内容
+- 更新 `project-rules.md`：
+  - 版本从 `v1.3` 升至 `v1.4`
+  - 第 3 章改为“技术边界（开放策略）”
+  - 明确允许 3D/WebGL、WebGPU、Three.js
+  - 明确允许 Material UI / Ant Design（需主题化）
+  - 增加“技术选型不受白名单限制，由 AI 基于效果/性能/效率/维护成本综合判断”
+- 更新 `design.md`：
+  - `Non-Negotiables` 中将“禁用重型 3D/WebGL 主实现”改为“允许，但不得炫技”
+  - 将“禁用 Material Design 风格组件”改为“允许组件体系，但不得裸用默认样式”
+- 更新 `改进方案-v6.md`：
+  - 将“没有任何 3D/WebGL 硬骨头”改为“默认 2D 路线，若 3D/WebGL 更优也允许采用”
+
+### 验证结果
+- 关键词复查通过：
+  - `project-rules.md` 中已不存在“禁止使用重型 3D / WebGL 作为主实现”
+  - `project-rules.md` 中已不存在“禁止引入 Material UI / Ant Design 组件库”
+  - `design.md` 的 Non-Negotiables 已与开放策略一致
+- 三份文件在技术边界表述上已统一，不再相互冲突。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- 若后续确实引入 3D/WebGL 或组件库，需在首个落地 PR 中补充：
+  - 性能预算（LCP/FPS/包体影响）
+  - 主题化映射方案（与 museum catalog 视觉一致）
+
+---
+
+## 最新追加（2026-04-23 · 生成 v6 原构思与当前实现的章节装置对照文档）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 阅读 `docs/planning/改进方案-v6.md`，不再只停留在规则层，而是把“原本构思”与“当前真实实现”逐章逐装置对齐。
+- 形成一份能直接用于评审、补漏、排优先级的详细对照文档。
+
+### 核心文件
+- `docs/planning/改进方案-v6.md`
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`
+- `frontend/src/chapters/ThemeDataPages.tsx`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+- `frontend/src/components/visualizations/*.tsx`（本轮逐个核对核心装置）
+- `frontend/public/data/**`
+- `docs/reports/v6章节装置原构思与当前实现对照.md`（新增）
+
+### 实现内容
+- 新建 `docs/reports/v6章节装置原构思与当前实现对照.md`，按“章节顺序 + 装置顺序”整理对照结果。
+- 文档内容覆盖：
+  - `v6` 中 12 个装置的总状态表
+  - 序 / 居 / 政 / 极 / 跨 / 传 六章逐章分析
+  - 每章的 `v6` 原意、当前页面实际挂载顺序、当前数据规模、已实现交互、偏差与缺口
+  - 反向残留项：哪些普通图表是 `v6` 说应删掉但当前仍保留
+  - 一个全局优先级顺序，便于下一轮直接进入补缀
+- 本轮核读并写入了多个核心组件的真实实现细节，包括：
+  - `AncientDensityContourMap`
+  - `AncientCatalogWall`
+  - `TemporalPanorama`
+  - `ResidenceClimateMatrix`
+  - `ResidenceRibbonHero`
+  - `EnvLayerCompositeMap`
+  - `YamenHierarchyAxis`
+  - `PalaceAxisScroll`
+  - `PalaceGlobalScaleArena`
+  - `TaiheHallLayerReveal`
+  - `ForbiddenCityTimeSandbox`
+  - `DougongAnatomyExplorer`
+  - `RoofRankGame`
+  - `BridgeSpanProfileAxis`
+  - `BridgeConstructionAnimator`
+  - `BridgeEvolutionLinked`
+  - `TraditionKnowledgeNetwork`
+  - `CraftChronologyRiver`
+  - `ArchitectureGlossaryAtlas`
+- 在对照文档里额外明确了当前数据快照口径，包括：
+  - 建筑样本 `433`
+  - 中轴节点 `8`
+  - 世界宫殿 `5`
+  - 紫禁城事件 `30`
+  - 斗拱构件 `21`
+  - 实测桥例 `20`
+  - 人物 `36`
+  - 著作 `91`
+
+### 验证结果
+- 代码核对：已人工对照章节装配文件与装置组件源码，确认文档中的“当前实现位置”与真实挂载一致。
+- 数据核对：已读取 `frontend/public/data/**` 当前文件规模，文档中所写条数来自实际 JSON / GeoJSON，而非旧方案口径。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- 下一轮若继续沿本文件推进，建议优先补 `政章` 与 `居章` 的缺失装置，因为这两章与 `v6` 的差距最大。
+
+---
+
+## 最新追加（2026-04-23 · 依据改进方案 v6 重写规则与设计规范）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 阅读 `docs/planning/改进方案-v6.md`，把其中已经明确的“装置优先”方向沉淀进规范层。
+- 修复 `project-rules.md` 与 `design.md` 之间原有的冲突项。
+- 为后续章节改造提供统一的规则基线与 token 语言。
+
+### 核心文件
+- `docs/planning/改进方案-v6.md`（作为本轮对照来源）
+- `docs/planning/project-rules.md`（重写）
+- `docs/planning/design.md`（重写）
+
+### 实现内容
+- 重写 `project-rules.md`，把规则重点从“章节里放什么图表”调整为“每章至少一件签名装置”。
+- 新增“核心方法论”与“图表瘦身规则”：
+  - 明确数据可视化不等于图表绘制
+  - 普通柱状图/棒棒糖/弱散点不得主导章节
+  - 每章辅助图表原则上不超过 `2` 个
+- 更新六章装置规则：
+  - 序章强调长卷 / 等高线 / 图鉴墙
+  - 居章强调矩阵之外的构造拆解与环境叠层
+  - 政章强调等级轴之外的县衙游览与官府时光机
+  - 极章明确引入太和殿剥层 / 时间沙盘 / 世界宫殿同尺度比较
+  - 跨章强调施工过程、受力与水系叠层
+  - 传章强调编年河 / 术语宝典 / 卷目沙盘
+- 重写 `design.md`，统一以下冲突项：
+  - 字体仅保留 `Noto Serif SC` / `Noto Sans SC` / `Playfair Display`
+  - 动效时长最低值改为 `600ms`
+  - 缓动收敛为唯一 `--ease-out`
+  - Hero 规则改为 `>= 80vh`
+  - 移除旧版对 3D 场景、`Inter`、`LXGW WenKai`、多套 easing 的兼容表述
+- 在 `design.md` 中新增：
+  - Design North Stars
+  - Installation Grammar
+  - Chapter Visual Direction
+  - Compatibility accents 与更清晰的 token 结构
+
+### 验证结果
+- 文本自检：已人工核对 `project-rules.md` 与 `design.md` 的字体、动效、hero、3D 禁止项保持一致。
+- 关键词扫描：未发现旧版 `400ms`、`ease-in-out`、`3D isometric`、`100vh` 等仍作为有效规则存在的残留表述；`Inter`、`LXGW WenKai` 已明确转入禁用名单。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- 后续若继续以 `改进方案-v6.md` 作为现行路线文档，建议把其中历史讨论式段落进一步整理为正式版方案，以减少“构思稿”与“执行规范”之间的语气落差。
+
+---
+
+## 最新追加（2026-04-23 · 全站样本口径统一为 433 并完成一致性修缮）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 修复“前端渲染与数据说明仍显示 861”的核心问题。
+- 把前端运行数据、审计文档、统计文案统一到同一口径（433）。
+- 同步清理显性硬编码数字，减少后续再次漂移风险。
+
+### 核心文件
+- `data/processed/buildings.csv`（作为本轮重生成上游）
+- `frontend/public/data/buildings_points.geojson`（重生成）
+- `frontend/public/data/chapter1/timeline.json`（重生成）
+- `data/output/buildings_points.geojson`（重生成）
+- `frontend/public/data/add/yamen_layout.json`（修复非法 JSON）
+- `data/add/yamen_layout.json`（修复非法 JSON）
+- `data/audit.md`（重写为单口径）
+- `docs/reports/数据说明.md`（口径与不匹配项更新）
+- `frontend/index.html`（meta 描述去除固定 861）
+- `frontend/src/utils/homeStats.ts`（fallback 统计修正）
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`（去除“861 图鉴”硬编码）
+- `docs/planning/改进方案-v5.md`（口径描述更新）
+
+### 实现内容
+- 从 `data/processed/buildings.csv` 重新生成并覆盖：
+  - `frontend/public/data/buildings_points.geojson`
+  - `data/output/buildings_points.geojson`
+  - `frontend/public/data/chapter1/timeline.json`
+- 新口径结果：
+  - 样本总量：`433`
+  - 类型分布：民居 `274`、官府 `51`、皇宫 `20`、桥梁 `88`
+  - 朝代段：`10`
+- 重写 `data/audit.md`，取消“前端 861 / 离线 433”双口径叙述，改为单口径说明。
+- 更新 `docs/reports/数据说明.md`：
+  - 建筑主样本、序章 timeline 规模改为 433 口径
+  - 将 `chapter2/spatial_summary` 标记为已接入
+  - 将“relations 未接入”旧结论移除
+  - 统一口径章节改为当前执行状态
+- 清理前端硬编码：
+  - 首页 `meta description` 去除固定 861
+  - `homeStats` fallback 改为 `433 / 10`
+  - 序章“861 图鉴重组墙”改为无数字标题
+- 自动体检补充修复：
+  - 扫描前端 `"/data/**"` 引用路径，确认引用文件全部存在（0 缺失）。
+  - 全量 JSON 解析检查中发现 2 处非法 JSON（双份 `yamen_layout.json`），已全部修复。
+
+### 验证结果
+- 结构校验：`buildings_points.geojson` features = `433`；`timeline.total = 433`；`type_total` 合计 = `433`。
+- JSON 校验：`frontend/public/data` 与 `data` 目录 JSON 解析全部通过（0 非法文件）。
+- 前端构建：`frontend` 目录执行 `npm.cmd run build`，通过（`tsc + vite build`）。
+
+### 档案来源记录
+- 本轮未新增或修改 `frontend/public/data/archives/*.json`，无新增档案来源登记项。
+
+### 待补项
+- `docs/planning/改进方案-v6.md` 仍保留历史阶段的“861”叙事表述，若后续作为现行执行方案使用，建议另起一版统一口径。
 
 ---
 

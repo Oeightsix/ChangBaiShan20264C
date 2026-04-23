@@ -1,0 +1,122 @@
+[
+  {
+    "id": "term-001",
+    "term": "斗拱",
+    "definition": "中国传统木结构承重构件",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  },
+  {
+    "id": "term-002",
+    "term": "开间",
+    "definition": "柱与柱之间的空间单位",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  },
+  {
+    "id": "term-003",
+    "term": "进深",
+    "definition": "建筑纵向长度",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  },
+  {
+    "id": "term-004",
+    "term": "梁",
+    "definition": "水平承重结构",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  },
+  {
+    "id": "term-005",
+    "term": "柱",
+    "definition": "垂直承重结构",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  },
+  {
+    "id": "term-006",
+    "term": "檐",
+    "definition": "屋顶边缘部分",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  },
+  {
+    "id": "term-007",
+    "term": "脊",
+    "definition": "屋顶顶部线",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  },
+  {
+    "id": "term-008",
+    "term": "台基",
+    "definition": "建筑基础平台",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  },
+  {
+    "id": "term-009",
+    "term": "瓦",
+    "definition": "屋顶覆盖材料",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  },
+  {
+    "id": "term-010",
+    "term": "榫卯",
+    "definition": "木结构连接方式",
+    "pinyin": "",
+    "category": "",
+    "related_building_types": [],
+    "related_term_ids": [],
+    "source_book_id": "",
+    "image_ref": "",
+    "description": ""
+  }
+]

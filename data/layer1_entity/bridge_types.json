@@ -1,0 +1,46 @@
+[
+  {
+    "id": "btype-1",
+    "type": "梁桥",
+    "structure_principle": "直梁承重",
+    "load_path": "",
+    "typical_span_range": "",
+    "typical_material": "",
+    "representative_examples": [],
+    "description": "",
+    "image_ref": ""
+  },
+  {
+    "id": "btype-2",
+    "type": "拱桥",
+    "structure_principle": "拱形受压",
+    "load_path": "",
+    "typical_span_range": "",
+    "typical_material": "",
+    "representative_examples": [],
+    "description": "",
+    "image_ref": ""
+  },
+  {
+    "id": "btype-3",
+    "type": "悬索桥",
+    "structure_principle": "缆索受力",
+    "load_path": "",
+    "typical_span_range": "",
+    "typical_material": "",
+    "representative_examples": [],
+    "description": "",
+    "image_ref": ""
+  },
+  {
+    "id": "btype-4",
+    "type": "浮桥",
+    "structure_principle": "浮体支撑",
+    "load_path": "",
+    "typical_span_range": "",
+    "typical_material": "",
+    "representative_examples": [],
+    "description": "",
+    "image_ref": ""
+  }
+]

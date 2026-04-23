@@ -2,11 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import ArchitectureGlossaryAtlas from '../components/visualizations/ArchitectureGlossaryAtlas'
 import CraftChronologyRiver from '../components/visualizations/CraftChronologyRiver'
-import {
-  ChartCard,
-  HorizontalBarRankChart,
-  StackedBarChart,
-} from '../components/visualizations/DenseCharts'
+import { ChartCard } from '../components/visualizations/DenseCharts'
 import TraditionKnowledgeNetwork from '../components/visualizations/TraditionKnowledgeNetwork'
 import type { ArchitectureTermItem, BookData, ChapterRelationData, ScienceKnowledgeData, ScientistData } from '../types/data'
 import { loadArchitectureTerms, loadBooks, loadChapterRelations, loadScienceKnowledge, loadScientists } from '../utils/dataLoader'
@@ -15,69 +11,6 @@ import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } fr
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat('zh-CN').format(Math.round(value))
-}
-
-function countBy<T>(items: T[], getKey: (item: T) => string | undefined) {
-  const counts = new Map<string, number>()
-
-  items.forEach((item) => {
-    const key = (getKey(item) ?? '未标注').trim() || '未标注'
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-  })
-
-  return Array.from(counts.entries())
-    .map(([label, value]) => ({ label, value }))
-    .sort((a, b) => b.value - a.value)
-}
-
-function countByMany<T>(items: T[], getKeys: (item: T) => string[]) {
-  const counts = new Map<string, number>()
-
-  items.forEach((item) => {
-    const keys = getKeys(item)
-    const values = keys.length > 0 ? keys : ['综合']
-    values.forEach((value) => {
-      const key = value.trim() || '综合'
-      counts.set(key, (counts.get(key) ?? 0) + 1)
-    })
-  })
-
-  return Array.from(counts.entries())
-    .map(([label, value]) => ({ label, value }))
-    .sort((a, b) => b.value - a.value)
-}
-
-function buildTypeGroups(payload: ScienceKnowledgeData) {
-  const rows = ['工程参数', '技术标签', '气候策略']
-  const cols = ['民居', '官府', '皇宫', '桥梁', '综合']
-
-  return rows.map((label) => {
-    const values: Record<string, number> = {}
-
-    if (label === '工程参数') {
-      countByMany(payload.engineering, (item) => item.buildingTypes).forEach((item) => {
-        values[item.label] = item.value
-      })
-    }
-
-    if (label === '技术标签') {
-      countByMany(payload.techTags, (item) => item.buildingTypes).forEach((item) => {
-        values[item.label] = item.value
-      })
-    }
-
-    if (label === '气候策略') {
-      countByMany(payload.climateStrategies, (item) => item.buildingTypes).forEach((item) => {
-        values[item.label] = item.value
-      })
-    }
-
-    cols.forEach((col) => {
-      values[col] = values[col] ?? 0
-    })
-
-    return { label, values }
-  })
 }
 
 export default function ThemeChapterTradition() {
@@ -124,9 +57,6 @@ export default function ThemeChapterTradition() {
   const content = useMemo(() => {
     if (!science || !scientists || !books || !architectureTerms) return null
 
-    const structuralCounts = countBy(science.engineering, (item) => item.structuralElement).slice(0, 8)
-    const scienceTypeGroups = buildTypeGroups(science)
-    const bookCategories = countBy(books.books, (item) => item.category).slice(0, 8)
     const glossaryCount = new Set([
       ...science.glossary.map((item) => item.term),
       ...architectureTerms.map((item) => item.term),
@@ -144,7 +74,7 @@ export default function ThemeChapterTradition() {
       {
         label: '营造参数',
         value: formatNumber(science.engineering.length),
-        note: '结构参数、模数制度与气候策略共同构成“营造之道”的可计算基础。',
+        note: '营造参数、术语词条与著作目录共同构成“营造之道”知识底座。',
       },
       {
         label: '人物条目',
@@ -222,61 +152,6 @@ export default function ThemeChapterTradition() {
           </div>
         ),
       },
-      {
-        id: 'science',
-        label: '技术结构',
-        sublabel: 'Science Layers',
-        kicker: 'Supporting Charts',
-        title: '高频构件 + 跨类型覆盖',
-        summary: '辅助图',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Structural Elements"
-              title="高频结构要素"
-              accent="var(--accent-red)"
-            >
-              <HorizontalBarRankChart items={structuralCounts} accent="#B8472A" />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Type Coverage"
-              title="营造知识跨类型覆盖"
-              accent="var(--accent-blue)"
-            >
-              <StackedBarChart
-                groups={scienceTypeGroups}
-                keys={['民居', '官府', '皇宫', '桥梁', '综合']}
-                colors={{
-                  民居: '#8B7355',
-                  官府: '#6B8E6B',
-                  皇宫: '#B8472A',
-                  桥梁: '#2D5F8A',
-                  综合: '#7A5C3E',
-                }}
-                yLabel="条目数量"
-              />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'texts',
-        label: '文本传播',
-        sublabel: 'Textual Transmission',
-        kicker: 'Supporting Chart',
-        title: '著作目录结构',
-        summary: '辅助图',
-        content: (
-          <ChartCard
-            eyebrow="Book Categories"
-            title="著作分类分布"
-            accent="var(--accent-brown)"
-          >
-            <HorizontalBarRankChart items={bookCategories} accent="#9C7A4F" />
-          </ChartCard>
-        ),
-      },
     ]
 
     return { stats, sections }
@@ -297,6 +172,7 @@ export default function ThemeChapterTradition() {
       intro="传·营造之道"
       stats={content.stats}
       sections={content.sections}
+      showArtifacts={false}
     />
   )
 }
