@@ -329,7 +329,7 @@ export default function ThemeChapterFrame({
   const showHero = showSignatureVisual
 
   return (
-    <div className="theme-story-page">
+    <div className={`theme-story-page theme-story-page--${chapterId}`}>
       <section
         ref={headerRef}
         className={`ch-wall-label rx${wallLabelBackgroundImage ? ' ch-wall-label--with-bg' : ''}`}
@@ -434,7 +434,7 @@ export default function ThemeChapterFrame({
             ref={(node) => {
               sectionRefs.current[index] = node
             }}
-            className={`theme-story-section rx${isTemporalPanorama ? ' theme-story-section--temporal' : ''}`}
+            className={`theme-story-section rx theme-story-section--${section.id}${isTemporalPanorama ? ' theme-story-section--temporal' : ''}`}
           >
             <div className="section-label">
               <span className="sl-num t-num">{String(index + 2).padStart(2, '0')}</span>
@@ -494,7 +494,7 @@ export default function ThemeChapterFrame({
                 </footer>
               </div>
             ) : (
-              <div className="data-display-case">
+              <div className={`data-display-case data-display-case--${section.id}`}>
                 <div className="ddc-header">
                   <div>
                     <p className="t-over">{section.sublabel}</p>

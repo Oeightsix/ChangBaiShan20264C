@@ -41,17 +41,17 @@ export default function AncientDensityContourMap({
     桥梁: true,
   })
 
-  const svgWidth = 820
-  const svgHeight = 520
-  const padding = 28
+  const svgWidth = 1180
+  const svgHeight = 680
+  const padding = 42
 
   const projection = useMemo(() => {
     return d3
       .geoMercator()
       .fitExtent(
         [
-          [padding, padding],
-          [svgWidth - padding, svgHeight - padding],
+          [padding, padding + 8],
+          [svgWidth - padding, svgHeight - padding - 10],
         ],
         provinces as unknown as GeoJSON.FeatureCollection<GeoJSON.Geometry, GeoJSON.GeoJsonProperties>,
       )
@@ -88,15 +88,15 @@ export default function AncientDensityContourMap({
       .x((d) => d.x)
       .y((d) => d.y)
       .size([svgWidth, svgHeight])
-      .bandwidth(24)
-      .thresholds(12)
+      .bandwidth(30)
+      .thresholds(15)
 
     return density(filteredPoints)
   }, [filteredPoints, svgHeight, svgWidth])
 
   const maxValue = d3.max(contours, (item) => item.value) ?? 0
   const contourColor = d3
-    .scaleSequential<string>(d3.interpolateRgbBasis(['#F3E8CA', '#E4C78D', '#C89A5B', '#8C4C2E']))
+    .scaleSequential<string>(d3.interpolateRgbBasis(['#EFE6CF', '#DFC182', '#B6783D', '#6F341F']))
     .domain([0, maxValue || 1])
 
   return (
@@ -137,16 +137,34 @@ export default function AncientDensityContourMap({
 
       <div className="density-contour__stage">
         <svg className="viz-svg" viewBox={`0 0 ${svgWidth} ${svgHeight}`} role="img" aria-label="古建筑密度等高线地图">
-          <rect x={0} y={0} width={svgWidth} height={svgHeight} fill="rgba(255,255,255,0.62)" />
+          <defs>
+            <radialGradient id="density-paper-wash" cx="56%" cy="46%" r="64%">
+              <stop offset="0%" stopColor="#F7F1E1" stopOpacity="0.98" />
+              <stop offset="100%" stopColor="#E7DABA" stopOpacity="0.82" />
+            </radialGradient>
+            <linearGradient id="density-river-wash" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#2E5266" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="#2E5266" stopOpacity="0.13" />
+            </linearGradient>
+          </defs>
+
+          <rect x={0} y={0} width={svgWidth} height={svgHeight} fill="url(#density-paper-wash)" />
+          <path
+            d={`M ${padding} ${svgHeight - 130} C ${svgWidth * 0.28} ${svgHeight - 170}, ${svgWidth * 0.42} ${svgHeight - 72}, ${svgWidth - padding} ${svgHeight - 126}`}
+            fill="none"
+            stroke="url(#density-river-wash)"
+            strokeWidth="56"
+            strokeLinecap="round"
+          />
 
           <g>
             {provinces.features.map((feature, index) => (
               <path
                 key={`province-${index}`}
                 d={mapPath(feature as unknown as GeoJSON.Feature) ?? ''}
-                fill="rgba(237,229,208,0.75)"
-                stroke="rgba(61,51,41,0.22)"
-                strokeWidth={0.8}
+                fill="rgba(237,229,208,0.62)"
+                stroke="rgba(61,51,41,0.2)"
+                strokeWidth={0.9}
               />
             ))}
           </g>
@@ -157,10 +175,10 @@ export default function AncientDensityContourMap({
                 key={`contour-${index}`}
                 d={contourPath(contour as unknown as GeoJSON.GeometryObject) ?? ''}
                 fill={contourColor(contour.value)}
-                fillOpacity={0.24 + (index / Math.max(contours.length, 1)) * 0.34}
+                fillOpacity={0.18 + (index / Math.max(contours.length, 1)) * 0.42}
                 stroke={contourColor(contour.value)}
-                strokeOpacity={0.88}
-                strokeWidth={0.9}
+                strokeOpacity={0.82}
+                strokeWidth={1}
               />
             ))}
           </g>
@@ -171,11 +189,22 @@ export default function AncientDensityContourMap({
                 key={`point-${index}`}
                 cx={point.x}
                 cy={point.y}
-                r={1.4}
-                fill="rgba(46,82,102,0.48)"
+                r={1.65}
+                fill="rgba(46,82,102,0.5)"
               />
             ))}
           </g>
+
+          <text
+            x={padding}
+            y={svgHeight - 34}
+            fontFamily="var(--font-display)"
+            fontSize="14"
+            letterSpacing="0.16em"
+            fill="rgba(61,51,41,0.48)"
+          >
+            DENSITY TOPOGRAPHY · {filteredPoints.length} POINTS
+          </text>
         </svg>
       </div>
     </div>

@@ -6,6 +6,87 @@
 
 ---
 
+## 最新追加（2026-04-23 · 序章装置视觉中轴修正）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 修正 `/platform/millennial-wood-stone` 中密度等高线地图、古建筑图鉴墙视觉上靠右、不居中的问题。
+- 将装置布局从“左控件 / 右画面”的工程分栏，调整为更符合展陈阅读的中轴舞台。
+
+### 核心文件
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 序章普通展项最大宽度由 `1480px` 收紧为 `1360px`，避免内容在宽屏上过度横向摊开。
+- 密度等高线地图改为控件在上、地图在下的居中结构，主舞台固定同一视觉轴线。
+- 密度地图舞台使用 `1180 / 680` 比例控制尺寸，SVG 填满舞台但不再被左右分栏挤偏。
+- 古建筑图鉴墙外壳加入统一最大宽度与自动居中，网格右侧 padding 清零，修正滚动区域视觉偏移。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-23 · 序章密度地图与图鉴墙组件级优化）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 继续优化 `/platform/millennial-wood-stone` 中密度等高线地图和古建筑图鉴墙的实际装置表现。
+- 解决密度地图视窗小、地图像孤岛方片，以及图鉴墙过于均质白卡阵列的问题。
+
+### 核心文件
+- `frontend/src/components/visualizations/AncientDensityContourMap.tsx`
+- `frontend/src/components/visualizations/AncientCatalogWall.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 密度地图 SVG 从 `820×520` 扩展为 `1180×680`，投影 padding 与 density bandwidth / thresholds 重新调校。
+- 密度地图新增纸面径向底色、弱水系笔触和底部元数据标注，增强“地形图”而非普通统计图的观感。
+- 密度等高线颜色从浅黄到深赭重新设定，点位半径与等高线透明度重调。
+- 图鉴墙组件新增 `is-featured / is-wide / is-tall` 卡片节奏类，支持重点卡、宽卡、高卡混排。
+- 序章图鉴墙 CSS 改为 12 列 dense grid，首卡放大，周期性宽/高卡打破白卡阵列单调感。
+- 移动端将图鉴墙降级为 2 列常规网格，避免 masonry 在小屏破坏可读性。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-23 · 序章页面展陈版式优化）
+
+### 日期
+- 2026-04-23
+
+### 改动目标
+- 优化 `/platform/millennial-wood-stone` 序章整页，而不是只调整单个长卷组件。
+- 将序章首屏、三张线索图、密度等高线地图与图鉴墙重新组织为更像展览章节的节奏。
+
+### 核心文件
+- `frontend/src/chapters/ThemeChapterFrame.tsx`
+- `frontend/src/chapters/ThemeChapterPrelude.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- `ThemeChapterFrame` 根节点新增章节级 class：`theme-story-page--chapter1`，各 section 新增 `theme-story-section--{section.id}`，各 data case 新增 `data-display-case--{section.id}`，方便序章专属版式，不污染其它章节。
+- 序章 wall label 接入现有素材 `/images/hero/古建群横向长景.jpg`，从空白墙签升级为带实景背景的章节封面。
+- 序章首屏重设为全宽封面：加大标题尺度、调整统计栏为侧向证据栏，增强“序章入口”的重量。
+- 序章 Artifact Spotlight 收紧尺寸与间距，三张线索图更像章节线索而非普通图片卡。
+- 密度等高线地图改为左右结构：左侧筛选控件，右侧大幅地图舞台，解决原先地图像小邮票居中的问题。
+- 图鉴墙移除普通 `ChartCard` 外壳，新增 `prelude-atlas-shell` 独立展柜；卡片尺寸、密度、hover 与滚动高度全部重调。
+- 增加 1024px 与 768px 以下的序章专属响应式规则，保证首屏、密度图和图鉴墙在窄屏不塌。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+### 素材备注
+- 本轮继续使用现有素材完成。若后续要继续提升序章封面质感，可补一张横向古建筑群远景，要求：无水印、低游客干扰、最短边 `>= 2000px`。
+
+---
+
 ## 最新追加（2026-04-23 · 首页六章索引一屏完整显示）
 
 ### 日期
