@@ -26,6 +26,7 @@ import type {
   TaiheHallMetrics,
   TimelineData,
   YamenHierarchyItem,
+  YamenTimeMachineData,
 } from '../types/data'
 
 const jsonCache = new Map<string, Promise<unknown>>()
@@ -72,6 +73,19 @@ export function loadBooks() {
 
 export function loadYamenHierarchy() {
   return loadJson<YamenHierarchyItem[]>('/data/chapter2_yamen_hierarchy.json')
+}
+
+export async function loadYamenTimeMachineData() {
+  try {
+    const apiData = await loadJson<YamenTimeMachineData>('/api/yamen-time-machine')
+    if (Array.isArray(apiData.records)) {
+      return apiData
+    }
+  } catch {
+    // Fall through to static data file for local Vite/static hosting.
+  }
+
+  return loadJson<YamenTimeMachineData>('/data/chapter3/yamen_time_machine.json')
 }
 
 export function loadPalaceAxis() {
