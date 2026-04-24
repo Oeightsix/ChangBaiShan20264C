@@ -4,8 +4,8 @@ import {
   ChartCard,
   ScatterPlotChart,
 } from '../components/visualizations/DenseCharts'
+import BridgeArchiveAtlas from '../components/platform/BridgeArchiveAtlas'
 import BridgeConstructionAnimator from '../components/visualizations/BridgeConstructionAnimator'
-import BridgeEvolutionLinked from '../components/visualizations/BridgeEvolutionLinked'
 import BridgeRelayMap from '../components/visualizations/BridgeRelayMap'
 import BridgeSpanProfileAxis from '../components/visualizations/BridgeSpanProfileAxis'
 import BridgeStructureAtlas from '../components/visualizations/BridgeStructureAtlas'
@@ -1250,13 +1250,19 @@ export function ThemeBridgePage() {
         ),
       },
       {
-        id: 'bridge-linked',
-        label: '结构演化联动图',
-        sublabel: 'Evolution Tree + Span Scatter',
-        kicker: 'Chronology Visual',
-        title: '结构演化树 + 跨径散点',
-        summary: '桥型突破',
-        content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
+        id: 'bridge-construction-process',
+        label: '桥梁施工重演',
+        sublabel: 'Installation 04 · Construction Process',
+        kicker: 'Signature Process',
+        title: '多桥施工步骤重演',
+        summary: '装置 04',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard accent="var(--accent-red)">
+              <BridgeConstructionAnimator steps={bridgeConstructionSteps} bridges={bridgeDetails} />
+            </ChartCard>
+          </div>
+        ),
       },
       {
         id: 'bridge-spatial-context',
@@ -1328,21 +1334,6 @@ export function ThemeBridgePage() {
           </div>
         ),
       },
-      {
-        id: 'bridge-construction-process',
-        label: '桥梁施工重演',
-        sublabel: 'Installation 04 · Construction Process',
-        kicker: 'Signature Process',
-        title: '多桥施工步骤重演',
-        summary: '装置 04',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard accent="var(--accent-red)">
-              <BridgeConstructionAnimator steps={bridgeConstructionSteps} bridges={bridgeDetails} />
-            </ChartCard>
-          </div>
-        ),
-      },
     ]
 
     return { stats, sections }
@@ -1363,6 +1354,8 @@ export function ThemeBridgePage() {
       intro="跨·工程之巧"
       stats={content.stats}
       sections={content.sections}
+      showArtifacts={false}
+      archiveContent={<BridgeArchiveAtlas items={bridgeDetails ?? []} />}
       heroContent={
         <ImmersivePhotoHero
           title="跨·工程之巧"

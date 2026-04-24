@@ -3,7 +3,6 @@ import type { BridgeDetailItem, BridgeTypeItem } from '../../types/data'
 import {
   BRIDGE_STRUCTURE_COLORS,
   normalizeBridgeStructure,
-  type BridgeStructureFamily,
 } from '../../utils/bridgeUtils'
 
 interface BridgeStructureAtlasProps {
@@ -11,52 +10,11 @@ interface BridgeStructureAtlasProps {
   bridgeTypes: BridgeTypeItem[]
 }
 
-function drawProfile(type: BridgeStructureFamily) {
-  if (type === '拱') {
-    return (
-      <>
-        <path d="M 28 108 Q 88 34 148 108" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-        <line x1="24" y1="54" x2="152" y2="54" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-      </>
-    )
-  }
-
-  if (type === '索') {
-    return (
-      <>
-        <rect x="34" y="24" width="8" height="84" rx="4" fill="currentColor" />
-        <rect x="138" y="24" width="8" height="84" rx="4" fill="currentColor" />
-        <path d="M 38 28 Q 92 108 142 28" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        <line x1="24" y1="90" x2="156" y2="90" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-      </>
-    )
-  }
-
-  if (type === '浮') {
-    return (
-      <>
-        <line x1="20" y1="60" x2="160" y2="60" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-        {[28, 60, 92, 124].map((x) => (
-          <g key={`pontoon-${x}`}>
-            <line x1={x + 14} y1="60" x2={x + 14} y2="78" stroke="currentColor" strokeWidth="2.4" />
-            <rect x={x} y={78} width="28" height="12" rx="6" fill="currentColor" opacity="0.76" />
-          </g>
-        ))}
-      </>
-    )
-  }
-
-  return (
-    <>
-      <line x1="20" y1="70" x2="160" y2="70" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-      {[42, 88, 134].map((x) => (
-        <g key={`pier-${x}`}>
-          <line x1={x} y1="70" x2={x} y2="28" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <circle cx={x} cy="28" r="6" fill="currentColor" />
-        </g>
-      ))}
-    </>
-  )
+const PROFILE_IMAGE_BY_FAMILY: Record<string, string> = {
+  梁: encodeURI('/images/bridge_img/梁桥剖面图.jpg'),
+  拱: encodeURI('/images/bridge_img/拱桥剖面图.jpg'),
+  浮: encodeURI('/images/bridge_img/浮桥剖面图.jpg'),
+  索: encodeURI('/images/bridge_img/索桥剖面图.jpg'),
 }
 
 function splitLoadPath(loadPath?: string) {
@@ -108,19 +66,13 @@ export default function BridgeStructureAtlas({ items, bridgeTypes }: BridgeStruc
             </header>
 
             <div className="bridge-structure-atlas__diagram">
-              <svg viewBox="0 0 180 126" role="img" aria-label={`${card.type}剖面示意`}>
-                <defs>
-                  <linearGradient id={`bridge-water-${card.id}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="rgba(46,82,102,0.16)" />
-                    <stop offset="100%" stopColor="rgba(46,82,102,0.04)" />
-                  </linearGradient>
-                </defs>
-                <rect x="0" y="0" width="180" height="126" rx="18" fill="rgba(255,255,255,0.46)" />
-                <path d="M 0 98 C 36 92 56 112 90 102 C 126 90 146 106 180 96 L 180 126 L 0 126 Z" fill={`url(#bridge-water-${card.id})`} />
-                <g transform="translate(0 4)" style={{ color }}>
-                  {drawProfile(card.family)}
-                </g>
-              </svg>
+              <img
+                src={PROFILE_IMAGE_BY_FAMILY[card.family] ?? PROFILE_IMAGE_BY_FAMILY.梁}
+                alt={`${card.type}剖面图`}
+                className="bridge-structure-atlas__diagram-image"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
 
             <div className="bridge-structure-atlas__metrics">
