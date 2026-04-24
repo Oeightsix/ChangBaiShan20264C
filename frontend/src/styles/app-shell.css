@@ -1802,6 +1802,114 @@
   border-color: rgba(26, 22, 18, 0.18);
 }
 
+.bridge-province-poster,
+.bridge-spatial-poster {
+  display: grid;
+}
+
+.bridge-province-poster__svg,
+.bridge-spatial-poster__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bridge-province-poster__kicker,
+.bridge-spatial-poster__kicker {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  fill: var(--ink-500);
+}
+
+.bridge-province-poster__title,
+.bridge-spatial-poster__title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  fill: var(--ink-900);
+}
+
+.bridge-province-poster__meta,
+.bridge-spatial-poster__meta {
+  font-size: 12px;
+  fill: var(--ink-500);
+}
+
+.bridge-province-poster__shape {
+  stroke: rgba(70, 54, 36, 0.22);
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+  transition: fill var(--transition-base), stroke var(--transition-base);
+}
+
+.bridge-province-poster__shape.has-value {
+  cursor: pointer;
+}
+
+.bridge-province-poster__shape.has-value:hover,
+.bridge-province-poster__shape.is-active {
+  stroke: rgba(89, 58, 24, 0.58);
+  stroke-width: 2;
+}
+
+.bridge-province-poster__label {
+  font-size: 10px;
+  fill: rgba(53, 39, 24, 0.92);
+  paint-order: stroke;
+  stroke: rgba(255, 251, 244, 0.84);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.bridge-province-poster__panel-kicker,
+.bridge-spatial-poster__panel-kicker {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--ink-500);
+}
+
+.bridge-province-poster__rank {
+  cursor: pointer;
+}
+
+.bridge-province-poster__rank-index,
+.bridge-province-poster__rank-value,
+.bridge-spatial-poster__legend-value {
+  font-family: var(--font-display);
+  font-size: 11px;
+  fill: var(--ink-500);
+}
+
+.bridge-province-poster__rank-name,
+.bridge-spatial-poster__legend-name,
+.bridge-spatial-poster__chron-value {
+  font-size: 12px;
+  fill: var(--ink-900);
+}
+
+.bridge-province-poster__legend,
+.bridge-spatial-poster__chron-label {
+  font-size: 11px;
+  fill: var(--ink-500);
+}
+
+.bridge-spatial-poster__province {
+  fill: rgba(205, 193, 176, 0.28);
+  stroke: rgba(62, 48, 34, 0.14);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.bridge-spatial-poster__label {
+  font-size: 10px;
+  fill: rgba(53, 39, 24, 0.94);
+  paint-order: stroke;
+  stroke: rgba(255, 252, 246, 0.92);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 .res-axis-label {
   fill: var(--viz-6);
   font-size: 11px;

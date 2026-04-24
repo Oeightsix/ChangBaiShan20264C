@@ -6,7 +6,8 @@ import {
 } from '../components/visualizations/DenseCharts'
 import BridgeArchiveAtlas from '../components/platform/BridgeArchiveAtlas'
 import BridgeConstructionAnimator from '../components/visualizations/BridgeConstructionAnimator'
-import BridgeRelayMap from '../components/visualizations/BridgeRelayMap'
+import BridgeProvincePoster from '../components/visualizations/BridgeProvincePoster'
+import BridgeSpatialPoster from '../components/visualizations/BridgeSpatialPoster'
 import BridgeSpanProfileAxis from '../components/visualizations/BridgeSpanProfileAxis'
 import BridgeStructureAtlas from '../components/visualizations/BridgeStructureAtlas'
 import DougongAnatomyExplorer from '../components/visualizations/DougongAnatomyExplorer'
@@ -1180,7 +1181,6 @@ export function ThemeBridgePage() {
   const buildings = useBuildings()
   const provinces = useProvinces()
   const bridgeDetails = useBridgeDetails()
-  const bridgeContextRivers = useBridgeContextRivers()
   const bridgeConstructionSteps = useBridgeConstructionSteps()
   const bridgeTypeMeta = useBridgeTypeMeta()
   const [activeProvince, setActiveProvince] = useState<string | null>(null)
@@ -1206,7 +1206,6 @@ export function ThemeBridgePage() {
       formatBridgeFamilyLabel(normalizeBridgeStructure(item.structure_type, item.engineering_feature, item.name)),
     )
     const dominantStructure = structureCounts[0]
-    const bridgeProvinceValues = buildProvinceValues(bridgeCatalog, (item) => item.province)
     const environmentPoints = buildBridgeEnvironmentPoints(bridgeDetails, bridgeCatalog)
     const constructionBridgeCount = new Set(bridgeConstructionSteps.map((item) => item.bridge_name)).size
 
@@ -1278,13 +1277,11 @@ export function ThemeBridgePage() {
               eyebrow="Province Density"
               title="全国桥梁省域热度"
             >
-              <ProvinceCartogramMap
-                values={bridgeProvinceValues}
+              <BridgeProvincePoster
+                items={bridgeDetails}
                 activeProvince={activeProvince}
                 onSelectProvince={setActiveProvince}
-                accent="var(--color-bridge)"
-                valueFormatter={(value) => `${value} 座`}
-                emptyLabel="点击省份查看桥梁空间分布"
+                provinces={provinces}
               />
             </ChartCard>
             <ChartCard
@@ -1292,12 +1289,10 @@ export function ThemeBridgePage() {
               eyebrow="Relay Map"
               title="桥型在全国样本中的空间接力"
             >
-              <BridgeRelayMap
+              <BridgeSpatialPoster
                 items={bridgeDetails}
-                catalog={bridgeCatalog}
                 activeProvince={activeProvince}
                 provinces={provinces}
-                rivers={bridgeContextRivers}
               />
             </ChartCard>
           </div>
@@ -1337,7 +1332,7 @@ export function ThemeBridgePage() {
     ]
 
     return { stats, sections }
-  }, [activeProvince, bridgeConstructionSteps, bridgeContextRivers, bridgeDetails, bridgeTypeMeta, buildings, provinces])
+  }, [activeProvince, bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings, provinces])
 
   if (!content) {
     return (
