@@ -182,6 +182,7 @@ export default function BridgeConstructionAnimator({
   const [activeBridge, setActiveBridge] = useState<string | null>(bridgeNames[0] ?? null)
   const [activeStep, setActiveStep] = useState(0)
   const [playing, setPlaying] = useState(true)
+  const hiddenImageBridges = useMemo(() => new Set(bridgeNames.slice(0, 2)), [bridgeNames])
 
   useEffect(() => {
     if (!activeBridge && bridgeNames.length > 0) {
@@ -266,7 +267,7 @@ export default function BridgeConstructionAnimator({
         </div>
 
         <aside className="bridge-construction__detail">
-          {activeBridgeMeta?.image_src ? (
+          {activeBridgeMeta?.image_src && activeBridge && !hiddenImageBridges.has(activeBridge) ? (
             <img
               className="bridge-construction__detail-image"
               src={activeBridgeMeta.image_src}
@@ -317,7 +318,11 @@ export default function BridgeConstructionAnimator({
         </button>
       </div>
 
-      <ol className="bridge-construction__steps">
+      <ol
+        className={`bridge-construction__steps${
+          activeBridge && hiddenImageBridges.has(activeBridge) ? ' bridge-construction__steps--two-column' : ''
+        }`}
+      >
         {activeSteps.map((step, index) => (
           <li
             key={step.id}
