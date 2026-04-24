@@ -1,0 +1,26 @@
+[
+  {
+    "name": "平遥县衙",
+    "footprint_length_m": 203,
+    "footprint_width_m": 131,
+    "main_halls": ["大堂", "二堂", "内宅（勤慎堂）", "大仙楼"]
+  },
+  {
+    "name": "内乡县衙",
+    "footprint_length_m": 250,
+    "footprint_width_m": 80,
+    "main_halls": ["大堂", "二堂", "迎宾厅", "三堂" ]
+  },
+  {
+    "name": "直隶总督署",
+    "footprint_length_m": 220,
+    "footprint_width_m": 130,
+    "main_halls": ["仪门院","公主明牌坊","大堂院", "二堂院", "官邸院", "上房院","各院正房"]
+  },
+  {
+    "name": "两江总督署",
+    "footprint_length_m": 300,
+    "footprint_width_m": 200,
+    "main_halls": ["大门","仪门","大堂", "二堂", "会客厅"]
+  }
+]

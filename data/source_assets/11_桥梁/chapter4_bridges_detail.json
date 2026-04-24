@@ -1,0 +1,223 @@
+[
+  {
+    "name": "赵州桥",
+    "built_year": 610,
+    "built_era": "隋代",
+    "province": "河北",
+    "crossing": "洨河",
+    "span_m": 50.82,
+    "structure_type": "拱",
+    "material": "石",
+    "arch_count": 1,
+    "description": "世界最古老的现存完好的大跨度单孔敞肩坦弧石拱桥"
+  },
+  {
+    "name": "卢沟桥",
+    "built_year": 1189,
+    "built_era": "金代",
+    "province": "北京",
+    "crossing": "永定河",
+    "span_m": 268,
+    "structure_type": "拱",
+    "material": "石",
+    "arch_count": 11,
+    "description": "金代联拱石桥，中国古代四大名桥之一"
+  },
+  {
+    "name": "洛阳桥",
+    "built_year": 1053,
+    "built_era": "北宋",
+    "province": "福建",
+    "crossing": "洛阳江",
+    "span_m": 731.29,
+    "structure_type": "梁",
+    "material": "石",
+    "arch_count": null,
+    "description": "中国最早跨海梁式石桥，采用筏形基础"
+  },
+  {
+    "name": "广济桥",
+    "built_year": 1171,
+    "built_era": "南宋",
+    "province": "广东",
+    "crossing": "韩江",
+    "span_m": 520,
+    "structure_type": "浮",
+    "material": "混合",
+    "arch_count": null,
+    "description": "集拱桥、梁桥及浮桥于一体，为中国第一座启闭式浮桥"
+  },
+  {
+    "name": "安平桥",
+    "built_year": 1138,
+    "built_era": "南宋",
+    "province": "福建",
+    "crossing": "晋江",
+    "span_m": 2070,
+    "structure_type": "梁",
+    "material": "石",
+    "arch_count": null,
+    "description": "时为古代世界上最长的梁式石桥，故有“天下无桥长此桥”的称号"
+  },
+
+  {
+    "name": "万安桥",
+    "built_year": 1090,
+    "built_era": "北宋",
+    "province": "福建",
+    "crossing": "龙江溪",
+    "span_m": 98.2,
+    "structure_type": "拱",
+    "material": "木",
+    "arch_count": 6,
+    "description": "中国最长的木拱廊桥"
+  },
+  {
+    "name": "宝带桥",
+    "built_year": 816,
+    "built_era": "唐代",
+    "province": "江苏",
+    "crossing": "运河",
+    "span_m": 318,
+    "structure_type": "拱",
+    "material": "石",
+    "arch_count": 53,
+    "description": "多孔联拱桥典型代表，为江苏省现存最长的多孔古石拱桥。也是中国目前孔数最多的连拱石桥"
+  },
+  {
+    "name": "十七孔桥",
+    "built_year": 1751,
+    "built_era": "清代",
+    "province": "北京",
+    "crossing": "昆明湖",
+    "span_m": 150,
+    "structure_type": "拱",
+    "material": "石",
+    "arch_count": 17,
+    "description": "颐和园重要桥梁"
+  },
+  {
+    "name": "玉带桥",
+    "built_year": 1751,
+    "built_era": "清代",
+    "province": "北京",
+    "crossing": "昆明湖",
+    "span_m": 20,
+    "structure_type": "拱",
+    "material": "石",
+    "arch_count": 1,
+    "description": "单孔高拱桥，造型优美"
+  },
+  {
+    "name": "五亭桥",
+    "built_year": 1757,
+    "built_era": "清代",
+    "province": "江苏",
+    "crossing": "瘦西湖",
+    "span_m": 18,
+    "structure_type": "拱",
+    "material": "石",
+    "arch_count": 15,
+    "description": "清代李斗的《扬州画舫录》称：“月满时，每洞各衔一月，金色滉漾。”桥梁专家茅以升誉为“中国古代交通桥与观赏桥结合的典范”。"
+  },
+
+  {
+    "name": "双龙桥",
+    "built_year": 1736,
+    "built_era": "清代",
+    "province": "云南",
+    "crossing": "泸江",
+    "span_m": 148.26,
+    "structure_type": "拱",
+    "material": "石",
+    "arch_count": 17,
+    "description": "云南古石桥中规模最大、艺术价值最高的一座，在中国桥梁史上占有重要地位"
+  },
+  {
+    "name": "湘子桥",
+    "built_year": 1171,
+    "built_era": "南宋",
+    "province": "广东",
+    "crossing": "韩江",
+    "span_m": 520,
+    "structure_type": "浮",
+    "material": "混合",
+    "arch_count": 21,
+    "description": "集拱桥、梁桥及浮桥于一体，为中国第一座启闭式浮桥"
+  },
+  {
+    "name": "泸定桥",
+    "built_year": 1705,
+    "built_era": "清代",
+    "province": "四川",
+    "crossing": "大渡河",
+    "span_m": 101.6,
+    "structure_type": "索",
+    "material": "铁索",
+    "arch_count": null,
+    "description": "著名铁索桥"
+  },
+  {
+    "name": "安澜桥",
+    "built_year": 1803,
+    "built_era": "清代",
+    "province": "四川",
+    "crossing": "岷江",
+    "span_m": 100,
+    "structure_type": "索",
+    "material": "竹索",
+    "arch_count": null,
+    "description": "传统竹索桥"
+  },
+
+  {
+    "name": "风雨桥",
+    "built_year": null,
+    "built_era": "宋代",
+    "province": "广西",
+    "crossing": "河流",
+    "span_m": 60,
+    "structure_type": "梁",
+    "material": "木",
+    "arch_count": null,
+    "description": "侗族特色桥梁"
+  },
+  {
+    "name": "程阳桥",
+    "built_year": 1912,
+    "built_era": "近代",
+    "province": "广西",
+    "crossing": "林溪河",
+    "span_m": 64,
+    "structure_type": "梁",
+    "material": "木",
+    "arch_count": null,
+    "description": "侗族木桥代表"
+  },
+
+  {
+    "name": "永通桥",
+    "built_year": 765,
+    "built_era": "唐代",
+    "province": "河北",
+    "crossing": "清水河",
+    "span_m": 26,
+    "structure_type": "拱",
+    "material": "石",
+    "arch_count": 1,
+    "description": "赵州桥姊妹桥"
+  },
+
+  {
+    "name": "古月桥",
+    "built_year": 1213,
+    "built_era": "南宋",
+    "province": "浙江",
+    "crossing": "河流",
+    "span_m": 31.2,
+    "structure_type": "拱",
+    "material": "石",
+    "arch_count": 1,
+    "description": "中国现存最早的肋骨拱券结构折边形石拱桥"
+  }
+]

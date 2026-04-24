@@ -1,0 +1,93 @@
+[
+  {
+    "id": "daqingmen",
+    "name_zh": "大清门",
+    "name_en": "Gate of Great Qing",
+    "built_year": 1417,
+    "rebuild_year": 1644,
+    "roof_form": "单檐歇山顶",
+    "bay_count": 5,
+    "terrace_tiers": 1,
+    "function": "皇城最外层正门",
+    "ritual_rank": 3,
+    "note": "位于中轴线最南端，清代国家象征性入口，体现皇权对城市空间的控制"
+  },
+  {
+    "id": "tiananmen",
+    "name_zh": "天安门",
+    "name_en": "Gate of Heavenly Peace",
+    "built_year": 1417,
+    "rebuild_year": 1651,
+    "roof_form": "重檐庑殿顶",
+    "bay_count": 9,
+    "terrace_tiers": 1,
+    "function": "皇城正门与礼仪入口",
+    "ritual_rank": 2,
+    "note": "原名承天门，是皇城正门，承担重大礼仪与国家象征功能 :contentReference[oaicite:2]{index=2}"
+  },
+  {
+    "id": "wumen",
+    "name_zh": "午门",
+    "name_en": "Meridian Gate",
+    "built_year": 1420,
+    "rebuild_year": 1647,
+    "roof_form": "重檐庑殿顶",
+    "bay_count": 5,
+    "terrace_tiers": 1,
+    "function": "紫禁城正门",
+    "ritual_rank": 2,
+    "note": "紫禁城南门，体现宫城威严的第一道空间界面 :contentReference[oaicite:3]{index=3}"
+  },
+  {
+    "id": "taihemen",
+    "name_zh": "太和门",
+    "name_en": "Gate of Supreme Harmony",
+    "built_year": 1420,
+    "rebuild_year": 1645,
+    "roof_form": "重檐歇山顶",
+    "bay_count": 7,
+    "terrace_tiers": 1,
+    "function": "外朝核心入口",
+    "ritual_rank": 2,
+    "note": "进入三大殿前的关键门殿，是外朝空间的分界点 :contentReference[oaicite:4]{index=4}"
+  },
+  {
+    "id": "taihedian",
+    "name_zh": "太和殿",
+    "name_en": "Hall of Supreme Harmony",
+    "built_year": 1420,
+    "rebuild_year": 1695,
+    "roof_form": "重檐庑殿顶",
+    "bay_count": 11,
+    "terrace_tiers": 3,
+    "function": "国家最高礼仪空间",
+    "ritual_rank": 1,
+    "note": "举行登基、册封等国家级典礼，是皇权最高象征 :contentReference[oaicite:5]{index=5}"
+  },
+  {
+    "id": "zhonghedian",
+    "name_zh": "中和殿",
+    "name_en": "Hall of Central Harmony",
+    "built_year": 1420,
+    "rebuild_year": 1645,
+    "roof_form": "单檐攒尖顶",
+    "bay_count": 3,
+    "terrace_tiers": 3,
+    "function": "礼仪准备与过渡空间",
+    "ritual_rank": 3,
+    "note": "皇帝举行大典前在此休息、检视仪式内容 :contentReference[oaicite:6]{index=6}"
+  },
+  {
+    "id": "baohedian",
+    "name_zh": "保和殿",
+    "name_en": "Hall of Preserving Harmony",
+    "built_year": 1420,
+    "rebuild_year": 1562,
+    "roof_form": "重檐歇山顶",
+    "bay_count": 9,
+    "terrace_tiers": 3,
+    "function": "宴会与科举殿试",
+    "ritual_rank": 3,
+    "note": "承担科举殿试与皇家宴会功能，是礼制空间的延伸"
+  }
+]
