@@ -249,6 +249,15 @@ export interface YamenTourData {
   sites: YamenTourSite[]
 }
 
+export interface YamenLayoutNode {
+  name: string
+  function: string
+}
+
+export interface YamenLayoutData {
+  yamen_layout: YamenLayoutNode[]
+}
+
 export interface PalaceAxisItem {
   id: string
   name_zh: string

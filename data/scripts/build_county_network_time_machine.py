@@ -33,6 +33,46 @@ FEATURED_SITES = [
         "emphasis": "看县衙如何嵌进平遥古城的街巷和公共生活。",
         "aliases": {"平遥县衙", "平遥县"},
     },
+    {
+        "id": "gov-mixian-yamen",
+        "archive_id": "gov-mixian-yamen",
+        "name": "密县县衙",
+        "county_name": "密县",
+        "province": "河南省",
+        "description": "中原腹地的县级治理节点，适合与内乡、叶县组成河南县治样本组。",
+        "emphasis": "看同一省域里多个县衙如何进入同一张县治网络。",
+        "aliases": {"密县县衙", "密县"},
+    },
+    {
+        "id": "gov-yexian-yamen",
+        "archive_id": "gov-yexian-yamen",
+        "name": "叶县县衙",
+        "county_name": "叶县",
+        "province": "河南省",
+        "description": "补足豫中南区域的县治样本，让县衙页不只停留在单点明星案例。",
+        "emphasis": "看河南地区县治节点的时间延续与空间分布。",
+        "aliases": {"叶县县衙", "叶县"},
+    },
+    {
+        "id": "gov-fuliang-yamen",
+        "archive_id": "gov-fuliang-yamen",
+        "name": "浮梁县衙",
+        "county_name": "浮梁县",
+        "province": "江西省",
+        "description": "将县治样本扩展到江西东北，补充跨区域比较视角。",
+        "emphasis": "看县衙如何从中原样本扩展到更广的区域治理网络。",
+        "aliases": {"浮梁县衙", "浮梁县"},
+    },
+    {
+        "id": "gov-linjin-yamen",
+        "archive_id": "gov-linjin-yamen",
+        "name": "临晋县衙",
+        "county_name": "临晋县",
+        "province": "山西省",
+        "description": "与平遥一起补足山西地区的县级治理样本组。",
+        "emphasis": "看同省不同县衙如何形成更完整的横向对照。",
+        "aliases": {"临晋县衙", "临晋县"},
+    },
 ]
 
 
@@ -117,20 +157,47 @@ def match_featured_ids(name: str) -> list[str]:
     return matches
 
 
-def load_curated_featured_events() -> list[dict[str, Any]]:
+def load_curated_payload() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     payload = json.loads(CURATED_PATH.read_text(encoding="utf-8-sig"))
+    curated_records_raw = payload.get("records", [])
     events = payload.get("events", [])
-    records = payload.get("records", [])
-    name_by_site_id = {record.get("site_id"): record.get("name", "") for record in records}
-    featured_events: list[dict[str, Any]] = []
+    name_by_site_id = {record.get("site_id"): record.get("name", "") for record in curated_records_raw}
+    curated_records: list[dict[str, Any]] = []
+    curated_events: list[dict[str, Any]] = []
+
+    for record in curated_records_raw:
+        name = normalize_text(record.get("name"))
+        site_id = normalize_text(record.get("site_id"))
+        if not name or not site_id:
+            continue
+        curated_records.append(
+            {
+                "entity_id": normalize_text(record.get("entity_id")) or site_id,
+                "site_id": site_id,
+                "name": name,
+                "level": normalize_text(record.get("level")),
+                "dynasty": normalize_text(record.get("dynasty")) or year_to_dynasty(clean_year(record.get("start_year"))),
+                "start_year": clean_year(record.get("start_year")),
+                "end_year": clean_year(record.get("end_year")),
+                "status": normalize_text(record.get("status")) or "historical",
+                "coord_type": normalize_text(record.get("coord_type")) or "curated",
+                "source_ref": normalize_text(record.get("source_ref")) or "Curated Yamen Dataset",
+                "confidence": normalize_text(record.get("confidence")) or "high",
+                "note": normalize_text(record.get("note")),
+                "lon": record.get("lon"),
+                "lat": record.get("lat"),
+                "admin_type": normalize_text(record.get("level")),
+                "record_kind": "curated_yamen",
+                "present_location": "",
+                "featured_site_ids": match_featured_ids(name),
+            }
+        )
 
     for event in events:
         site_id = normalize_text(event.get("site_id"))
         site_name = normalize_text(name_by_site_id.get(site_id))
         featured_site_ids = match_featured_ids(site_name)
-        if not featured_site_ids:
-            continue
-        featured_events.append(
+        curated_events.append(
             {
                 "entity_id": normalize_text(event.get("entity_id")),
                 "site_id": site_id,
@@ -146,7 +213,7 @@ def load_curated_featured_events() -> list[dict[str, Any]]:
             }
         )
 
-    return featured_events
+    return curated_records, curated_events
 
 
 def main() -> None:
@@ -231,13 +298,15 @@ def main() -> None:
                 }
             )
 
-    all_events = events + load_curated_featured_events()
-    years = [record["start_year"] for record in records if record["start_year"] is not None]
-    years.extend(record["end_year"] for record in records if record["end_year"] is not None)
+    curated_records, curated_events = load_curated_payload()
+    all_records = records + curated_records
+    all_events = events + curated_events
+    years = [record["start_year"] for record in all_records if record["start_year"] is not None]
+    years.extend(record["end_year"] for record in all_records if record["end_year"] is not None)
 
     payload = {
         "generated_at": "2026-04-24T00:00:00.000Z",
-        "total_records": len(records),
+        "total_records": len(all_records),
         "total_events": len(all_events),
         "year_range": {
             "min": min(years) if years else None,
@@ -256,13 +325,13 @@ def main() -> None:
             }
             for site in FEATURED_SITES
         ],
-        "records": records,
+        "records": all_records,
         "events": sorted(all_events, key=lambda item: (item["year"], item["site_id"], item["event_type"])),
     }
 
     OUTPUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Wrote {OUTPUT_PATH}")
-    print(f"records={len(records)} events={len(all_events)}")
+    print(f"records={len(all_records)} events={len(all_events)}")
 
 
 if __name__ == "__main__":

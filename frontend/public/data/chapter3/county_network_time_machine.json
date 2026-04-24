@@ -1,10 +1,10 @@
 {
   "generated_at": "2026-04-24T00:00:00.000Z",
-  "total_records": 10501,
-  "total_events": 19658,
+  "total_records": 10531,
+  "total_events": 19713,
   "year_range": {
     "min": -763,
-    "max": 1912
+    "max": 1913
   },
   "featured_sites": [
     {
@@ -25,6 +25,46 @@
       "province": "山西省",
       "description": "适合把县衙理解成古城治理节点，而不只是一个孤立院落。",
       "emphasis": "看县衙如何嵌进平遥古城的街巷和公共生活。",
+      "record_site_ids": []
+    },
+    {
+      "id": "gov-mixian-yamen",
+      "archive_id": "gov-mixian-yamen",
+      "name": "密县县衙",
+      "county_name": "密县",
+      "province": "河南省",
+      "description": "中原腹地的县级治理节点，适合与内乡、叶县组成河南县治样本组。",
+      "emphasis": "看同一省域里多个县衙如何进入同一张县治网络。",
+      "record_site_ids": []
+    },
+    {
+      "id": "gov-yexian-yamen",
+      "archive_id": "gov-yexian-yamen",
+      "name": "叶县县衙",
+      "county_name": "叶县",
+      "province": "河南省",
+      "description": "补足豫中南区域的县治样本，让县衙页不只停留在单点明星案例。",
+      "emphasis": "看河南地区县治节点的时间延续与空间分布。",
+      "record_site_ids": []
+    },
+    {
+      "id": "gov-fuliang-yamen",
+      "archive_id": "gov-fuliang-yamen",
+      "name": "浮梁县衙",
+      "county_name": "浮梁县",
+      "province": "江西省",
+      "description": "将县治样本扩展到江西东北，补充跨区域比较视角。",
+      "emphasis": "看县衙如何从中原样本扩展到更广的区域治理网络。",
+      "record_site_ids": []
+    },
+    {
+      "id": "gov-linjin-yamen",
+      "archive_id": "gov-linjin-yamen",
+      "name": "临晋县衙",
+      "county_name": "临晋县",
+      "province": "山西省",
+      "description": "与平遥一起补足山西地区的县级治理样本组。",
+      "emphasis": "看同省不同县衙如何形成更完整的横向对照。",
       "record_site_ids": []
     }
   ],
@@ -8469,7 +8509,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "今山西临猗县临晋镇",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-00424",
@@ -60709,7 +60751,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "今河南密县东南大隗镇故城",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-mixian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03041",
@@ -60729,7 +60773,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "今河南密县东曲梁一带",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-mixian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03043",
@@ -67133,7 +67179,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "今河南叶县南旧县街",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-yexian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03366",
@@ -67153,7 +67201,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "今河南叶县",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-yexian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03367",
@@ -75873,7 +75923,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "今陕西大荔县朝邑镇西南二里",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03807",
@@ -75893,7 +75945,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "今陕西大荔县城",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03808",
@@ -78073,7 +78127,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "今陕西大荔县朝邑镇西南二里",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03917",
@@ -172193,7 +172249,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "江西浮梁县",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-fuliang-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-08629",
@@ -172233,7 +172291,9 @@
       "admin_type": "县",
       "record_kind": "county_network",
       "present_location": "江西浮梁县",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-fuliang-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-08631",
@@ -210054,6 +210114,612 @@
       "record_kind": "county_network",
       "present_location": "今新疆乌鲁木齐市",
       "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y001",
+      "site_id": "y001",
+      "name": "淮安府衙",
+      "level": "府",
+      "dynasty": "明",
+      "start_year": 1370,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "exact",
+      "source_ref": "淮安府志",
+      "confidence": "high",
+      "note": "",
+      "lon": 119.8,
+      "lat": 33.3,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y002",
+      "site_id": "y002",
+      "name": "密县县衙",
+      "level": "县",
+      "dynasty": "隋",
+      "start_year": 616,
+      "end_year": 1912,
+      "status": "active",
+      "coord_type": "exact",
+      "source_ref": "密县志",
+      "confidence": "high",
+      "note": "",
+      "lon": 113.39,
+      "lat": 34.54,
+      "admin_type": "县",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": [
+        "gov-mixian-yamen"
+      ]
+    },
+    {
+      "entity_id": "yamen-内乡县衙",
+      "site_id": "y003",
+      "name": "内乡县衙",
+      "level": "县",
+      "dynasty": "元",
+      "start_year": 1340,
+      "end_year": 1912,
+      "status": "active",
+      "coord_type": "exact",
+      "source_ref": "内乡县志",
+      "confidence": "high",
+      "note": "",
+      "lon": 111.85,
+      "lat": 33.05,
+      "admin_type": "县",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": [
+        "gov-neixiang-yamen"
+      ]
+    },
+    {
+      "entity_id": "yamen-平遥县衙",
+      "site_id": "y004",
+      "name": "平遥县衙",
+      "level": "县",
+      "dynasty": "明",
+      "start_year": 1346,
+      "end_year": 1912,
+      "status": "active",
+      "coord_type": "exact",
+      "source_ref": "平遥县志",
+      "confidence": "high",
+      "note": "",
+      "lon": 112.18,
+      "lat": 37.19,
+      "admin_type": "县",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": [
+        "gov-pingyao-yamen"
+      ]
+    },
+    {
+      "entity_id": "yamen-y005",
+      "site_id": "y005",
+      "name": "开封府衙",
+      "level": "府",
+      "dynasty": "宋",
+      "start_year": 960,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "宋史",
+      "confidence": "medium",
+      "note": "",
+      "lon": 114.3,
+      "lat": 34.8,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y006",
+      "site_id": "y006",
+      "name": "成都府衙",
+      "level": "府",
+      "dynasty": "唐",
+      "start_year": 618,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "成都志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 104.06,
+      "lat": 30.67,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y007",
+      "site_id": "y007",
+      "name": "广州府衙",
+      "level": "府",
+      "dynasty": "汉",
+      "start_year": -214,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "广州志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 113.27,
+      "lat": 23.13,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y008",
+      "site_id": "y008",
+      "name": "西安府衙",
+      "level": "府",
+      "dynasty": "唐",
+      "start_year": 618,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "长安志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 108.94,
+      "lat": 34.34,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y009",
+      "site_id": "y009",
+      "name": "苏州府衙",
+      "level": "府",
+      "dynasty": "隋",
+      "start_year": 589,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "苏州府志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 120.62,
+      "lat": 31.32,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y010",
+      "site_id": "y010",
+      "name": "杭州府衙",
+      "level": "府",
+      "dynasty": "宋",
+      "start_year": 1127,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "杭州志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 120.15,
+      "lat": 30.28,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y011",
+      "site_id": "y011",
+      "name": "长沙府衙",
+      "level": "府",
+      "dynasty": "隋",
+      "start_year": 589,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "长沙志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 112.93,
+      "lat": 28.23,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y012",
+      "site_id": "y012",
+      "name": "南昌府衙",
+      "level": "府",
+      "dynasty": "隋",
+      "start_year": 589,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "南昌志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 115.85,
+      "lat": 28.68,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y013",
+      "site_id": "y013",
+      "name": "济南府衙",
+      "level": "府",
+      "dynasty": "宋",
+      "start_year": 1117,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "济南志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 117.12,
+      "lat": 36.65,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y014",
+      "site_id": "y014",
+      "name": "青州府衙",
+      "level": "府",
+      "dynasty": "隋",
+      "start_year": 589,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "青州志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 118.47,
+      "lat": 36.68,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y015",
+      "site_id": "y015",
+      "name": "太原府衙",
+      "level": "府",
+      "dynasty": "唐",
+      "start_year": 617,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "太原志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 112.55,
+      "lat": 37.87,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y016",
+      "site_id": "y016",
+      "name": "洛阳府衙",
+      "level": "府",
+      "dynasty": "隋",
+      "start_year": 605,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "洛阳志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 112.45,
+      "lat": 34.62,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y017",
+      "site_id": "y017",
+      "name": "襄阳府衙",
+      "level": "府",
+      "dynasty": "隋",
+      "start_year": 607,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "襄阳志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 112.12,
+      "lat": 32.01,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y018",
+      "site_id": "y018",
+      "name": "重庆府衙",
+      "level": "府",
+      "dynasty": "宋",
+      "start_year": 1189,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "重庆志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 106.55,
+      "lat": 29.56,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y019",
+      "site_id": "y019",
+      "name": "福州府衙",
+      "level": "府",
+      "dynasty": "唐",
+      "start_year": 725,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "福州志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 119.3,
+      "lat": 26.08,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y020",
+      "site_id": "y020",
+      "name": "桂林府衙",
+      "level": "府",
+      "dynasty": "汉",
+      "start_year": -214,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "桂林志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 110.29,
+      "lat": 25.27,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y021",
+      "site_id": "y021",
+      "name": "兰州府衙",
+      "level": "府",
+      "dynasty": "宋",
+      "start_year": 1117,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "兰州志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 103.83,
+      "lat": 36.06,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y022",
+      "site_id": "y022",
+      "name": "昆明府衙",
+      "level": "府",
+      "dynasty": "元",
+      "start_year": 1276,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "云南志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 102.71,
+      "lat": 25.04,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y023",
+      "site_id": "y023",
+      "name": "沈阳府衙",
+      "level": "府",
+      "dynasty": "清",
+      "start_year": 1625,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "盛京志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 123.43,
+      "lat": 41.8,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y024",
+      "site_id": "y024",
+      "name": "哈尔滨府署",
+      "level": "府",
+      "dynasty": "清",
+      "start_year": 1907,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "清史稿",
+      "confidence": "medium",
+      "note": "",
+      "lon": 126.53,
+      "lat": 45.8,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y025",
+      "site_id": "y025",
+      "name": "合肥府衙",
+      "level": "府",
+      "dynasty": "隋",
+      "start_year": 581,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "合肥志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 117.28,
+      "lat": 31.86,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y026",
+      "site_id": "y026",
+      "name": "扬州府衙",
+      "level": "府",
+      "dynasty": "隋",
+      "start_year": 589,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "扬州志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 119.42,
+      "lat": 32.39,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y027",
+      "site_id": "y027",
+      "name": "宁波府衙",
+      "level": "府",
+      "dynasty": "唐",
+      "start_year": 738,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "宁波志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 121.55,
+      "lat": 29.88,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y028",
+      "site_id": "y028",
+      "name": "温州府衙",
+      "level": "府",
+      "dynasty": "唐",
+      "start_year": 675,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "温州志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 120.7,
+      "lat": 27.99,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y029",
+      "site_id": "y029",
+      "name": "嘉兴府衙",
+      "level": "府",
+      "dynasty": "明",
+      "start_year": 1368,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "嘉兴志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 120.75,
+      "lat": 30.75,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y030",
+      "site_id": "y030",
+      "name": "湖州府衙",
+      "level": "府",
+      "dynasty": "隋",
+      "start_year": 589,
+      "end_year": 1913,
+      "status": "abolished",
+      "coord_type": "proxy",
+      "source_ref": "湖州志",
+      "confidence": "medium",
+      "note": "",
+      "lon": 120.1,
+      "lat": 30.86,
+      "admin_type": "府",
+      "record_kind": "curated_yamen",
+      "present_location": "",
+      "featured_site_ids": []
     }
   ],
   "events": [
@@ -210835,7 +211501,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-yexian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03519",
@@ -214111,7 +214779,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03919",
@@ -214813,6 +215483,32 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "新建",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y007",
+      "site_id": "y007",
+      "entity_type": "yamen",
+      "year": -214,
+      "year_end": null,
+      "event_type": "established",
+      "title": "秦设",
+      "source": "广州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y020",
+      "site_id": "y020",
+      "entity_type": "yamen",
+      "year": -214,
+      "year_end": null,
+      "event_type": "established",
+      "title": "秦设",
+      "source": "桂林志",
+      "confidence": "medium",
+      "description": "",
       "featured_site_ids": []
     },
     {
@@ -215593,7 +216289,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-mixian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03052",
@@ -235405,7 +236103,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03918",
@@ -253176,7 +253876,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03822",
@@ -265864,7 +266566,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03909",
@@ -265955,7 +266659,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-04772",
@@ -276654,7 +277360,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-05329",
@@ -306660,7 +307368,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-mixian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03059",
@@ -308038,7 +308748,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-mixian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03062",
@@ -314952,6 +315664,19 @@
       "event_type": "abolished",
       "title": "广阳县建制终止",
       "source": "CHGIS V6",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y025",
+      "site_id": "y025",
+      "entity_type": "yamen",
+      "year": 581,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋设",
+      "source": "合肥志",
       "confidence": "medium",
       "description": "",
       "featured_site_ids": []
@@ -323679,6 +324404,84 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "撤销",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y009",
+      "site_id": "y009",
+      "entity_type": "yamen",
+      "year": 589,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋设",
+      "source": "苏州府志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y011",
+      "site_id": "y011",
+      "entity_type": "yamen",
+      "year": 589,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋设",
+      "source": "长沙志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y012",
+      "site_id": "y012",
+      "entity_type": "yamen",
+      "year": 589,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋设",
+      "source": "南昌志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y014",
+      "site_id": "y014",
+      "entity_type": "yamen",
+      "year": 589,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋设",
+      "source": "青州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y026",
+      "site_id": "y026",
+      "entity_type": "yamen",
+      "year": 589,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋设",
+      "source": "扬州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y030",
+      "site_id": "y030",
+      "entity_type": "yamen",
+      "year": 589,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋设",
+      "source": "湖州志",
+      "confidence": "medium",
+      "description": "",
       "featured_site_ids": []
     },
     {
@@ -334768,7 +335571,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-mixian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03047",
@@ -335871,6 +336676,19 @@
       "event_type": "abolished",
       "title": "蒲吾县建制终止",
       "source": "CHGIS V6",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y016",
+      "site_id": "y016",
+      "entity_type": "yamen",
+      "year": 605,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋设",
+      "source": "洛阳志",
       "confidence": "medium",
       "description": "",
       "featured_site_ids": []
@@ -338775,6 +339593,19 @@
       "featured_site_ids": []
     },
     {
+      "entity_id": "yamen-y017",
+      "site_id": "y017",
+      "entity_type": "yamen",
+      "year": 607,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋设",
+      "source": "襄阳志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
       "entity_id": "chgis-cnty-00561",
       "site_id": "chgis-cnty-00561",
       "entity_type": "county_admin",
@@ -340101,6 +340932,21 @@
       "featured_site_ids": []
     },
     {
+      "entity_id": "yamen-y002",
+      "site_id": "y002",
+      "entity_type": "yamen",
+      "year": 616,
+      "year_end": null,
+      "event_type": "established",
+      "title": "隋建县衙",
+      "source": "密县志",
+      "confidence": "high",
+      "description": "",
+      "featured_site_ids": [
+        "gov-mixian-yamen"
+      ]
+    },
+    {
       "entity_id": "chgis-cnty-00203",
       "site_id": "chgis-cnty-00203",
       "entity_type": "county_admin",
@@ -341034,6 +341880,19 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "撤销",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y015",
+      "site_id": "y015",
+      "entity_type": "yamen",
+      "year": 617,
+      "year_end": null,
+      "event_type": "established",
+      "title": "唐设",
+      "source": "太原志",
+      "confidence": "medium",
+      "description": "",
       "featured_site_ids": []
     },
     {
@@ -342958,6 +343817,32 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "撤销",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y006",
+      "site_id": "y006",
+      "entity_type": "yamen",
+      "year": 618,
+      "year_end": null,
+      "event_type": "established",
+      "title": "唐设",
+      "source": "成都志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y008",
+      "site_id": "y008",
+      "entity_type": "yamen",
+      "year": 618,
+      "year_end": null,
+      "event_type": "established",
+      "title": "京兆府",
+      "source": "长安志",
+      "confidence": "medium",
+      "description": "",
       "featured_site_ids": []
     },
     {
@@ -362344,6 +363229,19 @@
       "featured_site_ids": []
     },
     {
+      "entity_id": "yamen-y028",
+      "site_id": "y028",
+      "entity_type": "yamen",
+      "year": 675,
+      "year_end": null,
+      "event_type": "established",
+      "title": "唐设",
+      "source": "温州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
       "entity_id": "chgis-cnty-08241",
       "site_id": "chgis-cnty-08241",
       "entity_type": "county_admin",
@@ -368155,6 +369053,19 @@
       "featured_site_ids": []
     },
     {
+      "entity_id": "yamen-y019",
+      "site_id": "y019",
+      "entity_type": "yamen",
+      "year": 725,
+      "year_end": null,
+      "event_type": "established",
+      "title": "唐设",
+      "source": "福州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
       "entity_id": "chgis-cnty-03457",
       "site_id": "chgis-cnty-03457",
       "entity_type": "county_admin",
@@ -369439,6 +370350,19 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "迁移治所",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y027",
+      "site_id": "y027",
+      "entity_type": "yamen",
+      "year": 738,
+      "year_end": null,
+      "event_type": "established",
+      "title": "唐设",
+      "source": "宁波志",
+      "confidence": "medium",
+      "description": "",
       "featured_site_ids": []
     },
     {
@@ -371389,7 +372313,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "更名",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-fuliang-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-08690",
@@ -372520,7 +373446,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "更名",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-linjin-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-05321",
@@ -386456,6 +387384,19 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "新建",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y005",
+      "site_id": "y005",
+      "entity_type": "yamen",
+      "year": 960,
+      "year_end": null,
+      "event_type": "established",
+      "title": "北宋设府",
+      "source": "宋史",
+      "confidence": "medium",
+      "description": "",
       "featured_site_ids": []
     },
     {
@@ -400408,6 +401349,32 @@
       "featured_site_ids": []
     },
     {
+      "entity_id": "yamen-y013",
+      "site_id": "y013",
+      "entity_type": "yamen",
+      "year": 1117,
+      "year_end": null,
+      "event_type": "established",
+      "title": "宋设",
+      "source": "济南志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y021",
+      "site_id": "y021",
+      "entity_type": "yamen",
+      "year": 1117,
+      "year_end": null,
+      "event_type": "established",
+      "title": "设府",
+      "source": "兰州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
       "entity_id": "chgis-cnty-04801",
       "site_id": "chgis-cnty-04801",
       "entity_type": "county_admin",
@@ -401809,6 +402776,19 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "新建",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y010",
+      "site_id": "y010",
+      "entity_type": "yamen",
+      "year": 1127,
+      "year_end": null,
+      "event_type": "established",
+      "title": "临安府",
+      "source": "杭州志",
+      "confidence": "medium",
+      "description": "",
       "featured_site_ids": []
     },
     {
@@ -403304,7 +404284,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-yexian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-05636",
@@ -403421,7 +404403,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-yexian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-05781",
@@ -405969,6 +406953,19 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "新建",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y018",
+      "site_id": "y018",
+      "entity_type": "yamen",
+      "year": 1189,
+      "year_end": null,
+      "event_type": "established",
+      "title": "宋设",
+      "source": "重庆志",
+      "confidence": "medium",
+      "description": "",
       "featured_site_ids": []
     },
     {
@@ -416493,6 +417490,19 @@
       "featured_site_ids": []
     },
     {
+      "entity_id": "yamen-y022",
+      "site_id": "y022",
+      "entity_type": "yamen",
+      "year": 1276,
+      "year_end": null,
+      "event_type": "established",
+      "title": "设府",
+      "source": "云南志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
       "entity_id": "chgis-cnty-03615",
       "site_id": "chgis-cnty-03615",
       "entity_type": "county_admin",
@@ -422392,7 +423402,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "更名",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-fuliang-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-08676",
@@ -430264,6 +431276,19 @@
       "featured_site_ids": []
     },
     {
+      "entity_id": "yamen-y029",
+      "site_id": "y029",
+      "entity_type": "yamen",
+      "year": 1368,
+      "year_end": null,
+      "event_type": "established",
+      "title": "明设",
+      "source": "嘉兴志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
       "entity_id": "chgis-cnty-00006",
       "site_id": "chgis-cnty-00006",
       "entity_type": "county_admin",
@@ -431457,7 +432482,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "更名",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-fuliang-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-08768",
@@ -432380,6 +433407,19 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "更名",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y001",
+      "site_id": "y001",
+      "entity_type": "yamen",
+      "year": 1370,
+      "year_end": null,
+      "event_type": "established",
+      "title": "洪武三年建府衙",
+      "source": "淮安府志",
+      "confidence": "high",
+      "description": "",
       "featured_site_ids": []
     },
     {
@@ -449738,6 +450778,19 @@
       "featured_site_ids": []
     },
     {
+      "entity_id": "yamen-y023",
+      "site_id": "y023",
+      "entity_type": "yamen",
+      "year": 1625,
+      "year_end": null,
+      "event_type": "established",
+      "title": "盛京府",
+      "source": "盛京志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
       "entity_id": "chgis-cnty-05859",
       "site_id": "chgis-cnty-05859",
       "entity_type": "county_admin",
@@ -462036,6 +463089,19 @@
       "featured_site_ids": []
     },
     {
+      "entity_id": "yamen-y024",
+      "site_id": "y024",
+      "entity_type": "yamen",
+      "year": 1907,
+      "year_end": null,
+      "event_type": "established",
+      "title": "设府",
+      "source": "清史稿",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
       "entity_id": "chgis-cnty-01497",
       "site_id": "chgis-cnty-01497",
       "entity_type": "county_admin",
@@ -463777,7 +464843,9 @@
       "source": "CHGIS V6",
       "confidence": "medium",
       "description": "",
-      "featured_site_ids": []
+      "featured_site_ids": [
+        "gov-yexian-yamen"
+      ]
     },
     {
       "entity_id": "chgis-cnty-03369",
@@ -465621,6 +466689,357 @@
       "event_type": "abolished",
       "title": "迪化县建制终止",
       "source": "CHGIS V6",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y001",
+      "site_id": "y001",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "淮安府衙建制终止",
+      "source": "淮安府志",
+      "confidence": "high",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y005",
+      "site_id": "y005",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "开封府衙建制终止",
+      "source": "宋史",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y006",
+      "site_id": "y006",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "成都府衙建制终止",
+      "source": "成都志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y007",
+      "site_id": "y007",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "广州府衙建制终止",
+      "source": "广州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y008",
+      "site_id": "y008",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "西安府衙建制终止",
+      "source": "长安志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y009",
+      "site_id": "y009",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "苏州府衙建制终止",
+      "source": "苏州府志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y010",
+      "site_id": "y010",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "杭州府衙建制终止",
+      "source": "杭州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y011",
+      "site_id": "y011",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "长沙府衙建制终止",
+      "source": "长沙志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y012",
+      "site_id": "y012",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "南昌府衙建制终止",
+      "source": "南昌志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y013",
+      "site_id": "y013",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "济南府衙建制终止",
+      "source": "济南志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y014",
+      "site_id": "y014",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "青州府衙建制终止",
+      "source": "青州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y015",
+      "site_id": "y015",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "太原府衙建制终止",
+      "source": "太原志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y016",
+      "site_id": "y016",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "洛阳府衙建制终止",
+      "source": "洛阳志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y017",
+      "site_id": "y017",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "襄阳府衙建制终止",
+      "source": "襄阳志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y018",
+      "site_id": "y018",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "重庆府衙建制终止",
+      "source": "重庆志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y019",
+      "site_id": "y019",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "福州府衙建制终止",
+      "source": "福州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y020",
+      "site_id": "y020",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "桂林府衙建制终止",
+      "source": "桂林志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y021",
+      "site_id": "y021",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "兰州府衙建制终止",
+      "source": "兰州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y022",
+      "site_id": "y022",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "昆明府衙建制终止",
+      "source": "云南志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y023",
+      "site_id": "y023",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "沈阳府衙建制终止",
+      "source": "盛京志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y024",
+      "site_id": "y024",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "哈尔滨府署建制终止",
+      "source": "清史稿",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y025",
+      "site_id": "y025",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "合肥府衙建制终止",
+      "source": "合肥志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y026",
+      "site_id": "y026",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "扬州府衙建制终止",
+      "source": "扬州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y027",
+      "site_id": "y027",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "宁波府衙建制终止",
+      "source": "宁波志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y028",
+      "site_id": "y028",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "温州府衙建制终止",
+      "source": "温州志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y029",
+      "site_id": "y029",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "嘉兴府衙建制终止",
+      "source": "嘉兴志",
+      "confidence": "medium",
+      "description": "",
+      "featured_site_ids": []
+    },
+    {
+      "entity_id": "yamen-y030",
+      "site_id": "y030",
+      "entity_type": "yamen",
+      "year": 1913,
+      "year_end": null,
+      "event_type": "abolished",
+      "title": "湖州府衙建制终止",
+      "source": "湖州志",
       "confidence": "medium",
       "description": "",
       "featured_site_ids": []

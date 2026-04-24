@@ -27,6 +27,7 @@ import type {
   TaiheHallMetrics,
   TimelineData,
   YamenHierarchyItem,
+  YamenLayoutData,
   YamenTimeMachineData,
   YamenTourData,
 } from '../types/data'
@@ -101,6 +102,10 @@ export async function loadYamenTimeMachineData() {
 
 export function loadYamenTourData() {
   return loadJson<YamenTourData>('/data/chapter3/yamen_tour.json')
+}
+
+export function loadYamenLayoutData() {
+  return loadJson<YamenLayoutData>('/data/add/yamen_layout.json')
 }
 
 export function loadPalaceAxis() {

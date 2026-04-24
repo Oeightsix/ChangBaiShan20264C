@@ -2084,6 +2084,27 @@
   transform: translateY(-1px);
 }
 
+.yamen-tour__selection {
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.62);
+  padding: 12px 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.yamen-tour__selection span,
+.yamen-tour__selection em {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-500);
+}
+
+.yamen-tour__selection strong {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--ink-900);
+}
+
 .yamen-tour__layout {
   display: grid;
   grid-template-columns: minmax(0, 1.26fr) 320px;
@@ -2300,6 +2321,29 @@
   filter: saturate(0.9) contrast(1.02);
 }
 
+.yamen-tour__media--placeholder {
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background:
+    linear-gradient(135deg, rgba(107, 142, 107, 0.12), rgba(255, 255, 255, 0.8)),
+    rgba(255, 255, 255, 0.82);
+  padding: 18px;
+  display: grid;
+  align-content: end;
+  gap: 8px;
+}
+
+.yamen-tour__media--placeholder strong {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--ink-900);
+}
+
+.yamen-tour__media--placeholder p {
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--ink-600);
+}
+
 .yamen-tour__site-meta {
   display: grid;
   gap: 10px;
@@ -2318,9 +2362,17 @@
   padding: 20px 20px 18px;
   display: grid;
   gap: 16px;
+  position: relative;
 }
 
 .yamen-time-machine__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.yamen-time-machine__head-main {
   display: grid;
   gap: 6px;
 }
@@ -2345,13 +2397,31 @@
   max-width: 68ch;
 }
 
-.yamen-time-machine__feature-tabs {
-  margin-top: -4px;
+.yamen-time-machine__head-actions {
+  display: flex;
+  align-items: start;
+  justify-content: flex-end;
+}
+
+.yamen-time-machine__expand {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(26, 22, 18, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-900);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background var(--transition-base), border-color var(--transition-base);
+}
+
+.yamen-time-machine__expand:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(26, 22, 18, 0.32);
 }
 
 .yamen-time-machine__controls {
   display: grid;
-  grid-template-columns: auto minmax(240px, 1fr) 130px 130px;
+  grid-template-columns: auto minmax(240px, 1fr) 140px 140px;
   gap: 10px;
   align-items: end;
 }
@@ -2410,6 +2480,7 @@
   background: rgba(255, 255, 255, 0.56);
   min-width: 0;
   min-height: 640px;
+  overflow: hidden;
 }
 
 .yamen-time-machine__svg {
@@ -2436,23 +2507,21 @@
 }
 
 .yamen-time-machine__point {
-  transition: transform var(--transition-base), fill-opacity var(--transition-base);
+  cursor: pointer;
+  transition:
+    fill-opacity var(--transition-base),
+    stroke var(--transition-base),
+    stroke-width var(--transition-base),
+    filter var(--transition-base);
 }
 
 .yamen-time-machine__point:hover {
-  transform: scale(1.08);
   fill-opacity: 1;
+  stroke: rgba(26, 22, 18, 0.72);
+  stroke-width: 1.1;
 }
 
-.yamen-time-machine__point--network {
-  pointer-events: none;
-}
-
-.yamen-time-machine__featured {
-  cursor: pointer;
-}
-
-.yamen-time-machine__featured.is-selected {
+.yamen-time-machine__point.is-selected {
   filter: drop-shadow(0 8px 18px rgba(68, 122, 138, 0.18));
 }
 
@@ -2649,6 +2718,51 @@
   font-size: 11px;
   line-height: 1.6;
   color: var(--ink-500);
+}
+
+.governance-time-machine-page {
+  padding: 28px 0 72px;
+  display: grid;
+  gap: 18px;
+}
+
+.governance-time-machine-page__head {
+  border: 1px solid rgba(26, 22, 18, 0.12);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(244, 238, 223, 0.92)),
+    radial-gradient(circle at 88% 16%, rgba(68, 122, 138, 0.12), transparent 34%);
+  padding: 18px 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.governance-time-machine-page__back {
+  width: max-content;
+  padding: 8px 12px;
+  border: 1px solid rgba(26, 22, 18, 0.16);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink-900);
+  font-size: 12px;
+}
+
+.governance-time-machine-page__kicker {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.governance-time-machine-page__head h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 4vw, 42px);
+  color: var(--ink-900);
+}
+
+.governance-time-machine-page__desc {
+  max-width: 74ch;
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--ink-600);
 }
 
 .governance-strip__head {
@@ -7404,7 +7518,8 @@
   }
 
   .yamen-tour__layout,
-  .governance-strip__head {
+  .governance-strip__head,
+  .yamen-time-machine__head {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -7580,9 +7695,13 @@
   }
 
   .yamen-tour__site-tabs,
-  .yamen-time-machine__feature-tabs {
+  .yamen-time-machine__head-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yamen-time-machine__expand {
+    width: 100%;
   }
 
   .yamen-tour__track-labels {
