@@ -2,6 +2,10 @@ import type {
   ArchitectureTermItem,
   ArchitectureTermsData,
   ChapterArchiveData,
+  ChapterArchiveArtifactsData,
+  ChapterHeroStatsData,
+  ChapterNodeMediaData,
+  ChapterStructureLayersData,
   BookData,
   BridgeConstructionData,
   BridgeConstructionStepItem,
@@ -62,15 +66,15 @@ export function loadSpatialSummary<T = unknown>() {
 }
 
 export function loadScienceKnowledge() {
-  return loadJson<ScienceKnowledgeData>('/data/chapter7/science_knowledge.json')
+  return loadJson<ScienceKnowledgeData>('/data/chapter5/science_knowledge.json')
 }
 
 export function loadScientists() {
-  return loadJson<ScientistData>('/data/scientists.json')
+  return loadJson<ScientistData>('/data/chapter5/scientists.json')
 }
 
 export function loadBooks() {
-  return loadJson<BookData>('/data/books.json')
+  return loadJson<BookData>('/data/chapter5/books.json')
 }
 
 export function loadYamenHierarchy() {
@@ -152,7 +156,23 @@ export function loadBridgeDetails() {
 }
 
 export function loadChapterRelations() {
-  return loadJson<ChapterRelationData>('/data/chapter5_relations.json')
+  return loadJson<ChapterRelationData>('/data/chapter5/chapter5_relations.json')
+}
+
+export function loadChapterHeroStats() {
+  return loadJson<ChapterHeroStatsData>('/data/chapter5/hero_stats.json')
+}
+
+export function loadChapterNodeMedia() {
+  return loadJson<ChapterNodeMediaData>('/data/chapter5/node_media.json')
+}
+
+export function loadChapterStructureLayers() {
+  return loadJson<ChapterStructureLayersData>('/data/chapter5/structure_layers.json')
+}
+
+export function loadChapterArchiveArtifacts() {
+  return loadJson<ChapterArchiveArtifactsData>('/data/chapter5/archive_artifacts.json')
 }
 
 export function loadChinaProvinceGeoJson() {

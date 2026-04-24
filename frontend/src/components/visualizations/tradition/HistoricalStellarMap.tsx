@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import type { BookItem, ChapterRelationItem, ScientistItem } from '../../../types/data'
+import type { BookItem, ChapterNodeMediaItem, ChapterRelationItem, ScientistItem } from '../../../types/data'
 
 type NodeKind = 'person' | 'book' | 'building'
 
@@ -11,6 +11,7 @@ interface StellarNode {
   dynasty: string
   meta: string
   body: string
+  media?: ChapterNodeMediaItem
   degree: number
   // layout
   x: number
@@ -101,10 +102,22 @@ interface Props {
   scientists: ScientistItem[]
   books: BookItem[]
   relations: ChapterRelationItem[]
+  nodeMedia?: ChapterNodeMediaItem[]
 }
 
-export default function HistoricalStellarMap({ scientists, books, relations }: Props) {
+function mediaKey(type: string, name: string) {
+  return `${type}-${normName(name)}`
+}
+
+function mediaTypeForKind(kind: NodeKind) {
+  if (kind === 'person') return 'person'
+  if (kind === 'book') return 'book'
+  return 'building'
+}
+
+export default function HistoricalStellarMap({ scientists, books, relations, nodeMedia = [] }: Props) {
   const wrapRef = useRef<HTMLDivElement | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [size, setSize] = useState<{ w: number; h: number }>({ w: 1080, h: 1400 })
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [pinId, setPinId] = useState<string | null>(null)
@@ -115,7 +128,8 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
     const measure = () => {
       const rect = node.getBoundingClientRect()
       const w = Math.max(780, Math.floor(rect.width))
-      const h = Math.max(1200, Math.round(w * 1.05))
+      const viewportH = window.innerHeight || 900
+      const h = Math.round(Math.max(760, Math.min(1040, w * 0.92, viewportH * 0.96)))
       setSize({ w, h })
     }
     measure()
@@ -132,13 +146,18 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
     const nodeMap = new Map<string, StellarNode>()
     const scientistByName = new Map<string, ScientistItem>()
     const bookByName = new Map<string, BookItem>()
+    const mediaByKey = new Map<string, ChapterNodeMediaItem>()
     scientists.forEach((p) => scientistByName.set(normName(p.name), p))
     books.forEach((b) => bookByName.set(normName(b.title), b))
+    nodeMedia.forEach((item) => {
+      mediaByKey.set(mediaKey(item.nodeType, item.nodeName), item)
+    })
 
     function addOrGet(name: string, kind: NodeKind): StellarNode {
       const keyBase = `${kind}-${normName(name)}`
       const existing = nodeMap.get(keyBase)
       if (existing) return existing
+      const media = mediaByKey.get(mediaKey(mediaTypeForKind(kind), name))
 
       if (kind === 'person') {
         const p = scientistByName.get(normName(name))
@@ -150,8 +169,9 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
             kind,
             year,
             dynasty: p.dynasty || '—',
-            meta: `${p.dynasty || '—'} · ${p.role || '工匠 / 学者'}`,
-            body: p.achievement || '',
+            meta: media?.shortIdentity ?? `${p.dynasty || '—'} · ${p.role || '工匠 / 学者'}`,
+            body: media?.keyContribution ?? p.achievement ?? '',
+            media,
             degree: 0,
             x: 0, y: 0, r: 6.5, yf: yearToFraction(year) ?? 0.5,
           }
@@ -170,8 +190,9 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
             kind,
             year,
             dynasty: b.dynasty || '—',
-            meta: `${b.dynasty || '—'} · ${b.author || '佚名'}`,
-            body: b.coreContent || '',
+            meta: media?.shortIdentity ?? `${b.dynasty || '—'} · ${b.author || '佚名'}`,
+            body: media?.keyContribution ?? b.coreContent ?? '',
+            media,
             degree: 0,
             x: 0, y: 0, r: 6.0, yf: yearToFraction(year) ?? 0.5,
           }
@@ -187,10 +208,11 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
         kind,
         year: null,
         dynasty: '关系推定',
-        meta: `${kind === 'building' ? buildingHint(name) : '—'}`,
-        body: kind === 'building'
+        meta: media?.shortIdentity ?? `${kind === 'building' ? buildingHint(name) : '—'}`,
+        body: media?.keyContribution ?? (kind === 'building'
           ? '来自关系表的建筑端点，以连线时间锚点推定其在星图上的轨道。'
-          : '来自关系表的端点节点。',
+          : '来自关系表的端点节点。'),
+        media,
         degree: 0,
         x: 0, y: 0, r: 6.5, yf: 0.5,
       }
@@ -267,30 +289,32 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
     })
 
     return { nodes, links }
-  }, [books, relations, scientists])
+  }, [books, nodeMedia, relations, scientists])
 
   const nodeIndex = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
 
-  // 6. compute absolute pixel positions
-  const { cx, cy, linkPaths } = useMemo(() => {
+  // 6. compute absolute pixel positions once per resize/data change. The canvas
+  // render loop consumes these cached coordinates without React drawing nodes.
+  const { renderNodes, renderLinks } = useMemo(() => {
     const padL = 140
     const padR = 120
     const padT = 100
     const padB = 100
     const innerW = size.w - padL - padR
     const innerH = size.h - padT - padB
-    const cxMap = new Map<string, number>()
-    const cyMap = new Map<string, number>()
-    nodes.forEach((n) => {
-      cxMap.set(n.id, padL + n.x * innerW)
-      cyMap.set(n.id, padT + n.y * innerH)
-    })
-    const paths = new Map<string, string>()
-    links.forEach((l) => {
-      const sx = cxMap.get(l.source) ?? 0
-      const sy = cyMap.get(l.source) ?? 0
-      const tx = cxMap.get(l.target) ?? 0
-      const ty = cyMap.get(l.target) ?? 0
+    const positionedNodes = nodes.map((n) => ({
+      ...n,
+      cx: padL + n.x * innerW,
+      cy: padT + n.y * innerH,
+    }))
+    const nodePos = new Map(positionedNodes.map((n) => [n.id, n]))
+    const positionedLinks = links.map((l) => {
+      const source = nodePos.get(l.source)
+      const target = nodePos.get(l.target)
+      const sx = source?.cx ?? 0
+      const sy = source?.cy ?? 0
+      const tx = target?.cx ?? 0
+      const ty = target?.cy ?? 0
       const dx = tx - sx
       const dy = ty - sy
       // control point pulled toward spine (center) for "river of ink" effect
@@ -299,9 +323,9 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
       const pull = 0.55
       const cpX = midX * (1 - pull) + spineX * pull
       const cpY = (sy + ty) / 2 + (Math.abs(dx) < 40 ? Math.sign(dy || 1) * 28 : 0)
-      paths.set(l.id, `M ${sx} ${sy} Q ${cpX} ${cpY} ${tx} ${ty}`)
+      return { ...l, sx, sy, tx, ty, cpX, cpY }
     })
-    return { cx: cxMap, cy: cyMap, linkPaths: paths }
+    return { renderNodes: positionedNodes, renderLinks: positionedLinks }
   }, [nodes, links, size])
 
   // hover / neighbor
@@ -326,10 +350,12 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
   }, [activeId, links])
 
   // top nodes for the side panel default state
-  const topNodes = useMemo(
-    () => [...nodes].sort((a, b) => b.degree - a.degree).slice(0, 6),
-    [nodes],
-  )
+  const topNodes = useMemo(() => {
+    const scoreOf = (node: StellarNode) => node.degree * 100 + (node.media?.priority ?? 0) * 5
+    return [...nodes]
+      .sort((a, b) => scoreOf(b) - scoreOf(a))
+      .slice(0, 6)
+  }, [nodes])
 
   const activeRelations = useMemo(() => {
     if (!activeId) return []
@@ -342,6 +368,183 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
       })
   }, [activeId, links, nodeIndex])
 
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    canvas.width = Math.round(size.w * dpr)
+    canvas.height = Math.round(size.h * dpr)
+    canvas.style.width = '100%'
+    canvas.style.height = `${size.h}px`
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, size.w, size.h)
+
+    const ink900 = '#1a1612'
+    const ink700 = '#443629'
+    const ink500 = '#7a6d5f'
+    const paper100 = '#f7f1e1'
+    const paper200 = '#ece3c9'
+    const viz1 = '#8f211c'
+    const viz2 = '#b7832d'
+    const viz3 = '#2e5266'
+
+    const background = ctx.createLinearGradient(0, 0, 0, size.h)
+    background.addColorStop(0, 'rgba(247,241,225,0.96)')
+    background.addColorStop(1, 'rgba(236,227,201,0.72)')
+    ctx.fillStyle = background
+    ctx.fillRect(0, 0, size.w, size.h)
+
+    ctx.save()
+    ctx.globalCompositeOperation = 'multiply'
+    SEGMENTS.forEach((seg, i) => {
+      const yTop = 100 + (size.h - 200) * (i / SEGMENTS.length)
+      const yBot = 100 + (size.h - 200) * ((i + 1) / SEGMENTS.length)
+      const yMid = (yTop + yBot) / 2
+      if (i % 2 === 0) {
+        ctx.fillStyle = 'rgba(236,227,201,0.55)'
+        ctx.fillRect(30, yTop, size.w - 60, yBot - yTop)
+      }
+      ctx.strokeStyle = 'rgba(26,22,18,0.1)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(30, yTop)
+      ctx.lineTo(size.w - 30, yTop)
+      ctx.stroke()
+
+      ctx.fillStyle = ink700
+      ctx.font = '700 15px "Noto Serif SC", "Songti SC", serif'
+      ctx.textAlign = 'left'
+      ctx.fillText(seg.label, 44, yMid - 3)
+      ctx.fillStyle = ink500
+      ctx.font = '10px "Cinzel", "Times New Roman", serif'
+      ctx.fillText(seg.latin.toUpperCase(), 44, yMid + 14)
+      ctx.textAlign = 'right'
+      ctx.font = '12px "Cinzel", "Times New Roman", serif'
+      ctx.fillText(seg.yearFrom < 0 ? `${Math.abs(seg.yearFrom)} BC` : `${seg.yearFrom} CE`, size.w - 44, yMid - 3)
+      ctx.font = '10px "Cinzel", "Times New Roman", serif'
+      ctx.fillText(`-> ${seg.yearTo < 0 ? `${Math.abs(seg.yearTo)} BC` : seg.yearTo}`, size.w - 44, yMid + 14)
+    })
+
+    const spine = ctx.createLinearGradient(0, 60, 0, size.h - 60)
+    spine.addColorStop(0, 'rgba(26,22,18,0.02)')
+    spine.addColorStop(0.12, 'rgba(26,22,18,0.18)')
+    spine.addColorStop(0.88, 'rgba(26,22,18,0.18)')
+    spine.addColorStop(1, 'rgba(26,22,18,0.02)')
+    ctx.strokeStyle = spine
+    ctx.lineWidth = 1.2
+    ctx.beginPath()
+    ctx.moveTo(size.w / 2, 60)
+    ctx.lineTo(size.w / 2, size.h - 60)
+    ctx.stroke()
+
+    ctx.lineCap = 'round'
+    renderLinks.forEach((l) => {
+      const isActive = activeId ? activeLinks.has(l.id) : false
+      const dimmed = Boolean(activeId && !isActive)
+      if (dimmed) {
+        ctx.strokeStyle = 'rgba(61,51,41,0.035)'
+        ctx.lineWidth = 0.8
+      } else if (isActive) {
+        ctx.strokeStyle = l.accent === 'writing' ? viz2 : l.accent === 'construction' ? viz1 : viz3
+        ctx.lineWidth = 2.1
+      } else {
+        ctx.strokeStyle = l.accent === 'writing'
+          ? 'rgba(183,131,45,0.22)'
+          : l.accent === 'construction'
+            ? 'rgba(143,33,28,0.2)'
+            : 'rgba(46,82,102,0.18)'
+        ctx.lineWidth = 1.05
+      }
+      ctx.beginPath()
+      ctx.moveTo(l.sx, l.sy)
+      ctx.quadraticCurveTo(l.cpX, l.cpY, l.tx, l.ty)
+      ctx.stroke()
+    })
+
+    function drawNodeShape(context: CanvasRenderingContext2D, n: (typeof renderNodes)[number], fill: string) {
+      context.fillStyle = fill
+      context.strokeStyle = paper100
+      context.lineWidth = 1.4
+      context.beginPath()
+      if (n.kind === 'person') {
+        context.arc(n.cx, n.cy, n.r, 0, Math.PI * 2)
+      } else if (n.kind === 'book') {
+        context.rect(n.cx - n.r, n.cy - n.r, n.r * 2, n.r * 2)
+      } else {
+        context.moveTo(n.cx, n.cy - n.r * 1.15)
+        context.lineTo(n.cx + n.r * 1.1, n.cy + n.r * 0.9)
+        context.lineTo(n.cx - n.r * 1.1, n.cy + n.r * 0.9)
+        context.closePath()
+      }
+      context.fill()
+      context.stroke()
+    }
+
+    renderNodes.forEach((n) => {
+      const isActive = activeId === n.id
+      const isNeighbor = activeNeighbors.has(n.id) && !isActive
+      const dimmed = Boolean(activeId && !activeNeighbors.has(n.id))
+      ctx.save()
+      if (dimmed) ctx.globalAlpha = 0.18
+      if (isActive || isNeighbor) {
+        ctx.fillStyle = isActive ? 'rgba(183,131,45,0.18)' : 'rgba(183,131,45,0.08)'
+        ctx.strokeStyle = isActive ? viz2 : 'rgba(183,131,45,0.2)'
+        ctx.lineWidth = isActive ? 1.4 : 0.8
+        ctx.beginPath()
+        ctx.arc(n.cx, n.cy, n.r + 14, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+      }
+      const baseFill = isActive ? viz1 : n.kind === 'building' ? viz1 : n.kind === 'book' ? ink700 : ink900
+      drawNodeShape(ctx, n, baseFill)
+      ctx.restore()
+    })
+
+    renderNodes.forEach((n) => {
+      const shouldLabel = activeId ? activeNeighbors.has(n.id) : (n.degree >= 3 || (n.media?.priority ?? 0) >= 5)
+      if (!shouldLabel) return
+      const dimmed = Boolean(activeId && !activeNeighbors.has(n.id))
+      const isActive = activeId === n.id
+      ctx.save()
+      if (dimmed) ctx.globalAlpha = 0.16
+      const anchorLeft = n.cx < size.w / 2
+      const tx = anchorLeft ? n.cx - n.r - 7 : n.cx + n.r + 7
+      ctx.textAlign = anchorLeft ? 'right' : 'left'
+      ctx.fillStyle = isActive || activeNeighbors.has(n.id) ? ink900 : ink700
+      ctx.font = `${isActive ? '700 ' : ''}12px "Noto Serif SC", "Songti SC", serif`
+      ctx.fillText(n.label, tx, n.cy + 4)
+      ctx.restore()
+    })
+
+    ctx.restore()
+  }, [activeId, activeLinks, activeNeighbors, renderLinks, renderNodes, size])
+
+  const hitTestNode = (clientX: number, clientY: number) => {
+    const canvas = canvasRef.current
+    if (!canvas) return null
+    const rect = canvas.getBoundingClientRect()
+    const x = (clientX - rect.left) * (size.w / Math.max(1, rect.width))
+    const y = (clientY - rect.top) * (size.h / Math.max(1, rect.height))
+    let winner: (typeof renderNodes)[number] | null = null
+    let winnerDist = Infinity
+    for (let i = renderNodes.length - 1; i >= 0; i -= 1) {
+      const n = renderNodes[i]
+      const dx = x - n.cx
+      const dy = y - n.cy
+      const hitR = Math.max(12, n.r + 8)
+      const dist = dx * dx + dy * dy
+      if (dist <= hitR * hitR && dist < winnerDist) {
+        winner = n
+        winnerDist = dist
+      }
+    }
+    return winner
+  }
+
   return (
     <section className="t-stellar">
       <header className="t-stellar__head">
@@ -351,6 +554,9 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
           <p className="t-stellar__desc">
             垂直时间如墨斗线自春秋垂至近现代。 {nodes.length} 枚节点—— 人物、典籍、建筑—— 在同一时间行上左右
             错落， {links.length} 条关系以水墨曲线跨越千年。悬停任意节点，其知识血脉骤亮，其余世界归寂。
+          </p>
+          <p className="t-stellar__time-note">
+            展陈注记：朝代段按阅读密度压缩，纵向星轨表达知识关系位置，不作等比例年代尺。
           </p>
         </div>
         <dl className="t-stellar__legend" aria-label="图例">
@@ -365,140 +571,21 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
 
       <div className="t-stellar__stage">
         <div className="t-stellar__canvas" ref={wrapRef}>
-          <svg
-            viewBox={`0 0 ${size.w} ${size.h}`}
-            width="100%"
-            height={size.h}
+          <canvas
+            ref={canvasRef}
+            className="t-stellar__canvas-el"
             role="img"
             aria-label="历史星晷"
-            className="t-stellar__svg"
-          >
-            <defs>
-              <linearGradient id="stellar-spine" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="rgba(26,22,18,0.02)" />
-                <stop offset="12%" stopColor="rgba(26,22,18,0.14)" />
-                <stop offset="88%" stopColor="rgba(26,22,18,0.14)" />
-                <stop offset="100%" stopColor="rgba(26,22,18,0.02)" />
-              </linearGradient>
-              <filter id="stellar-ink-blur" x="-5%" y="-5%" width="110%" height="110%">
-                <feGaussianBlur stdDeviation="0.35" />
-              </filter>
-            </defs>
-
-            {/* era row guides */}
-            <g className="t-stellar__eras">
-              {SEGMENTS.map((seg, i) => {
-                const yTop = 100 + (size.h - 200) * (i / SEGMENTS.length)
-                const yBot = 100 + (size.h - 200) * ((i + 1) / SEGMENTS.length)
-                const yMid = (yTop + yBot) / 2
-                const isEven = i % 2 === 0
-                return (
-                  <g key={seg.key}>
-                    {isEven ? (
-                      <rect x={30} y={yTop} width={size.w - 60} height={yBot - yTop} className="t-stellar__era-band" />
-                    ) : null}
-                    <line x1={30} x2={size.w - 30} y1={yTop} y2={yTop} className="t-stellar__era-rule" />
-                    <text x={44} y={yMid - 3} className="t-stellar__era-label">{seg.label}</text>
-                    <text x={44} y={yMid + 14} className="t-stellar__era-latin">{seg.latin}</text>
-                    <text x={size.w - 44} y={yMid - 3} className="t-stellar__era-year" textAnchor="end">
-                      {seg.yearFrom < 0 ? `${Math.abs(seg.yearFrom)} BC` : `${seg.yearFrom} CE`}
-                    </text>
-                    <text x={size.w - 44} y={yMid + 14} className="t-stellar__era-year-sub" textAnchor="end">
-                      → {seg.yearTo < 0 ? `${Math.abs(seg.yearTo)} BC` : seg.yearTo}
-                    </text>
-                  </g>
-                )
-              })}
-              <line
-                x1={size.w / 2}
-                x2={size.w / 2}
-                y1={60}
-                y2={size.h - 60}
-                stroke="url(#stellar-spine)"
-                strokeWidth={1.2}
-              />
-            </g>
-
-            {/* links */}
-            <g className="t-stellar__links" style={{ mixBlendMode: 'multiply' }}>
-              {links.map((l) => {
-                const isActive = activeId ? activeLinks.has(l.id) : false
-                const dimmed = activeId && !isActive
-                return (
-                  <path
-                    key={l.id}
-                    d={linkPaths.get(l.id) ?? ''}
-                    className={[
-                      't-stellar__link',
-                      `is-${l.accent}`,
-                      isActive ? 'is-active' : '',
-                      dimmed ? 'is-dimmed' : '',
-                    ].join(' ')}
-                    filter="url(#stellar-ink-blur)"
-                  />
-                )
-              })}
-            </g>
-
-            {/* nodes */}
-            <g className="t-stellar__nodes">
-              {nodes.map((n) => {
-                const x = cx.get(n.id) ?? 0
-                const y = cy.get(n.id) ?? 0
-                const isActive = activeId === n.id
-                const isNeighbor = activeNeighbors.has(n.id) && !isActive
-                const dimmed = activeId && !activeNeighbors.has(n.id)
-                const r = n.r
-                const showLabel = activeId ? (activeNeighbors.has(n.id)) : n.degree >= 3
-                const labelAnchor = x < size.w / 2 ? 'end' : 'start'
-                const labelX = labelAnchor === 'end' ? x - r - 6 : x + r + 6
-
-                return (
-                  <g
-                    key={n.id}
-                    transform={`translate(${x},${y})`}
-                    className={[
-                      't-stellar__node',
-                      `kind-${n.kind}`,
-                      isActive ? 'is-active' : '',
-                      isNeighbor ? 'is-neighbor' : '',
-                      dimmed ? 'is-dimmed' : '',
-                    ].join(' ')}
-                    onMouseEnter={() => setHoverId(n.id)}
-                    onMouseLeave={() => setHoverId(null)}
-                    onClick={() => setPinId((p) => (p === n.id ? null : n.id))}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    {/* halo on active */}
-                    <circle r={r + 14} className="t-stellar__node-halo" />
-                    {n.kind === 'person' ? (
-                      <circle r={r} className="t-stellar__node-shape" />
-                    ) : null}
-                    {n.kind === 'book' ? (
-                      <rect x={-r} y={-r} width={r * 2} height={r * 2} className="t-stellar__node-shape" />
-                    ) : null}
-                    {n.kind === 'building' ? (
-                      <path
-                        d={`M 0 ${-r * 1.15} L ${r * 1.1} ${r * 0.9} L ${-r * 1.1} ${r * 0.9} Z`}
-                        className="t-stellar__node-shape"
-                      />
-                    ) : null}
-                    {showLabel ? (
-                      <text
-                        x={labelX}
-                        y={4}
-                        textAnchor={labelAnchor as 'start' | 'end'}
-                        className="t-stellar__node-label"
-                      >
-                        {n.label}
-                      </text>
-                    ) : null}
-                  </g>
-                )
-              })}
-            </g>
-          </svg>
+            onPointerMove={(event) => {
+              const hit = hitTestNode(event.clientX, event.clientY)
+              setHoverId((prev) => (prev === hit?.id ? prev : hit?.id ?? null))
+            }}
+            onPointerLeave={() => setHoverId(null)}
+            onClick={(event) => {
+              const hit = hitTestNode(event.clientX, event.clientY)
+              setPinId((prev) => (hit ? (prev === hit.id ? null : hit.id) : null))
+            }}
+          />
 
           {activeNode ? (
             <button
@@ -516,7 +603,23 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
             <article className="t-stellar__card is-active">
               <p className="t-stellar__card-cat">Evidence · {activeNode.kind === 'person' ? '人物' : activeNode.kind === 'book' ? '著作' : '建筑'}</p>
               <h3>{activeNode.label}</h3>
+              {activeNode.media?.image ? (
+                <figure className="t-stellar__card-media">
+                  <img src={activeNode.media.image} alt={activeNode.media.caption ?? activeNode.label} loading="lazy" />
+                  {activeNode.media.caption ? <figcaption>{activeNode.media.caption}</figcaption> : null}
+                </figure>
+              ) : activeNode.media?.imageKind ? (
+                <figure className="t-stellar__card-media">
+                  <div className="t-stellar__card-media-placeholder">
+                    {activeNode.media.imageKind}
+                  </div>
+                  {activeNode.media.caption ? <figcaption>{activeNode.media.caption}</figcaption> : null}
+                </figure>
+              ) : null}
               <p className="t-stellar__card-meta">{activeNode.meta}</p>
+              {activeNode.media?.imageKind ? (
+                <p className="t-stellar__card-kind">素材类型 · {activeNode.media.imageKind}</p>
+              ) : null}
               {activeNode.year != null ? (
                 <p className="t-stellar__card-year">
                   {activeNode.year < 0 ? `约公元前 ${Math.abs(activeNode.year)}` : `约公元 ${activeNode.year}`}
@@ -528,6 +631,17 @@ export default function HistoricalStellarMap({ scientists, books, relations }: P
                 <strong>{activeNode.degree}</strong>
                 <em>条</em>
               </div>
+
+              {activeNode.media?.relatedBooks?.length || activeNode.media?.relatedBuildings?.length ? (
+                <div className="t-stellar__card-tags">
+                  {activeNode.media.relatedBooks?.map((item) => (
+                    <span key={`book-${item}`}>书 · {item}</span>
+                  ))}
+                  {activeNode.media.relatedBuildings?.map((item) => (
+                    <span key={`building-${item}`}>筑 · {item}</span>
+                  ))}
+                </div>
+              ) : null}
 
               <ul className="t-stellar__card-list">
                 {activeRelations.map(({ link, peer }) => (

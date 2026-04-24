@@ -40,6 +40,120 @@
 
 ---
 
+## 最新追加（2026-04-24 · 传章人工补录入口收拢）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 解决传章数据分散、人工不知道该补 CSV 还是 JSON 的问题。
+- 将人工补录入口统一收拢到 `data/ai_workbench/worksheets/`，将前端运行数据统一指向 `frontend/public/data/chapter5/`。
+
+### 核心文件
+- `docs/reports/传章补录入口说明.md`
+- `docs/reports/传章页面数据素材缺口.md`
+- `data/ai_workbench/worksheets/16_chapter5_node_media.csv`
+- `data/ai_workbench/worksheets/17_chapter5_structure_layers.csv`
+- `data/ai_workbench/worksheets/18_chapter5_archive_artifacts.csv`
+- `data/ai_workbench/worksheets/19_chapter5_hero_stats.csv`
+- `frontend/src/utils/dataLoader.ts`
+
+### 实现内容
+- 新增四张传章展陈补录 CSV 模板：节点媒体、结构分层、档案藏品、首屏统计。
+- 新增“传章人工补录入口说明”，明确人工只填 CSV，运行 JSON 后续同步。
+- 将旧缺口文档中的 `chapter6/` 展陈数据路径统一改为当前 `chapter5/`。
+- 修正前端加载口径：`scientists/books/chapter5_relations/science_knowledge` 均从 `/data/chapter5/` 读取。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-24 · 传章 Hero 与节点媒体素材接入）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 将已补入 `frontend/public/data/chapter5` 与 `frontend/public/images/craft` 的展陈增强数据真正接入页面。
+
+### 核心文件
+- `frontend/public/data/chapter5/node_media.json`
+- `frontend/src/types/data.ts`
+- `frontend/src/utils/dataLoader.ts`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+- `frontend/src/components/visualizations/tradition/MonumentOverture.tsx`
+- `frontend/src/components/visualizations/tradition/HistoricalStellarMap.tsx`
+- `frontend/src/styles/tradition.css`
+
+### 实现内容
+- 为 `node_media.json` 自动回填 25 条图片路径，全部指向 `/images/craft/node-media/`。
+- 新增 `ChapterHeroStatsData` 与 `ChapterNodeMediaData` 类型，并新增对应加载函数。
+- 第一幕 `MonumentOverture` 接入 `hero_stats.json` 的统计说明，并加入纸纹、墨晕、印章素材层。
+- 第二幕 `HistoricalStellarMap` 接入 `node_media.json`，选中节点时展示节点图像、展签身份、贡献说明、关联著作与关联建筑。
+
+### 验证结果
+- `node_media.json`：25 条图片路径均非空，且对应文件全部存在。
+- `frontend/public/data/chapter5/archive_artifacts.json` 当前仍为空文件，第四幕档案藏品仍待补。
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-24 · 传章结构分层补录表回填）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 将已有 `structure_layers.json` 的可确定结构数据反灌到人工补录 CSV，避免空表造成重复劳动。
+
+### 核心文件
+- `data/ai_workbench/worksheets/17_chapter5_structure_layers.csv`
+- `frontend/public/data/chapter5/structure_layers.json`
+
+### 实现内容
+- `17_chapter5_structure_layers.csv` 从仅表头补齐为 37 行，覆盖 `architecture_terms.json` 全部 37 个术语。
+- 将 `石拱券 / 石券桥 / 窑洞` 按可确定的拱券与土石结构逻辑补入 `foundation` 层。
+- CSV 与运行 JSON 保持一致，所有 `detailImage` 均指向已存在的术语图片。
+
+### 验证结果
+- CSV 行数：37。
+- `structure_layers.json` 术语数：37。
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-24 · 传章第四幕档案藏品首批填充）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 明确第四幕“藏经残卷”的数据要求，并将现有 craft 素材转成可直接上屏的藏品档案。
+
+### 核心文件
+- `data/ai_workbench/worksheets/18_chapter5_archive_artifacts.csv`
+- `frontend/public/data/chapter5/archive_artifacts.json`
+- `frontend/src/types/data.ts`
+- `frontend/src/utils/dataLoader.ts`
+- `frontend/src/chapters/ThemeChapterTradition.tsx`
+- `frontend/src/components/visualizations/tradition/ArchiveScrolls.tsx`
+- `frontend/src/styles/tradition.css`
+
+### 实现内容
+- `18_chapter5_archive_artifacts.csv` 从仅表头补齐为 18 件藏品。
+- 新增运行数据 `archive_artifacts.json`，字段包含 `title / dynasty / author / artifactType / shortLabel / summary / image / detailImage / keywords / relatedTerms / relatedBuildings / spotlightRank`。
+- 第四幕优先读取 `archive_artifacts.json`；旧 `tradition_archive.json` 作为备用来源。
+- `ArchiveScrolls` 从最多展示 6 件扩展到最多展示 18 件，并同步加高桌面舞台。
+
+### 验证结果
+- CSV 行数：18。
+- `archive_artifacts.json` 条目数：18。
+- 所有 `image / detailImage` 对应文件均存在。
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
 ## 最新追加（2026-04-24 · Installation 11 展陈级 UI 精修）
 
 ### 日期
@@ -110,6 +224,26 @@
 - 术语详情新增展示：`术语分类(category)`、`关联建筑(relatedBuildingTypes)`、`出处典籍(sourceBook)`。
 - 在 `usage` 之外增加 `description` 展示（当 description 与 usage 不同）。
 - 扩展 `GlossaryEntry` 结构以承接上述字段，数据直接取自术语单源。
+
+### 验证结果
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+---
+
+## 最新追加（2026-04-24 · Installation 11 术语详注去重显示修正）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 严格对齐术语详情展示规则：`description` 仅在与 `usage` 内容不同的情况下显示，避免重复文案堆叠。
+
+### 核心文件
+- `frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx`
+
+### 实现内容
+- 新增 `hasDistinctDescription(usage, description)` 判定函数，统一处理空值与去空格比较。
+- 将详情面板“条目详注”渲染条件从“`description` 存在即展示”改为“`description` 与 `usage` 不同才展示”。
 
 ### 验证结果
 - `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。

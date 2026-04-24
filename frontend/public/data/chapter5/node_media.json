@@ -1,0 +1,1496 @@
+{
+  "schemaVersion": "node-media-v1",
+  "chapter": "chapter5",
+  "updatedAt": "2026-04-24",
+  "items": [
+    {
+      "nodeType": "person",
+      "nodeName": "梁思成",
+      "image": "/images/craft/node-media/梁思成.jpeg",
+      "imageKind": "photo-archive",
+      "caption": "梁思成于测绘现场",
+      "shortIdentity": "建筑史学家",
+      "keyContribution": "用现代图解法破译天书《营造法式》，奠定中国建筑史学基石。",
+      "relatedBooks": [
+        "营造法式"
+      ],
+      "relatedBuildings": [
+        "故宫",
+        "太和殿",
+        "安济桥（大石桥）",
+        "观星台",
+        "广济桥"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "雷金玉",
+      "image": "/images/craft/node-media/雷金玉.jpeg",
+      "imageKind": "document-scan",
+      "caption": "样式雷图档",
+      "shortIdentity": "清代样式房掌案",
+      "keyContribution": "主导圆明园全盛时期设计，完善建筑烫样制图与透视比例体系。",
+      "relatedBooks": [
+        "工程做法则例（清工部工程做法）"
+      ],
+      "relatedBuildings": [
+        "太和殿",
+        "避暑山庄",
+        "故宫"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "蒯祥",
+      "imageKind": "portrait-line",
+      "caption": "蒯祥画像",
+      "shortIdentity": "明代营缮总管",
+      "keyContribution": "完善香山帮榫卯与宫殿大木作，主导紫禁城与天安门核心工程。",
+      "relatedBuildings": [
+        "天安门",
+        "午门",
+        "故宫"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "宇文恺",
+      "image": "/images/craft/node-media/宇文恺.jpeg",
+      "imageKind": "none",
+      "shortIdentity": "隋代都城规划师",
+      "keyContribution": "创立中轴对称、棋盘坊制，主导隋大兴城规划，影响东亚千年。",
+      "relatedBooks": [
+        "周礼・考工记（匠人篇）"
+      ],
+      "relatedBuildings": [
+        "隋大兴城"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "刘敦桢",
+      "image": "/images/craft/node-media/刘敦桢.jpeg",
+      "imageKind": "photo-archive",
+      "caption": "刘敦桢工作照",
+      "shortIdentity": "建筑史学家",
+      "keyContribution": "主编标准教材，确立江南古典园林学术测绘与研究体系。",
+      "relatedBuildings": [
+        "拙政园",
+        "留园",
+        "沧浪亭"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "陈从周",
+      "imageKind": "photo-archive",
+      "caption": "陈从周工作照",
+      "shortIdentity": "古建园林专家",
+      "keyContribution": "发掘保护退思园等名园，以深厚学养主导上海豫园全面修复。",
+      "relatedBuildings": [
+        "豫园",
+        "退思园"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "茅以升",
+      "imageKind": "portrait-photo",
+      "caption": "茅以升晚年像",
+      "shortIdentity": "桥梁工程泰斗",
+      "keyContribution": "对安济桥、广济桥等中国古代名桥进行现代科学视角的终极解析。",
+      "relatedBuildings": [
+        "安济桥（大石桥）",
+        "广济桥"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "阳城延",
+      "imageKind": "none",
+      "shortIdentity": "西汉将作少府",
+      "keyContribution": "开创西汉都城规划制度，主导营建长乐宫与未央宫。",
+      "relatedBuildings": [
+        "未央宫",
+        "长乐宫"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "蒯富",
+      "imageKind": "none",
+      "shortIdentity": "香山帮初代核心",
+      "keyContribution": "奠基香山帮木构体系，主理明初南京故宫与北京故宫前期营造。",
+      "relatedBuildings": [
+        "故宫",
+        "南京故宫"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "雷发达",
+      "imageKind": "portrait-line",
+      "caption": "雷发达画像",
+      "shortIdentity": "样式雷家族奠基人",
+      "keyContribution": "创立样式雷家族体系，正式定型古代皇家建筑的烫样技术。",
+      "relatedBooks": [
+        "样式雷工程画档则例"
+      ],
+      "relatedBuildings": [
+        "圆明园"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "雷家玺",
+      "imageKind": "none",
+      "shortIdentity": "清代样式房掌案",
+      "keyContribution": "主持清漪园全盛时期规划，集南北造园艺术之大成。",
+      "relatedBuildings": [
+        "避暑山庄",
+        "颐和园"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "雷廷昌",
+      "imageKind": "none",
+      "shortIdentity": "清末样式房掌案",
+      "keyContribution": "执掌算房期间维护天安门核心门阙，主持颐和园重修。",
+      "relatedBuildings": [
+        "颐和园",
+        "天安门"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "李诫（李明仲）",
+      "image": "/images/craft/node-media/李诫（李明仲）.jpeg",
+      "imageKind": "portrait-line",
+      "caption": "李诫画像",
+      "shortIdentity": "北宋将作监少监",
+      "keyContribution": "奉旨编修《营造法式》，确立中国建筑“以材为祖”的模数制度。",
+      "relatedBooks": [
+        "营造法式"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "计成",
+      "image": "/images/craft/node-media/计成.jpeg",
+      "imageKind": "portrait-line",
+      "caption": "计成画像",
+      "shortIdentity": "明代造园理论家",
+      "keyContribution": "撰写世界首部造园学专著《园冶》，提倡“虽由人作，宛自天开”。",
+      "relatedBooks": [
+        "园冶"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "林徽因",
+      "image": "/images/craft/node-media/林徽因.jpeg",
+      "imageKind": "photo-archive",
+      "caption": "林徽因测绘照",
+      "shortIdentity": "建筑学家",
+      "keyContribution": "参与海量田野考察，绘制极具艺术价值的测绘图。",
+      "relatedBuildings": [
+        "安济桥（大石桥）"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "朱启钤",
+      "image": "/images/craft/node-media/朱启钤.jpeg",
+      "imageKind": "portrait-photo",
+      "caption": "朱启钤晚年像",
+      "shortIdentity": "中国营造学社创始人",
+      "keyContribution": "创办中国营造学社，首开中国古建的现代化、科学化研究。",
+      "relatedBuildings": [
+        "故宫"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "园冶",
+      "image": "/images/craft/node-media/园冶.jpeg",
+      "imageKind": "book-page",
+      "caption": "《园冶》刻本影印",
+      "shortIdentity": "世界首部造园学专著",
+      "keyContribution": "系统总结理水、掇山、借景法则，确立明清文人园林美学巅峰。",
+      "relatedBuildings": [
+        "拙政园",
+        "留园",
+        "网师园",
+        "颐和园",
+        "避暑山庄",
+        "罨画池"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "工程做法则例（清工部工程做法）",
+      "image": "/images/craft/node-media/工程做法则例（清工部工程做法）.jpeg",
+      "imageKind": "book-page",
+      "caption": "《工程做法》内页",
+      "shortIdentity": "清代官式建筑法典",
+      "keyContribution": "规范斗口模数、大木彩画及物料核算定额，与《法式》并称南北双璧。",
+      "relatedBuildings": [
+        "故宫",
+        "太和殿",
+        "沈阳故宫",
+        "颐和园",
+        "避暑山庄",
+        "恭王府及花园"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "鲁班经（匠家镜）",
+      "imageKind": "book-cover",
+      "caption": "《鲁班经》书影",
+      "shortIdentity": "民间木工营造总书",
+      "keyContribution": "主导民间房舍营造、厅堂制度与风水禁忌，深刻影响明清民居。",
+      "relatedBuildings": [
+        "乔家大院",
+        "王家大院",
+        "宏村古建筑群",
+        "西递村古建筑群",
+        "泰顺廊桥"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "营造法式",
+      "image": "/images/craft/node-media/营造法式.jpeg",
+      "imageKind": "book-page",
+      "caption": "《营造法式》大木作图",
+      "shortIdentity": "北宋官修建筑大典",
+      "keyContribution": "世界现存最早完整官式建筑技术法典，全面规范十三作制度与材分制。",
+      "relatedBuildings": [
+        "太和殿",
+        "避暑山庄",
+        "观星台"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "周礼・考工记（匠人篇）",
+      "image": "/images/craft/node-media/周礼・考工记（匠人篇）.jpeg",
+      "imageKind": "book-cover",
+      "caption": "《考工记》清代刻本",
+      "shortIdentity": "建筑礼制总典",
+      "keyContribution": "奠定“面朝后市、左祖右社、九经九轨”的都城礼制空间基石。",
+      "relatedBuildings": [
+        "故宫",
+        "天安门",
+        "北京鼓楼、钟楼"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "长物志",
+      "imageKind": "book-page",
+      "caption": "《长物志》刻本影印",
+      "shortIdentity": "文人宅居美学专著",
+      "keyContribution": "倡导“宁古无时”古朴审美，规范晚明江南士大夫造园陈设。",
+      "relatedBuildings": [
+        "网师园",
+        "沧浪亭",
+        "退思园"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "三辅黄图",
+      "imageKind": "book-page",
+      "caption": "《三辅黄图》书影",
+      "shortIdentity": "秦汉都城宫室专志",
+      "keyContribution": "保存了西汉长安诸宫详尽的建筑形制与历史坛庙还原。",
+      "relatedBuildings": [
+        "未央宫",
+        "长乐宫"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "故宫",
+      "image": "/images/craft/node-media/故宫.jpeg",
+      "imageKind": "photo-real",
+      "caption": "紫禁城航拍",
+      "shortIdentity": "明清两代皇家宫殿",
+      "keyContribution": "中国古代宫廷建筑之集大成者，展现最严密的官式营造与礼制序列。",
+      "relatedBooks": [
+        "工程做法则例（清工部工程做法）",
+        "周礼・考工记（匠人篇）"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "太和殿",
+      "image": "/images/craft/node-media/太和殿.jpeg",
+      "imageKind": "photo-real",
+      "caption": "太和殿立面",
+      "shortIdentity": "紫禁城核心正殿",
+      "keyContribution": "现存最大的木结构大殿，重檐庑殿顶是清代大木作最高等级的标杆。",
+      "relatedBooks": [
+        "营造法式",
+        "工程做法则例（清工部工程做法）"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "避暑山庄",
+      "image": "/images/craft/node-media/避暑山庄.jpeg",
+      "imageKind": "photo-real",
+      "caption": "承德避暑山庄局部",
+      "shortIdentity": "清代大型皇家园林",
+      "keyContribution": "集南北造园艺术之大成，体现《园冶》相地合宜原则的空间实践。",
+      "relatedBooks": [
+        "营造法式",
+        "工程做法则例（清工部工程做法）",
+        "园冶",
+        "热河行宫工程做法"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "颐和园",
+      "image": "/images/craft/node-media/颐和园.jpeg",
+      "imageKind": "photo-real",
+      "caption": "万寿山佛香阁",
+      "shortIdentity": "清代皇家园林巅峰",
+      "keyContribution": "完美实践传统造园借景理论，将西山轮廓纳入皇家视野。",
+      "relatedBooks": [
+        "工程做法则例（清工部工程做法）",
+        "园冶"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "安济桥（大石桥）",
+      "image": "/images/craft/node-media/安济桥（大石桥）.jpeg",
+      "imageKind": "photo-real",
+      "caption": "赵州桥侧影",
+      "shortIdentity": "隋代敞肩石拱桥",
+      "keyContribution": "世界桥梁史创举，首创敞肩拱减载泄洪设计，影响深远。",
+      "priority": 5
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "圆明园",
+      "imageKind": "photo-real",
+      "caption": "圆明园遗址",
+      "shortIdentity": "清代万园之园",
+      "keyContribution": "清代样工图档重点设计对象，清代皇家园林水系与建筑的极高成就。",
+      "relatedBooks": [
+        "圆明园内工则例",
+        "样式雷工程画档则例"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "样式雷工程画档则例",
+      "imageKind": "book-image-needed",
+      "caption": "样式雷工程画档则例书影待补",
+      "shortIdentity": "清 · 样式雷世家 · 清代皇家建筑设计营造档案",
+      "keyContribution": "故宫、三海、园囿、陵寝、宫殿设计图纸、做法、尺寸全套档案",
+      "relatedBuildings": [
+        "圆明园"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "观星台",
+      "imageKind": "building-image-needed",
+      "caption": "观星台图像待补",
+      "shortIdentity": "北宋 · 营造实例",
+      "keyContribution": "元代观星台依然留有《营造法式》大木作模数的影子；郭守敬主持登封观星台的选址与测影规划；梁思成对登封观星台的砖砌结构进行了权威分析",
+      "relatedBooks": [
+        "营造法式"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "天安门",
+      "imageKind": "building-image-needed",
+      "caption": "天安门图像待补",
+      "shortIdentity": "春秋 · 礼制建筑实例",
+      "keyContribution": "天安门承袭《考工记》五门三朝的门阙礼制规范；蒯祥负责了明初承天门（天安门前身）的设计建造；雷廷昌执掌算房期间维护了天安门等核心门阙",
+      "relatedBooks": [
+        "周礼・考工记（匠人篇）"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "拙政园",
+      "imageKind": "building-image-needed",
+      "caption": "拙政园图像待补",
+      "shortIdentity": "明 · 园林营造实例",
+      "keyContribution": "拙政园的理水掇山完美印证了《园冶》宛自天开理论；刘氏将其定性为江南私家园林的巅峰；该书全面总结了以拙政园为代表的江南古典园林香山帮建造技法",
+      "relatedBooks": [
+        "园冶",
+        "营造法原"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "工段营造录",
+      "imageKind": "book-image-needed",
+      "caption": "工段营造录书影待补",
+      "shortIdentity": "清 · 李斗 · 清代扬州地方营造实录",
+      "keyContribution": "扬州瘦西湖、园林、街市、工段营造制度、工艺、工料定额",
+      "relatedBuildings": [
+        "瘦西湖"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "洛阳伽蓝记",
+      "imageKind": "book-image-needed",
+      "caption": "洛阳伽蓝记书影待补",
+      "shortIdentity": "北魏547年 · 杨衒之 · 都城佛寺建筑实录",
+      "keyContribution": "北魏洛阳都城、坊市、宫殿、70余座佛寺塔刹、殿堂、园林详细实录",
+      "relatedBuildings": [
+        "洛阳永宁寺塔"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "木经（木经书）",
+      "image": "/images/craft/node-media/木经（木经书）.jpeg",
+      "imageKind": "book-image-needed",
+      "caption": "木经（木经书）书影待补",
+      "shortIdentity": "五代 · 喻皓（预浩） · 民间木结构营造专著",
+      "keyContribution": "木构架举折、斗拱比例、屋架制度、民间厅堂施工法则",
+      "priority": 3
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "闲情偶寄（一家言・居室部）",
+      "imageKind": "book-image-needed",
+      "caption": "闲情偶寄（一家言・居室部）书影待补",
+      "shortIdentity": "清 · 李渔 · 居室装修造园专著",
+      "keyContribution": "屋宇、窗栏、墙壁、联匾、园林布局、室内装修设计美学技法",
+      "relatedBuildings": [
+        "豫园"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "营造法原",
+      "imageKind": "book-image-needed",
+      "caption": "营造法原书影待补",
+      "shortIdentity": "清 · 姚承祖 · 江南苏南民间营造总典",
+      "keyContribution": "苏南浙北厅堂、殿庭、民居、砖细、假山、南方斗拱、江南木作全套体系",
+      "relatedBuildings": [
+        "拙政园"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "沧浪亭",
+      "imageKind": "building-image-needed",
+      "caption": "沧浪亭图像待补",
+      "shortIdentity": "明 · 营造实例",
+      "keyContribution": "沧浪亭复园时的古朴暗合文人造园精神；沧浪亭是刘氏江南园林体系研究核心案例",
+      "relatedBooks": [
+        "长物志"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "广济桥",
+      "imageKind": "building-image-needed",
+      "caption": "广济桥图像待补",
+      "shortIdentity": "近现代 · 桥梁营造实例",
+      "keyContribution": "梁思成高度评价广济桥舟梁合一创举；茅以升从现代桥梁学视角解析了湘子桥的混合动力学",
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "留园",
+      "imageKind": "building-image-needed",
+      "caption": "留园图像待补",
+      "shortIdentity": "明 · 园林营造实例",
+      "keyContribution": "留园的空间收放与漏窗透景是《园冶》巧于因借的体现；刘氏对留园空间布局进行极高学术评价图解分析",
+      "relatedBooks": [
+        "园冶"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "洛阳桥",
+      "imageKind": "building-image-needed",
+      "caption": "洛阳桥图像待补",
+      "shortIdentity": "北宋 · 桥梁营造实例",
+      "keyContribution": "蔡襄知泉州时主导了洛阳桥跨海工程完工；华拱继承并完善了泉州洛阳桥的防潮跨海桩基技术",
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "洛阳永宁寺塔",
+      "imageKind": "building-image-needed",
+      "caption": "洛阳永宁寺塔图像待补",
+      "shortIdentity": "北魏 · 寺观营造实例",
+      "keyContribution": "郭安兴首创超高木塔结构技术督造洛阳永宁寺塔；《洛阳伽蓝记》保留了北魏洛阳永宁寺塔最权威的建筑实录",
+      "relatedBooks": [
+        "洛阳伽蓝记"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "退思园",
+      "imageKind": "building-image-needed",
+      "caption": "退思园图像待补",
+      "shortIdentity": "明 · 园林营造实例",
+      "keyContribution": "退思园的淡泊布局与长物志推崇的隐逸审美相呼应；陈从周发掘并推介了退思园的绝高艺术价值",
+      "relatedBooks": [
+        "长物志"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "网师园",
+      "imageKind": "building-image-needed",
+      "caption": "网师园图像待补",
+      "shortIdentity": "明 · 园林营造实例",
+      "keyContribution": "网师园的精巧体现了造园理论中的精在体宜；《长物志》提倡的宁古无时在网师园斋宇中得到体现",
+      "relatedBooks": [
+        "园冶",
+        "长物志"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "未央宫",
+      "imageKind": "building-image-needed",
+      "caption": "未央宫图像待补",
+      "shortIdentity": "汉 · 礼制建筑实例",
+      "keyContribution": "阳城延作为将作少府主持了西汉未央宫的营造；《三辅黄图》保存了西汉未央宫详尽的坛庙及建筑形制记录",
+      "relatedBooks": [
+        "三辅黄图"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "豫园",
+      "imageKind": "building-image-needed",
+      "caption": "豫园图像待补",
+      "shortIdentity": "清 · 园林营造实例",
+      "keyContribution": "李渔的漏窗门斗美学直接影响了上海豫园的局部修缮；陈从周以深厚学养主导了上海豫园的全面修复工程",
+      "relatedBooks": [
+        "闲情偶寄（一家言・居室部）"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "元大都",
+      "imageKind": "building-image-needed",
+      "caption": "元大都图像待补",
+      "shortIdentity": "元 · 营造实例",
+      "keyContribution": "刘秉忠主导了元大都的整体中轴线与棋盘坊制规划；也黑迭儿丁主持并完善了元大都宫城的实际施工营造",
+      "priority": 3
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "长乐宫",
+      "imageKind": "building-image-needed",
+      "caption": "长乐宫图像待补",
+      "shortIdentity": "汉 · 礼制建筑实例",
+      "keyContribution": "阳城延开创西汉都城制度并主导营建长乐宫；书中对长乐宫的宫门、殿台布局做出了不可替代的历史还原",
+      "relatedBooks": [
+        "三辅黄图"
+      ],
+      "priority": 3
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "帝京景物略",
+      "imageKind": "book-image-needed",
+      "caption": "帝京景物略书影待补",
+      "shortIdentity": "明 · 刘侗、于奕正 · 北京都城寺观园林建筑志",
+      "keyContribution": "明代北京宫城、坛庙、寺观、园林、街巷建筑形制实录",
+      "priority": 2
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "东陵工程做法则例",
+      "imageKind": "book-image-needed",
+      "caption": "东陵工程做法则例书影待补",
+      "shortIdentity": "清 · 清宫工部 · 清代帝陵营造专项大典",
+      "keyContribution": "清东陵帝后陵寝、地宫、宝城、享殿、神道全套陵寝营造制度",
+      "relatedBuildings": [
+        "清东陵"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "浮生六记・园林居室",
+      "imageKind": "book-image-needed",
+      "caption": "浮生六记・园林居室书影待补",
+      "shortIdentity": "清 · 沈复 · 江南私家园林居室实录",
+      "keyContribution": "苏州江南园林、宅居、庭院、建筑审美实录",
+      "priority": 2
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "花镜",
+      "imageKind": "book-image-needed",
+      "caption": "花镜书影待补",
+      "shortIdentity": "清 · 陈淏子 · 园林花木理水配套专著",
+      "keyContribution": "园林花木配置、水景布置、庭院营造配套技法",
+      "priority": 2
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "热河行宫工程做法",
+      "imageKind": "book-image-needed",
+      "caption": "热河行宫工程做法书影待补",
+      "shortIdentity": "清 · 清宫工部 · 避暑山庄行宫营造专书",
+      "keyContribution": "承德避暑山庄宫殿、园林、庙宇、行宫建筑营造规制",
+      "relatedBuildings": [
+        "避暑山庄"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "西陵工程做法则例",
+      "imageKind": "book-image-needed",
+      "caption": "西陵工程做法则例书影待补",
+      "shortIdentity": "清 · 清宫工部 · 清西陵陵寝营造专书",
+      "keyContribution": "清西陵陵寝、地宫、祭祀建筑、防御体系营造规制",
+      "relatedBuildings": [
+        "清西陵"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "阳宅十书",
+      "imageKind": "book-image-needed",
+      "caption": "阳宅十书书影待补",
+      "shortIdentity": "明 · 王君荣 · 民居风水选址营造专著",
+      "keyContribution": "民居宅基选址、朝向、布局、宅舍营造风水规制",
+      "priority": 2
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "圆明园内工则例",
+      "imageKind": "book-image-needed",
+      "caption": "圆明园内工则例书影待补",
+      "shortIdentity": "清 · 清内务府营造司 · 皇家园林营造专项法典",
+      "keyContribution": "圆明园、清漪园等皇家园林建筑、装修、山石、水系营造标准定额",
+      "relatedBuildings": [
+        "圆明园"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "梓人遗制",
+      "imageKind": "book-image-needed",
+      "caption": "梓人遗制书影待补",
+      "shortIdentity": "元 · 薛景石 · 小木作建筑构件专著",
+      "keyContribution": "门窗、隔扇、栏杆、藻井、榫卯、尺寸、制作工艺详图",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "北京鼓楼、钟楼",
+      "imageKind": "building-image-needed",
+      "caption": "北京鼓楼、钟楼图像待补",
+      "shortIdentity": "春秋 · 营造实例",
+      "keyContribution": "钟鼓楼体现了《考工记》面朝后市的规划格局",
+      "relatedBooks": [
+        "周礼・考工记（匠人篇）"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "北京内城九门",
+      "imageKind": "building-image-needed",
+      "caption": "北京内城九门图像待补",
+      "shortIdentity": "明 · 礼制建筑实例",
+      "keyContribution": "阮安主持了明代北京内城城墙与九门的重建与完善",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "恭王府及花园",
+      "imageKind": "building-image-needed",
+      "caption": "恭王府及花园图像待补",
+      "shortIdentity": "清 · 园林营造实例",
+      "keyContribution": "恭王府的银安殿尺寸严格受限于该则例中的王府规制",
+      "relatedBooks": [
+        "工程做法则例（清工部工程做法）"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "宏村古建筑群",
+      "imageKind": "building-image-needed",
+      "caption": "宏村古建筑群图像待补",
+      "shortIdentity": "明 · 民居营造实例",
+      "keyContribution": "徽派民居木雕与梁架大量遵循民间榫卯与尺寸口诀",
+      "relatedBooks": [
+        "鲁班经（匠家镜）"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "晋祠",
+      "imageKind": "building-image-needed",
+      "caption": "晋祠图像待补",
+      "shortIdentity": "元 · 营造实例",
+      "keyContribution": "陈璧在元代主持了晋祠的重修并完善了北方木构保温体系",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "妙应寺白塔",
+      "imageKind": "building-image-needed",
+      "caption": "妙应寺白塔图像待补",
+      "shortIdentity": "元 · 寺观营造实例",
+      "keyContribution": "阿尼哥融合藏汉技术设计建造了妙应寺白塔",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "明长城",
+      "imageKind": "building-image-needed",
+      "caption": "明长城图像待补",
+      "shortIdentity": "明 · 礼制建筑实例",
+      "keyContribution": "王浩完善了明代长城防御体系与砖石夯土复合结构",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "南京故宫",
+      "imageKind": "building-image-needed",
+      "caption": "南京故宫图像待补",
+      "shortIdentity": "明 · 礼制建筑实例",
+      "keyContribution": "蒯富奠基香山帮木构体系，主理明初南京故宫营造",
+      "priority": 5
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "片石山房",
+      "imageKind": "building-image-needed",
+      "caption": "片石山房图像待补",
+      "shortIdentity": "清 · 园林营造实例",
+      "keyContribution": "石涛将画意融入建筑美学，在片石山房留下叠山绝作",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "乔家大院",
+      "imageKind": "building-image-needed",
+      "caption": "乔家大院图像待补",
+      "shortIdentity": "明 · 民居营造实例",
+      "keyContribution": "该书主导了北方晋商大院建造的鲁班尺风水禁忌",
+      "relatedBooks": [
+        "鲁班经（匠家镜）"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "清东陵",
+      "imageKind": "building-image-needed",
+      "caption": "清东陵图像待补",
+      "shortIdentity": "清 · 礼制建筑实例",
+      "keyContribution": "详细规定了清东陵帝后陵寝及地宫的全套营造制度",
+      "relatedBooks": [
+        "东陵工程做法则例"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "清西陵",
+      "imageKind": "building-image-needed",
+      "caption": "清西陵图像待补",
+      "shortIdentity": "清 · 礼制建筑实例",
+      "keyContribution": "该书是清代工部针对西陵地宫与祭祀建筑的专项大典",
+      "relatedBooks": [
+        "西陵工程做法则例"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "沈阳故宫",
+      "imageKind": "building-image-needed",
+      "caption": "沈阳故宫图像待补",
+      "shortIdentity": "清 · 礼制建筑实例",
+      "keyContribution": "沈阳故宫后期扩建受清工部官式做法制约",
+      "relatedBooks": [
+        "工程做法则例（清工部工程做法）"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "瘦西湖",
+      "imageKind": "building-image-needed",
+      "caption": "瘦西湖图像待补",
+      "shortIdentity": "清 · 营造实例",
+      "keyContribution": "详实记录了清代扬州瘦西湖及地方园林的营造做法与定额",
+      "relatedBooks": [
+        "工段营造录"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "隋大兴城",
+      "imageKind": "building-image-needed",
+      "caption": "隋大兴城图像待补",
+      "shortIdentity": "隋 · 礼制建筑实例",
+      "keyContribution": "宇文恺主导了隋大兴城（唐长安城）的棋盘坊制与中轴线规划",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "泰山岱庙",
+      "imageKind": "building-image-needed",
+      "caption": "泰山岱庙图像待补",
+      "shortIdentity": "金 · 礼制建筑实例",
+      "keyContribution": "张志纯开创山岳建筑体系，规划完善了泰山岱庙等建筑群",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "泰顺廊桥",
+      "imageKind": "building-image-needed",
+      "caption": "泰顺廊桥图像待补",
+      "shortIdentity": "明 · 桥梁营造实例",
+      "keyContribution": "浙南木构廊桥的编木拱技法离不开民间匠作传承",
+      "relatedBooks": [
+        "鲁班经（匠家镜）"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "王家大院",
+      "imageKind": "building-image-needed",
+      "caption": "王家大院图像待补",
+      "shortIdentity": "明 · 民居营造实例",
+      "keyContribution": "王家大院庞大院落体系的设计受民间匠书深刻影响",
+      "relatedBooks": [
+        "鲁班经（匠家镜）"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "午门",
+      "imageKind": "building-image-needed",
+      "caption": "午门图像待补",
+      "shortIdentity": "明 · 礼制建筑实例",
+      "keyContribution": "蒯祥确立了午门五凤楼的皇家门阙结构",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "西递村古建筑群",
+      "imageKind": "building-image-needed",
+      "caption": "西递村古建筑群图像待补",
+      "shortIdentity": "明 · 民居营造实例",
+      "keyContribution": "西递民宅大门朝向严遵门光尺标准",
+      "relatedBooks": [
+        "鲁班经（匠家镜）"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "罨画池",
+      "imageKind": "building-image-needed",
+      "caption": "罨画池图像待补",
+      "shortIdentity": "明 · 园林营造实例",
+      "keyContribution": "清代川西官署园林罨画池暗合《园冶》理水之妙",
+      "relatedBooks": [
+        "园冶"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "莺莺塔",
+      "imageKind": "building-image-needed",
+      "caption": "莺莺塔图像待补",
+      "shortIdentity": "明 · 寺观营造实例",
+      "keyContribution": "释妙峰运用先进抗震力学原理主持设计了永济莺莺塔",
+      "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "昭陵",
+      "imageKind": "building-image-needed",
+      "caption": "昭陵图像待补",
+      "shortIdentity": "唐 · 礼制建筑实例",
+      "keyContribution": "阎立德规划设计了唐太宗昭陵的宏大陵寝格局",
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "阿尼哥",
+      "imageKind": "portrait-needed",
+      "caption": "阿尼哥资料图待补",
+      "shortIdentity": "元 · 大司徒、领将作院事",
+      "keyContribution": "引入尼泊尔覆钵式喇嘛塔技术；融合藏汉建筑；创立西天梵相造像与塔寺体系",
+      "relatedBooks": [
+        "无专著"
+      ],
+      "relatedBuildings": [
+        "妙应寺白塔"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "蔡襄",
+      "imageKind": "portrait-needed",
+      "caption": "蔡襄资料图待补",
+      "shortIdentity": "北宋 · 名臣、桥梁督造者",
+      "keyContribution": "知泉州期间，主导并督造了中国首座海港大石桥“洛阳桥”的跨海工程，首创种蛎固基法",
+      "relatedBooks": [
+        "《万安桥记》"
+      ],
+      "relatedBuildings": [
+        "洛阳桥"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "陈璧",
+      "imageKind": "portrait-needed",
+      "caption": "陈璧资料图待补",
+      "shortIdentity": "元 · 寺观营造宗师",
+      "keyContribution": "解决北方寒冷地区木构保温耐久体系",
+      "relatedBooks": [
+        "《晋地木作制度》（佚）"
+      ],
+      "relatedBuildings": [
+        "晋祠"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "陈淏子",
+      "imageKind": "portrait-needed",
+      "caption": "陈淏子资料图待补",
+      "shortIdentity": "清 · 园艺学家",
+      "keyContribution": "系统总结古代园林花木配置与池沼理水原则，是古典私家园林植物营造的必读指导",
+      "relatedBooks": [
+        "花镜"
+      ],
+      "relatedBuildings": [
+        "清代私家园林植物配置"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "公输般（鲁班）",
+      "imageKind": "portrait-needed",
+      "caption": "公输般资料图待补",
+      "shortIdentity": "春秋 · 工匠、百工宗师",
+      "keyContribution": "发明墨斗、曲尺、锯、刨、凿；完善榫卯体系；确立规矩绳墨营造准则；奠定中国木构建筑基础理论",
+      "relatedBooks": [
+        "《鲁班经》（后世汇编）",
+        "鲁班经（匠家镜）"
+      ],
+      "relatedBuildings": [
+        "鲁国宗庙",
+        "楚国宫室",
+        "云梯",
+        "木鸢"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "郭安兴",
+      "imageKind": "portrait-needed",
+      "caption": "郭安兴资料图待补",
+      "shortIdentity": "北魏 · 永宁寺都料匠、佛塔总工程师",
+      "keyContribution": "首创超高木塔结构稳定技术；解决百米木塔抗风、抗震、层叠受力问题；北魏佛塔技术集大成者",
+      "relatedBooks": [
+        "《永宁寺塔营造法式》（佚）"
+      ],
+      "relatedBuildings": [
+        "洛阳永宁寺塔（136.7米，古代最高木塔）",
+        "洛阳永宁寺塔"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "郭守敬",
+      "imageKind": "portrait-needed",
+      "caption": "郭守敬资料图待补",
+      "shortIdentity": "元 · 天文学家、水利学家",
+      "keyContribution": "主持登封观星台的选址与测影规划，并将《营造法式》的模数制应用于天文建筑设计",
+      "relatedBooks": [
+        "《授时历》"
+      ],
+      "relatedBuildings": [
+        "观星台"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "华拱",
+      "imageKind": "portrait-needed",
+      "caption": "华拱资料图待补",
+      "shortIdentity": "宋 · 桥梁工匠宗师",
+      "keyContribution": "完善南宋跨海桥技术；创立泉州洛阳桥防潮桩基技术",
+      "relatedBooks": [
+        "无传世文献"
+      ],
+      "relatedBuildings": [
+        "洛阳桥"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "雷景修",
+      "imageKind": "portrait-needed",
+      "caption": "雷景修资料图待补",
+      "shortIdentity": "清 · 样式房掌案",
+      "keyContribution": "整理编纂全部样式雷图档2万余件；系统保存清代皇家建筑技术",
+      "relatedBooks": [
+        "样式雷工程画档则例"
+      ],
+      "relatedBuildings": [
+        "圆明园"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "李春",
+      "imageKind": "portrait-needed",
+      "caption": "李春资料图待补",
+      "shortIdentity": "隋 · 民间桥梁工匠",
+      "keyContribution": "世界首创敞肩拱石桥结构；首创拱券减载、抗震、泄洪一体化设计；开创石拱桥科学力学体系",
+      "relatedBooks": [
+        "无传世专著"
+      ],
+      "relatedBuildings": [
+        "安济桥（大石桥）"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "李斗",
+      "imageKind": "portrait-needed",
+      "caption": "李斗资料图待补",
+      "shortIdentity": "清 · 文人、营造记录者",
+      "keyContribution": "详尽记录扬州盐商园林、瘦西湖建筑群的工料定额及地方工艺法则",
+      "relatedBooks": [
+        "工段营造录"
+      ],
+      "relatedBuildings": [
+        "瘦西湖沿线建筑实录"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "李渔",
+      "imageKind": "portrait-needed",
+      "caption": "李渔资料图待补",
+      "shortIdentity": "清 · 文人、造园理论家",
+      "keyContribution": "论述居室、窗棂、联匾的精巧设计，提倡借景生情，深刻影响江南造园细部审美",
+      "relatedBooks": [
+        "闲情偶寄（一家言・居室部）"
+      ],
+      "relatedBuildings": [
+        "豫园局部漏窗门斗审美影响"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "梁九",
+      "imageKind": "portrait-needed",
+      "caption": "梁九资料图待补",
+      "shortIdentity": "清 · 样式房掌案、清初皇家总设计师",
+      "keyContribution": "首创1:100木模型烫样前身；主持康熙朝故宫太和殿重建",
+      "relatedBooks": [
+        "无专著"
+      ],
+      "relatedBuildings": [
+        "太和殿"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "刘秉忠",
+      "imageKind": "portrait-needed",
+      "caption": "刘秉忠资料图待补",
+      "shortIdentity": "元 · 太保、都城总规划师",
+      "keyContribution": "继承《周礼》都城礼制；规划元大都整体格局；确立前朝后市、左祖右社、中轴线九宫布局",
+      "relatedBooks": [
+        "《大都宫城规制》（佚）"
+      ],
+      "relatedBuildings": [
+        "元大都",
+        "元上都"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "刘侗",
+      "imageKind": "portrait-needed",
+      "caption": "刘侗资料图待补",
+      "shortIdentity": "明 · 文人、地理学家",
+      "keyContribution": "以极为优美的文笔详实记录了晚明北京全城的寺观、园林、名胜建筑的布局与历史沿革",
+      "relatedBooks": [
+        "帝京景物略"
+      ],
+      "relatedBuildings": [
+        "明代北京古建筑寻访"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "陆祥",
+      "imageKind": "portrait-needed",
+      "caption": "陆祥资料图待补",
+      "shortIdentity": "明 · 工部营缮官员、石作宗师",
+      "keyContribution": "精通宫殿石作、台基、栏杆、须弥座力学",
+      "relatedBooks": [
+        "《石作制度辑要》（佚）"
+      ],
+      "relatedBuildings": [
+        "故宫"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "阮安",
+      "imageKind": "portrait-needed",
+      "caption": "阮安资料图待补",
+      "shortIdentity": "明 · 工部营缮官员",
+      "keyContribution": "主持北京内城城墙、城门、街道、护城河重建；完善北京城防御建筑体系",
+      "relatedBooks": [
+        "《北京城垣规制》（佚）"
+      ],
+      "relatedBuildings": [
+        "北京内城九门"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "沈复",
+      "imageKind": "portrait-needed",
+      "caption": "沈复资料图待补",
+      "shortIdentity": "清 · 文人、画家",
+      "keyContribution": "用极具生活气息的笔触描绘了清代江南市井民宅、私家小园的居室之美及庭院意境",
+      "relatedBooks": [
+        "浮生六记",
+        "浮生六记・园林居室"
+      ],
+      "relatedBuildings": [
+        "苏州江南园宅体悟"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "沈括",
+      "imageKind": "portrait-needed",
+      "caption": "沈括资料图待补",
+      "shortIdentity": "北宋 · 科学家、建筑理论家",
+      "keyContribution": "辑录《木经》；科学分析木塔力学、结构原理",
+      "relatedBooks": [
+        "木经",
+        "木经（木经书）"
+      ],
+      "relatedBuildings": [
+        "无直接工程"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "石涛",
+      "imageKind": "portrait-needed",
+      "caption": "石涛资料图待补",
+      "shortIdentity": "清 · 画家、园林大师",
+      "keyContribution": "融画意入造园，将中国山水画的构图空间运用至真实建筑叠山假山营造之中",
+      "relatedBooks": [
+        "《苦瓜和尚语录》"
+      ],
+      "relatedBuildings": [
+        "片石山房"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "释妙峰",
+      "imageKind": "portrait-needed",
+      "caption": "释妙峰资料图待补",
+      "shortIdentity": "明 · 高僧、佛塔建筑大师",
+      "keyContribution": "开创明代砖石塔科学营造技术；解决砖石塔抗震、收分、稳定体系",
+      "relatedBooks": [
+        "《砖塔营造心法》（佚）"
+      ],
+      "relatedBuildings": [
+        "莺莺塔"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "王浩",
+      "imageKind": "portrait-needed",
+      "caption": "王浩资料图待补",
+      "shortIdentity": "明 · 长城营造总工程师",
+      "keyContribution": "完善明长城砖石夯土复合结构；创立长城敌台科学防御体系",
+      "relatedBooks": [
+        "《长城营造规制》（佚）"
+      ],
+      "relatedBuildings": [
+        "明长城"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "王君荣",
+      "imageKind": "portrait-needed",
+      "caption": "王君荣资料图待补",
+      "shortIdentity": "明 · 堪舆学家",
+      "keyContribution": "集古代风水相地学之大成，规范了明清两代民间阳宅的选址、形制、理气建筑布局标准",
+      "relatedBooks": [
+        "阳宅十书"
+      ],
+      "relatedBuildings": [
+        "明清民居广泛应用"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "文震亨",
+      "imageKind": "portrait-needed",
+      "caption": "文震亨资料图待补",
+      "shortIdentity": "明 · 文人、造园理论家",
+      "keyContribution": "倡导“宁古无时”的古朴审美标准，规范晚明江南士大夫的造园与室内陈设指南",
+      "relatedBooks": [
+        "长物志"
+      ],
+      "relatedBuildings": [
+        "退思园审美呼应",
+        "沧浪亭意境暗合"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "午荣",
+      "imageKind": "portrait-needed",
+      "caption": "午荣资料图待补",
+      "shortIdentity": "明 · 民间匠师、编纂者",
+      "keyContribution": "搜集整理明代民间木工、风水及匠作口诀，统编为民宅工匠奉为圭臬的大典",
+      "relatedBooks": [
+        "鲁班经（匠家镜）"
+      ],
+      "relatedBuildings": [
+        "明代民间宅第指导"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "徐杲",
+      "imageKind": "portrait-needed",
+      "caption": "徐杲资料图待补",
+      "shortIdentity": "明 · 工部尚书、皇家营造总管",
+      "keyContribution": "明代后期最高建筑官；精通太和殿大木作重建；完善明清官式建筑晚期模数",
+      "relatedBooks": [
+        "《明代官式营造则例》（佚）"
+      ],
+      "relatedBuildings": [
+        "太和殿"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "薛景石",
+      "imageKind": "portrait-needed",
+      "caption": "薛景石资料图待补",
+      "shortIdentity": "元 · 木作工匠、建筑学家",
+      "keyContribution": "撰写填补宋元建筑小木作过渡空白的技术奇书，详细记录门窗、藻井等细部榫卯与尺寸",
+      "relatedBooks": [
+        "梓人遗制"
+      ],
+      "relatedBuildings": [
+        "元代室内木构装修"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "阎立德",
+      "imageKind": "portrait-needed",
+      "caption": "阎立德资料图待补",
+      "shortIdentity": "唐 · 将作大匠、工部尚书",
+      "keyContribution": "完善唐代宫殿模数；继承宇文恺规划体系；擅长帝王陵寝建筑力学与布局",
+      "relatedBooks": [
+        "《大唐建筑制度》（佚）"
+      ],
+      "relatedBuildings": [
+        "唐长安宫殿",
+        "翠微宫",
+        "昭陵"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "杨衒之",
+      "imageKind": "portrait-needed",
+      "caption": "杨衒之资料图待补",
+      "shortIdentity": "北魏 · 抚军府司马、建筑史学家",
+      "keyContribution": "系统记录北魏洛阳城市、佛塔、宫殿形制；整理古代建筑史料；是北魏建筑唯一权威文献作者",
+      "relatedBooks": [
+        "洛阳伽蓝记"
+      ],
+      "relatedBuildings": [
+        "洛阳城建筑调研记录"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "姚承祖",
+      "imageKind": "portrait-needed",
+      "caption": "姚承祖资料图待补",
+      "shortIdentity": "清 · 香山帮宗师、建筑教育家",
+      "keyContribution": "总结江南民居、香山帮传统技术；古代最后一位营造大师",
+      "relatedBooks": [
+        "营造法原"
+      ],
+      "relatedBuildings": [
+        "苏州古典园林"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "也黑迭儿丁",
+      "imageKind": "portrait-needed",
+      "caption": "也黑迭儿丁资料图待补",
+      "shortIdentity": "元 · 茶迭儿局总管、宫殿总监",
+      "keyContribution": "中外建筑融合；完善元大都街巷、排水、宫城细节；统筹全城施工营造",
+      "relatedBooks": [
+        "《元大都营造图记》（佚）"
+      ],
+      "relatedBuildings": [
+        "元大都"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "喻皓（喻浩）",
+      "image": "/images/craft/node-media/喻皓（喻浩）.jpeg",
+      "imageKind": "portrait-needed",
+      "caption": "喻皓资料图待补",
+      "shortIdentity": "五代 · 都料匠（建筑总匠首）",
+      "keyContribution": "创立木塔三分受力理论；解决木塔倾斜、风振稳定；首创先做模型后施工；著《木经》奠定《营造法式》基础",
+      "relatedBooks": [
+        "木经",
+        "木经（木经书）"
+      ],
+      "relatedBuildings": [
+        "杭州梵天寺木塔",
+        "开封开宝寺灵感木塔"
+      ],
+      "priority": 2
+    },
+    {
+      "nodeType": "person",
+      "nodeName": "张志纯",
+      "imageKind": "portrait-needed",
+      "caption": "张志纯资料图待补",
+      "shortIdentity": "金 · 崇真保德大师、道教建筑宗师",
+      "keyContribution": "开创泰山山岳建筑选址、依山营造力学体系",
+      "relatedBooks": [
+        "《泰山宫室规制》（佚）"
+      ],
+      "relatedBuildings": [
+        "泰山岱庙"
+      ],
+      "priority": 2
+    }
+  ]
+}

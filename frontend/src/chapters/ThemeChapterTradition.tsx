@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import ChapterArchiveBlock from '../components/platform/ChapterArchiveBlock'
 import MonumentOverture from '../components/visualizations/tradition/MonumentOverture'
 import HistoricalStellarMap from '../components/visualizations/tradition/HistoricalStellarMap'
 import AbstractPatternAtlas from '../components/visualizations/tradition/AbstractPatternAtlas'
@@ -7,15 +6,21 @@ import ArchiveScrolls from '../components/visualizations/tradition/ArchiveScroll
 import type {
   ArchitectureTermItem,
   BookData,
-  ChapterArchiveData,
+  ChapterArchiveArtifactsData,
+  ChapterHeroStatsData,
+  ChapterNodeMediaData,
   ChapterRelationData,
+  ChapterStructureLayersData,
   ScientistData,
 } from '../types/data'
 import {
   loadArchitectureTerms,
   loadBooks,
-  loadChapterArchive,
+  loadChapterArchiveArtifacts,
+  loadChapterHeroStats,
+  loadChapterNodeMedia,
   loadChapterRelations,
+  loadChapterStructureLayers,
   loadScientists,
 } from '../utils/dataLoader'
 import { useChapterStepContext } from '../contexts/ChapterStepContext'
@@ -39,7 +44,10 @@ export default function ThemeChapterTradition() {
   const [books, setBooks] = useState<BookData | null>(null)
   const [relations, setRelations] = useState<ChapterRelationData | null>(null)
   const [terms, setTerms] = useState<ArchitectureTermItem[] | null>(null)
-  const [archive, setArchive] = useState<ChapterArchiveData | null>(null)
+  const [archiveArtifacts, setArchiveArtifacts] = useState<ChapterArchiveArtifactsData | null>(null)
+  const [heroStats, setHeroStats] = useState<ChapterHeroStatsData | null>(null)
+  const [nodeMedia, setNodeMedia] = useState<ChapterNodeMediaData | null>(null)
+  const [structureLayers, setStructureLayers] = useState<ChapterStructureLayersData | null>(null)
 
   const { registerSteps, setActiveStep } = useChapterStepContext()
   const actRefs = useRef<Record<ActId, HTMLElement | null>>({
@@ -53,15 +61,21 @@ export default function ThemeChapterTradition() {
       loadBooks(),
       loadChapterRelations(),
       loadArchitectureTerms(),
-      loadChapterArchive('chapter6'),
+      loadChapterArchiveArtifacts(),
+      loadChapterHeroStats(),
+      loadChapterNodeMedia(),
+      loadChapterStructureLayers(),
     ])
-      .then(([sc, bk, rel, tm, ar]) => {
+      .then(([sc, bk, rel, tm, aa, hs, nm, sl]) => {
         if (!mounted) return
         setScientists(sc)
         setBooks(bk)
         setRelations(rel)
         setTerms(tm)
-        setArchive(ar)
+        setArchiveArtifacts(aa)
+        setHeroStats(hs)
+        setNodeMedia(nm)
+        setStructureLayers(sl)
       })
       .catch(() => {
         if (!mounted) return
@@ -100,10 +114,36 @@ export default function ThemeChapterTradition() {
     })
 
     return () => observer.disconnect()
-  }, [setActiveStep, scientists, books, relations, terms, archive])
+  }, [setActiveStep, scientists, books, relations, terms, archiveArtifacts, heroStats, nodeMedia, structureLayers])
 
   const monumentStats = useMemo(() => {
     if (!scientists || !books || !relations || !terms) return []
+    if (heroStats?.stats?.length) {
+      const latinMap: Record<string, string> = {
+        stat_scholars: 'Scholars & Masters',
+        stat_codices: 'Extant Codices',
+        stat_lineages: 'Lineage Edges',
+        stat_terminology: 'Terminology',
+      }
+
+      const roleOrder: Record<string, number> = {
+        'hero-top-left': 0,
+        'hero-top-right': 1,
+        'hero-bottom-left': 2,
+        'hero-bottom-right': 3,
+      }
+
+      return [...heroStats.stats]
+        .sort((a, b) => (roleOrder[a.visualRole ?? ''] ?? 99) - (roleOrder[b.visualRole ?? ''] ?? 99))
+        .slice(0, 4)
+        .map((item) => ({
+          num: formatNum(item.value),
+          latin: latinMap[item.id] ?? item.sourceDataset ?? item.sourcedDataset ?? 'Dataset',
+          label: item.unit ? `${item.label} · ${item.unit}` : item.label,
+          note: item.shortNote,
+        }))
+    }
+
     return [
       {
         num: formatNum(scientists.scientists.length),
@@ -130,7 +170,7 @@ export default function ThemeChapterTradition() {
         note: '带拼音、释义、出处与插图，可按屋顶/斗栱/柱网/台基分层检索。',
       },
     ]
-  }, [books, relations, scientists, terms])
+  }, [books, heroStats, relations, scientists, terms])
 
   const dynastySpan = useMemo(() => {
     if (!scientists || !books) return ''
@@ -143,7 +183,35 @@ export default function ThemeChapterTradition() {
     return `${fmtYear(min)} · 春秋鲁班 → ${fmtYear(max)} · 近现代学人 · 跨越逾两千年`
   }, [books, scientists])
 
-  if (!scientists || !books || !relations || !terms || !archive) {
+  const scrollArchiveItems = useMemo(() => {
+    if (archiveArtifacts?.items?.length) {
+      return [...archiveArtifacts.items]
+        .sort((a, b) => a.spotlightRank - b.spotlightRank)
+        .map((item) => ({
+          id: item.id,
+          name: item.title,
+          dynasty: item.dynasty,
+          province: item.author,
+          type: item.artifactType,
+          intro_short: item.shortLabel,
+          intro_long: item.summary,
+          keywords: item.keywords,
+          relatedTerms: item.relatedTerms,
+          relatedBuildings: item.relatedBuildings,
+          images: [
+            { src: item.image, alt: item.shortLabel || item.title },
+            ...(item.detailImage && item.detailImage !== item.image
+              ? [{ src: item.detailImage, alt: `${item.title} 细部` }]
+              : []),
+          ],
+          refs: [],
+        }))
+    }
+
+    return []
+  }, [archiveArtifacts])
+
+  if (!scientists || !books || !relations || !terms || !archiveArtifacts || !heroStats || !nodeMedia || !structureLayers) {
     return (
       <div className="theme-story-loading">
         <span>Loading Tradition</span>
@@ -170,6 +238,7 @@ export default function ThemeChapterTradition() {
           scientists={scientists.scientists}
           books={books.books}
           relations={relations.items}
+          nodeMedia={nodeMedia.items}
         />
       </section>
 
@@ -177,18 +246,14 @@ export default function ThemeChapterTradition() {
         ref={(el) => { actRefs.current.atlas = el }}
         id="chapter6-atlas"
       >
-        <AbstractPatternAtlas terms={terms} />
+        <AbstractPatternAtlas terms={terms} structureLayers={structureLayers} />
       </section>
 
       <section
         ref={(el) => { actRefs.current.scrolls = el }}
         id="chapter6-scrolls"
       >
-        <ArchiveScrolls items={archive.items} />
-      </section>
-
-      <section className="tradition-page__archive-foot">
-        <ChapterArchiveBlock chapterId="chapter6" />
+        <ArchiveScrolls items={scrollArchiveItems} />
       </section>
     </div>
   )

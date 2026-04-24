@@ -49,6 +49,14 @@ function resolveChapterRoute(chapter: string, presentMode: boolean) {
   return route ? toModeRoute(route, presentMode) : null
 }
 
+function hasDistinctDescription(usage?: string, description?: string) {
+  const u = (usage ?? '').trim()
+  const d = (description ?? '').trim()
+  if (!d) return false
+  if (!u) return true
+  return u !== d
+}
+
 export default function ArchitectureGlossaryAtlas({ terms, presentMode = false }: Props) {
   const [activeCategory, setActiveCategory] = useState<string>('全部词条')
   const [activeTermId, setActiveTermId] = useState<string | null>(null)
@@ -349,7 +357,7 @@ export default function ArchitectureGlossaryAtlas({ terms, presentMode = false }
                     </>
                   )}
 
-                  {activeTerm.description && (
+                  {hasDistinctDescription(activeTerm.usage, activeTerm.description) && (
                     <>
                       <h3>条目详注</h3>
                       <p>{activeTerm.description}</p>

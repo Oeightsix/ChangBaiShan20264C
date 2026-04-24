@@ -1,0 +1,380 @@
+{
+  "schemaVersion": "structure-layers-v1",
+  "chapter": "chapter5",
+  "updatedAt": "2026-04-24",
+  "coordinateSystem": "normalized-100",
+  "layers": [
+    {
+      "layerId": "foundation",
+      "layerName": "台基与基座层",
+      "order": 1,
+      "plainText": "建筑的承托底座，负责抬升、防潮与荷载起始分配。",
+      "image": "/images/craft/structure/foundation.png",
+      "diagramImage": "/images/craft/structure/foundation.png",
+      "terms": [
+        {
+          "term": "台基",
+          "x": 50,
+          "y": 78,
+          "importance": "core",
+          "explain": "建筑整体抬升的基座系统。",
+          "detailImage": "/images/craft/术语词典/台基.png"
+        },
+        {
+          "term": "干栏",
+          "x": 24,
+          "y": 72,
+          "importance": "support",
+          "explain": "架空式基座形态，强调防潮和通风。",
+          "detailImage": "/images/craft/术语词典/干栏.png"
+        },
+        {
+          "term": "开间",
+          "x": 70,
+          "y": 70,
+          "importance": "support",
+          "explain": "横向柱距的空间模数。",
+          "detailImage": "/images/craft/术语词典/开间.png"
+        },
+        {
+          "term": "进深",
+          "x": 82,
+          "y": 64,
+          "importance": "support",
+          "explain": "纵向空间长度，决定平面纵深。",
+          "detailImage": "/images/craft/术语词典/进深.png"
+        },
+        {
+          "term": "石拱券",
+          "x": 18,
+          "y": 82,
+          "importance": "support",
+          "explain": "石块发券成拱，转化垂直荷载。",
+          "detailImage": "/images/craft/术语词典/石拱券.png"
+        },
+        {
+          "term": "石券桥",
+          "x": 32,
+          "y": 86,
+          "importance": "support",
+          "explain": "以石拱券跨越河道的桥梁形制。",
+          "detailImage": "/images/craft/术语词典/石券桥.png"
+        },
+        {
+          "term": "窑洞",
+          "x": 12,
+          "y": 64,
+          "importance": "support",
+          "explain": "依土体开凿的拱券式居住空间。",
+          "detailImage": "/images/craft/术语词典/窑洞.png"
+        }
+      ],
+      "callouts": [
+        {
+          "id": "foundation-load-path",
+          "label": "荷载起点",
+          "term": "台基",
+          "x": 50,
+          "y": 78
+        }
+      ]
+    },
+    {
+      "layerId": "frame",
+      "layerName": "柱网与梁架层",
+      "order": 2,
+      "plainText": "木构的主承重骨架，决定空间跨度与结构组织方式。",
+      "image": "/images/craft/structure/frame.png",
+      "diagramImage": "/images/craft/structure/frame.png",
+      "terms": [
+        {
+          "term": "柱",
+          "x": 22,
+          "y": 68,
+          "importance": "core",
+          "explain": "垂直受力主构件，传递上部荷载。",
+          "detailImage": "/images/craft/术语词典/柱.png"
+        },
+        {
+          "term": "梁",
+          "x": 50,
+          "y": 50,
+          "importance": "core",
+          "explain": "水平承重构件，连接柱列并跨越空间。",
+          "detailImage": "/images/craft/术语词典/梁.png"
+        },
+        {
+          "term": "抬梁式",
+          "x": 30,
+          "y": 34,
+          "importance": "core",
+          "explain": "层层叠梁的北方典型木构体系。",
+          "detailImage": "/images/craft/术语词典/抬梁式.png"
+        },
+        {
+          "term": "穿斗式",
+          "x": 70,
+          "y": 34,
+          "importance": "core",
+          "explain": "以柱承檩、穿枋拉结的南方体系。",
+          "detailImage": "/images/craft/术语词典/穿斗式.png"
+        },
+        {
+          "term": "阑额",
+          "x": 38,
+          "y": 58,
+          "importance": "support",
+          "explain": "柱间水平联系构件，增强横向稳定。",
+          "detailImage": "/images/craft/术语词典/阑额.png"
+        },
+        {
+          "term": "月梁",
+          "x": 62,
+          "y": 56,
+          "importance": "support",
+          "explain": "底面微弓的梁，兼具受力与审美。",
+          "detailImage": "/images/craft/术语词典/月梁.png"
+        },
+        {
+          "term": "叉手",
+          "x": 44,
+          "y": 28,
+          "importance": "support",
+          "explain": "梁架斜撑，辅助屋架稳定。",
+          "detailImage": "/images/craft/术语词典/叉手.png"
+        },
+        {
+          "term": "蜀柱",
+          "x": 56,
+          "y": 28,
+          "importance": "support",
+          "explain": "置于梁上的短柱，用于分层承托。",
+          "detailImage": "/images/craft/术语词典/蜀柱.png"
+        },
+        {
+          "term": "驼峰",
+          "x": 74,
+          "y": 54,
+          "importance": "support",
+          "explain": "梁间承托构件，传力并修饰节点。",
+          "detailImage": "/images/craft/术语词典/驼峰.png"
+        },
+        {
+          "term": "替木",
+          "x": 84,
+          "y": 48,
+          "importance": "support",
+          "explain": "构件接口下的短木垫托。",
+          "detailImage": "/images/craft/术语词典/替木.png"
+        }
+      ],
+      "callouts": [
+        {
+          "id": "frame-main-system",
+          "label": "两大木构体系",
+          "term": "抬梁式",
+          "x": 30,
+          "y": 34
+        }
+      ]
+    },
+    {
+      "layerId": "joint",
+      "layerName": "斗栱与节点层",
+      "order": 3,
+      "plainText": "力的转换与构件咬合层，是木构技术密度最高的部位。",
+      "image": "/images/craft/structure/joint.png",
+      "diagramImage": "/images/craft/structure/joint.png",
+      "terms": [
+        {
+          "term": "榫卯",
+          "x": 50,
+          "y": 52,
+          "importance": "core",
+          "explain": "无钉连接的核心节点机制。",
+          "detailImage": "/images/craft/术语词典/榫卯.png"
+        },
+        {
+          "term": "铺作",
+          "x": 34,
+          "y": 34,
+          "importance": "core",
+          "explain": "斗栱群组系统的总称。",
+          "detailImage": "/images/craft/术语词典/铺作.png"
+        },
+        {
+          "term": "昂",
+          "x": 44,
+          "y": 30,
+          "importance": "core",
+          "explain": "斗栱出跳的关键悬挑构件。",
+          "detailImage": "/images/craft/术语词典/昂.png"
+        },
+        {
+          "term": "雀替",
+          "x": 66,
+          "y": 44,
+          "importance": "support",
+          "explain": "梁枋与柱交接处的承托构件。",
+          "detailImage": "/images/craft/术语词典/雀替.png"
+        },
+        {
+          "term": "单材",
+          "x": 24,
+          "y": 66,
+          "importance": "support",
+          "explain": "材分制度中的基础截面单位。",
+          "detailImage": "/images/craft/术语词典/单材.png"
+        },
+        {
+          "term": "足材",
+          "x": 36,
+          "y": 70,
+          "importance": "support",
+          "explain": "含栔后的材高单位，用于控制总高。",
+          "detailImage": "/images/craft/术语词典/足材.png"
+        },
+        {
+          "term": "材分制",
+          "x": 50,
+          "y": 72,
+          "importance": "support",
+          "explain": "以材为祖的模数体系。",
+          "detailImage": "/images/craft/术语词典/材分制.png"
+        },
+        {
+          "term": "斗口",
+          "x": 68,
+          "y": 68,
+          "importance": "support",
+          "explain": "清代官式斗栱关键模数单位。",
+          "detailImage": "/images/craft/术语词典/斗口.png"
+        }
+      ],
+      "callouts": [
+        {
+          "id": "joint-moment-transfer",
+          "label": "受力转译核心",
+          "term": "榫卯",
+          "x": 50,
+          "y": 52
+        }
+      ]
+    },
+    {
+      "layerId": "roof",
+      "layerName": "屋面与覆盖层",
+      "order": 4,
+      "plainText": "围护与等级表达层，体现形制、礼制与排水逻辑。",
+      "image": "/images/craft/structure/roof.png",
+      "diagramImage": "/images/craft/structure/roof.png",
+      "terms": [
+        {
+          "term": "檐",
+          "x": 22,
+          "y": 58,
+          "importance": "core",
+          "explain": "屋顶边缘与出挑雨庇系统。",
+          "detailImage": "/images/craft/术语词典/檐.png"
+        },
+        {
+          "term": "椽",
+          "x": 34,
+          "y": 46,
+          "importance": "core",
+          "explain": "檩上密排斜木，承托屋面。",
+          "detailImage": "/images/craft/术语词典/椽.png"
+        },
+        {
+          "term": "瓦",
+          "x": 48,
+          "y": 58,
+          "importance": "core",
+          "explain": "屋面覆盖材料的基础层。",
+          "detailImage": "/images/craft/术语词典/瓦.png"
+        },
+        {
+          "term": "琉璃瓦",
+          "x": 60,
+          "y": 60,
+          "importance": "support",
+          "explain": "高等级建筑常用屋面材料。",
+          "detailImage": "/images/craft/术语词典/琉璃瓦.png"
+        },
+        {
+          "term": "脊",
+          "x": 52,
+          "y": 26,
+          "importance": "core",
+          "explain": "屋顶最高控制线，统摄坡面关系。",
+          "detailImage": "/images/craft/术语词典/脊.png"
+        },
+        {
+          "term": "庑殿",
+          "x": 24,
+          "y": 24,
+          "importance": "core",
+          "explain": "等级最高的四坡顶形制。",
+          "detailImage": "/images/craft/术语词典/庑殿.png"
+        },
+        {
+          "term": "歇山",
+          "x": 36,
+          "y": 22,
+          "importance": "support",
+          "explain": "上悬山下四坡的复合屋顶。",
+          "detailImage": "/images/craft/术语词典/歇山.png"
+        },
+        {
+          "term": "悬山",
+          "x": 64,
+          "y": 22,
+          "importance": "support",
+          "explain": "檩条外挑出山墙的双坡顶。",
+          "detailImage": "/images/craft/术语词典/悬山.png"
+        },
+        {
+          "term": "硬山",
+          "x": 76,
+          "y": 24,
+          "importance": "support",
+          "explain": "山墙封火、屋面不外挑的双坡顶。",
+          "detailImage": "/images/craft/术语词典/硬山.png"
+        },
+        {
+          "term": "卷棚",
+          "x": 82,
+          "y": 36,
+          "importance": "support",
+          "explain": "无明显正脊的弧形屋面。",
+          "detailImage": "/images/craft/术语词典/卷棚.png"
+        },
+        {
+          "term": "举架",
+          "x": 70,
+          "y": 44,
+          "importance": "support",
+          "explain": "屋顶坡度推算与弧线控制法则。",
+          "detailImage": "/images/craft/术语词典/举架.png"
+        },
+        {
+          "term": "藻井",
+          "x": 50,
+          "y": 72,
+          "importance": "support",
+          "explain": "高等级室内顶棚构造与装饰节点。",
+          "detailImage": "/images/craft/术语词典/藻井.png"
+        }
+      ],
+      "callouts": [
+        {
+          "id": "roof-grade-order",
+          "label": "屋顶等级序列",
+          "term": "庑殿",
+          "x": 24,
+          "y": 24
+        }
+      ]
+    }
+  ]
+}

@@ -424,6 +424,104 @@ export interface ChapterRelationData {
   items: ChapterRelationItem[]
 }
 
+export interface ChapterHeroStatItem {
+  id: string
+  label: string
+  value: number
+  unit: string
+  shortNote: string
+  sourceDataset?: string
+  sourcedDataset?: string
+  sourceField?: string
+  visualRole?: string
+}
+
+export interface ChapterHeroStatsData {
+  schemaVersion?: string
+  chapter?: string
+  updatedAt?: string
+  stats: ChapterHeroStatItem[]
+}
+
+export interface ChapterNodeMediaItem {
+  nodeType: 'person' | 'book' | 'building' | string
+  nodeName: string
+  image?: string
+  imageKind?: string
+  caption?: string | null
+  shortIdentity?: string
+  keyContribution?: string
+  relatedBooks?: string[]
+  relatedBuildings?: string[]
+  priority?: number
+}
+
+export interface ChapterNodeMediaData {
+  schemaVersion?: string
+  chapter?: string
+  updatedAt?: string
+  items: ChapterNodeMediaItem[]
+}
+
+export interface ChapterStructureLayerTermItem {
+  term: string
+  x: number
+  y: number
+  importance?: string
+  explain?: string
+  detailImage?: string
+}
+
+export interface ChapterStructureLayerCalloutItem {
+  id: string
+  label: string
+  term: string
+  x: number
+  y: number
+}
+
+export interface ChapterStructureLayerItem {
+  layerId: string
+  layerName: string
+  order: number
+  plainText: string
+  image?: string
+  diagramImage?: string
+  terms: ChapterStructureLayerTermItem[]
+  callouts?: ChapterStructureLayerCalloutItem[]
+}
+
+export interface ChapterStructureLayersData {
+  schemaVersion?: string
+  chapter?: string
+  updatedAt?: string
+  coordinateSystem?: string
+  layers: ChapterStructureLayerItem[]
+}
+
+export interface ChapterArchiveArtifactItem {
+  id: string
+  title: string
+  dynasty: string
+  author: string
+  artifactType: string
+  shortLabel: string
+  summary: string
+  image: string
+  detailImage: string
+  keywords: string[]
+  relatedTerms: string[]
+  relatedBuildings: string[]
+  spotlightRank: number
+}
+
+export interface ChapterArchiveArtifactsData {
+  schemaVersion?: string
+  chapter?: string
+  updatedAt?: string
+  items: ChapterArchiveArtifactItem[]
+}
+
 export interface ChinaProvinceFeatureProperties {
   adcode: number
   name: string

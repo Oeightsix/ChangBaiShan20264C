@@ -1,0 +1,5 @@
+id,label,value,unit,shortNote,sourceDataset,sourceField,visualRole
+stat_scholars,人物,50,位,自鲁班至梁思成——构筑中国营造文明的千年匠师与学人谱系。,scientists.json,Array.length,hero-top-left
+stat_codices,著作,91,部,从《考工记》的礼制到《营造法式》的材分，沉淀为可视检索的文本图录。,books.json,Array.length,hero-top-right
+stat_lineages,关系血脉,106,条,人物、典籍与真实建筑交织的无形网络，每一条脉络皆可溯源。,chapter5_relations.json,items.length,hero-bottom-left
+stat_terminology,术语词条,37,条,昂、斗、柱、额——解构古典木构建筑的底层物理与美学词汇。,architecture_terms.json,Array.length,hero-bottom-right

@@ -1,0 +1,482 @@
+{
+  "schemaVersion": "archive-artifacts-v1",
+  "chapter": "chapter5",
+  "updatedAt": "2026-04-24",
+  "items": [
+    {
+      "id": "artifact-yingzao-fashi-book",
+      "title": "《营造法式》书影",
+      "dynasty": "北宋",
+      "author": "李诫",
+      "artifactType": "典籍书影",
+      "shortLabel": "官式营造法典",
+      "summary": "《营造法式》把大木作、材分制、工料制度与图样并入同一套可执行文本，是传统营造知识制度化的核心藏品。",
+      "image": "/images/craft/营造法式.jpg",
+      "detailImage": "/images/craft/营造法式.jpg",
+      "keywords": [
+        "营造法式",
+        "官式建筑",
+        "材分制"
+      ],
+      "relatedTerms": [
+        "材分制",
+        "单材",
+        "足材",
+        "斗口"
+      ],
+      "relatedBuildings": [
+        "太和殿",
+        "应县木塔"
+      ],
+      "spotlightRank": 1
+    },
+    {
+      "id": "artifact-yingzao-fashi-damu",
+      "title": "《营造法式》大木作构件图样",
+      "dynasty": "北宋",
+      "author": "李诫",
+      "artifactType": "构件白描",
+      "shortLabel": "大木作构件谱系",
+      "summary": "大木作图样把梁、柱、铺作与屋面构件转化为可比对的结构图谱，是解释传统建筑构件分层逻辑的关键证据。",
+      "image": "/images/craft/《营造法式》・大木作构件图样.jpg",
+      "detailImage": "/images/craft/《营造法式》・大木作构件图样.jpg",
+      "keywords": [
+        "大木作",
+        "构件",
+        "图样"
+      ],
+      "relatedTerms": [
+        "梁",
+        "柱",
+        "铺作",
+        "椽"
+      ],
+      "relatedBuildings": [
+        "佛光寺大殿",
+        "太和殿"
+      ],
+      "spotlightRank": 2
+    },
+    {
+      "id": "artifact-yingzao-puzuo",
+      "title": "《营造法式》铺作图",
+      "dynasty": "北宋",
+      "author": "李诫",
+      "artifactType": "构件白描",
+      "shortLabel": "斗栱制度图",
+      "summary": "铺作图集中呈现斗栱出跳、层级与节点关系，是理解昂、斗口、单材等术语的关键视觉证据。",
+      "image": "/images/craft/营造法式铺作图.jpg",
+      "detailImage": "/images/craft/营造法式铺作图.jpg",
+      "keywords": [
+        "铺作",
+        "斗栱",
+        "出跳"
+      ],
+      "relatedTerms": [
+        "铺作",
+        "昂",
+        "斗口",
+        "单材"
+      ],
+      "relatedBuildings": [
+        "佛光寺大殿",
+        "应县木塔"
+      ],
+      "spotlightRank": 3
+    },
+    {
+      "id": "artifact-yingzao-gong",
+      "title": "《营造法式》华拱慢拱瓜子拱图样",
+      "dynasty": "北宋",
+      "author": "李诫",
+      "artifactType": "构件白描",
+      "shortLabel": "斗栱构件局部",
+      "summary": "华拱、慢拱、瓜子拱等局部构件把斗栱从整体形象拆成可命名的细部，是术语落点与构件识别的基础。",
+      "image": "/images/craft/营造法式-华拱，慢拱，瓜子拱.jpg",
+      "detailImage": "/images/craft/营造法式-华拱，慢拱，瓜子拱.jpg",
+      "keywords": [
+        "华拱",
+        "慢拱",
+        "瓜子拱",
+        "斗栱"
+      ],
+      "relatedTerms": [
+        "铺作",
+        "昂",
+        "斗口",
+        "单材"
+      ],
+      "relatedBuildings": [
+        "佛光寺大殿"
+      ],
+      "spotlightRank": 4
+    },
+    {
+      "id": "artifact-gongcheng-neiye",
+      "title": "《工程做法则例》内页",
+      "dynasty": "清",
+      "author": "清工部",
+      "artifactType": "制度文献",
+      "shortLabel": "清代官式做法",
+      "summary": "《工程做法》以斗口模数和工料则例规范清代官式建筑，是宋代材分制之后的另一套制度化高峰。",
+      "image": "/images/craft/清工部工程做法内页.jpg",
+      "detailImage": "/images/craft/清工部工程做法内页.jpg",
+      "keywords": [
+        "工程做法",
+        "斗口",
+        "清式官造"
+      ],
+      "relatedTerms": [
+        "斗口",
+        "琉璃瓦",
+        "庑殿"
+      ],
+      "relatedBuildings": [
+        "故宫",
+        "太和殿",
+        "颐和园"
+      ],
+      "spotlightRank": 5
+    },
+    {
+      "id": "artifact-gongcheng-jiulin",
+      "title": "《工程做法则例》九檩楼房构架图",
+      "dynasty": "清",
+      "author": "清工部",
+      "artifactType": "测绘图",
+      "shortLabel": "九檩楼房构架",
+      "summary": "九檩楼房图展示清代木架的梁檩组织，可作为柱网、梁架与屋面覆盖层之间的剖解参照。",
+      "image": "/images/craft/《工程作法》九檩楼房.jpg",
+      "detailImage": "/images/craft/《工程作法》九檩楼房.jpg",
+      "keywords": [
+        "九檩",
+        "梁架",
+        "工程作法"
+      ],
+      "relatedTerms": [
+        "梁",
+        "柱",
+        "举架",
+        "檐"
+      ],
+      "relatedBuildings": [
+        "太和殿",
+        "故宫"
+      ],
+      "spotlightRank": 6
+    },
+    {
+      "id": "artifact-gongcheng-liulin",
+      "title": "《工程做法则例》六檩楼房构架图",
+      "dynasty": "清",
+      "author": "清工部",
+      "artifactType": "测绘图",
+      "shortLabel": "六檩楼房构架",
+      "summary": "六檩楼房图以较简洁的梁檩关系呈现屋架组织，便于对照抬梁式和举架制度。",
+      "image": "/images/craft/《工程作法》六檩楼房.jpg",
+      "detailImage": "/images/craft/《工程作法》六檩楼房.jpg",
+      "keywords": [
+        "六檩",
+        "梁架",
+        "举架"
+      ],
+      "relatedTerms": [
+        "抬梁式",
+        "梁",
+        "柱",
+        "举架"
+      ],
+      "relatedBuildings": [
+        "故宫",
+        "民居"
+      ],
+      "spotlightRank": 7
+    },
+    {
+      "id": "artifact-tianggong-book",
+      "title": "《天工开物》书影",
+      "dynasty": "明",
+      "author": "宋应星",
+      "artifactType": "典籍书影",
+      "shortLabel": "技术百科与材料链",
+      "summary": "《天工开物》不仅记录了建筑营造，更详述砖瓦烧造与材料生产，让建筑背后的工艺供应链显影。",
+      "image": "/images/craft/天工开物.jpg",
+      "detailImage": "/images/craft/天工开物.jpg",
+      "keywords": [
+        "天工开物",
+        "材料",
+        "工艺"
+      ],
+      "relatedTerms": [
+        "瓦",
+        "琉璃瓦",
+        "石拱券"
+      ],
+      "relatedBuildings": [
+        "故宫",
+        "安济桥（大石桥）"
+      ],
+      "spotlightRank": 8
+    },
+    {
+      "id": "artifact-tianggong-zhuanzao",
+      "title": "《天工开物》造砖图",
+      "dynasty": "明",
+      "author": "宋应星",
+      "artifactType": "工艺图",
+      "shortLabel": "踏泥制坯",
+      "summary": "造砖图记录踏泥、制坯等材料生产过程，补足传统建筑从构件到材料的底层工艺证据。",
+      "image": "/images/craft/《天工开物》・造砖（踏泥、制坯）.png",
+      "detailImage": "/images/craft/《天工开物》・造砖（踏泥、制坯）.png",
+      "keywords": [
+        "造砖",
+        "制坯",
+        "材料"
+      ],
+      "relatedTerms": [
+        "瓦",
+        "台基",
+        "石拱券"
+      ],
+      "relatedBuildings": [
+        "故宫",
+        "城墙"
+      ],
+      "spotlightRank": 9
+    },
+    {
+      "id": "artifact-tianggong-zaowa",
+      "title": "《天工开物》造瓦图",
+      "dynasty": "明",
+      "author": "宋应星",
+      "artifactType": "工艺图",
+      "shortLabel": "坯干装窑",
+      "summary": "造瓦图呈现屋面材料进入建筑之前的生产环节，使瓦、琉璃瓦与屋面覆盖层获得工艺背景。",
+      "image": "/images/craft/《天工开物》・造瓦（坯干、装窑）.png",
+      "detailImage": "/images/craft/《天工开物》・造瓦（坯干、装窑）.png",
+      "keywords": [
+        "造瓦",
+        "屋面",
+        "窑烧"
+      ],
+      "relatedTerms": [
+        "瓦",
+        "琉璃瓦",
+        "檐"
+      ],
+      "relatedBuildings": [
+        "太和殿",
+        "故宫"
+      ],
+      "spotlightRank": 10
+    },
+    {
+      "id": "artifact-tianggong-zhuanyao",
+      "title": "《天工开物》砖窑烧制图",
+      "dynasty": "明",
+      "author": "宋应星",
+      "artifactType": "工艺图",
+      "shortLabel": "窨水出青",
+      "summary": "砖窑烧制图把火候、窑体与材料成色联系起来，是理解砖石建筑与台基材料的重要工艺切片。",
+      "image": "/images/craft/《天工开物》・砖窑烧制（窨水出青）.png",
+      "detailImage": "/images/craft/《天工开物》・砖窑烧制（窨水出青）.png",
+      "keywords": [
+        "砖窑",
+        "烧制",
+        "材料"
+      ],
+      "relatedTerms": [
+        "台基",
+        "石拱券",
+        "瓦"
+      ],
+      "relatedBuildings": [
+        "故宫",
+        "安济桥（大石桥）"
+      ],
+      "spotlightRank": 11
+    },
+    {
+      "id": "artifact-yuyao-jinzhuan",
+      "title": "御窑金砖古法制坯场景图",
+      "dynasty": "清",
+      "author": "传统匠工作坊",
+      "artifactType": "工艺图",
+      "shortLabel": "宫廷砖料工艺",
+      "summary": "御窑金砖制坯场景呈现皇家建筑材料从泥料到砖坯的生产细节，可连接宫殿台基与地面铺装的实际应用。",
+      "image": "/images/craft/御窑金砖（古法）・制坯场景.jpg",
+      "detailImage": "/images/craft/御窑金砖（古法）・制坯场景.jpg",
+      "keywords": [
+        "金砖",
+        "御窑",
+        "宫廷材料"
+      ],
+      "relatedTerms": [
+        "台基",
+        "开间",
+        "进深"
+      ],
+      "relatedBuildings": [
+        "故宫",
+        "太和殿"
+      ],
+      "spotlightRank": 12
+    },
+    {
+      "id": "artifact-foguang-dougong",
+      "title": "佛光寺东大殿斗栱与柱枋测绘手稿",
+      "dynasty": "唐",
+      "author": "中国营造学社",
+      "artifactType": "测绘图",
+      "shortLabel": "唐构斗栱实证",
+      "summary": "佛光寺大殿手稿把唐代木构的斗栱、柱枋和梁架关系压缩在同一张纸面上，是典籍术语与真实遗构互证的核心藏品。",
+      "image": "/images/craft/佛光寺大殿斗拱与柱枋手稿.jpg",
+      "detailImage": "/images/craft/佛光寺大殿斗拱与柱枋手稿.jpg",
+      "keywords": [
+        "佛光寺",
+        "斗栱",
+        "测绘"
+      ],
+      "relatedTerms": [
+        "铺作",
+        "昂",
+        "阑额",
+        "柱"
+      ],
+      "relatedBuildings": [
+        "佛光寺大殿"
+      ],
+      "spotlightRank": 13
+    },
+    {
+      "id": "artifact-yingxian-elevation",
+      "title": "应县木塔立面测绘图",
+      "dynasty": "辽",
+      "author": "中国营造学社",
+      "artifactType": "测绘图",
+      "shortLabel": "木塔立面与暗层",
+      "summary": "应县木塔测绘图呈现高层木构的层级、檐口和斗栱重复秩序，是木构体系垂直层叠逻辑的直观证据。",
+      "image": "/images/craft/应县木塔立面测绘图.jpg",
+      "detailImage": "/images/craft/应县木塔立面测绘图.jpg",
+      "keywords": [
+        "应县木塔",
+        "立面",
+        "测绘"
+      ],
+      "relatedTerms": [
+        "铺作",
+        "斗口",
+        "檐",
+        "柱"
+      ],
+      "relatedBuildings": [
+        "应县木塔"
+      ],
+      "spotlightRank": 14
+    },
+    {
+      "id": "artifact-li-jie-portrait",
+      "title": "李诫画像",
+      "dynasty": "北宋",
+      "author": "佚名",
+      "artifactType": "人物画像",
+      "shortLabel": "法式编修者",
+      "summary": "李诫画像作为人物入口，把抽象的制度文本重新连接到具体编修者与官式营造制度的发展脉络中。",
+      "image": "/images/craft/李诫（《营造法式》）画像.jpg",
+      "detailImage": "/images/craft/李诫（《营造法式》）画像.jpg",
+      "keywords": [
+        "李诫",
+        "营造法式",
+        "将作监"
+      ],
+      "relatedTerms": [
+        "材分制",
+        "铺作",
+        "单材"
+      ],
+      "relatedBuildings": [
+        "太和殿"
+      ],
+      "spotlightRank": 15
+    },
+    {
+      "id": "artifact-liang-sicheng",
+      "title": "梁思成工作照",
+      "dynasty": "近现代",
+      "author": "佚名",
+      "artifactType": "人物画像",
+      "shortLabel": "建筑史学开拓者",
+      "summary": "梁思成以现代测绘和图解方法重读古代文献与遗构，使《营造法式》等传统营造学重新进入现代科学体系。",
+      "image": "/images/craft/梁思成.jpg",
+      "detailImage": "/images/craft/梁思成.jpg",
+      "keywords": [
+        "梁思成",
+        "营造学社",
+        "测绘"
+      ],
+      "relatedTerms": [
+        "铺作",
+        "梁",
+        "柱",
+        "斗口"
+      ],
+      "relatedBuildings": [
+        "佛光寺大殿",
+        "应县木塔"
+      ],
+      "spotlightRank": 16
+    },
+    {
+      "id": "artifact-song-yingxing",
+      "title": "宋应星画像",
+      "dynasty": "明",
+      "author": "佚名",
+      "artifactType": "人物画像",
+      "shortLabel": "技术百科作者",
+      "summary": "宋应星代表了材料与工艺知识的另一条脉络，让传统建筑不只被理解为形制结果，也被还原为生动的制造过程。",
+      "image": "/images/craft/宋应星.png",
+      "detailImage": "/images/craft/宋应星.png",
+      "keywords": [
+        "宋应星",
+        "天工开物",
+        "工艺"
+      ],
+      "relatedTerms": [
+        "瓦",
+        "琉璃瓦",
+        "石拱券"
+      ],
+      "relatedBuildings": [
+        "故宫",
+        "安济桥（大石桥）"
+      ],
+      "spotlightRank": 17
+    },
+    {
+      "id": "artifact-yuanye",
+      "title": "《园冶》书影",
+      "dynasty": "明",
+      "author": "计成",
+      "artifactType": "典籍书影",
+      "shortLabel": "造园理论原典",
+      "summary": "《园冶》把相地、立基、屋宇、借景等园林营造经验组织成理论文本，是古代文人造园知识和审美意趣的集大成之作。",
+      "image": "/images/craft/園冶.jpg",
+      "detailImage": "/images/craft/園冶.jpg",
+      "keywords": [
+        "园冶",
+        "造园",
+        "借景"
+      ],
+      "relatedTerms": [
+        "台基",
+        "开间",
+        "卷棚"
+      ],
+      "relatedBuildings": [
+        "颐和园",
+        "避暑山庄"
+      ],
+      "spotlightRank": 18
+    }
+  ]
+}

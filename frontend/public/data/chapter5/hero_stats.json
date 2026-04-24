@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "hero-stats-v1",
+  "chapter": "chapter5",
+  "updatedAt": "2026-04-24",
+  "stats": [
+    {
+      "id": "stat_scholars",
+      "label": "人物",
+      "value": 50,
+      "unit": "位",
+      "shortNote": "自鲁班至梁思成——构筑中国营造文明的千年匠师与学人谱系。",
+      "sourceDataset": "scientists.json",
+      "sourceField": "Array.length",
+      "visualRole": "hero-top-left"
+    },
+    {
+      "id": "stat_codices",
+      "label": "著作",
+      "value": 91,
+      "unit": "部",
+      "shortNote": "从《考工记》的礼制到《营造法式》的材分，沉淀为可视检索的文本图录。",
+      "sourceDataset": "books.json",
+      "sourceField": "Array.length",
+      "visualRole": "hero-top-right"
+    },
+    {
+      "id": "stat_lineages",
+      "label": "关系血脉",
+      "value": 106,
+      "unit": "条",
+      "shortNote": "人物、典籍与真实建筑交织的无形网络，每一条脉络皆可溯源。",
+      "sourceDataset": "chapter5_relations.json",
+      "sourceField": "items.length",
+      "visualRole": "hero-bottom-left"
+    },
+    {
+      "id": "stat_terminology",
+      "label": "术语词条",
+      "value": 37,
+      "unit": "条",
+      "shortNote": "昂、斗、柱、额——解构古典木构建筑的底层物理与美学词汇。",
+      "sourceDataset": "architecture_terms.json",
+      "sourceField": "Array.length",
+      "visualRole": "hero-bottom-right"
+    }
+  ]
+}
