@@ -57,10 +57,7 @@ export default function ThemeChapterTradition() {
   const content = useMemo(() => {
     if (!science || !scientists || !books || !architectureTerms) return null
 
-    const glossaryCount = new Set([
-      ...science.glossary.map((item) => item.term),
-      ...architectureTerms.map((item) => item.term),
-    ]).size
+    const glossaryCount = new Set(architectureTerms.map((item) => item.term)).size
     const dynasties = new Set<string>()
 
     scientists.scientists.forEach((item) => {
@@ -99,7 +96,7 @@ export default function ThemeChapterTradition() {
       {
         label: '术语词条',
         value: formatNumber(glossaryCount),
-        note: '装置 11：术语宝典支持拼音索引、搜索与章节跳转。',
+        note: '装置 11：可循拼音检词，并随篇章回望营造源流。',
       },
     ]
 
@@ -138,17 +135,16 @@ export default function ThemeChapterTradition() {
         label: '中国古建筑术语宝典',
         sublabel: 'Installation 11 · Interactive Glossary',
         kicker: 'Tool Exhibit',
-        title: '术语查询与章节跳转',
+        title: '按图检义，循章访古',
         summary: '装置 11',
         content: (
           <div className="viz-grid viz-grid--single">
-            <ChartCard accent="var(--accent-blue)">
+            <div className="glossary-atlas-shell">
               <ArchitectureGlossaryAtlas
                 terms={architectureTerms}
-                scienceGlossary={science.glossary}
                 presentMode={presentMode}
               />
-            </ChartCard>
+            </div>
           </div>
         ),
       },

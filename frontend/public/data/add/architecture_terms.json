@@ -1,14 +1,906 @@
 {
   "architecture_terms": [
-    {"term": "斗拱", "definition": "中国传统木结构承重构件"},
-    {"term": "开间", "definition": "柱与柱之间的空间单位"},
-    {"term": "进深", "definition": "建筑纵向长度"},
-    {"term": "梁", "definition": "水平承重结构"},
-    {"term": "柱", "definition": "垂直承重结构"},
-    {"term": "檐", "definition": "屋顶边缘部分"},
-    {"term": "脊", "definition": "屋顶顶部线"},
-    {"term": "台基", "definition": "建筑基础平台"},
-    {"term": "瓦", "definition": "屋顶覆盖材料"},
-    {"term": "榫卯", "definition": "木结构连接方式"}
+    {
+      "id": "term-001",
+      "term": "昂",
+      "pinyin": "áng",
+      "english": "ang",
+      "definition": "斜向出跳构件",
+      "usage": "斗栱出跳",
+      "dynastyRange": "宋-清",
+      "category": "斗栱构件",
+      "relatedBuildingTypes": [
+        "佛光寺东大殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/昂.png",
+      "description": "斗栱中的斜向悬挑构件。外端下倾的称下昂，用于挑出屋檐并平衡内外交点；外端上倾的称上昂。是唐宋时期高级大木作的重要特征。",
+      "relatedTerms": [
+        "下昂",
+        "上昂",
+        "华头子"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-002",
+      "term": "材分制",
+      "pinyin": "cái fēn zhì",
+      "english": "cai-fen system",
+      "definition": "材高15分的基本模数体系",
+      "usage": "全木构",
+      "dynastyRange": "宋-清",
+      "category": "建筑制度",
+      "relatedBuildingTypes": [
+        "应县木塔"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/材分制.png",
+      "description": "宋代《营造法式》确定的建筑模数制度。以“材”为基本单位，规定了木构架各部件的断面和长度比例，使建筑构件标准化。",
+      "relatedTerms": [
+        "单材",
+        "足材",
+        "斗口"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-003",
+      "term": "叉手",
+      "pinyin": "chā shǒu",
+      "english": "chashou",
+      "definition": "斜撑构件",
+      "usage": "梁架稳定",
+      "dynastyRange": "宋-清",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "南禅寺大殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/叉手.png",
+      "description": "立在平梁两端到脊槫（脊檩）之间的斜撑部件。汉至唐代常直接相交成三角形，晚唐五代起多在中间夹蜀柱以增强梁架结构的整体稳定性。",
+      "relatedTerms": [
+        "平梁",
+        "蜀柱",
+        "托脚"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-004",
+      "term": "穿斗式",
+      "pinyin": "chuān dǒu shì",
+      "english": "through-jointed",
+      "definition": "柱直接承檩+穿枋拉结",
+      "usage": "民居",
+      "dynastyRange": "明-清",
+      "category": "结构类型",
+      "relatedBuildingTypes": [
+        "徽派民居",
+        "四川民居"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》（民间实践）",
+      "illustration": "/images/terms/穿斗式.png",
+      "description": "中国传统木构架主要形式之一。用较密的柱直接承托檩条，柱与柱之间不用大梁，而是用穿枋横向贯穿拉结。多见于南方及山地民居，木料小但抗震整体性好。",
+      "relatedTerms": [
+        "抬梁式",
+        "干栏式"
+      ],
+      "chapters": [
+        "民居"
+      ]
+    },
+    {
+      "id": "term-005",
+      "term": "椽",
+      "pinyin": "chuán",
+      "english": "rafter",
+      "definition": "屋顶斜木条",
+      "usage": "屋面基层",
+      "dynastyRange": "通用",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》;《工程做法则例》",
+      "illustration": "/images/terms/椽.png",
+      "description": "密排在檩（槫）上、与屋脊垂直的细长木构件。用于承托屋面板和瓦当重量，按位置可分为脑椽、花架椽、檐椽等，是决定屋顶弧度（举折/举架）的直接附着体。",
+      "relatedTerms": [
+        "檩",
+        "槫",
+        "飞椽",
+        "瓦"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-006",
+      "term": "单材",
+      "pinyin": "dān cái",
+      "english": "dan cai",
+      "definition": "单材高度",
+      "usage": "斗栱",
+      "dynastyRange": "宋",
+      "category": "建筑制度",
+      "relatedBuildingTypes": [
+        "应县木塔"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/单材.png",
+      "description": "《营造法式》模数制术语，指标准用材本身的截面高度，不含上部的“栔”。其广（高）厚比通常为15分与10分，是唐宋大木作最基本的度量单位。",
+      "relatedTerms": [
+        "足材",
+        "材分制",
+        "栔"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-007",
+      "term": "斗口",
+      "pinyin": "dǒu kǒu",
+      "english": "doukou",
+      "definition": "斗的开口宽度",
+      "usage": "斗栱",
+      "dynastyRange": "宋-清",
+      "category": "建筑制度",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《工程做法则例》",
+      "illustration": "/images/terms/斗口.png",
+      "description": "清代《工程做法则例》规定的基本模数单位。指底部坐斗上用于插放栱、翘、昂的开口宽度。分为十一等，以此作为控制清代官式建筑整体各部件尺度的标准。",
+      "relatedTerms": [
+        "材分制",
+        "坐斗",
+        "平身科"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-008",
+      "term": "干栏",
+      "pinyin": "gān lán",
+      "english": "gan lan",
+      "definition": "架空木楼",
+      "usage": "民居",
+      "dynastyRange": "明-清",
+      "category": "建筑类型",
+      "relatedBuildingTypes": [
+        "西双版纳傣族竹楼"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《新唐书》",
+      "illustration": "/images/terms/干栏.png",
+      "description": "多利用山坡建房，底层用木桩或竹马架空构成的居住建筑形式。上层铺设楼板用于居住，可避潮湿虫蛇，平面自由，广泛分布于南方少数民族及炎热多雨地区。",
+      "relatedTerms": [
+        "穿斗式",
+        "吊脚楼"
+      ],
+      "chapters": [
+        "民居"
+      ]
+    },
+    {
+      "id": "term-009",
+      "term": "脊",
+      "pinyin": "",
+      "english": "",
+      "definition": "屋顶顶部线",
+      "usage": "",
+      "dynastyRange": "",
+      "category": "屋顶构件",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/脊.png",
+      "description": "",
+      "relatedTerms": [
+        "正脊",
+        "垂脊",
+        "戗脊",
+        "鸱吻"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-010",
+      "term": "进深",
+      "pinyin": "",
+      "english": "",
+      "definition": "建筑纵向长度",
+      "usage": "",
+      "dynastyRange": "",
+      "category": "建筑空间",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/进深.png",
+      "description": "",
+      "relatedTerms": [
+        "面阔",
+        "开间",
+        "柱网"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-011",
+      "term": "举架",
+      "pinyin": "jǔ jià",
+      "english": "roof pitch",
+      "definition": "屋顶起坡比例",
+      "usage": "屋顶",
+      "dynastyRange": "明-清",
+      "category": "建筑制度",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《工程做法则例》",
+      "illustration": "/images/terms/举架.png",
+      "description": "清代确定屋顶曲面坡度的方法。从檐步向脊步，依次按五举、六五举、七五举、九举等递增比例推算各檩条高度，形成中国建筑特有的上陡下缓的优美弧线。",
+      "relatedTerms": [
+        "举折",
+        "提栈",
+        "步架"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-012",
+      "term": "卷棚",
+      "pinyin": "juǎn péng",
+      "english": "juan peng",
+      "definition": "圆弧屋顶",
+      "usage": "园林/民居",
+      "dynastyRange": "清",
+      "category": "屋顶形式",
+      "relatedBuildingTypes": [
+        "颐和园长廊"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《工程做法则例》",
+      "illustration": "/images/terms/卷棚.png",
+      "description": "不设明显正脊的双坡屋面形式。两坡相接处通过弧形罗锅椽过渡相连，呈圆弧状，可结合硬山、悬山或歇山做法，多见于园林建筑、游廊，风格轻巧圆润。",
+      "relatedTerms": [
+        "歇山",
+        "硬山",
+        "罗锅椽"
+      ],
+      "chapters": [
+        "民居"
+      ]
+    },
+    {
+      "id": "term-013",
+      "term": "开间",
+      "pinyin": "",
+      "english": "",
+      "definition": "柱与柱之间的空间单位",
+      "usage": "",
+      "dynastyRange": "",
+      "category": "建筑空间",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/开间.png",
+      "description": "",
+      "relatedTerms": [
+        "面阔",
+        "进深",
+        "间缝"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-014",
+      "term": "阑额",
+      "pinyin": "lán é",
+      "english": "lan'e",
+      "definition": "柱间水平联系枋",
+      "usage": "柱间联系",
+      "dynastyRange": "宋-清",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "佛光寺东大殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/阑额.png",
+      "description": "联系柱头之间并插入柱身的水平构件（清代称为大额枋）。其上平放普拍枋承托斗栱，能够大大加强柱网的横向整体刚度与稳定性。",
+      "relatedTerms": [
+        "由额",
+        "普拍枋",
+        "雀替"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-015",
+      "term": "梁",
+      "pinyin": "",
+      "english": "",
+      "definition": "水平承重结构",
+      "usage": "",
+      "dynastyRange": "",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/梁.png",
+      "description": "",
+      "relatedTerms": [
+        "檩",
+        "柱",
+        "抬梁式",
+        "栿"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-016",
+      "term": "琉璃瓦",
+      "pinyin": "liú lí wǎ",
+      "english": "glazed tile",
+      "definition": "彩色琉璃屋面",
+      "usage": "皇宫/官府",
+      "dynastyRange": "明-清",
+      "category": "屋面材料",
+      "relatedBuildingTypes": [
+        "故宫建筑群"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《大清会典》",
+      "illustration": "/images/terms/琉璃瓦.png",
+      "description": "表面施以各色铅釉并在较低温度下二次烧制而成的陶瓦。色彩艳丽且防水性能极佳，其中黄、绿琉璃瓦为明清时期皇家宫殿、坛庙等高等级建筑专属的建筑材料。",
+      "relatedTerms": [
+        "筒瓦",
+        "板瓦",
+        "庑殿"
+      ],
+      "chapters": [
+        "皇宫",
+        "官府"
+      ]
+    },
+    {
+      "id": "term-017",
+      "term": "铺作",
+      "pinyin": "pūzuò",
+      "english": "puzuo",
+      "definition": "斗栱层数叠加方式",
+      "usage": "柱头/檐下",
+      "dynastyRange": "宋-清",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "独乐寺观音阁"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/铺作.png",
+      "description": "宋代对斗栱及相关出跳构件的统称。依位置分柱头铺作、补间铺作和转角铺作。出跳越多数级越高，如“七铺作双抄双下昂”为高级别大木作形制。",
+      "relatedTerms": [
+        "斗栱",
+        "昂",
+        "转角铺作"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-018",
+      "term": "雀替",
+      "pinyin": "què tì",
+      "english": "que ti",
+      "definition": "柱间雀替",
+      "usage": "梁枋下",
+      "dynastyRange": "明-清",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "颐和园画中游"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《工程做法则例》",
+      "illustration": "/images/terms/雀替.png",
+      "description": "安置在梁或枋与柱交接处的三角形垫托构件。由宋代的“绰幕枋”演变而来，具有缩短横向跨度、抵抗剪力的结构作用，明清时雕刻繁复，兼具极强的装饰功能。",
+      "relatedTerms": [
+        "绰幕枋",
+        "大额枋",
+        "坐斗"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-019",
+      "term": "石拱券",
+      "pinyin": "shí gǒng quàn",
+      "english": "stone arch",
+      "definition": "石块砌筑拱形",
+      "usage": "桥梁",
+      "dynastyRange": "隋-清",
+      "category": "结构形式",
+      "relatedBuildingTypes": [
+        "赵州桥"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《水经注》",
+      "illustration": "/images/terms/石拱券.png",
+      "description": "利用楔形石块砌筑的弧形受力结构。利用块材之间的挤压力将上部的垂直荷载转化为沿拱圈向下的轴压力，广泛用于中国古代的石桥、城门洞、地下陵墓及窑洞。",
+      "relatedTerms": [
+        "石券桥",
+        "窑洞",
+        "发券"
+      ],
+      "chapters": [
+        "桥梁"
+      ]
+    },
+    {
+      "id": "term-020",
+      "term": "石券桥",
+      "pinyin": "shí quàn qiáo",
+      "english": "stone arch bridge",
+      "definition": "石拱桥体",
+      "usage": "桥梁",
+      "dynastyRange": "隋-清",
+      "category": "建筑类型",
+      "relatedBuildingTypes": [
+        "赵州桥"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《天工开物》",
+      "illustration": "/images/terms/石券桥.png",
+      "description": "以石构拱券作为主要承重体和跨越结构的桥梁类型。具有抗压强度高、使用寿命长的特点，隋代李春设计的赵州桥即为世界著名的敞肩式石券桥。",
+      "relatedTerms": [
+        "石拱券",
+        "敞肩拱"
+      ],
+      "chapters": [
+        "桥梁"
+      ]
+    },
+    {
+      "id": "term-021",
+      "term": "蜀柱",
+      "pinyin": "shǔ zhù",
+      "english": "shu column",
+      "definition": "短柱承梁",
+      "usage": "梁架",
+      "dynastyRange": "宋-清",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "南禅寺大殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/蜀柱.png",
+      "description": "立在横梁上用于承托上方另一层短梁或檩条的矮柱。宋《营造法式》中常与驼峰、叉手配合使用，以传递荷载并调节屋脊高度，明清时期多演变为“瓜柱”。",
+      "relatedTerms": [
+        "驼峰",
+        "叉手",
+        "平梁",
+        "瓜柱"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-022",
+      "term": "榫卯",
+      "pinyin": "sǔn mǎo",
+      "english": "sunmao",
+      "definition": "榫头卯眼连接",
+      "usage": "无钉木构",
+      "dynastyRange": "通用",
+      "category": "结构节点",
+      "relatedBuildingTypes": [
+        "应县木塔"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《考工记》",
+      "illustration": "/images/terms/榫卯.png",
+      "description": "中国木构建筑核心连接方式。构件凸出部分为榫，凹进部分为卯，不使用铁钉，利用木材弹性实现刚柔并济的非刚性连接，在地震受力时可产生微小形变以消耗能量。",
+      "relatedTerms": [
+        "斗栱",
+        "大木作",
+        "木构架"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-023",
+      "term": "台基",
+      "pinyin": "",
+      "english": "",
+      "definition": "建筑基础平台",
+      "usage": "",
+      "dynastyRange": "",
+      "category": "建筑基础",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/台基.png",
+      "description": "",
+      "relatedTerms": [
+        "须弥座",
+        "踏跺",
+        "阶级"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-024",
+      "term": "抬梁式",
+      "pinyin": "tái liáng shì",
+      "english": "post-and-beam",
+      "definition": "柱上梁+梁上短柱承檩",
+      "usage": "宫殿/民居",
+      "dynastyRange": "宋-清",
+      "category": "结构类型",
+      "relatedBuildingTypes": [
+        "佛光寺东大殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/抬梁式.png",
+      "description": "中国古代北方及官式建筑最常见的木构架体系。在柱顶上层叠安放横梁，梁上立短柱承托上一层较短的梁，层层叠落。内部空间跨度大，但耗费粗大原木。",
+      "relatedTerms": [
+        "穿斗式",
+        "殿堂式"
+      ],
+      "chapters": [
+        "皇宫",
+        "民居"
+      ]
+    },
+    {
+      "id": "term-025",
+      "term": "替木",
+      "pinyin": "tì mù",
+      "english": "timu",
+      "definition": "短木垫块",
+      "usage": "斗栱下垫",
+      "dynastyRange": "宋",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "佛光寺东大殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/替木.png",
+      "description": "与椽、枋平行，垫在两个构件对接接口下方的一段短木。能增加受力接触面积、缩短上方跨度并防止构件下垂，唐宋建筑必用，明清官式建筑渐被淘汰。",
+      "relatedTerms": [
+        "槫",
+        "橑檐枋"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-026",
+      "term": "驼峰",
+      "pinyin": "tuó fēng",
+      "english": "tuo peak",
+      "definition": "驼峰形垫木",
+      "usage": "梁头",
+      "dynastyRange": "宋-清",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "南禅寺大殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/驼峰.png",
+      "description": "因形似骆驼之峰而得名的垫木构件。通常置于上下两层梁之间，或承托蜀柱、斗栱，起结构支撑与装饰双重作用。《营造法式》记录有毡立、鹰嘴等多种雕饰形式。",
+      "relatedTerms": [
+        "蜀柱",
+        "角背",
+        "襻间"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-027",
+      "term": "瓦",
+      "pinyin": "",
+      "english": "",
+      "definition": "屋顶覆盖材料",
+      "usage": "",
+      "dynastyRange": "",
+      "category": "屋面材料",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《天工开物》",
+      "illustration": "/images/terms/瓦.png",
+      "description": "",
+      "relatedTerms": [
+        "板瓦",
+        "筒瓦",
+        "琉璃瓦"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-028",
+      "term": "庑殿",
+      "pinyin": "wǔ diàn",
+      "english": "wu dian",
+      "definition": "四面坡顶(最高级)",
+      "usage": "皇宫",
+      "dynastyRange": "明-清",
+      "category": "屋顶形式",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/庑殿.png",
+      "description": "中国古代最高等级的屋顶形式（宋称“四阿顶”）。由一条正脊和四条垂脊组成，呈四面坡倾斜。重檐庑殿顶唯有皇家正殿（如太和殿）与孔庙主殿方可使用。",
+      "relatedTerms": [
+        "歇山顶",
+        "正脊",
+        "推山"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-029",
+      "term": "歇山",
+      "pinyin": "xiē shān",
+      "english": "xie shan",
+      "definition": "四面坡顶",
+      "usage": "皇宫",
+      "dynastyRange": "明-清",
+      "category": "屋顶形式",
+      "relatedBuildingTypes": [
+        "天安门"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/歇山.png",
+      "description": "等级仅次于庑殿的屋顶形式（宋称“九脊顶”或“厦两头”）。上半部呈悬山状，下半部呈四坡状，转角轻盈灵动，广泛用于宫殿次要建筑及寺庙等大型建筑。",
+      "relatedTerms": [
+        "庑殿",
+        "悬山",
+        "九脊顶"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-030",
+      "term": "悬山",
+      "pinyin": "xuán shān",
+      "english": "xuan shan",
+      "definition": "屋顶两端出檐",
+      "usage": "民居",
+      "dynastyRange": "明-清",
+      "category": "屋顶形式",
+      "relatedBuildingTypes": [
+        "平遥古城民居"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/悬山.png",
+      "description": "双坡屋顶形式之一。正脊和檩条延伸出两端山墙之外，形成两面出挑的坡顶（宋称“不厦两头造”），能保护山墙免受雨水侵蚀，多用于南方建筑或附属房屋。",
+      "relatedTerms": [
+        "硬山",
+        "搏风板"
+      ],
+      "chapters": [
+        "民居"
+      ]
+    },
+    {
+      "id": "term-031",
+      "term": "檐",
+      "pinyin": "",
+      "english": "",
+      "definition": "屋顶边缘部分",
+      "usage": "",
+      "dynastyRange": "",
+      "category": "屋顶构件",
+      "relatedBuildingTypes": [
+        "佛光寺东大殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/檐.png",
+      "description": "",
+      "relatedTerms": [
+        "飞椽",
+        "斗栱",
+        "屋檐"
+      ],
+      "chapters": []
+    },
+    {
+      "id": "term-032",
+      "term": "窑洞",
+      "pinyin": "yáo dòng",
+      "english": "yao dong",
+      "definition": "掘土拱形洞穴",
+      "usage": "民居",
+      "dynastyRange": "明-清",
+      "category": "建筑类型",
+      "relatedBuildingTypes": [
+        "延安窑洞"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《诗经》",
+      "illustration": "/images/terms/窑洞.png",
+      "description": "中国西北黄土高原特有的传统居住建筑形式。利用黄土的直立性和保暖隔热性能，通过开凿拱券形洞穴建造，具有冬暖夏凉、节约建材、因地制宜的特点。",
+      "relatedTerms": [
+        "石拱券",
+        "下沉式院落"
+      ],
+      "chapters": [
+        "民居"
+      ]
+    },
+    {
+      "id": "term-033",
+      "term": "硬山",
+      "pinyin": "yìng shān",
+      "english": "ying shan",
+      "definition": "屋顶两端封山",
+      "usage": "官府/民居",
+      "dynastyRange": "清",
+      "category": "屋顶形式",
+      "relatedBuildingTypes": [
+        "北京四合院"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《工程做法则例》",
+      "illustration": "/images/terms/硬山.png",
+      "description": "双坡屋顶形式之一。左右两端山墙包住屋面或与屋面平齐，檩条不悬挑出山墙外。明清时期普及，防风防火性能好，广泛应用于北方民居及次要官式用房。",
+      "relatedTerms": [
+        "悬山",
+        "封火墙",
+        "马头墙"
+      ],
+      "chapters": [
+        "官府",
+        "民居"
+      ]
+    },
+    {
+      "id": "term-034",
+      "term": "月梁",
+      "pinyin": "yuè liáng",
+      "english": "yue beam",
+      "definition": "月形梁",
+      "usage": "民居/官府",
+      "dynastyRange": "明-清",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "晋祠圣母殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/月梁.png",
+      "description": "经过艺术加工、底面向上微弓的横向梁架。形如新月，端部常做雕刻与卷杀，多用于暴露在视线内的明间（明栿），在南方民居及唐宋古建中尤为常见。",
+      "relatedTerms": [
+        "直梁",
+        "抬梁式",
+        "明栿"
+      ],
+      "chapters": [
+        "官府",
+        "民居"
+      ]
+    },
+    {
+      "id": "term-035",
+      "term": "藻井",
+      "pinyin": "zǎo jǐng",
+      "english": "caisson ceiling",
+      "definition": "方形天花",
+      "usage": "宫殿顶",
+      "dynastyRange": "明-清",
+      "category": "室内装修",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/藻井.png",
+      "description": "中国古代高级宫殿、坛庙神佛像上方特有的伞盖状顶棚装饰。呈向上隆起的穹窿状，多利用小木作交错叠压而成，常绘有龙凤或星象，极具神圣与威严感。",
+      "relatedTerms": [
+        "平棊",
+        "天花",
+        "斗栱"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-036",
+      "term": "柱",
+      "pinyin": "",
+      "english": "",
+      "definition": "垂直承重结构",
+      "usage": "",
+      "dynastyRange": "",
+      "category": "大木作构件",
+      "relatedBuildingTypes": [
+        "故宫太和殿"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/柱.png",
+      "description": "",
+      "relatedTerms": [
+        "梁",
+        "檐柱",
+        "侧脚",
+        "生起"
+      ],
+      "chapters": [
+        "皇宫"
+      ]
+    },
+    {
+      "id": "term-037",
+      "term": "足材",
+      "pinyin": "zú cái",
+      "english": "zu cai",
+      "definition": "足材高度(含栱)",
+      "usage": "斗栱",
+      "dynastyRange": "宋",
+      "category": "建筑制度",
+      "relatedBuildingTypes": [
+        "应县木塔"
+      ],
+      "relatedBuildingIds": [],
+      "sourceBook": "《营造法式》",
+      "illustration": "/images/terms/足材.png",
+      "description": "《营造法式》模数制术语。指单材的广（高，一般为15分）加上其上方垫木“栔”的高度（一般为6分），共计21分，是计算斗栱垂直总高度的基本单位。",
+      "relatedTerms": [
+        "单材",
+        "材分制",
+        "栔"
+      ],
+      "chapters": []
+    }
   ]
 }
