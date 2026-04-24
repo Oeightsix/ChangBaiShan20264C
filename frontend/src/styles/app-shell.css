@@ -3502,6 +3502,125 @@
   color: var(--ink-500);
 }
 
+.bridge-structure-atlas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.bridge-structure-atlas__card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background:
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--bridge-color) 10%, transparent), transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(247, 241, 225, 0.44));
+}
+
+.bridge-structure-atlas__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bridge-structure-atlas__eyebrow {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.bridge-structure-atlas__head h4 {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  color: var(--ink-900);
+}
+
+.bridge-structure-atlas__head strong {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--bridge-color);
+}
+
+.bridge-structure-atlas__diagram svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bridge-structure-atlas__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bridge-structure-atlas__metrics span,
+.bridge-structure-atlas__materials span {
+  padding: 6px 8px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.52);
+  font-size: 11px;
+  color: var(--ink-700);
+}
+
+.bridge-structure-atlas__path {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.bridge-structure-atlas__path span {
+  position: relative;
+  padding: 7px 10px 7px 16px;
+  border-left: 2px solid var(--bridge-color);
+  background: rgba(255, 255, 255, 0.42);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-700);
+}
+
+.bridge-structure-atlas__desc,
+.bridge-structure-atlas__feature {
+  font-size: 12px;
+  line-height: 1.78;
+  color: var(--ink-500);
+}
+
+.bridge-structure-atlas__feature {
+  color: var(--ink-700);
+}
+
+.bridge-structure-atlas__foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bridge-structure-atlas__foot span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.bridge-structure-atlas__foot strong {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-900);
+}
+
+.bridge-structure-atlas__materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .scientist-timeline {
   display: grid;
   gap: 14px;
@@ -4902,6 +5021,48 @@
   gap: 12px;
 }
 
+.bridge-construction__bridge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.bridge-construction__bridge-btn {
+  text-align: left;
+  border: 1px solid rgba(26, 22, 18, 0.12);
+  background: rgba(255, 255, 255, 0.42);
+  padding: 10px 12px;
+  display: grid;
+  gap: 3px;
+  transition: background var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
+}
+
+.bridge-construction__bridge-btn span {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.bridge-construction__bridge-btn strong {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-900);
+}
+
+.bridge-construction__bridge-btn em {
+  font-size: 11px;
+  font-style: normal;
+  color: var(--ink-500);
+}
+
+.bridge-construction__bridge-btn:hover,
+.bridge-construction__bridge-btn.is-active {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(46, 82, 102, 0.26);
+  transform: translateY(-1px);
+}
+
 .bridge-construction__head {
   display: grid;
   gap: 4px;
@@ -4930,11 +5091,65 @@
   background:
     radial-gradient(circle at 18% 16%, rgba(46, 82, 102, 0.14), transparent 52%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(247, 241, 225, 0.58));
+  overflow: hidden;
+}
+
+.bridge-construction__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.85fr);
+  gap: 16px;
+  align-items: stretch;
 }
 
 .bridge-construction__text {
   font-size: 10px;
   fill: var(--ink-700);
+}
+
+.bridge-construction__detail {
+  border: 1px solid rgba(26, 22, 18, 0.12);
+  background: rgba(255, 255, 255, 0.46);
+  padding: 16px 18px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.bridge-construction__detail-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.bridge-construction__detail-meta span {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.bridge-construction__detail-meta strong {
+  font-size: 12px;
+  color: var(--ch-4);
+}
+
+.bridge-construction__detail-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.45;
+  color: var(--ink-900);
+}
+
+.bridge-construction__detail-desc,
+.bridge-construction__detail-source {
+  font-size: 12px;
+  line-height: 1.85;
+  color: var(--ink-700);
+}
+
+.bridge-construction__detail-source {
+  color: var(--ink-500);
 }
 
 .bridge-construction__controls {
@@ -4981,6 +5196,16 @@
 .bridge-construction__steps li p {
   font-size: 12px;
   color: var(--ink-700);
+}
+
+.bridge-construction__steps li div {
+  display: grid;
+  gap: 3px;
+}
+
+.bridge-construction__steps li small {
+  font-size: 11px;
+  color: var(--ink-500);
 }
 
 .palace-time-sandbox {
@@ -6373,6 +6598,14 @@
     font-size: 16px;
   }
 
+  .bridge-structure-atlas {
+    grid-template-columns: 1fr;
+  }
+
+  .bridge-construction__layout {
+    grid-template-columns: 1fr;
+  }
+
   .palace-profile-legend {
     grid-template-columns: 1fr;
   }
@@ -6581,6 +6814,10 @@
     min-height: 660px;
   }
 
+  .bridge-structure-atlas__foot {
+    grid-template-columns: 1fr;
+  }
+
   .temporal-panorama__note {
     font-size: 12px;
   }
@@ -6670,6 +6907,10 @@
   .bridge-relay-map__legend span,
   .scientist-timeline__legend span {
     width: calc(50% - 4px);
+  }
+
+  .bridge-construction__bridge-list {
+    grid-template-columns: 1fr;
   }
 
   .tradition-node-label {

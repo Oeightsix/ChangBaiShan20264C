@@ -326,13 +326,33 @@ export interface DougongComponentsData {
   dougong_components: DougongComponentItem[]
 }
 
+export interface BridgeConstructionStepItem {
+  id: string
+  bridge_name: string
+  structure_type: string
+  step_order: number
+  title: string
+  description: string
+  duration_note?: string | null
+  confidence?: string
+  source_note?: string
+}
+
 export interface BridgeConstructionData {
-  zhaozhou_bridge_construction: string[]
+  bridge_construction_steps: BridgeConstructionStepItem[]
 }
 
 export interface BridgeTypeItem {
+  id: string
   type: string
-  structure: string
+  structure_principle: string
+  load_path?: string
+  typical_span_range?: string
+  typical_material?: string
+  representative_example_ids?: string[]
+  description?: string
+  confidence?: string
+  source_note?: string
 }
 
 export interface BridgeTypesData {
@@ -362,15 +382,26 @@ export interface ArchitectureTermsData {
 }
 
 export interface BridgeDetailItem {
+  id: string
   name: string
   dynasty: string
   province: string
   material: string
-  batch: string
-  span_m: number
+  span_m: number | null
   structure_type: string
-  arch_count: number
+  arch_count: number | null
   note: string
+  built_year?: string
+  total_length_m?: number | null
+  width_m?: number | null
+  height_m?: number | null
+  engineering_feature?: string
+  current_status?: string
+  description?: string
+  longitude?: number | null
+  latitude?: number | null
+  confidence?: string
+  source_note?: string
 }
 
 export interface ChapterRelationItem {

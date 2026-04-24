@@ -1,29 +1,30 @@
 import React, { useMemo } from 'react'
 import * as d3 from 'd3'
 import type { BridgeDetailItem, BridgeTypeItem } from '../../types/data'
+import {
+  BRIDGE_STRUCTURE_COLORS,
+  normalizeBridgeStructure,
+  type BridgeStructureFamily,
+} from '../../utils/bridgeUtils'
 
 interface BridgeSpanProfileAxisProps {
   items: BridgeDetailItem[]
   bridgeTypes: BridgeTypeItem[]
 }
 
-const DYNASTY_ORDER = ['隋', '宋', '南宋', '金', '元', '明', '清']
-const TYPE_COLORS: Record<string, string> = {
-  梁: '#8B7355',
-  拱: '#B03A2E',
-  索: '#2E5266',
-  浮: '#6B8E6B',
+const DYNASTY_ORDER = ['隋', '北宋', '南宋', '宋', '金', '元', '明', '清', '清末']
+const TYPE_COLORS: Record<BridgeStructureFamily, string> = {
+  梁: BRIDGE_STRUCTURE_COLORS.梁,
+  拱: BRIDGE_STRUCTURE_COLORS.拱,
+  索: BRIDGE_STRUCTURE_COLORS.索,
+  浮: BRIDGE_STRUCTURE_COLORS.浮,
 }
 
 function normalizeType(type: string) {
-  if (type.includes('梁')) return '梁'
-  if (type.includes('拱')) return '拱'
-  if (type.includes('索')) return '索'
-  if (type.includes('浮')) return '浮'
-  return '梁'
+  return normalizeBridgeStructure(type)
 }
 
-function profilePath(type: string, width: number, height: number) {
+function profilePath(type: BridgeStructureFamily, width: number, height: number) {
   const half = width / 2
   if (type === '拱') {
     return `M ${-half} 0 Q 0 ${-height} ${half} 0`
@@ -38,6 +39,7 @@ function profilePath(type: string, width: number, height: number) {
 }
 
 export default function BridgeSpanProfileAxis({ items, bridgeTypes }: BridgeSpanProfileAxisProps) {
+  const validItems = useMemo(() => items.filter((item) => (item.span_m ?? 0) > 0), [items])
   const width = 760
   const height = 420
   const margin = { top: 22, right: 18, bottom: 72, left: 56 }
@@ -45,7 +47,7 @@ export default function BridgeSpanProfileAxis({ items, bridgeTypes }: BridgeSpan
   const innerHeight = height - margin.top - margin.bottom
 
   const dynasties = useMemo(() => {
-    const unique = Array.from(new Set(items.map((item) => item.dynasty)))
+    const unique = Array.from(new Set(validItems.map((item) => item.dynasty)))
     return unique.sort((a, b) => {
       const ia = DYNASTY_ORDER.indexOf(a)
       const ib = DYNASTY_ORDER.indexOf(b)
@@ -54,13 +56,13 @@ export default function BridgeSpanProfileAxis({ items, bridgeTypes }: BridgeSpan
       if (ib === -1) return -1
       return ia - ib
     })
-  }, [items])
+  }, [validItems])
 
   const x = d3.scalePoint<string>().domain(dynasties).range([0, innerWidth]).padding(0.65)
-  const maxSpan = d3.max(items, (item) => item.span_m) ?? 100
+  const maxSpan = d3.max(validItems, (item) => item.span_m ?? 0) ?? 100
   const y = d3.scaleLinear().domain([0, maxSpan]).nice().range([innerHeight, 0])
   const spanToWidth = d3.scaleLinear().domain([0, maxSpan]).range([18, 96])
-  const archToHeight = d3.scaleSqrt().domain([1, d3.max(items, (item) => item.arch_count) ?? 1]).range([8, 26])
+  const archToHeight = d3.scaleSqrt().domain([1, d3.max(validItems, (item) => item.arch_count ?? 1) ?? 1]).range([8, 26])
 
   return (
     <div className="bridge-span-axis">
@@ -84,12 +86,13 @@ export default function BridgeSpanProfileAxis({ items, bridgeTypes }: BridgeSpan
             </g>
           ))}
 
-          {items.map((item) => {
+          {validItems.map((item) => {
             const px = x(item.dynasty) ?? 0
-            const py = y(item.span_m)
+            const span = item.span_m ?? 0
+            const py = y(span)
             const type = normalizeType(item.structure_type)
-            const profileWidth = spanToWidth(item.span_m)
-            const profileHeight = archToHeight(Math.max(1, item.arch_count))
+            const profileWidth = spanToWidth(span)
+            const profileHeight = archToHeight(Math.max(1, item.arch_count ?? 1))
             const color = TYPE_COLORS[type] ?? '#8B7355'
 
             return (
@@ -102,7 +105,7 @@ export default function BridgeSpanProfileAxis({ items, bridgeTypes }: BridgeSpan
                   strokeLinecap="round"
                 >
                   <title>
-                    {`${item.name}｜${item.dynasty}｜跨径 ${item.span_m}m｜${type}桥`}
+                    {`${item.name}｜${item.dynasty}｜跨径 ${span}m｜${type}桥`}
                   </title>
                 </path>
                 <circle cx={0} cy={0} r={2.8} fill={color} />
@@ -126,7 +129,7 @@ export default function BridgeSpanProfileAxis({ items, bridgeTypes }: BridgeSpan
             <span key={item.type}>
               <i style={{ '--legend-color': TYPE_COLORS[key] ?? '#8B7355' } as React.CSSProperties} />
               <strong>{item.type}</strong>
-              <em>{item.structure}</em>
+              <em>{item.structure_principle}</em>
             </span>
           )
         })}

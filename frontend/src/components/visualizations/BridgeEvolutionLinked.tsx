@@ -1,8 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import * as d3 from 'd3'
 import type { BridgeDetailItem, BuildingPointProperties } from '../../types/data'
+import {
+  BRIDGE_STRUCTURE_COLORS,
+  BRIDGE_STRUCTURE_ORDER,
+  estimateBridgeYearFromDynasty,
+  normalizeBridgeName,
+  normalizeBridgeStructure,
+  type BridgeStructureFamily,
+  parseBridgeBuiltYear,
+} from '../../utils/bridgeUtils'
 
-type StructureType = '梁' | '拱' | '浮' | '索'
+type StructureType = BridgeStructureFamily
 type ScatterMode = 'measured' | 'all' | 'estimated'
 
 interface BridgePoint {
@@ -35,16 +44,11 @@ interface BridgeEvolutionLinkedProps {
   catalog: BuildingPointProperties[]
 }
 
-const STRUCTURE_ORDER: StructureType[] = ['梁', '拱', '浮', '索']
+const STRUCTURE_ORDER: StructureType[] = BRIDGE_STRUCTURE_ORDER
 const TARGET_SCATTER_POINTS = 68
 const LEAVES_PER_BREAKTHROUGH = 3
 
-const STRUCTURE_COLORS: Record<StructureType, string> = {
-  梁: 'var(--viz-5)',
-  拱: 'var(--viz-1)',
-  浮: 'var(--viz-2)',
-  索: 'var(--viz-3)',
-}
+const STRUCTURE_COLORS: Record<StructureType, string> = BRIDGE_STRUCTURE_COLORS
 
 const BREAKTHROUGH_EXPLANATIONS: Record<string, string> = {
   木梁廊桥与伸臂体系: '伸臂叠梁增跨',
@@ -58,33 +62,8 @@ const BREAKTHROUGH_EXPLANATIONS: Record<string, string> = {
   铁链悬索跨峡突破: '铁链跨峡长索',
 }
 
-const DYNASTY_YEAR: Array<[string, number]> = [
-  ['东汉', 120],
-  ['汉', 80],
-  ['南朝', 500],
-  ['隋', 605],
-  ['唐', 760],
-  ['北宋', 1050],
-  ['南宋', 1180],
-  ['宋', 1100],
-  ['金', 1200],
-  ['元', 1320],
-  ['明', 1560],
-  ['清', 1770],
-]
-
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
-}
-
-function estimateYear(dynasty: string) {
-  const matched = DYNASTY_YEAR.find(([key]) => dynasty.includes(key))
-  return matched ? matched[1] : 1500
-}
-
-function normalizeStructure(value: string): StructureType {
-  if (value === '梁' || value === '拱' || value === '浮' || value === '索') return value
-  return '梁'
 }
 
 function slug(value: string) {
@@ -92,14 +71,6 @@ function slug(value: string) {
     .replace(/[（）()]/g, '')
     .replace(/\s+/g, '')
     .replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '-')
-}
-
-function normalizeName(value: string) {
-  return value
-    .replace(/[（）()]/g, '')
-    .replace(/[·•]/g, '')
-    .replace(/\s+/g, '')
-    .trim()
 }
 
 function evenlySample<T>(items: T[], target: number) {
@@ -166,7 +137,7 @@ function inferBreakthrough(
 function estimateBridgeSpan(item: BuildingPointProperties, structure: StructureType) {
   const name = item.name ?? ''
   const material = item.material ?? ''
-  const year = typeof item.year_start === 'number' ? item.year_start : estimateYear(item.dynasty)
+  const year = typeof item.year_start === 'number' ? item.year_start : estimateBridgeYearFromDynasty(item.dynasty)
   const precipitation = typeof item.precipitation === 'number' ? item.precipitation : 800
   const elevation = typeof item.elevation === 'number' ? item.elevation : 180
 
@@ -241,20 +212,25 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
   } = useMemo(() => {
     const catalogByName = new Map<string, BuildingPointProperties>()
     catalog.forEach((item) => {
-      const key = normalizeName(item.name)
+      const key = normalizeBridgeName(item.name)
       if (!catalogByName.has(key)) catalogByName.set(key, item)
     })
 
     const measuredPoints: BridgePoint[] = items.map((item, index) => {
-      const key = normalizeName(item.name)
+      const key = normalizeBridgeName(item.name)
       const matchedCatalog = catalogByName.get(key)
-      const structure = normalizeStructure(item.structure_type)
-      const span = item.span_m || extractSpanFromText(item.note) || 0
-      const year = typeof matchedCatalog?.year_start === 'number' ? matchedCatalog.year_start : estimateYear(item.dynasty)
-      const breakthrough = inferBreakthrough(structure, item.material, span, item.arch_count, item.name)
+      const structure = normalizeBridgeStructure(item.structure_type, item.engineering_feature, item.name)
+      const span = item.span_m ?? extractSpanFromText(item.note) ?? 0
+      const year =
+        item.built_year
+          ? parseBridgeBuiltYear(item.built_year, item.dynasty)
+          : typeof matchedCatalog?.year_start === 'number'
+            ? matchedCatalog.year_start
+            : estimateBridgeYearFromDynasty(item.dynasty)
+      const breakthrough = inferBreakthrough(structure, item.material, span, item.arch_count ?? 1, item.name)
 
       return {
-        id: `bridge-${slug(item.name)}-${index}`,
+        id: item.id || `bridge-${slug(item.name)}-${index}`,
         name: item.name,
         dynasty: item.dynasty,
         province: item.province,
@@ -269,12 +245,12 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
       }
     })
 
-    const measuredNames = new Set(measuredPoints.map((item) => normalizeName(item.name)))
+    const measuredNames = new Set(measuredPoints.map((item) => normalizeBridgeName(item.name)))
     const supplementalPool = catalog
-      .filter((item) => !measuredNames.has(normalizeName(item.name)))
+      .filter((item) => !measuredNames.has(normalizeBridgeName(item.name)))
       .sort((a, b) => {
-        const ay = typeof a.year_start === 'number' ? a.year_start : estimateYear(a.dynasty)
-        const by = typeof b.year_start === 'number' ? b.year_start : estimateYear(b.dynasty)
+        const ay = typeof a.year_start === 'number' ? a.year_start : estimateBridgeYearFromDynasty(a.dynasty)
+        const by = typeof b.year_start === 'number' ? b.year_start : estimateBridgeYearFromDynasty(b.dynasty)
         return ay - by
       })
 
@@ -295,7 +271,7 @@ export default function BridgeEvolutionLinked({ items, catalog }: BridgeEvolutio
         province: item.province ?? '未知地区',
         structure,
         span,
-        year: typeof item.year_start === 'number' ? item.year_start : estimateYear(item.dynasty),
+        year: typeof item.year_start === 'number' ? item.year_start : estimateBridgeYearFromDynasty(item.dynasty),
         material: item.material ?? '未标注',
         breakthrough,
         explanation: BREAKTHROUGH_EXPLANATIONS[breakthrough] ?? '结构突破',

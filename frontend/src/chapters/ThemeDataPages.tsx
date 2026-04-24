@@ -5,7 +5,9 @@ import {
 } from '../components/visualizations/DenseCharts'
 import BridgeConstructionAnimator from '../components/visualizations/BridgeConstructionAnimator'
 import BridgeEvolutionLinked from '../components/visualizations/BridgeEvolutionLinked'
+import BridgeRelayMap from '../components/visualizations/BridgeRelayMap'
 import BridgeSpanProfileAxis from '../components/visualizations/BridgeSpanProfileAxis'
+import BridgeStructureAtlas from '../components/visualizations/BridgeStructureAtlas'
 import DougongAnatomyExplorer from '../components/visualizations/DougongAnatomyExplorer'
 import EnvLayerCompositeMap from '../components/visualizations/EnvLayerCompositeMap'
 import ForbiddenCityTimeSandbox from '../components/visualizations/ForbiddenCityTimeSandbox'
@@ -22,6 +24,7 @@ import YamenTimeMachine from '../components/visualizations/YamenTimeMachine'
 import type {
   ArchitectureTermItem,
   ChapterArchiveData,
+  BridgeConstructionStepItem,
   BridgeDetailItem,
   BridgeTypeItem,
   BuildingPointProperties,
@@ -54,6 +57,12 @@ import {
   loadYamenTimeMachineData,
   loadYamenTourData,
 } from '../utils/dataLoader'
+import {
+  BRIDGE_STRUCTURE_COLORS,
+  formatBridgeFamilyLabel,
+  normalizeBridgeName,
+  normalizeBridgeStructure,
+} from '../utils/bridgeUtils'
 import { formatProvinceLabel, normalizeProvinceName } from '../utils/provinceUtils'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
 
@@ -131,6 +140,66 @@ function buildProvinceValues<T>(items: T[], getProvince: (item: T) => string | u
   return Array.from(counts.entries())
     .map(([province, value]) => ({ province, value }))
     .sort((a, b) => b.value - a.value)
+}
+
+function buildBridgeEnvironmentPoints(
+  items: BridgeDetailItem[],
+  catalog: BuildingPointProperties[],
+) {
+  const catalogByName = new Map<string, BuildingPointProperties>()
+
+  catalog.forEach((item) => {
+    const key = normalizeBridgeName(item.name)
+    if (!catalogByName.has(key)) {
+      catalogByName.set(key, item)
+    }
+  })
+
+  return items
+    .map((item) => {
+      const namedMatch = catalogByName.get(normalizeBridgeName(item.name))
+      const detailLongitude = typeof item.longitude === 'number' ? item.longitude : null
+      const detailLatitude = typeof item.latitude === 'number' ? item.latitude : null
+      const coordinateMatch =
+        !namedMatch && detailLongitude !== null && detailLatitude !== null
+          ? catalog
+              .filter(
+                (candidate) =>
+                  typeof candidate.longitude === 'number' &&
+                  typeof candidate.latitude === 'number' &&
+                  normalizeProvinceName(candidate.province) === normalizeProvinceName(item.province),
+              )
+              .map((candidate) => ({
+                candidate,
+                distance:
+                  (candidate.longitude - detailLongitude) ** 2 +
+                  (candidate.latitude - detailLatitude) ** 2,
+              }))
+              .sort((a, b) => a.distance - b.distance)[0]?.candidate
+          : null
+
+      const matched = namedMatch ?? coordinateMatch
+      if (
+        !matched ||
+        typeof matched.precipitation !== 'number' ||
+        typeof matched.elevation !== 'number'
+      ) {
+        return null
+      }
+
+      const structure = normalizeBridgeStructure(item.structure_type, item.engineering_feature, item.name)
+      const scaleBase = item.span_m ?? item.total_length_m ?? 12
+
+      return {
+        x: matched.precipitation,
+        y: matched.elevation,
+        r: Math.max(4.2, Math.min(9.6, 3.8 + scaleBase / 20)),
+        fill: BRIDGE_STRUCTURE_COLORS[structure],
+        opacity: 0.72,
+        label: `${item.name} · ${formatBridgeFamilyLabel(structure)} · 降水 ${matched.precipitation}mm · 海拔 ${matched.elevation}m`,
+      }
+    })
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
 }
 
 function useBuildings() {
@@ -422,7 +491,7 @@ function useArchitectureTerms() {
 }
 
 function useBridgeConstructionSteps() {
-  const [records, setRecords] = useState<string[] | null>(null)
+  const [records, setRecords] = useState<BridgeConstructionStepItem[] | null>(null)
 
   useEffect(() => {
     let isMounted = true
@@ -1012,6 +1081,7 @@ export function ThemeBridgePage() {
   const bridgeDetails = useBridgeDetails()
   const bridgeConstructionSteps = useBridgeConstructionSteps()
   const bridgeTypeMeta = useBridgeTypeMeta()
+  const [activeProvince, setActiveProvince] = useState<string | null>(null)
 
   const content = useMemo(() => {
     if (
@@ -1027,65 +1097,135 @@ export function ThemeBridgePage() {
     }
 
     const bridgeCatalog = filterBuildingsByType(buildings, '桥梁')
-    const maxSpan = Math.max(...bridgeDetails.map((item) => item.span_m))
-    const minSpan = Math.min(...bridgeDetails.map((item) => item.span_m))
-    const structureCounts = countBy(bridgeDetails, (item) => item.structure_type)
+    const spanItems = bridgeDetails.filter((item) => (item.span_m ?? 0) > 0)
+    const maxSpan = Math.max(...spanItems.map((item) => item.span_m ?? 0))
+    const minSpan = Math.min(...spanItems.map((item) => item.span_m ?? 0))
+    const structureCounts = countBy(bridgeDetails, (item) =>
+      formatBridgeFamilyLabel(normalizeBridgeStructure(item.structure_type, item.engineering_feature, item.name)),
+    )
     const dominantStructure = structureCounts[0]
+    const bridgeProvinceValues = buildProvinceValues(bridgeCatalog, (item) => item.province)
+    const environmentPoints = buildBridgeEnvironmentPoints(bridgeDetails, bridgeCatalog)
+    const constructionBridgeCount = new Set(bridgeConstructionSteps.map((item) => item.bridge_name)).size
 
     const stats: ChapterFrameStat[] = [
       {
-        label: '实测桥例',
+        label: '精选桥例',
         value: formatNumber(bridgeDetails.length),
-        note: '装置 6 用桥型剖面替代散点；装置 4 还原赵州桥施工步骤动画。',
+        note: '结构、尺度、工艺字段已补齐，可直接支撑桥型总谱、地图与施工叙事。',
       },
       {
         label: '国保桥例',
         value: formatNumber(bridgeCatalog.length),
-        note: '桥梁目录提供全国省域热度，用于支持地图筛选与空间对照。',
+        note: '空间目录继续提供全国桥梁分布热度，用于地图筛选与环境对照。',
       },
       {
         label: '跨径范围',
         value: `${minSpan.toFixed(1)} - ${maxSpan.toFixed(1)}m`,
-        note: '从小跨交通桥到超大跨索桥，构成桥梁工程的连续尺度。',
+        note: '从城市小跨桥到峡谷索桥，桥梁工程呈现连续的尺度梯度。',
       },
       {
-        label: '主导结构',
-        value: dominantStructure?.label ?? '未标注',
-        note: `${dominantStructure?.value ?? 0} 例，为当前实测桥例中最稳定的结构传统。`,
+        label: '施工叙事',
+        value: `${constructionBridgeCount} 座 / ${bridgeConstructionSteps.length} 步`,
+        note: `${dominantStructure?.label ?? '桥型'}是当前样本中的主导结构，适合做“工艺—结构—环境”联动叙事。`,
       },
     ]
 
     const sections: ChapterFrameSection[] = [
       {
-        id: 'bridge-linked',
-        label: '结构演化联动图',
-        sublabel: 'Evolution Tree + Span Scatter',
+        id: 'bridge-structure-atlas',
+        label: '桥型结构总谱',
+        sublabel: 'Typology Atlas + Section Profiles',
         kicker: 'Primary Visual',
-        title: '结构演化树 + 跨径散点',
+        title: '桥型剖面与受力总谱',
         summary: '主视觉',
-        content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
-      },
-      {
-        id: 'span-profile-axis',
-        label: '跨径坐标剖面图',
-        sublabel: 'Installation 06 · Profile Axis',
-        kicker: 'Installation Visual',
-        title: '桥型剖面替代散点',
-        summary: '装置 06',
         content: (
           <div className="viz-grid viz-grid--single">
             <ChartCard accent="var(--accent-blue)">
+              <BridgeStructureAtlas items={bridgeDetails} bridgeTypes={bridgeTypeMeta} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
+        id: 'bridge-linked',
+        label: '结构演化联动图',
+        sublabel: 'Evolution Tree + Span Scatter',
+        kicker: 'Chronology Visual',
+        title: '结构演化树 + 跨径散点',
+        summary: '桥型突破',
+        content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
+      },
+      {
+        id: 'bridge-spatial-context',
+        label: '桥梁空间格局',
+        sublabel: 'Province Density + Relay Map',
+        kicker: 'Spatial Narrative',
+        title: '从省域分布到桥型接力',
+        summary: '空间叙事',
+        content: (
+          <div className="viz-grid">
+            <ChartCard
+              accent="var(--accent-gold)"
+              eyebrow="Province Density"
+              title="全国桥梁省域热度"
+            >
+              <ProvinceCartogramMap
+                values={bridgeProvinceValues}
+                activeProvince={activeProvince}
+                onSelectProvince={setActiveProvince}
+                accent="var(--color-bridge)"
+                valueFormatter={(value) => `${value} 座`}
+                emptyLabel="点击省份查看桥梁空间分布"
+              />
+            </ChartCard>
+            <ChartCard
+              accent="var(--accent-blue)"
+              eyebrow="Relay Map"
+              title="桥型在全国样本中的空间接力"
+            >
+              <BridgeRelayMap items={bridgeDetails} catalog={bridgeCatalog} activeProvince={activeProvince} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
+        id: 'bridge-scale-environment',
+        label: '尺度与环境',
+        sublabel: 'Profile Axis + Climate Scatter',
+        kicker: 'Context Visual',
+        title: '桥梁尺度与环境适配',
+        summary: '结构外因',
+        content: (
+          <div className="viz-grid">
+            <ChartCard accent="var(--accent-blue)" eyebrow="Profile Axis" title="桥型尺度对比">
               <BridgeSpanProfileAxis items={bridgeDetails} bridgeTypes={bridgeTypeMeta} />
+            </ChartCard>
+            <ChartCard accent="var(--accent-green)" eyebrow="Environment Scatter" title="桥梁与降水、海拔关系">
+              {environmentPoints.length > 0 ? (
+                <>
+                  <ScatterPlotChart
+                    data={environmentPoints}
+                    xLabel="年降水量（mm）"
+                    yLabel="海拔（m）"
+                  />
+                  <p className="viz-inline-note">
+                    同一桥型在不同气候与地形中会发展出不同的工艺策略，例如海湾梁桥、山地索桥与西南廊桥。
+                  </p>
+                </>
+              ) : (
+                <div className="viz-empty-state">桥梁环境匹配数据仍在整理中。</div>
+              )}
             </ChartCard>
           </div>
         ),
       },
       {
         id: 'bridge-construction-process',
-        label: '赵州桥架设动画',
+        label: '桥梁施工重演',
         sublabel: 'Installation 04 · Construction Process',
         kicker: 'Signature Process',
-        title: '桥梁施工步骤重演',
+        title: '多桥施工步骤重演',
         summary: '装置 04',
         content: (
           <div className="viz-grid viz-grid--single">
@@ -1098,7 +1238,7 @@ export function ThemeBridgePage() {
     ]
 
     return { stats, sections }
-  }, [bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings])
+  }, [activeProvince, bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings])
 
   if (!content) {
     return (

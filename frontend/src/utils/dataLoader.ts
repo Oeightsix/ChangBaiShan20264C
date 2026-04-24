@@ -4,6 +4,7 @@ import type {
   ChapterArchiveData,
   BookData,
   BridgeConstructionData,
+  BridgeConstructionStepItem,
   ChapterRelationData,
   BridgeDetailItem,
   BridgeTypeItem,
@@ -133,7 +134,7 @@ export async function loadDougongComponents() {
 
 export async function loadBridgeConstructionSteps() {
   const data = await loadJson<BridgeConstructionData>('/data/add/bridge_construction.json')
-  return (data.zhaozhou_bridge_construction ?? []) as string[]
+  return (data.bridge_construction_steps ?? []) as BridgeConstructionStepItem[]
 }
 
 export async function loadBridgeTypes() {

@@ -2,8 +2,16 @@ import React, { useMemo } from 'react'
 import * as d3 from 'd3'
 import type { BridgeDetailItem, BuildingPointProperties } from '../../types/data'
 import { formatProvinceLabel, normalizeProvinceName } from '../../utils/provinceUtils'
+import {
+  BRIDGE_STRUCTURE_COLORS,
+  estimateBridgeYearFromDynasty,
+  normalizeBridgeName,
+  normalizeBridgeStructure,
+  type BridgeStructureFamily,
+  parseBridgeBuiltYear,
+} from '../../utils/bridgeUtils'
 
-type StructureType = '梁' | '拱' | '浮' | '索'
+type StructureType = BridgeStructureFamily
 
 interface RelayPoint {
   id: string
@@ -30,45 +38,7 @@ interface BridgeRelayMapProps {
   activeProvince?: string | null
 }
 
-const STRUCTURE_COLORS: Record<StructureType, string> = {
-  梁: 'var(--viz-5)',
-  拱: 'var(--viz-1)',
-  浮: 'var(--viz-2)',
-  索: 'var(--viz-3)',
-}
-
-const DYNASTY_YEAR: Array<[string, number]> = [
-  ['东汉', 120],
-  ['汉', 80],
-  ['南北朝', 500],
-  ['隋', 605],
-  ['唐', 760],
-  ['北宋', 1050],
-  ['南宋', 1180],
-  ['宋', 1100],
-  ['金', 1200],
-  ['元', 1320],
-  ['明', 1560],
-  ['清', 1770],
-]
-
-function normalizeName(value: string) {
-  return value
-    .replace(/[（）()]/g, '')
-    .replace(/[·•]/g, '')
-    .replace(/\s+/g, '')
-    .trim()
-}
-
-function estimateYear(dynasty: string) {
-  const matched = DYNASTY_YEAR.find(([label]) => dynasty.includes(label))
-  return matched ? matched[1] : 1500
-}
-
-function normalizeStructure(value: string): StructureType {
-  if (value === '梁' || value === '拱' || value === '浮' || value === '索') return value
-  return '梁'
-}
+const STRUCTURE_COLORS: Record<StructureType, string> = BRIDGE_STRUCTURE_COLORS
 
 export default function BridgeRelayMap({
   items,
@@ -79,7 +49,7 @@ export default function BridgeRelayMap({
     const catalogByName = new Map<string, BuildingPointProperties>()
 
     catalog.forEach((item) => {
-      const key = normalizeName(item.name)
+      const key = normalizeBridgeName(item.name)
       if (!catalogByName.has(key)) {
         catalogByName.set(key, item)
       }
@@ -87,24 +57,39 @@ export default function BridgeRelayMap({
 
     const measuredPoints: RelayPoint[] = items
       .map((item, index) => {
-        const matched = catalogByName.get(normalizeName(item.name))
-        if (
-          typeof matched?.longitude !== 'number' ||
-          typeof matched?.latitude !== 'number'
-        ) {
+        const matched = catalogByName.get(normalizeBridgeName(item.name))
+        const lon =
+          typeof item.longitude === 'number'
+            ? item.longitude
+            : typeof matched?.longitude === 'number'
+              ? matched.longitude
+              : null
+        const lat =
+          typeof item.latitude === 'number'
+            ? item.latitude
+            : typeof matched?.latitude === 'number'
+              ? matched.latitude
+              : null
+
+        if (lon === null || lat === null) {
           return null
         }
 
         return {
-          id: `relay-${index}`,
+          id: item.id || `relay-${index}`,
           name: item.name,
           province: item.province,
           provinceKey: normalizeProvinceName(item.province),
-          structure: normalizeStructure(item.structure_type),
-          span: item.span_m,
-          year: typeof matched.year_start === 'number' ? matched.year_start : estimateYear(item.dynasty),
-          lon: matched.longitude,
-          lat: matched.latitude,
+          structure: normalizeBridgeStructure(item.structure_type, item.engineering_feature, item.name),
+          span: item.span_m ?? item.total_length_m ?? 12,
+          year:
+            item.built_year
+              ? parseBridgeBuiltYear(item.built_year, item.dynasty)
+              : typeof matched?.year_start === 'number'
+                ? matched.year_start
+                : estimateBridgeYearFromDynasty(item.dynasty),
+          lon,
+          lat,
         }
       })
       .filter((item): item is RelayPoint => Boolean(item))
