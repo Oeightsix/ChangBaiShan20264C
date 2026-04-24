@@ -1,174 +1,195 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import ArchitectureGlossaryAtlas from '../components/visualizations/ArchitectureGlossaryAtlas'
-import CraftChronologyRiver from '../components/visualizations/CraftChronologyRiver'
-import { ChartCard } from '../components/visualizations/DenseCharts'
-import TraditionKnowledgeNetwork from '../components/visualizations/TraditionKnowledgeNetwork'
-import type { ArchitectureTermItem, BookData, ChapterRelationData, ScienceKnowledgeData, ScientistData } from '../types/data'
-import { loadArchitectureTerms, loadBooks, loadChapterRelations, loadScienceKnowledge, loadScientists } from '../utils/dataLoader'
-import { isPresentPath } from '../utils/routeMode'
-import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import ChapterArchiveBlock from '../components/platform/ChapterArchiveBlock'
+import MonumentOverture from '../components/visualizations/tradition/MonumentOverture'
+import HistoricalStellarMap from '../components/visualizations/tradition/HistoricalStellarMap'
+import AbstractPatternAtlas from '../components/visualizations/tradition/AbstractPatternAtlas'
+import ArchiveScrolls from '../components/visualizations/tradition/ArchiveScrolls'
+import type {
+  ArchitectureTermItem,
+  BookData,
+  ChapterArchiveData,
+  ChapterRelationData,
+  ScientistData,
+} from '../types/data'
+import {
+  loadArchitectureTerms,
+  loadBooks,
+  loadChapterArchive,
+  loadChapterRelations,
+  loadScientists,
+} from '../utils/dataLoader'
+import { useChapterStepContext } from '../contexts/ChapterStepContext'
 
-function formatNumber(value: number) {
-  return new Intl.NumberFormat('zh-CN').format(Math.round(value))
+const ACT_IDS = ['overture', 'stellar', 'atlas', 'scrolls'] as const
+type ActId = (typeof ACT_IDS)[number]
+
+const ACT_STEPS = [
+  { id: 'overture', label: '碑文浮现', sublabel: 'Act I · Overture', icon: '01' },
+  { id: 'stellar', label: '历史星晷', sublabel: 'Act II · Stellar Map', icon: '02' },
+  { id: 'atlas', label: '抽象粉本', sublabel: 'Act III · Pattern Atlas', icon: '03' },
+  { id: 'scrolls', label: '藏经残卷', sublabel: 'Act IV · Archive Fragments', icon: '04' },
+]
+
+function formatNum(n: number) {
+  return new Intl.NumberFormat('zh-CN').format(Math.round(n))
 }
 
 export default function ThemeChapterTradition() {
-  const location = useLocation()
-  const presentMode = isPresentPath(location.pathname)
-  const [science, setScience] = useState<ScienceKnowledgeData | null>(null)
   const [scientists, setScientists] = useState<ScientistData | null>(null)
   const [books, setBooks] = useState<BookData | null>(null)
   const [relations, setRelations] = useState<ChapterRelationData | null>(null)
-  const [architectureTerms, setArchitectureTerms] = useState<ArchitectureTermItem[] | null>(null)
+  const [terms, setTerms] = useState<ArchitectureTermItem[] | null>(null)
+  const [archive, setArchive] = useState<ChapterArchiveData | null>(null)
+
+  const { registerSteps, setActiveStep } = useChapterStepContext()
+  const actRefs = useRef<Record<ActId, HTMLElement | null>>({
+    overture: null, stellar: null, atlas: null, scrolls: null,
+  })
 
   useEffect(() => {
-    let isMounted = true
-
+    let mounted = true
     Promise.all([
-      loadScienceKnowledge(),
       loadScientists(),
       loadBooks(),
       loadChapterRelations(),
       loadArchitectureTerms(),
+      loadChapterArchive('chapter6'),
     ])
-      .then(([scienceData, scientistData, bookData, relationData, architectureTermsData]) => {
-        if (!isMounted) return
-        setScience(scienceData)
-        setScientists(scientistData)
-        setBooks(bookData)
-        setRelations(relationData)
-        setArchitectureTerms(architectureTermsData)
+      .then(([sc, bk, rel, tm, ar]) => {
+        if (!mounted) return
+        setScientists(sc)
+        setBooks(bk)
+        setRelations(rel)
+        setTerms(tm)
+        setArchive(ar)
       })
       .catch(() => {
-        if (!isMounted) return
-        setScience(null)
-        setScientists(null)
-        setBooks(null)
-        setRelations(null)
-        setArchitectureTerms(null)
+        if (!mounted) return
       })
-
-    return () => {
-      isMounted = false
-    }
+    return () => { mounted = false }
   }, [])
 
-  const content = useMemo(() => {
-    if (!science || !scientists || !books || !architectureTerms) return null
-
-    const glossaryCount = new Set(architectureTerms.map((item) => item.term)).size
-    const dynasties = new Set<string>()
-
-    scientists.scientists.forEach((item) => {
-      if (item.dynasty) dynasties.add(item.dynasty)
+  useEffect(() => {
+    registerSteps(ACT_STEPS, (index) => {
+      const actId = ACT_IDS[index] ?? 'overture'
+      actRefs.current[actId]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
-    books.books.forEach((item) => {
-      if (item.dynasty) dynasties.add(item.dynasty)
+  }, [registerSteps])
+
+  useEffect(() => {
+    const nodes = ACT_IDS
+      .map((id) => actRefs.current[id])
+      .filter((n): n is HTMLElement => Boolean(n))
+    if (nodes.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const active = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (!active) return
+        const idx = Number((active.target as HTMLElement).dataset.actIndex ?? 0)
+        setActiveStep(idx)
+      },
+      { threshold: [0.15, 0.35, 0.55], rootMargin: '-15% 0px -30% 0px' },
+    )
+
+    nodes.forEach((node, index) => {
+      node.dataset.actIndex = String(index)
+      observer.observe(node)
     })
 
-    const stats: ChapterFrameStat[] = [
+    return () => observer.disconnect()
+  }, [setActiveStep, scientists, books, relations, terms, archive])
+
+  const monumentStats = useMemo(() => {
+    if (!scientists || !books || !relations || !terms) return []
+    return [
       {
-        label: '营造参数',
-        value: formatNumber(science.engineering.length),
-        note: '营造参数、术语词条与著作目录共同构成“营造之道”知识底座。',
+        num: formatNum(scientists.scientists.length),
+        latin: 'Scholars & Masters',
+        label: '人物',
+        note: '自鲁班至梁思成 —— 构筑营造文明的千年谱系。',
       },
       {
-        label: '人物条目',
-        value: formatNumber(scientists.scientists.length),
-        note: '装置 10 将人物、著作、事件并入同一条纵向编年河。',
+        num: formatNum(books.books.length),
+        latin: 'Extant Codices',
+        label: '著作',
+        note: '从《考工记》到《营造法式》《工程做法》，经典文本的可检索图书架。',
       },
       {
-        label: '著作目录',
-        value: formatNumber(books.books.length),
-        note: '书目从“谁在做”延伸到“经验如何被记录并再传播”。',
+        num: formatNum(relations.items.length),
+        latin: 'Lineage Edges',
+        label: '关系血脉',
+        note: '人物 × 典籍 × 建筑的真实传承链条，每条都可溯源。',
       },
       {
-        label: '覆盖朝代',
-        value: formatNumber(dynasties.size),
-        note: '人物、知识与文献共同跨越多个历史阶段积累成体系。',
-      },
-      {
-        label: '关系边',
-        value: formatNumber(relations?.items.length ?? 0),
-        note: '来自 chapter5_relations 数据表。',
-      },
-      {
+        num: formatNum(terms.length),
+        latin: 'Terminology',
         label: '术语词条',
-        value: formatNumber(glossaryCount),
-        note: '装置 11：可循拼音检词，并随篇章回望营造源流。',
+        note: '带拼音、释义、出处与插图，可按屋顶/斗栱/柱网/台基分层检索。',
       },
     ]
+  }, [books, relations, scientists, terms])
 
-    const sections: ChapterFrameSection[] = [
-      {
-        id: 'knowledge-network',
-        label: '知识网络',
-        sublabel: 'People · Books · Buildings',
-        kicker: 'Primary Visual',
-        title: '传承知识网络',
-        summary: '主视觉',
-        content: (
-          <TraditionKnowledgeNetwork
-            scientists={scientists.scientists}
-            books={books.books}
-          />
-        ),
-      },
-      {
-        id: 'craft-river',
-        label: '匠作营建编年河',
-        sublabel: 'Installation 10 · Chronology River',
-        kicker: 'Chronology Visual',
-        title: '匠作营建编年河',
-        summary: '装置 10',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard accent="var(--accent-green)">
-              <CraftChronologyRiver scientists={scientists.scientists} books={books.books} />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'glossary-atlas',
-        label: '中国古建筑术语宝典',
-        sublabel: 'Installation 11 · Interactive Glossary',
-        kicker: 'Tool Exhibit',
-        title: '按图检义，循章访古',
-        summary: '装置 11',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <div className="glossary-atlas-shell">
-              <ArchitectureGlossaryAtlas
-                terms={architectureTerms}
-                presentMode={presentMode}
-              />
-            </div>
-          </div>
-        ),
-      },
-    ]
+  const dynastySpan = useMemo(() => {
+    if (!scientists || !books) return ''
+    const allYears: number[] = []
+    scientists.scientists.forEach((p) => { if (p.startYear != null) allYears.push(p.startYear) })
+    books.books.forEach((b) => { if (b.yearStart != null) allYears.push(b.yearStart) })
+    const min = Math.min(...allYears)
+    const max = Math.max(...allYears)
+    const fmtYear = (y: number) => (y < 0 ? `公元前 ${Math.abs(y)}` : `公元 ${y}`)
+    return `${fmtYear(min)} · 春秋鲁班 → ${fmtYear(max)} · 近现代学人 · 跨越逾两千年`
+  }, [books, scientists])
 
-    return { stats, sections }
-  }, [architectureTerms, books, presentMode, relations?.items.length, science, scientists])
-
-  if (!content) {
+  if (!scientists || !books || !relations || !terms || !archive) {
     return (
       <div className="theme-story-loading">
         <span>Loading Tradition</span>
-        <strong>正在加载营造科学、人物谱系与著作传播数据</strong>
+        <strong>正在装载人物谱系、著作目录、关系血脉与术语宝典</strong>
       </div>
     )
   }
 
   return (
-    <ThemeChapterFrame
-      chapterId="chapter6"
-      intro="传·营造之道"
-      stats={content.stats}
-      sections={content.sections}
-      showArtifacts={false}
-    />
+    <div className="tradition-page">
+      <section
+        ref={(el) => { actRefs.current.overture = el }}
+        id="chapter6-overture"
+        aria-labelledby="chapter6-overture-title"
+      >
+        <MonumentOverture stats={monumentStats} dynastySpan={dynastySpan} />
+      </section>
+
+      <section
+        ref={(el) => { actRefs.current.stellar = el }}
+        id="chapter6-stellar"
+      >
+        <HistoricalStellarMap
+          scientists={scientists.scientists}
+          books={books.books}
+          relations={relations.items}
+        />
+      </section>
+
+      <section
+        ref={(el) => { actRefs.current.atlas = el }}
+        id="chapter6-atlas"
+      >
+        <AbstractPatternAtlas terms={terms} />
+      </section>
+
+      <section
+        ref={(el) => { actRefs.current.scrolls = el }}
+        id="chapter6-scrolls"
+      >
+        <ArchiveScrolls items={archive.items} />
+      </section>
+
+      <section className="tradition-page__archive-foot">
+        <ChapterArchiveBlock chapterId="chapter6" />
+      </section>
+    </div>
   )
 }

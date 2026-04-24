@@ -6,6 +6,40 @@
 
 ---
 
+## 最新追加（2026-04-24 · 传章知识图谱 v2 数据骨架）
+
+### 日期
+- 2026-04-24
+
+### 改动目标
+- 将传章知识网络从“平铺关系边”升级为可支撑历史切片、结构解剖与证据面板的 v2 数据骨架。
+- 保留现有前端可读字段，新增需要人工复核与补证据的空字段。
+
+### 核心文件
+- `frontend/public/data/chapter5_relations.json`
+- `frontend/public/data/scientists.json`
+- `frontend/public/data/books.json`
+- `frontend/src/types/data.ts`
+- `frontend/src/components/visualizations/TraditionKnowledgeNetwork.tsx`
+- `docs/reports/数据说明.md`
+- `docs/reports/knowledge-network-data-requirements.md`
+
+### 实现内容
+- `chapter5_relations.json` 收敛为 Lite Schema，119 条关系保留 `id / source_id / source_type / target_id / target_type / relation_type / description`。
+- `scientists.json` 36 位人物移除旧知识图谱空壳，只保留人物主表字段。
+- `books.json` 91 部著作移除旧知识图谱空壳，只保留著作主表字段。
+- TypeScript 数据类型同步收敛，图谱组件改为从基础关系文本推断分组。
+- 数据补录要求文档同步改为 Lite Schema，不再要求视觉、图片、叙事、复核字段。
+
+### 验证结果
+- 三张运行时 JSON 已通过 `JSON.parse` 校验。
+- `frontend` 目录执行 `npm run build`：通过（`tsc && vite build`）。
+
+### 待补项
+- 后续只需补充关系事实或主表缺漏；图片、卷目、视觉权重以后单独扩展，不塞回当前三张主表。
+
+---
+
 ## 最新追加（2026-04-24 · Installation 11 展陈级 UI 精修）
 
 ### 日期

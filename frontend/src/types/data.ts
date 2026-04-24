@@ -118,6 +118,8 @@ export interface ScientistItem {
 
 export interface ScientistData {
   generatedAt: string
+  schemaVersion?: string
+  updatedAt?: string
   scientists: ScientistItem[]
 }
 
@@ -143,6 +145,8 @@ export interface BookItem {
 
 export interface BookData {
   generatedAt: string
+  schemaVersion?: string
+  updatedAt?: string
   books: BookItem[]
 }
 
@@ -405,6 +409,7 @@ export interface BridgeDetailItem {
 }
 
 export interface ChapterRelationItem {
+  id?: string
   source_id: string
   source_type: string
   target_id: string
@@ -414,6 +419,8 @@ export interface ChapterRelationItem {
 }
 
 export interface ChapterRelationData {
+  schemaVersion?: string
+  updatedAt?: string
   items: ChapterRelationItem[]
 }
 

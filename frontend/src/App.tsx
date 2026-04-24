@@ -8,6 +8,7 @@ import PlatformGlossaryPage from './pages/PlatformGlossaryPage'
 import PlatformHomePage from './pages/PlatformHomePage'
 import './styles/app-shell.css'
 import './styles/platform-shell.css'
+import './styles/tradition.css'
 
 export default function App() {
   return (
