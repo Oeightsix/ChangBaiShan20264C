@@ -3,7 +3,7 @@ import type { YamenTimeMachineData } from '../../types/data'
 
 interface GovernanceEventStripProps {
   data: YamenTimeMachineData
-  activeFeaturedSiteId: string
+  activeSiteId: string
 }
 
 const EVENT_COLORS: Record<string, string> = {
@@ -12,10 +12,11 @@ const EVENT_COLORS: Record<string, string> = {
   renamed: '#6F6AA8',
   abolished: '#8A5B44',
   historical: '#7E756A',
+  active: '#5A8C66',
 }
 
 function formatYear(year: number) {
-  if (year < 0) return `前${Math.abs(year)}`
+  if (year < 0) return `前 ${Math.abs(year)}`
   return `${year}`
 }
 
@@ -38,23 +39,36 @@ function makeTicks(min: number, max: number) {
   return ticks
 }
 
-export default function GovernanceEventStrip({ data, activeFeaturedSiteId }: GovernanceEventStripProps) {
-  const featured = data.featured_sites?.find((item) => item.id === activeFeaturedSiteId) ?? null
+export default function GovernanceEventStrip({
+  data,
+  activeSiteId,
+}: GovernanceEventStripProps) {
+  const selectedRecord = data.records.find((record) => record.site_id === activeSiteId) ?? null
+  const selectedFeatureId = selectedRecord?.featured_site_ids?.[0] ?? null
+  const featured = data.featured_sites?.find((item) => item.id === selectedFeatureId) ?? null
 
   const siteRecords = useMemo(() => {
     return data.records
-      .filter((record) => record.featured_site_ids?.includes(activeFeaturedSiteId))
+      .filter((record) =>
+        selectedFeatureId
+          ? record.featured_site_ids?.includes(selectedFeatureId)
+          : record.site_id === activeSiteId,
+      )
       .sort((left, right) => (left.start_year ?? 9999) - (right.start_year ?? 9999))
-  }, [activeFeaturedSiteId, data.records])
+  }, [activeSiteId, data.records, selectedFeatureId])
 
   const siteEvents = useMemo(() => {
     return data.events
-      .filter((event) => event.featured_site_ids?.includes(activeFeaturedSiteId))
+      .filter((event) =>
+        selectedFeatureId
+          ? event.featured_site_ids?.includes(selectedFeatureId)
+          : event.site_id === activeSiteId,
+      )
       .sort((left, right) => left.year - right.year)
-  }, [activeFeaturedSiteId, data.events])
+  }, [activeSiteId, data.events, selectedFeatureId])
 
-  if (!featured || siteRecords.length === 0) {
-    return <div className="viz-empty-state">当前县衙还没有可展示的时序事件带。</div>
+  if (!selectedRecord || siteRecords.length === 0) {
+    return <div className="viz-empty-state">当前点位还没有可展示的时序事件带。</div>
   }
 
   const years = [
@@ -77,6 +91,9 @@ export default function GovernanceEventStrip({ data, activeFeaturedSiteId }: Gov
   const innerWidth = width - leftPad - rightPad
 
   const scaleX = (year: number) => leftPad + ((year - minYear) / Math.max(1, maxYear - minYear)) * innerWidth
+  const subjectName = featured?.name ?? selectedRecord.name
+  const subjectMeta = featured?.province ?? selectedRecord.present_location ?? selectedRecord.source_ref
+  const scopeLabel = featured ? '县衙谱系' : '单点位记录'
 
   return (
     <div className="governance-strip">
@@ -85,18 +102,18 @@ export default function GovernanceEventStrip({ data, activeFeaturedSiteId }: Gov
           <p className="governance-strip__kicker">Installation · County Event Strip</p>
           <h4 className="governance-strip__title">单县迁治事件带</h4>
           <p className="governance-strip__desc">
-            选中一个县衙后，把与它相关的县治沿革拉成一条时间带。上方是关键事件，下方是治所延续区段。
+            点击一个点位后，这里会把它对应的时序记录拉成一条横向事件带。若该点位属于已建档县衙，就展示整条县治谱系；否则展示当前点位本身的事件线。
           </p>
         </div>
 
         <div className="governance-strip__stats">
           <div>
-            <span>当前样本</span>
-            <strong>{featured.name}</strong>
+            <span>当前对象</span>
+            <strong>{subjectName}</strong>
           </div>
           <div>
-            <span>连续记录</span>
-            <strong>{siteRecords.length}</strong>
+            <span>联动范围</span>
+            <strong>{scopeLabel}</strong>
           </div>
           <div>
             <span>事件数量</span>
@@ -106,7 +123,12 @@ export default function GovernanceEventStrip({ data, activeFeaturedSiteId }: Gov
       </div>
 
       <div className="governance-strip__stage">
-        <svg viewBox={`0 0 ${width} ${svgHeight}`} className="governance-strip__svg" role="img" aria-label={`${featured.name}时间事件带`}>
+        <svg
+          viewBox={`0 0 ${width} ${svgHeight}`}
+          className="governance-strip__svg"
+          role="img"
+          aria-label={`${subjectName}时间事件带`}
+        >
           <rect x="0" y="0" width={width} height={svgHeight} fill="rgba(255,255,255,0.54)" />
 
           {ticks.map((tick) => (
@@ -138,7 +160,7 @@ export default function GovernanceEventStrip({ data, activeFeaturedSiteId }: Gov
             const x = scaleX(event.year)
             const y = topPad + 18 + (index % 3) * 14
             const color = EVENT_COLORS[event.event_type] ?? '#7E756A'
-            const fallbackName = featured.name
+            const fallbackName = subjectName
 
             return (
               <g key={`${event.site_id}-${event.year}-${index}`}>
@@ -164,8 +186,10 @@ export default function GovernanceEventStrip({ data, activeFeaturedSiteId }: Gov
             const start = record.start_year ?? minYear
             const end = record.end_year ?? maxYear
             const barColor = EVENT_COLORS[record.status] ?? '#8B7355'
-            const locationLabel =
-              clampText(record.present_location ?? '', `${featured.county_name}相关治所`).replace(/^今/, '')
+            const locationLabel = clampText(
+              record.present_location ?? '',
+              `${record.name}相关治所`,
+            ).replace(/^今/, '')
 
             return (
               <g key={record.site_id}>
@@ -199,20 +223,24 @@ export default function GovernanceEventStrip({ data, activeFeaturedSiteId }: Gov
       </div>
 
       <div className="governance-strip__legend">
-        {Object.entries(EVENT_COLORS).map(([key, color]) => (
-          <span key={key}>
-            <i style={{ background: color }} />
-            {key === 'established'
-              ? '设置'
-              : key === 'moved'
-                ? '迁治'
-                : key === 'renamed'
-                  ? '更名'
-                  : key === 'abolished'
-                    ? '终止'
-                    : '历史段'}
-          </span>
-        ))}
+        <span>
+          <i style={{ background: 'rgba(26,22,18,0.72)' }} />
+          {subjectMeta}
+        </span>
+        {Object.entries(EVENT_COLORS)
+          .filter(([key]) => ['established', 'moved', 'renamed', 'abolished'].includes(key))
+          .map(([key, color]) => (
+            <span key={key}>
+              <i style={{ background: color }} />
+              {key === 'established'
+                ? '设置'
+                : key === 'moved'
+                  ? '迁治'
+                  : key === 'renamed'
+                    ? '更名'
+                    : '终止'}
+            </span>
+          ))}
       </div>
     </div>
   )

@@ -1,0 +1,1105 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-001",
+        "name": "安济桥（赵州桥）",
+        "dynasty": "隋",
+        "province": "河北省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 37.02,
+        "total_length_m": 50.82,
+        "image_src": "/images/bridge/赵州桥桥梁标准照.png",
+        "engineering_feature": "首创敞肩拱（空腹拱）结构，减轻桥身自重，提升泄洪与抗震性能"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.757,
+          37.7441
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-002",
+        "name": "安平桥（五里桥）",
+        "dynasty": "南宋",
+        "province": "福建省",
+        "structure_type": "梁桥",
+        "structure_family": "梁桥",
+        "span_m": 11,
+        "total_length_m": 2255,
+        "image_src": "/images/bridge/安平桥桥梁标准照.jpg",
+        "engineering_feature": "采用睡木沉基筑墩，潮汐浮运巨型石梁，滨海筑桥典范"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.4414,
+          24.7126
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-003",
+        "name": "泸定桥",
+        "dynasty": "清",
+        "province": "四川省",
+        "structure_type": "索桥",
+        "structure_family": "索桥",
+        "span_m": 101.6,
+        "total_length_m": 103.67,
+        "image_src": null,
+        "engineering_feature": "13根巨型铁链锚固两岸桥台，无桥墩，为清代重型悬索铁桥"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.2351,
+          29.9142
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-004",
+        "name": "广济桥（湘子桥）",
+        "dynasty": "南宋",
+        "province": "广东省",
+        "structure_type": "混合结构",
+        "structure_family": "浮桥",
+        "span_m": 97.3,
+        "total_length_m": 518,
+        "image_src": "/images/bridge/浮桥-广济桥.jpg",
+        "engineering_feature": "中段以18艘木船串联浮桥，可开合通航泄洪，集梁、拱、浮桥于一体"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.6436,
+          23.6669
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-005",
+        "name": "洛阳桥（万安桥）",
+        "dynasty": "北宋",
+        "province": "福建省",
+        "structure_type": "梁桥",
+        "structure_family": "梁桥",
+        "span_m": 11,
+        "total_length_m": 834,
+        "image_src": null,
+        "engineering_feature": "首创筏形基础与种蛎固基法，生物加固地基，适配海湾软土地质"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.6751,
+          24.9547
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-006",
+        "name": "卢沟桥",
+        "dynasty": "金",
+        "province": "北京市",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 11.4,
+        "total_length_m": 266.5,
+        "image_src": null,
+        "engineering_feature": "11孔联拱石桥，桥墩设分水尖斩龙剑，抵御冰凌与洪水冲击"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.2215,
+          39.851
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-007",
+        "name": "宝带桥",
+        "dynasty": "明",
+        "province": "江苏省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 7.5,
+        "total_length_m": 316,
+        "image_src": null,
+        "engineering_feature": "薄墩多孔连拱设计，主孔抬高通航，形制修长如玉带"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.6431,
+          31.2647
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-008",
+        "name": "十七孔桥",
+        "dynasty": "清",
+        "province": "北京市",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 5.8,
+        "total_length_m": 150,
+        "image_src": null,
+        "engineering_feature": "十七孔对称联拱，仿卢沟桥形制，衔接颐和园南湖岛与堤岸"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.2736,
+          39.9926
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-009",
+        "name": "五亭桥（莲花桥）",
+        "dynasty": "清",
+        "province": "江苏省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 7.1,
+        "total_length_m": 57.9,
+        "image_src": null,
+        "engineering_feature": "十五孔互通联拱，桥面构筑五座中式亭阁，兼具通行与景观功能"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.4217,
+          32.4103
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-010",
+        "name": "中山桥（黄河铁桥）",
+        "dynasty": "清",
+        "province": "甘肃省",
+        "structure_type": "其他",
+        "structure_family": "梁桥",
+        "span_m": 45,
+        "total_length_m": 233.3,
+        "image_src": null,
+        "engineering_feature": "全套进口德制建材，多跨桁架结构，近代中西结合桥梁工程"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.8124,
+          36.0645
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-011",
+        "name": "观音桥（三峡桥）",
+        "dynasty": "北宋",
+        "province": "江西省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 24.4,
+        "total_length_m": 24.4,
+        "image_src": null,
+        "engineering_feature": "整块料石榫卯错缝砌筑，拱券咬合紧密，千年稳固抗山洪"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.9863,
+          29.5638
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-012",
+        "name": "彩虹桥",
+        "dynasty": "南宋",
+        "province": "江西省",
+        "structure_type": "混合结构",
+        "structure_family": "浮桥",
+        "span_m": null,
+        "total_length_m": 140,
+        "image_src": null,
+        "engineering_feature": "半岛式石质桥墩，上部木构廊屋，排水抗洪构造设计优异"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.7842,
+          29.4173
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-013",
+        "name": "如龙桥",
+        "dynasty": "明",
+        "province": "浙江省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 19.2,
+        "total_length_m": 28.2,
+        "image_src": null,
+        "engineering_feature": "无一颗铁钉，编木穿插拱架结构，为浙南虹桥活化石"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.1678,
+          27.6712
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-014",
+        "name": "江东桥（虎渡桥）",
+        "dynasty": "南宋",
+        "province": "福建省",
+        "structure_type": "梁桥",
+        "structure_family": "梁桥",
+        "span_m": 23.7,
+        "total_length_m": 284,
+        "image_src": null,
+        "engineering_feature": "巨型整块花岗岩石梁，单梁重达200吨，展现宋代超高起重施工技术"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.8021,
+          24.5369
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-015",
+        "name": "龙脑桥",
+        "dynasty": "明",
+        "province": "四川省",
+        "structure_type": "梁桥",
+        "structure_family": "梁桥",
+        "span_m": 4.1,
+        "total_length_m": 54,
+        "image_src": null,
+        "engineering_feature": "桥墩通体雕刻龙、狮、象、麒麟等瑞兽，石刻工艺精湛写实"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4102,
+          28.9814
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-016",
+        "name": "八字桥",
+        "dynasty": "南宋",
+        "province": "浙江省",
+        "structure_type": "梁桥",
+        "structure_family": "梁桥",
+        "span_m": 4.8,
+        "total_length_m": 4.8,
+        "image_src": null,
+        "engineering_feature": "多向岔道分层布设，连通多条河道街巷，适配江南水城格局"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.5921,
+          30.0017
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-017",
+        "name": "程阳永济桥",
+        "dynasty": "清末",
+        "province": "广西壮族自治区",
+        "structure_type": "混合结构",
+        "structure_family": "浮桥",
+        "span_m": 13.5,
+        "total_length_m": 64.4,
+        "image_src": null,
+        "engineering_feature": "青石墩台+木构悬臂梁，桥面塔楼廊屋一体化，少数民族特色营造"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.6517,
+          25.9014
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-018",
+        "name": "葛镜桥",
+        "dynasty": "明",
+        "province": "贵州省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 30,
+        "total_length_m": 52.7,
+        "image_src": null,
+        "engineering_feature": "依托峡谷崖壁天然基岩筑桥，地势险峻，砌筑工艺极其精良"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.5134,
+          26.7021
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-019",
+        "name": "万宁桥（海子桥）",
+        "dynasty": "元",
+        "province": "北京市",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 6.8,
+        "total_length_m": 10,
+        "image_src": null,
+        "engineering_feature": "元代单孔实腹石拱，桥侧遗存镇水神兽石雕，为大都漕运枢纽"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.3951,
+          39.9341
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-020",
+        "name": "金龙桥",
+        "dynasty": "清",
+        "province": "云南省",
+        "structure_type": "索桥",
+        "structure_family": "索桥",
+        "span_m": 92.3,
+        "total_length_m": 116,
+        "image_src": null,
+        "engineering_feature": "18根铁链分层布设，底链承重、侧链扶手，清代西南跨江索桥标准工艺"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.3741,
+          26.8312
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-021",
+        "name": "永通桥（小石桥）",
+        "dynasty": "金/明",
+        "province": "河北省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 25.9,
+        "total_length_m": 35.9,
+        "image_src": null,
+        "engineering_feature": "复刻赵州桥敞肩拱形制，体量小巧，桥身石雕装饰更为繁复精美"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.7731,
+          37.7512
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-022",
+        "name": "永济桥",
+        "dynasty": "明",
+        "province": "河北省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 16.5,
+        "total_length_m": 151,
+        "image_src": null,
+        "engineering_feature": "多孔联拱+引桥旱桥组合，分层泄洪，适配北方河流水情"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.9814,
+          39.4921
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-023",
+        "name": "单桥",
+        "dynasty": "明",
+        "province": "河北省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 10.5,
+        "total_length_m": 69,
+        "image_src": null,
+        "engineering_feature": "桥孔不对称设计顺应原生河床地形，因地制宜，桥体石刻艺术价值极高"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0314,
+          38.2942
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-024",
+        "name": "弘济桥",
+        "dynasty": "明",
+        "province": "河北省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 31.88,
+        "total_length_m": 48.9,
+        "image_src": null,
+        "engineering_feature": "单孔敞肩青石拱桥，比例协调结构稳定，完整保留隋唐拱桥营造法式"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.5021,
+          36.7814
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-025",
+        "name": "建春门浮桥",
+        "dynasty": "南宋",
+        "province": "江西省",
+        "structure_type": "浮桥",
+        "structure_family": "浮桥",
+        "span_m": null,
+        "total_length_m": 400,
+        "image_src": null,
+        "engineering_feature": "百艘木船横向串联，铁锚固定江面，随水位升降自适应浮动"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.9532,
+          25.8614
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-026",
+        "name": "北涧桥",
+        "dynasty": "清",
+        "province": "浙江省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 12,
+        "total_length_m": 51.7,
+        "image_src": null,
+        "engineering_feature": "编木叠梁穿插拱架，全木构无钉，廊屋围护提升耐久与景观性"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.9142,
+          27.2451
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-027",
+        "name": "遇龙桥",
+        "dynasty": "明",
+        "province": "广西壮族自治区",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 18,
+        "total_length_m": 59,
+        "image_src": null,
+        "engineering_feature": "天然青石砌筑单孔半圆拱，形制圆润古朴，与喀斯特山水相融"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.4341,
+          24.8051
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-028",
+        "name": "双龙桥",
+        "dynasty": "清",
+        "province": "云南省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 6.2,
+        "total_length_m": 148,
+        "image_src": null,
+        "engineering_feature": "十七孔长拱连续排布，桥面增设楼阁建筑，桥楼结合独具西南特色"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.7914,
+          23.6251
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-029",
+        "name": "五音桥",
+        "dynasty": "清",
+        "province": "河北省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 7,
+        "total_length_m": 110,
+        "image_src": null,
+        "engineering_feature": "特制音律石材打造栏板，敲击可发宫商角徵羽五音，声学古建孤例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.6541,
+          40.1821
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-030",
+        "name": "广济桥（余杭塘栖）",
+        "dynasty": "明",
+        "province": "浙江省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 15,
+        "total_length_m": 78.7,
+        "image_src": "/images/bridge/浮桥-广济桥.jpg",
+        "engineering_feature": "七孔联拱阶梯桥面，桥顶平台宽阔，兼顾漕运通航与商旅通行"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.2014,
+          30.4851
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-031",
+        "name": "放生桥",
+        "dynasty": "清",
+        "province": "上海市",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 8.5,
+        "total_length_m": 70.8,
+        "image_src": null,
+        "engineering_feature": "中孔大跨度便于通航，两侧桥孔递减，桥体雄浑稳固，江南石桥规制典范"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0541,
+          31.1121
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-032",
+        "name": "普济桥",
+        "dynasty": "南宋",
+        "province": "上海市",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 12,
+        "total_length_m": 26.7,
+        "image_src": null,
+        "engineering_feature": "宋代薄拱圈极简形制，石质古朴，完整保留南宋江南石桥营造特征"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0512,
+          31.1084
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-033",
+        "name": "玉带桥",
+        "dynasty": "清",
+        "province": "北京市",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 11.38,
+        "total_length_m": null,
+        "image_src": null,
+        "engineering_feature": "世界文化遗产"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.2641,
+          39.9851
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-034",
+        "name": "渌江桥",
+        "dynasty": "清",
+        "province": "湖南省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 15.2,
+        "total_length_m": 226.5,
+        "image_src": null,
+        "engineering_feature": "十五孔连续石拱，桥墩设分水尖，强化抗洪能力，整体厚重坚固"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.5021,
+          27.6514
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-035",
+        "name": "龙津桥",
+        "dynasty": "明",
+        "province": "湖南省",
+        "structure_type": "混合结构",
+        "structure_family": "浮桥",
+        "span_m": null,
+        "total_length_m": 246,
+        "image_src": null,
+        "engineering_feature": "巨型石质墩台承重，上部整体木构长廊，体量宏大，通行遮雨两用"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.6841,
+          27.4421
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-036",
+        "name": "太平桥",
+        "dynasty": "明",
+        "province": "安徽省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 12.4,
+        "total_length_m": 280,
+        "image_src": null,
+        "engineering_feature": "十六孔联拱连续布局，红砂岩就地取材，气势雄浑，适配皖南江河"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.5241,
+          29.8651
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-037",
+        "name": "惠济桥",
+        "dynasty": "清",
+        "province": "江苏省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 9,
+        "total_length_m": 40,
+        "image_src": null,
+        "engineering_feature": "三孔均衡联拱，桥体保存完整，与古银杏群落共生，人文风貌浓厚"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.5841,
+          32.0621
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-038",
+        "name": "寿州大桥",
+        "dynasty": "宋",
+        "province": "安徽省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 10,
+        "total_length_m": 25,
+        "image_src": null,
+        "engineering_feature": "大块料石砌筑，桥身敦实厚重，形制适配古城军事防御体系"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.7814,
+          32.5841
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-039",
+        "name": "古月桥",
+        "dynasty": "南宋",
+        "province": "浙江省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 15,
+        "total_length_m": 31.2,
+        "image_src": null,
+        "engineering_feature": "独创五折边拱券结构，梁拱结合受力形式，宋代异形桥梁孤例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1241,
+          29.2014
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-040",
+        "name": "灵星桥",
+        "dynasty": "元",
+        "province": "江苏省",
+        "structure_type": "梁桥",
+        "structure_family": "梁桥",
+        "span_m": 5.2,
+        "total_length_m": null,
+        "image_src": null,
+        "engineering_feature": "市级文保"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.6178,
+          31.2974
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-041",
+        "name": "溪东桥",
+        "dynasty": "清",
+        "province": "浙江省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 11.5,
+        "total_length_m": 41.7,
+        "image_src": null,
+        "engineering_feature": "编木拱架搭配歇山顶精美廊屋，雕刻装饰丰富，造型灵动精巧"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.9214,
+          27.2414
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-042",
+        "name": "太平桥（新绛）",
+        "dynasty": "明",
+        "province": "山西省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 8.3,
+        "total_length_m": null,
+        "image_src": null,
+        "engineering_feature": "省级文保"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.2241,
+          35.6121
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-043",
+        "name": "建新桥",
+        "dynasty": "清",
+        "province": "四川省",
+        "structure_type": "梁桥",
+        "structure_family": "梁桥",
+        "span_m": 3.8,
+        "total_length_m": 55,
+        "image_src": null,
+        "engineering_feature": "多孔窄幅石梁排布，桥面厚石板加固，适配古代盐运车马通行"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.7865,
+          29.3512
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-044",
+        "name": "万福桥",
+        "dynasty": "明",
+        "province": "四川省",
+        "structure_type": "梁桥",
+        "structure_family": "梁桥",
+        "span_m": 6.5,
+        "total_length_m": null,
+        "image_src": null,
+        "engineering_feature": "省级文保"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4321,
+          28.871
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-045",
+        "name": "咸亨桥",
+        "dynasty": "清",
+        "province": "浙江省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 5.5,
+        "total_length_m": 15,
+        "image_src": null,
+        "engineering_feature": "小巧半圆石拱，侧边预留纤道，贴合江南水乡通航、行舟、纤行需求"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.5821,
+          30.0021
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-046",
+        "name": "永通桥（桐乡）",
+        "dynasty": "明",
+        "province": "浙江省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 11,
+        "total_length_m": 31,
+        "image_src": null,
+        "engineering_feature": "高净空单孔石拱，专为运河大型漕船通行设计，江南运河桥梁标准形制"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.4841,
+          30.6421
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-047",
+        "name": "丰乐桥",
+        "dynasty": "明",
+        "province": "浙江省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 12.5,
+        "total_length_m": 38,
+        "image_src": null,
+        "engineering_feature": "薄墩三孔联拱，比例匀称轻巧，浙东地区明代石桥标准化典范"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.1521,
+          30.0414
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-048",
+        "name": "广安桥",
+        "dynasty": "清",
+        "province": "浙江省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 6,
+        "total_length_m": 15,
+        "image_src": null,
+        "engineering_feature": "圆润圆弧拱圈，栏板浮雕纹饰精美，典型清代江南造桥审美"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.5741,
+          29.9942
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-049",
+        "name": "万年桥",
+        "dynasty": "明",
+        "province": "江西省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 10.8,
+        "total_length_m": 411,
+        "image_src": null,
+        "engineering_feature": "二十四孔巨型联拱长桥，跨越大江，规模宏伟，古代赣江流域交通枢纽"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.6341,
+          27.5721
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bridge-050",
+        "name": "万寿桥",
+        "dynasty": "清",
+        "province": "湖北省",
+        "structure_type": "拱桥",
+        "structure_family": "拱桥",
+        "span_m": 7.2,
+        "total_length_m": 110,
+        "image_src": null,
+        "engineering_feature": "六孔规整联拱砌筑，石材致密坚固，结构稳定适配江汉平原水文"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.2256,
+          30.5518
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "bridge_types": [
+    {
+      "id": "btype-1",
+      "type": "梁桥",
+      "structure_principle": "直梁承重",
+      "load_path": "桥面荷载 → 纵梁 → 桥墩/桥台 → 基础",
+      "typical_span_range": "3m - 25m",
+      "typical_material": "石材、木材",
+      "representative_example_ids": [
+        "bridge-002",
+        "bridge-005",
+        "bridge-014",
+        "bridge-015",
+        "bridge-016",
+        "bridge-040",
+        "bridge-043",
+        "bridge-044"
+      ],
+      "description": "中国古代最古老的桥型。利用受弯抗力跨越空间。石梁桥受石材抗拉强度限制跨径较小，通过“睡木沉基”或“悬臂梁”技术可应对复杂地质。",
+      "confidence": "99%",
+      "source_note": "《中国桥梁史》、力学受力模型分析"
+    },
+    {
+      "id": "btype-2",
+      "type": "拱桥",
+      "structure_principle": "拱形受压",
+      "load_path": "桥面荷载 → 拱圈（拱券） → 桥墩/桥台（需承受水平推力）",
+      "typical_span_range": "5m - 40m",
+      "typical_material": "石材、青砖、木材（编木拱）",
+      "representative_example_ids": [
+        "bridge-001",
+        "bridge-006",
+        "bridge-007",
+        "bridge-008",
+        "bridge-009",
+        "bridge-011",
+        "bridge-013",
+        "bridge-018",
+        "bridge-019",
+        "bridge-021",
+        "bridge-022",
+        "bridge-023",
+        "bridge-024",
+        "bridge-026",
+        "bridge-027",
+        "bridge-028",
+        "bridge-029",
+        "bridge-030",
+        "bridge-031",
+        "bridge-032",
+        "bridge-033",
+        "bridge-034",
+        "bridge-036",
+        "bridge-037",
+        "bridge-038",
+        "bridge-039",
+        "bridge-041",
+        "bridge-042",
+        "bridge-045",
+        "bridge-046",
+        "bridge-047",
+        "bridge-048",
+        "bridge-049",
+        "bridge-050"
+      ],
+      "description": "中国古桥艺术与技术的最高成就。包含赵州桥为代表的敞肩石拱、浙闽编木拱廊桥、江南连拱等变体，兼具高排洪能力与优美造型。",
+      "confidence": "99%",
+      "source_note": "结构力学（压力拱理论）、《中国建筑史》"
+    },
+    {
+      "id": "btype-3",
+      "type": "索桥",
+      "structure_principle": "缆索受力",
+      "load_path": "桥面荷载 → 承重铁链/绳索 → 锚固端（两岸桥台）",
+      "typical_span_range": "50m - 110m",
+      "typical_material": "铁链、竹索、藤蔓",
+      "representative_example_ids": [
+        "bridge-003",
+        "bridge-020"
+      ],
+      "description": "多见于西南深山峡谷。利用柔性材料的抗拉性能跨越天险，解决无法筑墩的高深激流难题，是古代大跨度工程的典型代表。",
+      "confidence": "98%",
+      "source_note": "工程结构抗拉原理、《天工开物》"
+    },
+    {
+      "id": "btype-4",
+      "type": "浮桥",
+      "structure_principle": "浮体支撑",
+      "load_path": "桥面荷载 → 浮体（木船/皮筏） → 水体浮力",
+      "typical_span_range": "不受限 (模块化拼接)",
+      "typical_material": "木船、铁锚、绳索",
+      "representative_example_ids": [
+        "bridge-004",
+        "bridge-012",
+        "bridge-025"
+      ],
+      "description": "最具灵活性的桥型。随水位升降调整，解决大江大河的通航与泄洪需求。广济桥等名桥通过“梁/拱+浮桥”的混合模式兼顾稳定性与灵活性。",
+      "confidence": "98%",
+      "source_note": "阿基米德原理、《宋史·河渠志》"
+    }
+  ]
+}

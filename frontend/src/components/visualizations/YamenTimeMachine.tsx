@@ -9,11 +9,17 @@ import type {
 interface YamenTimeMachineProps {
   data: YamenTimeMachineData
   provinces: GeoJsonFeatureCollection<ChinaProvinceFeatureProperties>
-  activeFeaturedSiteId: string
-  onSelectFeaturedSite: (siteId: string) => void
+  activeSiteId: string
+  onSelectSite: (siteId: string) => void
+  expandLabel?: string
+  onExpand?: () => void
+  initialYear?: number
+  initialTypeFilter?: string
+  initialStatusFilter?: string
 }
 
 type ProvinceFeature = GeoJSON.Feature<GeoJSON.Geometry, ChinaProvinceFeatureProperties>
+type TimeMachineRecord = YamenTimeMachineData['records'][number]
 type EventRecord = YamenTimeMachineData['events'][number]
 
 const TYPE_ORDER = ['县', '州', '厅', '府', '长官司', '羁縻州', '土司', '安抚司', '宣抚司'] as const
@@ -33,7 +39,7 @@ const TYPE_COLORS: Record<string, string> = {
 const STATUS_ORDER = ['active', 'renamed', 'moved', 'abolished', 'historical'] as const
 
 const STATUS_LABELS: Record<string, string> = {
-  active: '在置',
+  active: '在治',
   historical: '历史段',
   abolished: '终止',
   moved: '迁治',
@@ -42,7 +48,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   established: '设置',
-  abolished: '建制终止',
+  abolished: '废止',
   moved: '迁治',
   renamed: '更名',
 }
@@ -167,36 +173,43 @@ function formatEventType(eventType: string) {
 }
 
 function formatYear(year: number) {
-  if (year < 0) return `前${Math.abs(year)}`
+  if (year < 0) return `前 ${Math.abs(year)}`
   return `${year}`
 }
 
 function formatYearRange(startYear: number | null, endYear: number | null) {
   if (typeof startYear !== 'number' && typeof endYear !== 'number') return '年代待补'
   return `${typeof startYear === 'number' ? formatYear(startYear) : '?'} - ${
-    typeof endYear === 'number' ? formatYear(endYear) : '今'
+    typeof endYear === 'number' ? formatYear(endYear) : '未定'
   }`
 }
 
-function buildYearMarks(data: YamenTimeMachineData) {
+function buildYearMarks(data: YamenTimeMachineData, activeSiteId: string) {
   const range = toYearRange(data)
-  const featuredIds = new Set((data.featured_sites ?? []).map((site) => site.id))
   const marks = new Set<number>()
   const step = range.max - range.min > 1800 ? 25 : 10
+  const selectedRecord = data.records.find((record) => record.site_id === activeSiteId) ?? null
+  const selectedFeatureId = selectedRecord?.featured_site_ids?.[0] ?? null
 
   for (let year = Math.floor(range.min / step) * step; year <= range.max; year += step) {
     marks.add(year)
   }
 
   data.records.forEach((record) => {
-    if (record.featured_site_ids?.some((id) => featuredIds.has(id))) {
+    if (
+      record.site_id === activeSiteId ||
+      (selectedFeatureId && record.featured_site_ids?.includes(selectedFeatureId))
+    ) {
       if (typeof record.start_year === 'number') marks.add(record.start_year)
       if (typeof record.end_year === 'number') marks.add(record.end_year)
     }
   })
 
   data.events.forEach((event) => {
-    if (event.featured_site_ids?.some((id) => featuredIds.has(id))) {
+    if (
+      event.site_id === activeSiteId ||
+      (selectedFeatureId && event.featured_site_ids?.includes(selectedFeatureId))
+    ) {
       marks.add(event.year)
     }
   })
@@ -215,7 +228,7 @@ function getEventTypeStyle(eventType: string) {
 }
 
 function hasBrokenEventTitle(title: string) {
-  return !title.trim() || /[?？]{2,}/.test(title)
+  return !title.trim() || /\?{2,}/.test(title)
 }
 
 function formatEventTitle(
@@ -246,24 +259,63 @@ function sortTypes(values: string[]) {
   })
 }
 
+function isRecordVisibleInYear(record: TimeMachineRecord, year: number) {
+  const startYear = typeof record.start_year === 'number' ? record.start_year : year
+  const endYear = typeof record.end_year === 'number' ? record.end_year : year
+  return year >= startYear && year <= endYear
+}
+
+function getRecordWeight(record: TimeMachineRecord) {
+  const kindBoost = record.record_kind === 'curated_yamen' ? 1.1 : 0
+  const statusBoost = record.status === 'active' ? 0.55 : 0
+  return 2.05 + kindBoost + statusBoost
+}
+
 export default function YamenTimeMachine({
   data,
   provinces,
-  activeFeaturedSiteId,
-  onSelectFeaturedSite,
+  activeSiteId,
+  onSelectSite,
+  expandLabel = '新页面查看',
+  onExpand,
+  initialYear,
+  initialTypeFilter = 'all',
+  initialStatusFilter = 'all',
 }: YamenTimeMachineProps) {
   const [playing, setPlaying] = useState(false)
-  const [typeFilter, setTypeFilter] = useState<string>('all')
-  const [statusFilter, setStatusFilter] = useState<string>('all')
-  const yearMarks = useMemo(() => buildYearMarks(data), [data])
+  const [typeFilter, setTypeFilter] = useState<string>(initialTypeFilter)
+  const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter)
+  const yearMarks = useMemo(() => buildYearMarks(data, activeSiteId), [activeSiteId, data])
   const [yearIndex, setYearIndex] = useState(0)
 
   const year = yearMarks[yearIndex] ?? toYearRange(data).min
-  const selectedFeature = data.featured_sites?.find((site) => site.id === activeFeaturedSiteId) ?? null
+  const selectedRecord = data.records.find((record) => record.site_id === activeSiteId) ?? null
+  const selectedFeatureId = selectedRecord?.featured_site_ids?.[0] ?? null
+  const selectedFeature =
+    data.featured_sites?.find((site) => site.id === selectedFeatureId) ?? null
 
   useEffect(() => {
+    setTypeFilter(initialTypeFilter)
+  }, [initialTypeFilter])
+
+  useEffect(() => {
+    setStatusFilter(initialStatusFilter)
+  }, [initialStatusFilter])
+
+  useEffect(() => {
+    if (yearMarks.length === 0) return
+    if (typeof initialYear === 'number') {
+      const nearestIndex = yearMarks.reduce((bestIndex, currentYear, currentIndex) => {
+        const currentDistance = Math.abs(currentYear - initialYear)
+        const bestDistance = Math.abs(yearMarks[bestIndex] - initialYear)
+        return currentDistance < bestDistance ? currentIndex : bestIndex
+      }, 0)
+      setYearIndex(nearestIndex)
+      return
+    }
+
     setYearIndex(0)
-  }, [yearMarks.length])
+  }, [initialYear, yearMarks])
 
   useEffect(() => {
     if (!playing || yearMarks.length <= 1) return
@@ -309,63 +361,70 @@ export default function YamenTimeMachine({
     return data.records
       .filter((record) => {
         if (typeof record.lon !== 'number' || typeof record.lat !== 'number') return false
-        const startYear = typeof record.start_year === 'number' ? record.start_year : year
-        const endYear = typeof record.end_year === 'number' ? record.end_year : year
-        if (year < startYear || year > endYear) return false
+        if (!isRecordVisibleInYear(record, year)) return false
         if (typeFilter !== 'all' && record.level !== typeFilter) return false
         if (statusFilter !== 'all' && record.status !== statusFilter) return false
         return true
       })
-      .sort((left, right) => {
-        const leftIndex = TYPE_ORDER.indexOf(left.level as (typeof TYPE_ORDER)[number])
-        const rightIndex = TYPE_ORDER.indexOf(right.level as (typeof TYPE_ORDER)[number])
-        return (leftIndex === -1 ? 999 : leftIndex) - (rightIndex === -1 ? 999 : rightIndex)
-      })
+      .sort((left, right) => getRecordWeight(left) - getRecordWeight(right))
   }, [data.records, statusFilter, typeFilter, year])
 
   const selectedLineageRecords = useMemo(() => {
-    if (!selectedFeature) return []
+    if (!selectedRecord) return []
 
     return data.records.filter((record) => {
-      if (!record.featured_site_ids?.includes(selectedFeature.id)) return false
-      const startYear = typeof record.start_year === 'number' ? record.start_year : year
-      const endYear = typeof record.end_year === 'number' ? record.end_year : year
-      return year >= startYear && year <= endYear
+      if (selectedFeatureId) {
+        return record.featured_site_ids?.includes(selectedFeatureId)
+      }
+
+      return record.site_id === selectedRecord.site_id
     })
-  }, [data.records, selectedFeature, year])
+  }, [data.records, selectedFeatureId, selectedRecord])
+
+  const selectedVisibleRecords = useMemo(() => {
+    return selectedLineageRecords.filter((record) => isRecordVisibleInYear(record, year))
+  }, [selectedLineageRecords, year])
 
   const projectedRecords = useMemo(() => {
     return visibleRecords
       .map((record) => {
         const point = projection([record.lon as number, record.lat as number])
         if (!point) return null
+        const isSelected = selectedFeatureId
+          ? record.featured_site_ids?.includes(selectedFeatureId) ?? false
+          : record.site_id === activeSiteId
+
         return {
           ...record,
           x: point[0],
           y: point[1],
+          isSelected,
         }
       })
-      .filter((record): record is typeof visibleRecords[number] & { x: number; y: number } => record !== null)
-  }, [projection, visibleRecords])
-
-  const backgroundPoints = useMemo(
-    () => projectedRecords.filter((record) => !record.featured_site_ids || record.featured_site_ids.length === 0),
-    [projectedRecords],
-  )
-
-  const featuredPoints = useMemo(
-    () => projectedRecords.filter((record) => record.featured_site_ids && record.featured_site_ids.length > 0),
-    [projectedRecords],
-  )
+      .filter(
+        (
+          record,
+        ): record is typeof visibleRecords[number] & {
+          x: number
+          y: number
+          isSelected: boolean
+        } => record !== null,
+      )
+      .sort((left, right) => Number(left.isSelected) - Number(right.isSelected))
+  }, [activeSiteId, projection, selectedFeatureId, visibleRecords])
 
   const selectedPoints = useMemo(
-    () => featuredPoints.filter((record) => record.featured_site_ids?.includes(activeFeaturedSiteId)),
-    [activeFeaturedSiteId, featuredPoints],
+    () => projectedRecords.filter((record) => record.isSelected),
+    [projectedRecords],
   )
 
   const focusEvents = useMemo(() => {
-    const candidateEvents = selectedFeature
-      ? data.events.filter((event) => event.featured_site_ids?.includes(selectedFeature.id))
+    const candidateEvents = selectedRecord
+      ? data.events.filter((event) =>
+          selectedFeatureId
+            ? event.featured_site_ids?.includes(selectedFeatureId)
+            : event.site_id === selectedRecord.site_id,
+        )
       : data.events
 
     const scoped = candidateEvents
@@ -380,11 +439,10 @@ export default function YamenTimeMachine({
       return scoped.slice(0, 18)
     }
 
-    return data.events
-      .filter((event) => Math.abs(event.year - year) <= EVENT_WINDOW_RADIUS)
+    return candidateEvents
       .sort((left, right) => Math.abs(left.year - year) - Math.abs(right.year - year))
       .slice(0, 18)
-  }, [data.events, selectedFeature, year])
+  }, [data.events, selectedFeatureId, selectedRecord, year])
 
   const recentEventGroups = useMemo(() => {
     const grouped = new Map<number, EventRecord[]>()
@@ -438,38 +496,46 @@ export default function YamenTimeMachine({
       .slice(0, 8)
   }, [visibleRecords])
 
-  const selectedCurrentRecord = selectedLineageRecords
-    .slice()
-    .sort((left, right) => (right.start_year ?? -9999) - (left.start_year ?? -9999))[0]
+  const selectedCurrentRecord =
+    selectedVisibleRecords
+      .slice()
+      .sort((left, right) => (right.start_year ?? -9999) - (left.start_year ?? -9999))[0] ??
+    selectedRecord
+
+  const focusTitle = selectedFeature?.name ?? selectedCurrentRecord?.name ?? '县治节点'
+  const focusLead = selectedFeature
+    ? selectedFeature.description
+    : selectedCurrentRecord
+      ? `当前联动点位来自 ${selectedCurrentRecord.source_ref}，只会在 ${formatYearRange(
+          selectedCurrentRecord.start_year,
+          selectedCurrentRecord.end_year,
+        )} 这个时间段内出现在地图上。`
+      : '点击地图中的任意点位，可以联动县衙游览与事件带。'
+
+  const handleSelectSite = (siteId: string) => {
+    setPlaying(false)
+    onSelectSite(siteId)
+  }
 
   return (
     <div className="yamen-time-machine">
       <div className="yamen-time-machine__head">
-        <p className="yamen-time-machine__kicker">Installation · County Network Time Machine</p>
-        <h4 className="yamen-time-machine__title">县治网络时光机</h4>
-        <p className="yamen-time-machine__desc">
-          以 CHGIS 县级时序点为底层网络，把精选县衙样本叠加到全国治所演变上。看的是一座县衙，也是在看它背后的行政网络如何铺开、迁移与延续。
-        </p>
-      </div>
-
-      {(data.featured_sites ?? []).length > 0 ? (
-        <div className="yamen-time-machine__feature-tabs" role="tablist" aria-label="精选县衙切换">
-          {(data.featured_sites ?? []).map((site) => {
-            const isActive = site.id === activeFeaturedSiteId
-            return (
-              <button
-                key={site.id}
-                type="button"
-                className={`yamen-time-machine__feature-tab${isActive ? ' is-active' : ''}`}
-                onClick={() => onSelectFeaturedSite(site.id)}
-              >
-                <span>{site.name}</span>
-                <strong>{site.province}</strong>
-              </button>
-            )
-          })}
+        <div className="yamen-time-machine__head-main">
+          <p className="yamen-time-machine__kicker">Installation · County Network Time Machine</p>
+          <h4 className="yamen-time-machine__title">县治网络时光机</h4>
+          <p className="yamen-time-machine__desc">
+            dataverse 县治点位和你原来整理的 30 个官府点位现在都在同一层里显示。旧 30 点会按各自的起止年份显隐，不会常驻；点击任意一点时，时间播放会自动暂停，避免点位抖动。
+          </p>
         </div>
-      ) : null}
+
+        {onExpand ? (
+          <div className="yamen-time-machine__head-actions">
+            <button type="button" className="yamen-time-machine__expand" onClick={onExpand}>
+              {expandLabel}
+            </button>
+          </div>
+        ) : null}
+      </div>
 
       <div className="yamen-time-machine__controls">
         <button
@@ -548,9 +614,16 @@ export default function YamenTimeMachine({
             </g>
 
             <g>
-              {backgroundPoints.map((record) => {
+              {projectedRecords.map((record) => {
                 const color = TYPE_COLORS[record.level] ?? '#7E756A'
-                const radius = record.status === 'active' ? 2.65 : 2.1
+                const radius = record.isSelected
+                  ? 6
+                  : record.record_kind === 'curated_yamen'
+                    ? 3.9
+                    : record.status === 'active'
+                      ? 2.8
+                      : 2.25
+
                 return (
                   <circle
                     key={`${record.site_id}-${year}`}
@@ -558,52 +631,17 @@ export default function YamenTimeMachine({
                     cy={record.y}
                     r={radius}
                     fill={color}
-                    fillOpacity={record.status === 'active' ? 0.42 : 0.24}
-                    className="yamen-time-machine__point yamen-time-machine__point--network"
-                  />
-                )
-              })}
-            </g>
-
-            <g>
-              {featuredPoints.map((record) => {
-                const color = TYPE_COLORS[record.level] ?? '#7E756A'
-                const isSelected = record.featured_site_ids?.includes(activeFeaturedSiteId)
-                const targetFeatureId = isSelected
-                  ? activeFeaturedSiteId
-                  : record.featured_site_ids?.[0] ?? activeFeaturedSiteId
-
-                return (
-                  <g
-                    key={`${record.site_id}-${year}`}
-                    className={`yamen-time-machine__featured${isSelected ? ' is-selected' : ''}`}
-                    onClick={() => onSelectFeaturedSite(targetFeatureId)}
+                    fillOpacity={record.isSelected ? 0.96 : record.record_kind === 'curated_yamen' ? 0.72 : 0.34}
+                    stroke={record.isSelected ? 'rgba(26,22,18,0.72)' : 'rgba(255,255,255,0.44)'}
+                    strokeWidth={record.isSelected ? 1.3 : record.record_kind === 'curated_yamen' ? 0.9 : 0.35}
+                    className={`yamen-time-machine__point${record.isSelected ? ' is-selected' : ''}`}
+                    onClick={() => handleSelectSite(record.site_id)}
                   >
-                    <circle
-                      cx={record.x}
-                      cy={record.y}
-                      r={isSelected ? 10.8 : 8.6}
-                      fill="rgba(255,255,255,0.16)"
-                      stroke={color}
-                      strokeOpacity={isSelected ? 0.72 : 0.34}
-                      strokeWidth={isSelected ? 2.4 : 1.6}
-                    />
-                    <circle
-                      cx={record.x}
-                      cy={record.y}
-                      r={isSelected ? 5.6 : 4.8}
-                      fill={color}
-                      fillOpacity={0.96}
-                      stroke="rgba(26,22,18,0.64)"
-                      strokeWidth={1}
-                      className="yamen-time-machine__point"
-                    >
-                      <title>{`${record.name}｜${record.level}｜${formatYearRange(
-                        record.start_year,
-                        record.end_year,
-                      )}`}</title>
-                    </circle>
-                  </g>
+                    <title>{`${record.name} · ${record.level} · ${formatYearRange(
+                      record.start_year,
+                      record.end_year,
+                    )}`}</title>
+                  </circle>
                 )
               })}
             </g>
@@ -619,7 +657,7 @@ export default function YamenTimeMachine({
                   strokeWidth="1.2"
                 />
                 <text x={record.x + 66} y={record.y - 32} className="yamen-time-machine__focus-label">
-                  {selectedFeature?.name ?? record.name}
+                  {focusTitle}
                 </text>
               </g>
             ))}
@@ -627,29 +665,27 @@ export default function YamenTimeMachine({
         </div>
 
         <aside className="yamen-time-machine__panel">
-          {selectedFeature ? (
-            <div className="yamen-time-machine__focus-card">
-              <p className="yamen-time-machine__focus-kicker">精选样本</p>
-              <h5>{selectedFeature.name}</h5>
-              <p>{selectedFeature.description}</p>
-              <div className="yamen-time-machine__focus-meta">
-                <span>{selectedFeature.emphasis}</span>
-                {selectedCurrentRecord ? (
-                  <strong>
-                    {`${selectedCurrentRecord.level} · ${formatYearRange(
-                      selectedCurrentRecord.start_year,
-                      selectedCurrentRecord.end_year,
-                    )}`}
-                  </strong>
-                ) : (
-                  <strong>当前年份暂无对应县治记录</strong>
-                )}
-                {selectedCurrentRecord?.present_location ? (
-                  <em>{selectedCurrentRecord.present_location}</em>
-                ) : null}
-              </div>
+          <div className="yamen-time-machine__focus-card">
+            <p className="yamen-time-machine__focus-kicker">
+              {selectedFeature ? '县衙谱系联动' : '当前点位联动'}
+            </p>
+            <h5>{focusTitle}</h5>
+            <p>{focusLead}</p>
+            <div className="yamen-time-machine__focus-meta">
+              {selectedFeature?.emphasis ? <span>{selectedFeature.emphasis}</span> : null}
+              {selectedCurrentRecord ? (
+                <strong>
+                  {`${selectedCurrentRecord.level} · ${formatYearRange(
+                    selectedCurrentRecord.start_year,
+                    selectedCurrentRecord.end_year,
+                  )}`}
+                </strong>
+              ) : (
+                <strong>当前年份暂无对应县治记录</strong>
+              )}
+              {selectedCurrentRecord?.present_location ? <em>{selectedCurrentRecord.present_location}</em> : null}
             </div>
-          ) : null}
+          </div>
 
           <div className="yamen-time-machine__stats">
             <div>
@@ -657,7 +693,7 @@ export default function YamenTimeMachine({
               <strong>{projectedRecords.length}</strong>
             </div>
             <div>
-              <span>精选关联</span>
+              <span>联动记录</span>
               <strong>{selectedLineageRecords.length}</strong>
             </div>
             <div>
@@ -679,7 +715,7 @@ export default function YamenTimeMachine({
           </div>
 
           <div className="yamen-time-machine__events">
-            <h5>{`事件窗口（±${EVENT_WINDOW_RADIUS}年）`}</h5>
+            <h5>{`事件窗口（±${EVENT_WINDOW_RADIUS} 年）`}</h5>
             {recentEventGroups.length > 0 ? (
               <div className="yamen-time-machine__event-groups">
                 {recentEventGroups.map((group) => (

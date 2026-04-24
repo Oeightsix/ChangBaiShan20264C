@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   ChartCard,
   ScatterPlotChart,
 } from '../components/visualizations/DenseCharts'
+import BridgeArchiveAtlas from '../components/platform/BridgeArchiveAtlas'
 import BridgeConstructionAnimator from '../components/visualizations/BridgeConstructionAnimator'
-import BridgeEvolutionLinked from '../components/visualizations/BridgeEvolutionLinked'
-import BridgeRelayMap from '../components/visualizations/BridgeRelayMap'
+import BridgeProvincePoster from '../components/visualizations/BridgeProvincePoster'
+import BridgeSpatialPoster from '../components/visualizations/BridgeSpatialPoster'
 import BridgeSpanProfileAxis from '../components/visualizations/BridgeSpanProfileAxis'
 import BridgeStructureAtlas from '../components/visualizations/BridgeStructureAtlas'
 import DougongAnatomyExplorer from '../components/visualizations/DougongAnatomyExplorer'
@@ -36,11 +38,13 @@ import type {
   PalaceAxisItem,
   TaiheHallMetrics,
   YamenHierarchyItem,
+  YamenLayoutData,
   YamenTimeMachineData,
   YamenTourData,
 } from '../types/data'
 import {
   loadArchitectureTerms,
+  loadBridgeContextRivers,
   loadBridgeConstructionSteps,
   loadBridgeDetails,
   loadBridgeTypes,
@@ -54,6 +58,7 @@ import {
   loadTaiheHall,
   loadChapterArchive,
   loadYamenHierarchy,
+  loadYamenLayoutData,
   loadYamenTimeMachineData,
   loadYamenTourData,
 } from '../utils/dataLoader'
@@ -64,6 +69,7 @@ import {
   normalizeBridgeStructure,
 } from '../utils/bridgeUtils'
 import { formatProvinceLabel, normalizeProvinceName } from '../utils/provinceUtils'
+import { isPresentPath, toModeRoute } from '../utils/routeMode'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
 
 const MATERIAL_COLORS: Record<string, string> = {
@@ -346,6 +352,30 @@ function useYamenTour() {
   return data
 }
 
+function useYamenLayout() {
+  const [data, setData] = useState<YamenLayoutData | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadYamenLayoutData()
+      .then((payload) => {
+        if (!isMounted) return
+        setData(payload)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setData(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return data
+}
+
 function usePalaceAxis() {
   const [records, setRecords] = useState<PalaceAxisItem[] | null>(null)
 
@@ -545,6 +575,30 @@ function useBridgeDetails() {
     let isMounted = true
 
     loadBridgeDetails()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function useBridgeContextRivers() {
+  const [records, setRecords] = useState<GeoJsonFeatureCollection | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadBridgeContextRivers()
       .then((data) => {
         if (!isMounted) return
         setRecords(data)
@@ -767,34 +821,65 @@ export function ThemeResidencePage() {
 }
 
 export function ThemeGovernmentPage() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const presentMode = isPresentPath(location.pathname)
   const buildings = useBuildings()
   const provinces = useProvinces()
   const yamenHierarchy = useYamenHierarchy()
   const yamenTimeMachine = useYamenTimeMachine()
   const governanceArchive = useGovernanceArchive()
   const yamenTour = useYamenTour()
-  const [activeGovernanceSiteId, setActiveGovernanceSiteId] = useState<string>('gov-neixiang-yamen')
+  const yamenLayout = useYamenLayout()
+  const [activeGovernanceSiteId, setActiveGovernanceSiteId] = useState<string>('')
+
+  const countyArchives = useMemo(
+    () => governanceArchive?.items.filter((item) => item.name.includes('县衙')) ?? [],
+    [governanceArchive],
+  )
+
+  const defaultGovernanceSiteId = useMemo(() => {
+    if (!yamenTimeMachine) return ''
+
+    const preferredRecord =
+      yamenTimeMachine.records
+        .filter((record) => record.featured_site_ids?.includes('gov-neixiang-yamen'))
+        .sort((left, right) => {
+          const endDiff = (right.end_year ?? -9999) - (left.end_year ?? -9999)
+          if (endDiff !== 0) return endDiff
+          return (right.start_year ?? -9999) - (left.start_year ?? -9999)
+        })[0] ?? null
+
+    return preferredRecord?.site_id ?? yamenTimeMachine.records[0]?.site_id ?? ''
+  }, [yamenTimeMachine])
 
   useEffect(() => {
-    if (!yamenTour || yamenTour.sites.length === 0) return
-    const ids = new Set(yamenTour.sites.map((site) => site.archive_id))
-    if (!ids.has(activeGovernanceSiteId)) {
-      setActiveGovernanceSiteId(yamenTour.sites[0].archive_id)
+    if (!yamenTimeMachine) return
+    const ids = new Set(yamenTimeMachine.records.map((item) => item.site_id))
+    if (!ids.has(activeGovernanceSiteId) && defaultGovernanceSiteId) {
+      setActiveGovernanceSiteId(defaultGovernanceSiteId)
     }
-  }, [activeGovernanceSiteId, yamenTour])
+  }, [activeGovernanceSiteId, defaultGovernanceSiteId, yamenTimeMachine])
 
   const content = useMemo(() => {
-    if (!buildings || !provinces || !yamenHierarchy || !yamenTimeMachine || !governanceArchive || !yamenTour) {
+    if (
+      !buildings ||
+      !provinces ||
+      !yamenHierarchy ||
+      !yamenTimeMachine ||
+      !governanceArchive ||
+      !yamenTour ||
+      !yamenLayout
+    ) {
       return null
     }
 
     const governmentItems = filterBuildingsByType(buildings, '官府')
     const countyRecords = yamenHierarchy.filter((item) => item.level.includes('县'))
     const governorRecords = yamenHierarchy.filter((item) => item.level.includes('督抚'))
-    const countyArchives = governanceArchive.items.filter((item) => item.name.includes('县衙'))
     const countyLength = average(countyRecords.map((item) => item.footprint_length_m))
     const governorLength = average(governorRecords.map((item) => item.footprint_length_m))
-    const featuredCount = yamenTimeMachine.featured_sites?.length ?? countyArchives.length
+    const archiveItemCount = governanceArchive.items.length
 
     const stats: ChapterFrameStat[] = [
       {
@@ -808,19 +893,19 @@ export function ThemeGovernmentPage() {
         note: '县、府、省、督抚四层沿同一轴线展开，突出尺度与秩序差异。',
       },
       {
-        label: '时光机样本',
+        label: '时光机节点',
         value: formatNumber(yamenTimeMachine.total_records),
-        note: `时间范围 ${yamenTimeMachine.year_range.min ?? '-'}-${yamenTimeMachine.year_range.max ?? '-'}，已接入 dataverse 县治网络。`,
+        note: `时间范围 ${yamenTimeMachine.year_range.min ?? '-'}-${yamenTimeMachine.year_range.max ?? '-'}，当前共 ${formatNumber(yamenTimeMachine.total_events)} 条事件，已接入 dataverse 县治网络。`,
       },
       {
         label: '尺度跨度',
         value: `${Math.round(countyLength)}m → ${Math.round(governorLength)}m`,
-        note: '由县级与督抚级实测尺度锚定，府级与省级仅作比例参照。',
+        note: `按现有 2 例县衙与 2 例督抚衙署的实测长度均值计算，府级与省级仅作比例参照。`,
       },
       {
-        label: '游览样本',
-        value: formatNumber(featuredCount),
-        note: '县衙游览与时光机共用同一组精选县衙样本，支持跨装置联动。',
+        label: '建档官署',
+        value: formatNumber(archiveItemCount),
+        note: `当前共 7 例典藏档案，其中县衙 ${formatNumber(countyArchives.length)} 例、总督署 1 例；已建档对象都可参与页面联动。`,
       },
     ]
 
@@ -844,10 +929,12 @@ export function ThemeGovernmentPage() {
         content: (
           <YamenCountyTour
             data={yamenTour}
+            layout={yamenLayout}
             archives={countyArchives}
             hierarchy={yamenHierarchy}
-            activeArchiveId={activeGovernanceSiteId}
-            onSelectArchive={setActiveGovernanceSiteId}
+            timeMachineData={yamenTimeMachine}
+            activeSiteId={activeGovernanceSiteId}
+            onSelectSite={setActiveGovernanceSiteId}
           />
         ),
       },
@@ -856,14 +943,21 @@ export function ThemeGovernmentPage() {
         label: '县治网络时光机',
         sublabel: 'Installation · County Network Time Machine',
         kicker: 'Spatial Chronology',
-        title: '把精选县衙放回全国县治网络中观看',
+        title: '把所有县治点位放回全国网络中观看',
         summary: '全国网络',
         content: (
           <YamenTimeMachine
             data={yamenTimeMachine}
             provinces={provinces}
-            activeFeaturedSiteId={activeGovernanceSiteId}
-            onSelectFeaturedSite={setActiveGovernanceSiteId}
+            activeSiteId={activeGovernanceSiteId}
+            onSelectSite={setActiveGovernanceSiteId}
+            onExpand={() => {
+              const params = new URLSearchParams({
+                site: activeGovernanceSiteId,
+                from: `${location.pathname}${location.search}${location.hash}`,
+              })
+              navigate(`${toModeRoute('/platform/governance-order/time-machine', presentMode)}?${params.toString()}`)
+            }}
           />
         ),
       },
@@ -877,7 +971,7 @@ export function ThemeGovernmentPage() {
         content: (
           <GovernanceEventStrip
             data={yamenTimeMachine}
-            activeFeaturedSiteId={activeGovernanceSiteId}
+            activeSiteId={activeGovernanceSiteId}
           />
         ),
       },
@@ -887,9 +981,16 @@ export function ThemeGovernmentPage() {
   }, [
     activeGovernanceSiteId,
     buildings,
+    countyArchives,
     governanceArchive,
+    location.hash,
+    location.pathname,
+    location.search,
+    navigate,
+    presentMode,
     provinces,
     yamenHierarchy,
+    yamenLayout,
     yamenTimeMachine,
     yamenTour,
   ])
@@ -1078,6 +1179,7 @@ export function ThemePalacePage() {
 
 export function ThemeBridgePage() {
   const buildings = useBuildings()
+  const provinces = useProvinces()
   const bridgeDetails = useBridgeDetails()
   const bridgeConstructionSteps = useBridgeConstructionSteps()
   const bridgeTypeMeta = useBridgeTypeMeta()
@@ -1104,7 +1206,6 @@ export function ThemeBridgePage() {
       formatBridgeFamilyLabel(normalizeBridgeStructure(item.structure_type, item.engineering_feature, item.name)),
     )
     const dominantStructure = structureCounts[0]
-    const bridgeProvinceValues = buildProvinceValues(bridgeCatalog, (item) => item.province)
     const environmentPoints = buildBridgeEnvironmentPoints(bridgeDetails, bridgeCatalog)
     const constructionBridgeCount = new Set(bridgeConstructionSteps.map((item) => item.bridge_name)).size
 
@@ -1148,13 +1249,19 @@ export function ThemeBridgePage() {
         ),
       },
       {
-        id: 'bridge-linked',
-        label: '结构演化联动图',
-        sublabel: 'Evolution Tree + Span Scatter',
-        kicker: 'Chronology Visual',
-        title: '结构演化树 + 跨径散点',
-        summary: '桥型突破',
-        content: <BridgeEvolutionLinked items={bridgeDetails} catalog={bridgeCatalog} />,
+        id: 'bridge-construction-process',
+        label: '桥梁施工重演',
+        sublabel: 'Installation 04 · Construction Process',
+        kicker: 'Signature Process',
+        title: '多桥施工步骤重演',
+        summary: '装置 04',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard accent="var(--accent-red)">
+              <BridgeConstructionAnimator steps={bridgeConstructionSteps} bridges={bridgeDetails} />
+            </ChartCard>
+          </div>
+        ),
       },
       {
         id: 'bridge-spatial-context',
@@ -1170,13 +1277,11 @@ export function ThemeBridgePage() {
               eyebrow="Province Density"
               title="全国桥梁省域热度"
             >
-              <ProvinceCartogramMap
-                values={bridgeProvinceValues}
+              <BridgeProvincePoster
+                items={bridgeDetails}
                 activeProvince={activeProvince}
                 onSelectProvince={setActiveProvince}
-                accent="var(--color-bridge)"
-                valueFormatter={(value) => `${value} 座`}
-                emptyLabel="点击省份查看桥梁空间分布"
+                provinces={provinces}
               />
             </ChartCard>
             <ChartCard
@@ -1184,7 +1289,11 @@ export function ThemeBridgePage() {
               eyebrow="Relay Map"
               title="桥型在全国样本中的空间接力"
             >
-              <BridgeRelayMap items={bridgeDetails} catalog={bridgeCatalog} activeProvince={activeProvince} />
+              <BridgeSpatialPoster
+                items={bridgeDetails}
+                activeProvince={activeProvince}
+                provinces={provinces}
+              />
             </ChartCard>
           </div>
         ),
@@ -1220,25 +1329,10 @@ export function ThemeBridgePage() {
           </div>
         ),
       },
-      {
-        id: 'bridge-construction-process',
-        label: '桥梁施工重演',
-        sublabel: 'Installation 04 · Construction Process',
-        kicker: 'Signature Process',
-        title: '多桥施工步骤重演',
-        summary: '装置 04',
-        content: (
-          <div className="viz-grid viz-grid--single">
-            <ChartCard accent="var(--accent-red)">
-              <BridgeConstructionAnimator steps={bridgeConstructionSteps} />
-            </ChartCard>
-          </div>
-        ),
-      },
     ]
 
     return { stats, sections }
-  }, [activeProvince, bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings])
+  }, [activeProvince, bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings, provinces])
 
   if (!content) {
     return (
@@ -1255,6 +1349,8 @@ export function ThemeBridgePage() {
       intro="跨·工程之巧"
       stats={content.stats}
       sections={content.sections}
+      showArtifacts={false}
+      archiveContent={<BridgeArchiveAtlas items={bridgeDetails ?? []} />}
       heroContent={
         <ImmersivePhotoHero
           title="跨·工程之巧"

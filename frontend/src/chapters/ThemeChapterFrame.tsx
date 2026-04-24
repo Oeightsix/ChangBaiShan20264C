@@ -28,6 +28,7 @@ interface ThemeChapterFrameProps {
   heroContent?: React.ReactNode
   showSignatureVisual?: boolean
   showArtifacts?: boolean
+  archiveContent?: React.ReactNode
   wallLabelBackgroundImage?: string
 }
 
@@ -250,6 +251,7 @@ export default function ThemeChapterFrame({
   heroContent,
   showSignatureVisual = true,
   showArtifacts = true,
+  archiveContent,
   wallLabelBackgroundImage,
 }: ThemeChapterFrameProps) {
   const chapterMeta = useMemo(
@@ -327,6 +329,8 @@ export default function ThemeChapterFrame({
   if (!chapterMeta) return null
   const showArchive = chapterId !== 'chapter1'
   const showHero = showSignatureVisual
+  const sectionNumberOffset = showArtifacts ? 2 : 1
+  const archiveSectionNumber = sections.length + sectionNumberOffset
 
   return (
     <div className={`theme-story-page theme-story-page--${chapterId}`}>
@@ -425,7 +429,7 @@ export default function ThemeChapterFrame({
       ) : null}
 
       {sections.map((section, index) => {
-        const catNumber = `Cat. ${chapterMeta.roman}-${String(index + 2).padStart(2, '0')}`
+        const catNumber = `Cat. ${chapterMeta.roman}-${String(index + sectionNumberOffset).padStart(2, '0')}`
         const isTemporalPanorama = chapterId === 'chapter1' && section.id === 'temporal-lanes'
 
         return (
@@ -437,7 +441,7 @@ export default function ThemeChapterFrame({
             className={`theme-story-section rx theme-story-section--${section.id}${isTemporalPanorama ? ' theme-story-section--temporal' : ''}`}
           >
             <div className="section-label">
-              <span className="sl-num t-num">{String(index + 2).padStart(2, '0')}</span>
+              <span className="sl-num t-num">{String(index + sectionNumberOffset).padStart(2, '0')}</span>
               <div className="sl-line" />
               <span className="sl-text">
                 {section.kicker} · {section.label}
@@ -515,12 +519,12 @@ export default function ThemeChapterFrame({
       {showArchive ? (
         <section className="theme-story-section rx">
           <div className="section-label">
-            <span className="sl-num t-num">{String(sections.length + 2).padStart(2, '0')}</span>
+            <span className="sl-num t-num">{String(archiveSectionNumber).padStart(2, '0')}</span>
             <div className="sl-line" />
             <span className="sl-text">Collection Archive · 典藏档案</span>
             <div className="sl-line" />
           </div>
-          <ChapterArchiveBlock chapterId={chapterId} />
+          {archiveContent ?? <ChapterArchiveBlock chapterId={chapterId} />}
         </section>
       ) : null}
     </div>
