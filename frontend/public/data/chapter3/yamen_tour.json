@@ -1,0 +1,169 @@
+{
+  "generated_at": "2026-04-24T00:00:00.000Z",
+  "sites": [
+    {
+      "id": "tour-neixiang",
+      "archive_id": "gov-neixiang-yamen",
+      "title": "内乡县衙游览轴",
+      "subtitle": "从大门到后园，空间层层收束，制度层层显形",
+      "intro": "内乡县衙保存完整，最适合把县级治理建筑理解成一条可以步行的制度路径。越往后走，空间越私密，功能也从对外治理逐渐转入内务与居住。",
+      "route_summary": "前朝理事，后寝起居；门序既是通道，也是礼制过滤器。",
+      "transition_label": "公署外朝 → 县令内宅",
+      "image_index": 0,
+      "stops": [
+        {
+          "id": "neixiang-gate",
+          "name": "大门",
+          "function": "入口",
+          "zone": "前场",
+          "threshold": "城中街道与官署内院的第一道分界",
+          "publicness": 100,
+          "detail": "大门首先完成身份切换。百姓、差役、告状者都在这里被纳入衙署秩序，喧闹的城市在门内被压缩成可管理的流线。",
+          "ritual_signal": "门额、鼓亭与门前开敞面共同放大“官署在场”"
+        },
+        {
+          "id": "neixiang-yimen",
+          "name": "仪门",
+          "function": "礼仪过渡",
+          "zone": "礼制门序",
+          "threshold": "公开进出转为按身份筛选的过门",
+          "publicness": 84,
+          "detail": "仪门不是单纯的第二道门，而是把随意进入变成按礼制许可进入。前后空间由此被清楚切开，县衙的等级感开始变得具体。",
+          "ritual_signal": "过仪门之后，行为从“来访”转成“入署”"
+        },
+        {
+          "id": "neixiang-datang",
+          "name": "大堂",
+          "function": "审案",
+          "zone": "前朝核心",
+          "threshold": "最公开的治理场所，也是县权最集中的展示面",
+          "publicness": 74,
+          "detail": "大堂承接审案、宣示、接见，是外朝最强的权力舞台。人在这里面对的不是一座房子，而是一整套面向民众的治理姿态。",
+          "ritual_signal": "中轴抬升、视线集中、空间对称共同强化公权威严"
+        },
+        {
+          "id": "neixiang-ertang",
+          "name": "二堂",
+          "function": "办公",
+          "zone": "政务过渡",
+          "threshold": "由公开审理转入日常行政",
+          "publicness": 58,
+          "detail": "到了二堂，县衙从象征性展示切回事务处理。文书、会办、调度等更日常的工作在这里展开，治理开始从仪式转为执行。",
+          "ritual_signal": "空间尺度较大堂收紧，功能却更高频、更持续"
+        },
+        {
+          "id": "neixiang-santang",
+          "name": "三堂",
+          "function": "内务",
+          "zone": "后署管理",
+          "threshold": "治理与起居的分界变得模糊",
+          "publicness": 40,
+          "detail": "三堂连接后部内务，是县衙中最能看到‘官’与‘家’交叠的一层。再往后，空间不再面对普通公众，而是服务衙署内部运转。",
+          "ritual_signal": "门序继续存在，但已经从对外秩序转为内部秩序"
+        },
+        {
+          "id": "neixiang-neizhai",
+          "name": "内宅",
+          "function": "居住",
+          "zone": "后寝",
+          "threshold": "从官署体系进入县令家庭生活圈",
+          "publicness": 22,
+          "detail": "内宅说明县衙不是纯办公建筑。县令一家居住在此，治理权力因此并不悬浮，它嵌在真实的日常生活与家务安排里。",
+          "ritual_signal": "生活空间的出现，让官署从制度机器转回真实人居"
+        },
+        {
+          "id": "neixiang-garden",
+          "name": "后花园",
+          "function": "休闲",
+          "zone": "尾声空间",
+          "threshold": "轴线尽端的情绪缓冲",
+          "publicness": 10,
+          "detail": "后园并不削弱衙署，而是完成这条轴线的收尾。它提示观众：县衙最深处并非永远紧绷的权力，也包括官员休憩与家庭活动的余地。",
+          "ritual_signal": "从审案到休憩的落差，让整座县衙的前后秩序更加清楚"
+        }
+      ]
+    },
+    {
+      "id": "tour-pingyao",
+      "archive_id": "gov-pingyao-yamen",
+      "title": "平遥县衙游览轴",
+      "subtitle": "县衙不是孤立院落，而是嵌在古城日常运行中的治理节点",
+      "intro": "平遥县衙的价值不只在建筑本身，更在它与古城街巷、城墙、商贸动线之间的紧密咬合。游览它，其实也是在读一座城市如何围绕治理运转。",
+      "route_summary": "越往后越内向，越往前越面向城市；院落序列与城市秩序彼此扣合。",
+      "transition_label": "古城街巷 → 衙署中轴 → 后部起居",
+      "image_index": 1,
+      "stops": [
+        {
+          "id": "pingyao-gate",
+          "name": "大门",
+          "function": "入口",
+          "zone": "城市界面",
+          "threshold": "商业街巷与官署系统的切换点",
+          "publicness": 100,
+          "detail": "在平遥，大门首先面对的是整座古城。它把城市中流动的人流、信息和诉求，导入县级治理的入口。",
+          "ritual_signal": "门前尺度与城市街巷关系决定了县衙的公共面貌"
+        },
+        {
+          "id": "pingyao-yimen",
+          "name": "仪门",
+          "function": "礼仪过渡",
+          "zone": "礼制门序",
+          "threshold": "街巷公共性开始被衙署秩序筛选",
+          "publicness": 83,
+          "detail": "仪门把城中日常与官署礼制彻底区分开来。观众在这里会感到路径变窄、节奏放慢，空间开始要求更明确的身份和行为方式。",
+          "ritual_signal": "第二道门让城市噪声被礼制逻辑替换"
+        },
+        {
+          "id": "pingyao-datang",
+          "name": "大堂",
+          "function": "审案",
+          "zone": "前朝核心",
+          "threshold": "县衙最强烈的公共治理场",
+          "publicness": 72,
+          "detail": "平遥的大堂既是建筑核心，也是城市秩序的投影。案件、告示与行政权力在这里被公开呈现，县衙与古城的关系也因此变得最直接。",
+          "ritual_signal": "从城内公共生活到官府权威，在大堂达到峰值"
+        },
+        {
+          "id": "pingyao-ertang",
+          "name": "二堂",
+          "function": "办公",
+          "zone": "政务过渡",
+          "threshold": "从面向公众转向面向文书与执行",
+          "publicness": 57,
+          "detail": "二堂是县衙日常运行的主力层。它让观众意识到治理并不只发生在庄严场景中，更发生在连续不断的文书、传达与协同里。",
+          "ritual_signal": "公共性下降，但行政密度上升"
+        },
+        {
+          "id": "pingyao-santang",
+          "name": "三堂",
+          "function": "内务",
+          "zone": "后署管理",
+          "threshold": "内外分区真正闭合",
+          "publicness": 39,
+          "detail": "三堂开始把县衙从城市前台收回到内部运行层。这里展示的不是面对公众的权威，而是衙署如何维持自身持续工作。",
+          "ritual_signal": "门序不再强调仪式，而是强调隔离与控制"
+        },
+        {
+          "id": "pingyao-neizhai",
+          "name": "内宅",
+          "function": "居住",
+          "zone": "后寝",
+          "threshold": "官员家庭生活与署内工作叠合",
+          "publicness": 20,
+          "detail": "内宅提醒人们，县衙是一套‘治理与生活并置’的建筑。城市的事务在前面解决，县令一家的日常则在后面延续。",
+          "ritual_signal": "治理不再是抽象制度，而是带着居住温度的地方权力"
+        },
+        {
+          "id": "pingyao-garden",
+          "name": "后花园",
+          "function": "休闲",
+          "zone": "尾声空间",
+          "threshold": "中轴末端的情绪释放",
+          "publicness": 8,
+          "detail": "平遥后园把严密轴线稍稍松开，使县衙从前段的高压治理转入后段的节奏缓冲，也让整套院落序列更像一段可以被体验的旅程。",
+          "ritual_signal": "紧绷的制度路径在这里出现一处可呼吸的尾音"
+        }
+      ]
+    }
+  ]
+}

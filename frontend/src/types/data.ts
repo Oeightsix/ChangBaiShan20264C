@@ -173,6 +173,10 @@ export interface YamenTimeMachineRecord {
   note: string
   lon: number | null
   lat: number | null
+  admin_type?: string
+  record_kind?: 'featured' | 'county_network' | string
+  present_location?: string
+  featured_site_ids?: string[]
 }
 
 export interface YamenTimeMachineEvent {
@@ -186,6 +190,18 @@ export interface YamenTimeMachineEvent {
   source: string
   confidence: string
   description: string
+  featured_site_ids?: string[]
+}
+
+export interface YamenTimeMachineFeaturedSite {
+  id: string
+  archive_id: string
+  name: string
+  county_name: string
+  province: string
+  description: string
+  emphasis: string
+  record_site_ids: string[]
 }
 
 export interface YamenTimeMachineData {
@@ -198,6 +214,35 @@ export interface YamenTimeMachineData {
   }
   records: YamenTimeMachineRecord[]
   events: YamenTimeMachineEvent[]
+  featured_sites?: YamenTimeMachineFeaturedSite[]
+}
+
+export interface YamenTourStop {
+  id: string
+  name: string
+  function: string
+  zone: string
+  threshold: string
+  publicness: number
+  detail: string
+  ritual_signal: string
+}
+
+export interface YamenTourSite {
+  id: string
+  archive_id: string
+  title: string
+  subtitle: string
+  intro: string
+  route_summary: string
+  transition_label: string
+  image_index?: number
+  stops: YamenTourStop[]
+}
+
+export interface YamenTourData {
+  generated_at: string
+  sites: YamenTourSite[]
 }
 
 export interface PalaceAxisItem {

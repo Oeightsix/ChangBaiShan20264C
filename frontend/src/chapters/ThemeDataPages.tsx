@@ -15,10 +15,13 @@ import ProvinceCartogramMap from '../components/visualizations/ProvinceCartogram
 import ResidenceClimateMatrix, { type ClimateKey } from '../components/visualizations/ResidenceClimateMatrix'
 import ResidenceRibbonHero from '../components/visualizations/ResidenceRibbonHero'
 import TaiheHallLayerReveal from '../components/visualizations/TaiheHallLayerReveal'
+import GovernanceEventStrip from '../components/visualizations/GovernanceEventStrip'
 import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
+import YamenCountyTour from '../components/visualizations/YamenCountyTour'
 import YamenTimeMachine from '../components/visualizations/YamenTimeMachine'
 import type {
   ArchitectureTermItem,
+  ChapterArchiveData,
   BridgeDetailItem,
   BridgeTypeItem,
   BuildingPointProperties,
@@ -31,6 +34,7 @@ import type {
   TaiheHallMetrics,
   YamenHierarchyItem,
   YamenTimeMachineData,
+  YamenTourData,
 } from '../types/data'
 import {
   loadArchitectureTerms,
@@ -45,8 +49,10 @@ import {
   loadSpatialSummary,
   loadPalaceAxis,
   loadTaiheHall,
+  loadChapterArchive,
   loadYamenHierarchy,
   loadYamenTimeMachineData,
+  loadYamenTourData,
 } from '../utils/dataLoader'
 import { formatProvinceLabel, normalizeProvinceName } from '../utils/provinceUtils'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
@@ -206,6 +212,54 @@ function useYamenTimeMachine() {
     let isMounted = true
 
     loadYamenTimeMachineData()
+      .then((payload) => {
+        if (!isMounted) return
+        setData(payload)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setData(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return data
+}
+
+function useGovernanceArchive() {
+  const [archive, setArchive] = useState<ChapterArchiveData | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadChapterArchive('chapter3')
+      .then((data) => {
+        if (!isMounted) return
+        setArchive(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setArchive(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return archive
+}
+
+function useYamenTour() {
+  const [data, setData] = useState<YamenTourData | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadYamenTourData()
       .then((payload) => {
         if (!isMounted) return
         setData(payload)
@@ -645,17 +699,33 @@ export function ThemeResidencePage() {
 
 export function ThemeGovernmentPage() {
   const buildings = useBuildings()
+  const provinces = useProvinces()
   const yamenHierarchy = useYamenHierarchy()
   const yamenTimeMachine = useYamenTimeMachine()
+  const governanceArchive = useGovernanceArchive()
+  const yamenTour = useYamenTour()
+  const [activeGovernanceSiteId, setActiveGovernanceSiteId] = useState<string>('gov-neixiang-yamen')
+
+  useEffect(() => {
+    if (!yamenTour || yamenTour.sites.length === 0) return
+    const ids = new Set(yamenTour.sites.map((site) => site.archive_id))
+    if (!ids.has(activeGovernanceSiteId)) {
+      setActiveGovernanceSiteId(yamenTour.sites[0].archive_id)
+    }
+  }, [activeGovernanceSiteId, yamenTour])
 
   const content = useMemo(() => {
-    if (!buildings || !yamenHierarchy || !yamenTimeMachine) return null
+    if (!buildings || !provinces || !yamenHierarchy || !yamenTimeMachine || !governanceArchive || !yamenTour) {
+      return null
+    }
 
     const governmentItems = filterBuildingsByType(buildings, '官府')
     const countyRecords = yamenHierarchy.filter((item) => item.level.includes('县'))
     const governorRecords = yamenHierarchy.filter((item) => item.level.includes('督抚'))
+    const countyArchives = governanceArchive.items.filter((item) => item.name.includes('县衙'))
     const countyLength = average(countyRecords.map((item) => item.footprint_length_m))
     const governorLength = average(governorRecords.map((item) => item.footprint_length_m))
+    const featuredCount = yamenTimeMachine.featured_sites?.length ?? countyArchives.length
 
     const stats: ChapterFrameStat[] = [
       {
@@ -671,12 +741,17 @@ export function ThemeGovernmentPage() {
       {
         label: '时光机样本',
         value: formatNumber(yamenTimeMachine.total_records),
-        note: `时间范围 ${yamenTimeMachine.year_range.min ?? '-'}-${yamenTimeMachine.year_range.max ?? '-'}，支持按年份回放官府点位演化。`,
+        note: `时间范围 ${yamenTimeMachine.year_range.min ?? '-'}-${yamenTimeMachine.year_range.max ?? '-'}，已接入 dataverse 县治网络。`,
       },
       {
         label: '尺度跨度',
         value: `${Math.round(countyLength)}m → ${Math.round(governorLength)}m`,
         note: '由县级与督抚级实测尺度锚定，府级与省级仅作比例参照。',
+      },
+      {
+        label: '游览样本',
+        value: formatNumber(featuredCount),
+        note: '县衙游览与时光机共用同一组精选县衙样本，支持跨装置联动。',
       },
     ]
 
@@ -691,24 +766,70 @@ export function ThemeGovernmentPage() {
         content: <YamenHierarchyAxis records={yamenHierarchy} />,
       },
       {
+        id: 'county-tour',
+        label: '县衙游览',
+        sublabel: 'Installation · County Yamen Tour',
+        kicker: 'Immersive Walkthrough',
+        title: '沿着门序进入一座县衙',
+        summary: '空间游览',
+        content: (
+          <YamenCountyTour
+            data={yamenTour}
+            archives={countyArchives}
+            hierarchy={yamenHierarchy}
+            activeArchiveId={activeGovernanceSiteId}
+            onSelectArchive={setActiveGovernanceSiteId}
+          />
+        ),
+      },
+      {
         id: 'yamen-time-machine',
-        label: '官府点位时光机',
-        sublabel: 'Installation · Governance Time Machine',
-        kicker: 'New Installation',
-        title: '按朝代滑动查看官府网络铺展',
-        summary: '时序点位',
-        content: <YamenTimeMachine data={yamenTimeMachine} />,
+        label: '县治网络时光机',
+        sublabel: 'Installation · County Network Time Machine',
+        kicker: 'Spatial Chronology',
+        title: '把精选县衙放回全国县治网络中观看',
+        summary: '全国网络',
+        content: (
+          <YamenTimeMachine
+            data={yamenTimeMachine}
+            provinces={provinces}
+            activeFeaturedSiteId={activeGovernanceSiteId}
+            onSelectFeaturedSite={setActiveGovernanceSiteId}
+          />
+        ),
+      },
+      {
+        id: 'governance-event-strip',
+        label: '单县迁治事件带',
+        sublabel: 'Installation · County Event Strip',
+        kicker: 'Linked Timeline',
+        title: '一条时间带看治所延续、迁移与终止',
+        summary: '时序细读',
+        content: (
+          <GovernanceEventStrip
+            data={yamenTimeMachine}
+            activeFeaturedSiteId={activeGovernanceSiteId}
+          />
+        ),
       },
     ]
 
     return { stats, sections }
-  }, [buildings, yamenHierarchy, yamenTimeMachine])
+  }, [
+    activeGovernanceSiteId,
+    buildings,
+    governanceArchive,
+    provinces,
+    yamenHierarchy,
+    yamenTimeMachine,
+    yamenTour,
+  ])
 
   if (!content) {
     return (
       <LoadingState
         title="Loading Government"
-        body="正在加载官府样本、衙署等级轴与点位时光机数据"
+        body="正在加载县衙游览、衙署等级轴与县治网络时光机数据"
       />
     )
   }

@@ -27,6 +27,7 @@ import type {
   TimelineData,
   YamenHierarchyItem,
   YamenTimeMachineData,
+  YamenTourData,
 } from '../types/data'
 
 const jsonCache = new Map<string, Promise<unknown>>()
@@ -77,6 +78,15 @@ export function loadYamenHierarchy() {
 
 export async function loadYamenTimeMachineData() {
   try {
+    const staticData = await loadJson<YamenTimeMachineData>('/data/chapter3/county_network_time_machine.json')
+    if (Array.isArray(staticData.records)) {
+      return staticData
+    }
+  } catch {
+    // Fall through to API/static fallback chain.
+  }
+
+  try {
     const apiData = await loadJson<YamenTimeMachineData>('/api/yamen-time-machine')
     if (Array.isArray(apiData.records)) {
       return apiData
@@ -86,6 +96,10 @@ export async function loadYamenTimeMachineData() {
   }
 
   return loadJson<YamenTimeMachineData>('/data/chapter3/yamen_time_machine.json')
+}
+
+export function loadYamenTourData() {
+  return loadJson<YamenTourData>('/data/chapter3/yamen_tour.json')
 }
 
 export function loadPalaceAxis() {

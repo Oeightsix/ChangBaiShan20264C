@@ -128,9 +128,24 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
   }
 
   const cwd = process.cwd()
+  const countyNetworkPath = path.join(
+    cwd,
+    'frontend',
+    'public',
+    'data',
+    'chapter3',
+    'county_network_time_machine.json',
+  )
   const pointsPath = path.join(cwd, 'data', 'layer2_spatial', 'yamen_time_points.geojson')
   const eventsPath = path.join(cwd, 'data', 'layer4_timeline', 'yamen_events.json')
   const staticPath = path.join(cwd, 'frontend', 'public', 'data', 'chapter3', 'yamen_time_machine.json')
+
+  try {
+    const countyNetwork = await readJson<unknown>(countyNetworkPath)
+    return json(res, 200, countyNetwork)
+  } catch {
+    // Fall through to legacy generated layers.
+  }
 
   try {
     const [points, events] = await Promise.all([
