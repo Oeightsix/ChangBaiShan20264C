@@ -133,12 +133,12 @@ export async function loadDougongComponents() {
 }
 
 export async function loadBridgeConstructionSteps() {
-  const data = await loadJson<BridgeConstructionData>('/data/add/bridge_construction.json')
+  const data = await loadJson<BridgeConstructionData>('/data/chapter5/bridge_construction_v2.json')
   return (data.bridge_construction_steps ?? []) as BridgeConstructionStepItem[]
 }
 
 export async function loadBridgeTypes() {
-  const data = await loadJson<BridgeTypesData>('/data/add/bridge_types.json')
+  const data = await loadJson<BridgeTypesData>('/data/chapter5/bridge_types_v2.json')
   return (data.bridge_types ?? []) as BridgeTypeItem[]
 }
 
@@ -148,7 +148,11 @@ export async function loadArchitectureTerms() {
 }
 
 export function loadBridgeDetails() {
-  return loadJson<BridgeDetailItem[]>('/data/chapter4_bridges_detail.json')
+  return loadJson<BridgeDetailItem[]>('/data/chapter5/bridge_details_v2.json')
+}
+
+export function loadBridgeContextRivers() {
+  return loadJson<GeoJsonFeatureCollection>('/data/chapter5/bridge_context_rivers_v2.geojson')
 }
 
 export function loadChapterRelations() {

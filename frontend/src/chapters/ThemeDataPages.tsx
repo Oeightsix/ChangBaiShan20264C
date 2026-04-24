@@ -41,6 +41,7 @@ import type {
 } from '../types/data'
 import {
   loadArchitectureTerms,
+  loadBridgeContextRivers,
   loadBridgeConstructionSteps,
   loadBridgeDetails,
   loadBridgeTypes,
@@ -545,6 +546,30 @@ function useBridgeDetails() {
     let isMounted = true
 
     loadBridgeDetails()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
+}
+
+function useBridgeContextRivers() {
+  const [records, setRecords] = useState<GeoJsonFeatureCollection | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadBridgeContextRivers()
       .then((data) => {
         if (!isMounted) return
         setRecords(data)
@@ -1078,7 +1103,9 @@ export function ThemePalacePage() {
 
 export function ThemeBridgePage() {
   const buildings = useBuildings()
+  const provinces = useProvinces()
   const bridgeDetails = useBridgeDetails()
+  const bridgeContextRivers = useBridgeContextRivers()
   const bridgeConstructionSteps = useBridgeConstructionSteps()
   const bridgeTypeMeta = useBridgeTypeMeta()
   const [activeProvince, setActiveProvince] = useState<string | null>(null)
@@ -1184,7 +1211,13 @@ export function ThemeBridgePage() {
               eyebrow="Relay Map"
               title="桥型在全国样本中的空间接力"
             >
-              <BridgeRelayMap items={bridgeDetails} catalog={bridgeCatalog} activeProvince={activeProvince} />
+              <BridgeRelayMap
+                items={bridgeDetails}
+                catalog={bridgeCatalog}
+                activeProvince={activeProvince}
+                provinces={provinces}
+                rivers={bridgeContextRivers}
+              />
             </ChartCard>
           </div>
         ),
@@ -1230,7 +1263,7 @@ export function ThemeBridgePage() {
         content: (
           <div className="viz-grid viz-grid--single">
             <ChartCard accent="var(--accent-red)">
-              <BridgeConstructionAnimator steps={bridgeConstructionSteps} />
+              <BridgeConstructionAnimator steps={bridgeConstructionSteps} bridges={bridgeDetails} />
             </ChartCard>
           </div>
         ),
@@ -1238,7 +1271,7 @@ export function ThemeBridgePage() {
     ]
 
     return { stats, sections }
-  }, [activeProvince, bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings])
+  }, [activeProvince, bridgeConstructionSteps, bridgeContextRivers, bridgeDetails, bridgeTypeMeta, buildings, provinces])
 
   if (!content) {
     return (

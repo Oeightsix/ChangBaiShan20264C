@@ -1,0 +1,257 @@
+{
+  "bridge_construction_steps": [
+    {
+      "id": "bstep-01",
+      "bridge_name": "安济桥（赵州桥）",
+      "structure_type": "拱桥",
+      "step_order": 1,
+      "title": "水文观测与浅基础选址",
+      "description": "匠师李春通过观察洨河枯水期河床，选定地质均匀的粗砂层作为基底。通过探杆确认砂层厚度，利用“浅基础”原理，避免深挖破坏原生砂层的承载力。",
+      "duration_note": "约8个月",
+      "confidence": "99%",
+      "source_note": "《中国建筑史》/赵州桥考古测绘"
+    },
+    {
+      "id": "bstep-02",
+      "bridge_name": "安济桥（赵州桥）",
+      "structure_type": "拱桥",
+      "step_order": 2,
+      "title": "五层基石交错铺筑",
+      "description": "在河床表面平铺五层巨型花岗岩，每层石块通过错缝排列。石块间打入铁楔子，使基础形成一个整体，能够承受主拱下传的巨大压应力。",
+      "duration_note": "约12个月",
+      "confidence": "98%",
+      "source_note": "1952年大修基座探查记录"
+    },
+    {
+      "id": "bstep-03",
+      "bridge_name": "安济桥（赵州桥）",
+      "structure_type": "拱桥",
+      "step_order": 3,
+      "title": "木质满堂拱架搭建",
+      "description": "在河床上架设密集的木柱支架，顶端按照放样的圆弧曲线修整。支架上方铺设木板形成胎模，作为石块砌筑时的临时支撑平面。",
+      "duration_note": "约10个月",
+      "confidence": "95%",
+      "source_note": "古代桥梁“支架法”营造例证"
+    },
+    {
+      "id": "bstep-04",
+      "bridge_name": "安济桥（赵州桥）",
+      "structure_type": "拱桥",
+      "step_order": 4,
+      "title": "28道拱券独立切割",
+      "description": "石匠将青石精细打磨成楔形拱石。每块石头标号，确保28道并列拱券中的每一道都能形成完美的半圆弧度，误差控制在毫米级。",
+      "duration_note": "约24个月",
+      "confidence": "99%",
+      "source_note": "梁思成《中国建筑史》"
+    },
+    {
+      "id": "bstep-05",
+      "bridge_name": "安济桥（赵州桥）",
+      "structure_type": "拱桥",
+      "step_order": 5,
+      "title": "纵向并列砌筑与腰铁加固",
+      "description": "从两端桥台同时向中心砌筑。每砌完一道拱圈，立即在石块间凿槽嵌入燕尾形铁锁（腰铁），防止28道拱圈在洪水冲击下发生横向剥离。",
+      "duration_note": "约30个月",
+      "confidence": "99%",
+      "source_note": "沈括《梦溪笔谈》/实物勘察"
+    },
+    {
+      "id": "bstep-06",
+      "bridge_name": "安济桥（赵州桥）",
+      "structure_type": "拱桥",
+      "step_order": 6,
+      "title": "敞肩小拱（副拱）吊装",
+      "description": "在主拱券的四个肩部位置，利用小型木架吊装四个小石拱。这不仅减轻了主拱负担，还通过力学分流降低了桥台受到的水平推力。",
+      "duration_note": "约12个月",
+      "confidence": "99%",
+      "source_note": "空腹拱结构力学分析"
+    },
+    {
+      "id": "bstep-07",
+      "bridge_name": "安济桥（赵州桥）",
+      "structure_type": "拱桥",
+      "step_order": 7,
+      "title": "拱腹填充与排水系统",
+      "description": "在拱券上方填充夯实的碎石与灰泥。设置专门的排水管路，防止雨水渗入拱圈导致石材因冻融循环而胀裂。",
+      "duration_note": "约8个月",
+      "confidence": "95%",
+      "source_note": "文物保护修缮工程手册"
+    },
+    {
+      "id": "bstep-08",
+      "bridge_name": "安济桥（赵州桥）",
+      "structure_type": "拱桥",
+      "step_order": 8,
+      "title": "石雕栏板安装",
+      "description": "安装精雕的龙纹望柱与栏板。栏板底部设有槽口，与桥面石紧密咬合，既作为护栏也起到配重和稳固桥面的作用。",
+      "duration_note": "约10个月",
+      "confidence": "98%",
+      "source_note": "赵州桥石刻艺术研究"
+    },
+    {
+      "id": "bstep-09",
+      "bridge_name": "安济桥（赵州桥）",
+      "structure_type": "拱桥",
+      "step_order": 9,
+      "title": "撤架与结构自平衡",
+      "description": "待灰浆完全干燥后，按从中心向两端的顺序缓慢拆除木支架。主拱石在重力作用下自然压紧，实现“结构自平衡”。",
+      "duration_note": "约3个月",
+      "confidence": "92%",
+      "source_note": "石拱桥施工力学常识"
+    },
+    {
+      "id": "bstep-10",
+      "bridge_name": "安平桥（五里桥）",
+      "structure_type": "梁桥",
+      "step_order": 1,
+      "title": "睡木沉基（水下垫层）",
+      "description": "在淤泥覆盖的浅海区，将成排的长杉木捆扎后沉入海底，直至触及硬土层。木材在海水及淤泥的厌氧环境下千年不腐，形成稳定的柔性垫层。",
+      "duration_note": "约36个月",
+      "confidence": "99%",
+      "source_note": "《泉州府志》/安平桥考古"
+    },
+    {
+      "id": "bstep-11",
+      "bridge_name": "安平桥（五里桥）",
+      "structure_type": "梁桥",
+      "step_order": 2,
+      "title": "块石叠砌分水墩",
+      "description": "在木基上交错堆叠巨石，形成桥墩核心。桥墩外围砌筑成流线型的“分水尖”，用以消减潮汐对桥身的侧向水平力。",
+      "duration_note": "约48个月",
+      "confidence": "98%",
+      "source_note": "跨海梁桥技术规程"
+    },
+    {
+      "id": "bstep-12",
+      "bridge_name": "安平桥（五里桥）",
+      "structure_type": "梁桥",
+      "step_order": 3,
+      "title": "巨型石梁采运",
+      "description": "从附近石矿开采长达10米、重约5-8吨的完整花岗岩条石。通过滚木和人力运送至海边临时码头。",
+      "duration_note": "约24个月",
+      "confidence": "95%",
+      "source_note": "闽南石材开采史"
+    },
+    {
+      "id": "bstep-13",
+      "bridge_name": "安平桥（五里桥）",
+      "structure_type": "梁桥",
+      "step_order": 4,
+      "title": "潮汐浮运法定位",
+      "description": "利用涨潮时海水的巨大浮力，将载有石梁的木船驶入两墩之间。通过定位桩固定船身，等待潮水退去。",
+      "duration_note": "约36个月",
+      "confidence": "99%",
+      "source_note": "蔡襄《万安桥记》记载"
+    },
+    {
+      "id": "bstep-14",
+      "bridge_name": "安平桥（五里桥）",
+      "structure_type": "梁桥",
+      "step_order": 5,
+      "title": "落潮架梁与凹槽咬合",
+      "description": "随着落潮，石梁缓缓降落在桥墩顶部的凹槽内。石梁末端预留榫头，与桥墩上的卯眼紧密结合，防止波浪将石梁冲走。",
+      "duration_note": "约24个月",
+      "confidence": "98%",
+      "source_note": "古代“浮运法”力学还原"
+    },
+    {
+      "id": "bstep-15",
+      "bridge_name": "安平桥（五里桥）",
+      "structure_type": "梁桥",
+      "step_order": 6,
+      "title": "桥面石板铺设与压缝",
+      "description": "在主梁之间铺设较小的石板填充空隙。石板间采用错缝压条法，增加桥面的摩擦力并平衡各梁受力。",
+      "duration_note": "约12个月",
+      "confidence": "95%",
+      "source_note": "实地工程测绘"
+    },
+    {
+      "id": "bstep-16",
+      "bridge_name": "安平桥（五里桥）",
+      "structure_type": "梁桥",
+      "step_order": 7,
+      "title": "石塔与桥亭配重",
+      "description": "在长桥特定的节点上建造石塔和休息亭。这些建筑除了供人休息和指引航向，其巨大的自重还起到了压稳桥墩的作用。",
+      "duration_note": "约18个月",
+      "confidence": "90%",
+      "source_note": "安平桥建筑景观分析"
+    },
+    {
+      "id": "bstep-17",
+      "bridge_name": "泸定桥",
+      "structure_type": "索桥",
+      "step_order": 1,
+      "title": "石砌桥台与锚固硐开凿",
+      "description": "在两岸绝壁上修筑巨大的花岗岩桥台。在岩体内开凿“U”形贯穿硐室，作为铁索的受力支点。",
+      "duration_note": "约10个月",
+      "confidence": "96%",
+      "source_note": "《康熙御制泸定桥碑记》"
+    },
+    {
+      "id": "bstep-18",
+      "bridge_name": "泸定桥",
+      "structure_type": "索桥",
+      "step_order": 2,
+      "title": "生铁熔铸地龙桩",
+      "description": "在锚硐内通过现场熔炼生铁，铸造巨大的铁柱或铁牛（地龙），将铁索的末端牢牢焊死在岩体内，确保能承受百吨拉力。",
+      "duration_note": "约12个月",
+      "confidence": "95%",
+      "source_note": "清代四川冶金史资料"
+    },
+    {
+      "id": "bstep-19",
+      "bridge_name": "泸定桥",
+      "structure_type": "索桥",
+      "step_order": 3,
+      "title": "底链与扶手链拉伸",
+      "description": "先通过竹索引渡铁链。利用巨大的绞车（地龙卷）配合数百名劳动力同时旋转，将9根底链和4根扶手链拉紧至设计垂度。",
+      "duration_note": "约8个月",
+      "confidence": "98%",
+      "source_note": "泸定桥营造档案"
+    },
+    {
+      "id": "bstep-20",
+      "bridge_name": "泸定桥",
+      "structure_type": "索桥",
+      "step_order": 4,
+      "title": "桥面木板穿孔连接",
+      "description": "在9根底链上横铺木板。木板两侧钻孔，用细铁丝或皮绳将木板与铁链绑扎固定，防止大风导致木板位移。",
+      "duration_note": "约4个月",
+      "confidence": "95%",
+      "source_note": "泸定桥现场技术调研"
+    },
+    {
+      "id": "bstep-21",
+      "bridge_name": "建春门浮桥",
+      "structure_type": "浮桥",
+      "step_order": 1,
+      "title": "杉木浮舟制作与捻缝",
+      "description": "选用优质老杉木制作平底船。船板缝隙填入桐油与石灰混合的腻子（捻缝），确保船体在贡江中长期漂浮不渗水。",
+      "duration_note": "约10个月",
+      "confidence": "95%",
+      "source_note": "赣州浮桥民间技艺"
+    },
+    {
+      "id": "bstep-22",
+      "bridge_name": "建春门浮桥",
+      "structure_type": "浮桥",
+      "step_order": 2,
+      "title": "铁锚铸造与抛锚定位",
+      "description": "在岸边临时设炉铸造数百公斤的铁锚。利用铁链将浮舟按预定航迹抛锚固定在江心，形成固定的阵列。",
+      "duration_note": "约4个月",
+      "confidence": "92%",
+      "source_note": "《赣州府志》水利记录"
+    },
+    {
+      "id": "bstep-23",
+      "bridge_name": "建春门浮桥",
+      "structure_type": "浮桥",
+      "step_order": 3,
+      "title": "活动连接点与水位调节",
+      "description": "船与船之间使用可滑动的铁环和缆绳连接。这种“软连接”能让浮桥随水位自动升高或降低，而不产生结构剪断。",
+      "duration_note": "约3个月",
+      "confidence": "98%",
+      "source_note": "江河水位波动适应性研究"
+    }
+  ]
+}

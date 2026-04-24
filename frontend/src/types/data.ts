@@ -406,6 +406,14 @@ export interface BridgeDetailItem {
   latitude?: number | null
   confidence?: string
   source_note?: string
+  structure_family?: string
+  coordinate_confidence?: string
+  coordinate_source?: string
+  coordinate_needs_review?: boolean
+  image_src?: string | null
+  image_alt?: string | null
+  archive_story?: string
+  archive_intro?: string
 }
 
 export interface ChapterRelationItem {
