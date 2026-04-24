@@ -25,11 +25,39 @@ function getBridgeArchiveImageSrc(item: BridgeDetailItem) {
   return encodeURI(`/images/bridge_img/${item.id} ${item.name}.${extension}`)
 }
 
+function getBridgeImageTuning(id: string): React.CSSProperties | undefined {
+  if (id === 'bridge-042') {
+    return {
+      '--bridge-image-position': 'center 42%',
+      '--bridge-image-scale': '1.12',
+      '--bridge-image-hover-scale': '1.16',
+    } as React.CSSProperties
+  }
+
+  if (id === 'bridge-049') {
+    return {
+      '--bridge-image-position': 'center 58%',
+      '--bridge-image-scale': '1.08',
+      '--bridge-image-hover-scale': '1.12',
+    } as React.CSSProperties
+  }
+
+  return undefined
+}
+
 function splitSourceNotes(value?: string) {
   return (value ?? '')
     .split(/[、；;]+/)
     .map((part) => part.trim())
     .filter(Boolean)
+}
+
+function getBridgeKeywords(item: BridgeDetailItem) {
+  return [
+    formatBridgeFamilyLabel(normalizeBridgeStructure(item.structure_type, item.engineering_feature, item.name)),
+    item.material,
+    item.dynasty,
+  ].filter(Boolean)
 }
 
 function toArchiveItem(item: BridgeDetailItem): ArchiveItem {
@@ -77,6 +105,7 @@ export default function BridgeArchiveAtlas({ items }: { items: BridgeDetailItem[
   const [activeFamily, setActiveFamily] = useState('全部')
   const [activeProvince, setActiveProvince] = useState('全部')
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [activeSide, setActiveSide] = useState<'left' | 'right'>('right')
 
   const families = useMemo(() => {
     const labels = new Set(
@@ -145,26 +174,6 @@ export default function BridgeArchiveAtlas({ items }: { items: BridgeDetailItem[
     () => new Map(items.map((item) => [item.id, toArchiveItem(item)])),
     [items],
   )
-
-  const renderItems = useMemo(() => {
-    const entries: Array<
-      | { kind: 'card'; item: BridgeDetailItem }
-      | { kind: 'detail'; item: BridgeDetailItem; archive: ArchiveItem }
-    > = []
-
-    filteredItems.forEach((item) => {
-      entries.push({ kind: 'card', item })
-
-      if (item.id === activeId) {
-        const archive = archiveById.get(item.id)
-        if (archive) {
-          entries.push({ kind: 'detail', item, archive })
-        }
-      }
-    })
-
-    return entries
-  }, [activeId, archiveById, filteredItems])
 
   return (
     <div className="bridge-archive-atlas">
@@ -237,106 +246,129 @@ export default function BridgeArchiveAtlas({ items }: { items: BridgeDetailItem[
       </div>
 
       <div className="bridge-archive-atlas__grid">
-        {renderItems.map((entry) => {
-          if (entry.kind === 'detail') {
-            const { item, archive } = entry
-            return (
-              <article
-                key={`${item.id}-detail`}
-                className="bridge-archive-atlas__card bridge-archive-atlas__card--detail"
-              >
-                <div className="bridge-archive-atlas__detail-scroll">
-                  <div className="bridge-archive-atlas__detail-head">
-                    <div>
-                      <p className="bridge-archive-atlas__detail-kicker">Archive Detail</p>
-                      <h5>{archive.name}</h5>
-                    </div>
-                    <button
-                      type="button"
-                      className="bridge-archive-atlas__detail-close"
-                      onClick={() => setActiveId(null)}
-                    >
-                      收起
-                    </button>
-                  </div>
-
-                  <div className="bridge-archive-atlas__detail-gallery">
-                    {archive.images.map((image) => (
-                      <figure key={`${archive.id}-${image.src}`} className="bridge-archive-atlas__detail-figure">
-                        <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
-                      </figure>
-                    ))}
-                  </div>
-
-                  <div className="bridge-archive-atlas__detail-meta">
-                    <span>{archive.dynasty}</span>
-                    <span>{archive.province}</span>
-                    <span>{archive.type}</span>
-                  </div>
-
-                  <div className="bridge-archive-atlas__detail-copy">
-                    <p>{archive.intro_short}</p>
-                    <p>{archive.intro_long}</p>
-                    <p>{archive.story}</p>
-                  </div>
-
-                  {archive.coords ? (
-                    <p className="bridge-archive-atlas__detail-coords">
-                      坐标：{archive.coords.lng}, {archive.coords.lat}
-                    </p>
-                  ) : null}
-
-                  {archive.refs.length > 0 ? (
-                    <ul className="bridge-archive-atlas__detail-refs">
-                      {archive.refs.map((ref) => (
-                        <li key={`${archive.id}-${ref.title}`}>{ref.title}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              </article>
-            )
-          }
-
-          const { item } = entry
-          const family = formatBridgeFamilyLabel(
-            normalizeBridgeStructure(item.structure_type, item.engineering_feature, item.name),
-          )
+        {filteredItems.map((item) => {
+          const archive = archiveById.get(item.id)
+          const isActive = activeId === item.id
+          const keywords = getBridgeKeywords(item)
+          const imageTuning = getBridgeImageTuning(item.id)
 
           return (
-            <button
-              key={item.id}
-              type="button"
-              className={`bridge-archive-atlas__card${activeId === item.id ? ' is-active' : ''}`}
-              onClick={() => setActiveId((current) => (current === item.id ? null : item.id))}
-            >
-              <div className="bridge-archive-atlas__image-wrap">
-                <img
-                  src={getBridgeArchiveImageSrc(item)}
-                  alt={item.name}
-                  className="bridge-archive-atlas__image"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="bridge-archive-atlas__badge">{item.id.replace('bridge-', '#')}</div>
-              </div>
+            <div key={item.id} className={`bridge-archive-atlas__slot${isActive ? ' is-active' : ''}`}>
+              <button
+                type="button"
+                className={`bridge-archive-atlas__card${isActive ? ' is-active' : ''}`}
+                onClick={(event) => {
+                  if (isActive) {
+                    setActiveId(null)
+                    return
+                  }
 
-              <div className="bridge-archive-atlas__body">
-                <div className="bridge-archive-atlas__meta">
-                  <span>{family}</span>
-                  <span>{item.dynasty}</span>
+                  const rect = event.currentTarget.getBoundingClientRect()
+                  const gap = 16
+                  const preferredRightEdge = rect.right + rect.width + gap
+                  setActiveSide(preferredRightEdge <= window.innerWidth - 16 ? 'right' : 'left')
+                  setActiveId(item.id)
+                }}
+              >
+                <div className="bridge-archive-atlas__image-wrap">
+                  <img
+                    src={getBridgeArchiveImageSrc(item)}
+                    alt={item.name}
+                    className="bridge-archive-atlas__image"
+                    style={imageTuning}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="bridge-archive-atlas__badge">{item.id.replace('bridge-', '#')}</div>
                 </div>
-                <h5>{item.name}</h5>
-                <p className="bridge-archive-atlas__location">{item.province}</p>
 
-                <div className="bridge-archive-atlas__metrics">
-                  <span>跨径 {formatMetric(item.span_m)}</span>
-                  <span>全长 {formatMetric(item.total_length_m)}</span>
+                <div className="bridge-archive-atlas__body">
+                  <h5>{item.name}</h5>
+                  <p className="bridge-archive-atlas__location">{item.province}</p>
+
+                  <div className="bridge-archive-atlas__keywords">
+                    {keywords.map((keyword) => (
+                      <span key={`${item.id}-${keyword}`}>{keyword}</span>
+                    ))}
+                  </div>
                 </div>
+              </button>
 
-                <p className="bridge-archive-atlas__note">{item.engineering_feature ?? item.note}</p>
-              </div>
-            </button>
+              {isActive && archive ? (
+                <article
+                  className={`bridge-archive-atlas__card bridge-archive-atlas__card--detail bridge-archive-atlas__card--detail-${activeSide}`}
+                >
+                  <button
+                    type="button"
+                    className="bridge-archive-atlas__detail-backdrop"
+                    aria-label="收起桥梁详情"
+                    onClick={() => setActiveId(null)}
+                  />
+                  <div className="bridge-archive-atlas__detail-scroll">
+                    <div className="bridge-archive-atlas__detail-head">
+                      <div>
+                        <p className="bridge-archive-atlas__detail-kicker">Archive Detail</p>
+                        <h5>{archive.name}</h5>
+                      </div>
+                      <button
+                        type="button"
+                        className="bridge-archive-atlas__detail-close"
+                        onClick={() => setActiveId(null)}
+                      >
+                        收起
+                      </button>
+                    </div>
+
+                    <div className="bridge-archive-atlas__detail-gallery">
+                      {archive.images.map((image) => (
+                        <figure key={`${archive.id}-${image.src}`} className="bridge-archive-atlas__detail-figure">
+                          <img
+                            src={image.src}
+                            alt={image.alt}
+                            className={image.src.includes('/images/bridge_img/') ? 'bridge-archive-atlas__detail-image' : ''}
+                            style={image.src.includes('/images/bridge_img/') ? imageTuning : undefined}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </figure>
+                      ))}
+                    </div>
+
+                    <div className="bridge-archive-atlas__detail-meta">
+                      <span>{archive.dynasty}</span>
+                      <span>{archive.province}</span>
+                      <span>{archive.type}</span>
+                    </div>
+
+                    <div className="bridge-archive-atlas__detail-meta">
+                      <span>跨径 {formatMetric(item.span_m)}</span>
+                      <span>全长 {formatMetric(item.total_length_m)}</span>
+                      {item.current_status ? <span>{item.current_status}</span> : null}
+                    </div>
+
+                    <div className="bridge-archive-atlas__detail-copy">
+                      <p>{archive.intro_short}</p>
+                      <p>{archive.intro_long}</p>
+                      <p>{archive.story}</p>
+                    </div>
+
+                    {archive.coords ? (
+                      <p className="bridge-archive-atlas__detail-coords">
+                        坐标：{archive.coords.lng}, {archive.coords.lat}
+                      </p>
+                    ) : null}
+
+                    {archive.refs.length > 0 ? (
+                      <ul className="bridge-archive-atlas__detail-refs">
+                        {archive.refs.map((ref) => (
+                          <li key={`${archive.id}-${ref.title}`}>{ref.title}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                </article>
+              ) : null}
+            </div>
           )
         })}
       </div>
