@@ -99,6 +99,14 @@ export default function AncientDensityContourMap({
     .scaleSequential<string>(d3.interpolateRgbBasis(['#EFE6CF', '#DFC182', '#B6783D', '#6F341F']))
     .domain([0, maxValue || 1])
 
+  // Build a combined clip path from all province outlines
+  const clipPathD = useMemo(() => {
+    return provinces.features
+      .map((feature) => mapPath(feature as unknown as GeoJSON.Feature) ?? '')
+      .filter(Boolean)
+      .join(' ')
+  }, [provinces, mapPath])
+
   return (
     <div className="density-contour">
       <div className="density-contour__controls">
@@ -116,13 +124,18 @@ export default function AncientDensityContourMap({
               }
               style={{ '--chip-color': type.color } as React.CSSProperties}
             >
+              <svg width="10" height="10" viewBox="0 0 10 10" style={{ marginRight: 4, verticalAlign: '-1px' }}>
+                <circle cx="5" cy="5" r="4" fill={selectedTypes[type.key] ? type.color : 'rgba(61,51,41,0.2)'} />
+              </svg>
               {type.label}
             </button>
           ))}
         </div>
 
         <div className="density-contour__slider-wrap">
-          <label htmlFor="density-century-slider">{`时光机：截至 ${maxCentury} 世纪`}</label>
+          <label htmlFor="density-century-slider">
+            时光机 · 截至 {maxCentury > 0 ? `${maxCentury} 世纪` : `公元前 ${-maxCentury} 世纪`}
+          </label>
           <input
             id="density-century-slider"
             type="range"
@@ -146,6 +159,9 @@ export default function AncientDensityContourMap({
               <stop offset="0%" stopColor="#2E5266" stopOpacity="0.04" />
               <stop offset="100%" stopColor="#2E5266" stopOpacity="0.13" />
             </linearGradient>
+            <clipPath id="density-province-clip">
+              <path d={clipPathD} />
+            </clipPath>
           </defs>
 
           <rect x={0} y={0} width={svgWidth} height={svgHeight} fill="url(#density-paper-wash)" />
@@ -169,7 +185,8 @@ export default function AncientDensityContourMap({
             ))}
           </g>
 
-          <g>
+          {/* Clip contours to province boundaries so they don't drift outside */}
+          <g clipPath="url(#density-province-clip)">
             {contours.map((contour, index) => (
               <path
                 key={`contour-${index}`}
@@ -183,7 +200,7 @@ export default function AncientDensityContourMap({
             ))}
           </g>
 
-          <g>
+          <g clipPath="url(#density-province-clip)">
             {filteredPoints.map((point, index) => (
               <circle
                 key={`point-${index}`}
@@ -199,11 +216,11 @@ export default function AncientDensityContourMap({
             x={padding}
             y={svgHeight - 34}
             fontFamily="var(--font-display)"
-            fontSize="14"
-            letterSpacing="0.16em"
-            fill="rgba(61,51,41,0.48)"
+            fontSize="13"
+            letterSpacing="0.14em"
+            fill="rgba(61,51,41,0.52)"
           >
-            DENSITY TOPOGRAPHY · {filteredPoints.length} POINTS
+            密度等高线 · {filteredPoints.length} 样本点
           </text>
         </svg>
       </div>

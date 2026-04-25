@@ -740,7 +740,7 @@ export function ThemeResidencePage() {
         id: 'climate-matrix',
         label: '气候形制矩阵',
         sublabel: 'Climate × Form Matrix',
-        kicker: 'Primary Visual',
+        kicker: '主视觉',
         title: '5×5 气候形制矩阵',
         summary: '主视觉',
         content: <ResidenceClimateMatrix items={residenceItems} externalFocusRow={heroClimateFocus} />,
@@ -748,8 +748,8 @@ export function ThemeResidencePage() {
       {
         id: 'env-layer-map',
         label: '环境因子叠加地图',
-        sublabel: 'Installation 08 · Layered Map',
-        kicker: 'Spatial Overlay',
+        sublabel: 'Env Layer Composite Map',
+        kicker: '空间叠加',
         title: '环境因子叠加地图',
         summary: '装置 08',
         content: (
@@ -763,8 +763,8 @@ export function ThemeResidencePage() {
       {
         id: 'spatial-support',
         label: '省域与环境',
-        sublabel: 'Province Filter + Scatter',
-        kicker: 'Supporting Charts',
+        sublabel: 'Province Distribution',
+        kicker: '辅助图表',
         title: '省域地图 + 环境散点',
         summary: '辅助图',
         content: (

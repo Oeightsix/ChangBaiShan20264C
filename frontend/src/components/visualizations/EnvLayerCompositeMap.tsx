@@ -157,13 +157,13 @@ export default function EnvLayerCompositeMap({
     <div className="env-layer-map">
       <div className="env-layer-map__toolbar">
         <div className="env-layer-map__layer-toggles">
-          {[
-            ['terrain', '地形'],
-            ['rivers', '河流'],
-            ['rainfall', '降水'],
-            ['routes', '驿道'],
-            ['points', '建筑点'],
-          ].map(([key, label]) => (
+          {([
+            ['terrain', '地形', '△'],
+            ['rivers', '河流', '〜'],
+            ['rainfall', '降水', '◇'],
+            ['routes', '驿道', '─'],
+            ['points', '建筑点', '●'],
+          ] as const).map(([key, label, icon]) => (
             <button
               key={key}
               type="button"
@@ -175,6 +175,7 @@ export default function EnvLayerCompositeMap({
                 }))
               }
             >
+              <span style={{ marginRight: 4, opacity: 0.6 }}>{icon}</span>
               {label}
             </button>
           ))}
@@ -194,6 +195,9 @@ export default function EnvLayerCompositeMap({
                 }))
               }
             >
+              <svg width="8" height="8" viewBox="0 0 8 8" style={{ marginRight: 4, verticalAlign: '-0.5px' }}>
+                <circle cx="4" cy="4" r="3.5" fill={selectedTypes[item.key] ? item.color : 'rgba(61,51,41,0.2)'} />
+              </svg>
               {item.key}
             </button>
           ))}
