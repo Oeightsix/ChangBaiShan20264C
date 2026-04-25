@@ -228,7 +228,6 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
   const stageRef = useRef<HTMLDivElement | null>(null)
   const stepRefs = useRef<Array<HTMLDivElement | null>>([])
   const activeIndexRef = useRef(0)
-  const previousPhotoIndexRef = useRef(0)
   const wheelLockRef = useRef(false)
   const pointerStateRef = useRef({
     active: false,
@@ -237,7 +236,6 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
     startY: 0,
   })
   const [activeIndex, setActiveIndex] = useState(0)
-  const [visiblePhotoIndexes, setVisiblePhotoIndexes] = useState<number[]>([0])
   const scrollBehavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth'
 
   const scrollToStep = useCallback(
@@ -288,23 +286,6 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
   useEffect(() => {
     activeIndexRef.current = boundedIndex
   }, [boundedIndex])
-
-  useEffect(() => {
-    const previousIndex = Math.max(0, Math.min(previousPhotoIndexRef.current, safeItems.length - 1))
-    previousPhotoIndexRef.current = boundedIndex
-
-    if (prefersReducedMotion || previousIndex === boundedIndex) {
-      setVisiblePhotoIndexes([boundedIndex])
-      return
-    }
-
-    setVisiblePhotoIndexes([previousIndex, boundedIndex])
-    const timeoutId = window.setTimeout(() => {
-      setVisiblePhotoIndexes([boundedIndex])
-    }, 260)
-
-    return () => window.clearTimeout(timeoutId)
-  }, [boundedIndex, prefersReducedMotion, safeItems.length])
 
   useEffect(() => {
     const root = desktopRef.current
@@ -426,17 +407,14 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
             <PalaceAxisSilhouette activeIndex={boundedIndex} />
 
             <div className="palace-axis-photo-stack" aria-label="紫禁城中轴实景照片叙事">
-              {visiblePhotoIndexes.map((index) => {
-                const item = safeItems[index]
-                if (!item) return null
+              {safeItems.map((item, index) => {
                 const isActive = index === boundedIndex
-                const shift = (index - (safeItems.length - 1) / 2) * 1.35
 
                 return (
                   <div
                     key={`${item.id}-photo`}
                     className={`palace-axis-photo ${isActive ? 'is-active' : ''}`}
-                    style={{ '--photo-shift': `${shift}%` } as React.CSSProperties}
+                    aria-hidden={!isActive}
                   >
                     <PalacePhotoAsset
                       item={item}
