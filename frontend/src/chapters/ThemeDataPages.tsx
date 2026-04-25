@@ -13,6 +13,8 @@ import BridgeStructureAtlas from '../components/visualizations/BridgeStructureAt
 import DougongAnatomyExplorer from '../components/visualizations/DougongAnatomyExplorer'
 import EnvLayerCompositeMap from '../components/visualizations/EnvLayerCompositeMap'
 import ForbiddenCityTimeSandbox from '../components/visualizations/ForbiddenCityTimeSandbox'
+import PalaceAxisAdvancedCharts from '../components/visualizations/PalaceAxisAdvancedCharts'
+import PalaceAxisDataAtlas from '../components/visualizations/PalaceAxisDataAtlas'
 import PalaceGlobalScaleArena from '../components/visualizations/PalaceGlobalScaleArena'
 import PalaceAxisScroll from '../components/visualizations/PalaceAxisScroll'
 import ProvinceCartogramMap from '../components/visualizations/ProvinceCartogramMap'
@@ -1047,6 +1049,12 @@ export function ThemePalacePage() {
     const forbiddenCity = rankedPalaces.find((item) => item.name.includes('紫禁城')) ?? largestPalace
     const largestRatio =
       forbiddenCity && forbiddenCity.area_m2 > 0 ? largestPalace.area_m2 / forbiddenCity.area_m2 : 1
+    const eventYears = forbiddenCityEvents
+      .map((event) => event.year)
+      .filter((year): year is number => Number.isFinite(year))
+    const eventRange = eventYears.length > 0
+      ? `${Math.min(...eventYears)}-${Math.max(...eventYears)}`
+      : '1406-2002'
 
     const stats: ChapterFrameStat[] = [
       {
@@ -1071,7 +1079,7 @@ export function ThemePalacePage() {
       },
       {
         label: '时间沙盘',
-        value: '1406-1911',
+        value: eventRange,
         note: '新增装置 03：拖动时间轴查看紫禁城建筑的渐显/渐暗与事件节点。',
       },
     ]
@@ -1102,6 +1110,15 @@ export function ThemePalacePage() {
         ),
       },
       {
+        id: 'axis-data-atlas',
+        label: '中轴数据图谱',
+        sublabel: 'Axis Metrics Atlas',
+        kicker: 'New Data Visual',
+        title: '把补充的面积、高度、柱数和事件密度放回中轴',
+        summary: '指标图谱',
+        content: <PalaceAxisDataAtlas items={palaceAxis} events={forbiddenCityEvents} />,
+      },
+      {
         id: 'palace-time-sandbox',
         label: '紫禁城营建时间沙盘',
         sublabel: 'Installation 03 · Time Sandbox',
@@ -1115,6 +1132,15 @@ export function ThemePalacePage() {
             </ChartCard>
           </div>
         ),
+      },
+      {
+        id: 'palace-axis-analytics',
+        label: '中轴多维分析',
+        sublabel: 'Bay · Rank · Terrace · Roof',
+        kicker: 'Analytical Charts',
+        title: '开间、礼制、台基与重建年代的组合关系',
+        summary: '多维图表',
+        content: <PalaceAxisAdvancedCharts items={palaceAxis} />,
       },
       {
         id: 'dougong-anatomy',

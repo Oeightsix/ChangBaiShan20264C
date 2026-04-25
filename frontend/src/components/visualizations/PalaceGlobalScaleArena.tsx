@@ -8,7 +8,14 @@ interface PalaceGlobalScaleArenaProps {
 const COLOR_POOL = ['#B03A2E', '#B08D4C', '#2E5266', '#6B8E6B', '#8B7355', '#C14B3A']
 
 function formatArea(value: number) {
-  return `${new Intl.NumberFormat('zh-CN').format(Math.round(value))} ㎡`
+  return `${new Intl.NumberFormat('zh-CN').format(Math.round(value))} m²`
+}
+
+function formatPeriod(item: GlobalPalaceItem) {
+  if (item.built_year && item.completed_year) return `${item.built_year}-${item.completed_year}`
+  if (item.built_year) return `${item.built_year} 起`
+  if (item.completed_year) return `${item.completed_year} 完工`
+  return '年代待考'
 }
 
 export default function PalaceGlobalScaleArena({ items }: PalaceGlobalScaleArenaProps) {
@@ -61,16 +68,14 @@ export default function PalaceGlobalScaleArena({ items }: PalaceGlobalScaleArena
                   strokeOpacity={0.86}
                   strokeWidth={isReference ? 2.4 : 1.5}
                 />
-                <text
-                  x={368}
-                  y={78 + index * 58}
-                  className="global-scale-stage__label"
-                  fill={item.color}
-                >
+                <text x={368} y={68 + index * 64} className="global-scale-stage__label" fill={item.color}>
                   {`${String(index + 1).padStart(2, '0')} ${item.name}（${item.country}）`}
                 </text>
-                <text x={368} y={96 + index * 58} className="global-scale-stage__meta">
+                <text x={368} y={88 + index * 64} className="global-scale-stage__meta">
                   {`${formatArea(item.area_m2)} · 相对${reference.name} ${ratio.toFixed(2)}x`}
+                </text>
+                <text x={368} y={108 + index * 64} className="global-scale-stage__meta">
+                  {`${formatPeriod(item)} · ${item.location_city ?? item.country}`}
                 </text>
               </g>
             )
@@ -92,6 +97,7 @@ export default function PalaceGlobalScaleArena({ items }: PalaceGlobalScaleArena
                 <div>
                   <h5>{item.name}</h5>
                   <p>{`${formatArea(item.area_m2)} · ${ratio.toFixed(2)}x`}</p>
+                  <p>{`${item.style ?? '风格待补'} · ${item.current_status ?? '状态待补'}`}</p>
                 </div>
               </article>
             )
