@@ -130,14 +130,17 @@ interface AtlasTuning {
 const DEFAULT_TUNING: AtlasTuning = {
   separationMax: 300,
   verticalSpread: 0.54,
-  leftStart: 8,
+
+  leftStart: 0,
   leftSpan: 36,
-  rightStart: 69,
+  leftMin: -10,
+  leftMax: 20,
+
+  rightStart: 70,
   rightSpan: 22,
-  leftMin: 8,
-  leftMax: 36,
-  rightMin: 64,
-  rightMax: 92,
+  rightMin: 73,
+  rightMax: 100,
+
   tagTopMin: 8,
   tagTopMax: 94,
   maxTagWidth: 112,
@@ -268,7 +271,7 @@ function baseTagPosition(
   const leftMin = isLeftWing ? tuning.leftMin : tuning.rightMin
   const leftMax = isLeftWing ? tuning.leftMax : tuning.rightMax
   const left = clamp(leftBase + columnSeed * span + laneOffset, leftMin, leftMax)
-  
+
   // Right side spreads more vertically and can go higher
   const baseSpread = isLeftWing ? 3.5 : 12.0;
   const topMin = isLeftWing ? tuning.tagTopMin : 6;
@@ -360,12 +363,10 @@ function tagMotionStyle(
   const glyphCount = Math.max(2, [...item.term].length)
   const bubbleSize = clamp(54 + glyphCount * 9, 64, Math.max(84, tuning.maxTagWidth))
   const isActive = activeKey === item.key
-  const accent = isActive
-    ? 'linear-gradient(145deg, rgba(149,17,53,0.98), rgba(208,32,84,0.97) 56%, rgba(117,13,43,0.98))'
-    : 'linear-gradient(145deg, rgba(255,248,252,0.95), rgba(255,232,243,0.94) 56%, rgba(251,216,235,0.9))'
+  const accent = 'linear-gradient(145deg, rgba(255,248,252,0.95), rgba(255,232,243,0.94) 56%, rgba(251,216,235,0.9))'
   const depthBlur = 0
   const depthOpacity = clamp(1 - depth * tuning.depthOpacityDrop, 0.34, 1)
-  const focusOpacity = activeKey && activeKey !== item.key ? 0.44 : 1
+  const focusOpacity = 1
 
   return {
     left: `${left}%`,
@@ -378,7 +379,7 @@ function tagMotionStyle(
     ['--tag-orbit']: `${orbit.toFixed(1)}px`,
     ['--tag-depth-blur']: `${depthBlur.toFixed(2)}px`,
     ['--tag-size']: `${Math.round(bubbleSize)}px`,
-    zIndex: isActive ? 26 : 8 + Math.round((1 - depth) * 8),
+    zIndex: 8 + Math.round((1 - depth) * 8),
     transitionDelay: `${Math.min(420, termIndex * 24)}ms`,
     opacity: depthOpacity * focusOpacity,
   }
@@ -928,7 +929,6 @@ export default function AbstractPatternAtlas({ terms, structureLayers }: Props) 
                           'is-orbital',
                           sideClass,
                           item.importance === 'core' ? 'is-core' : '',
-                          isActive ? 'is-active' : '',
                         ].join(' ')}
                         onMouseEnter={() => setActiveTerm(item)}
                         onFocus={() => setActiveTerm(item)}

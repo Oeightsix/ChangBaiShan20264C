@@ -1163,11 +1163,6 @@
   align-items: flex-end;
 }
 
-.t-atlas__tag:hover,
-.t-atlas__tag.is-active {
-  filter: drop-shadow(0 12px 22px rgba(178, 52, 108, 0.26));
-}
-
 .t-atlas__tags--mapped .t-atlas__tag.is-mapped {
   position: absolute;
   pointer-events: all;
@@ -1211,12 +1206,6 @@
   box-shadow: 0 10px 22px rgba(177, 59, 114, 0.2);
 }
 
-.t-atlas__tag.is-active .t-atlas__tag-shell {
-  border-color: rgba(255, 219, 232, 0.78);
-  box-shadow: 0 16px 30px rgba(122, 14, 49, 0.42);
-  filter: none;
-}
-
 .t-atlas__tag-shell::before {
   content: '';
   position: absolute;
@@ -1227,10 +1216,6 @@
   background: rgba(193, 92, 136, 0.5);
   transform: translateY(-50%);
   pointer-events: none;
-}
-
-.t-atlas__tag.is-active .t-atlas__tag-shell::before {
-  background: rgba(232, 175, 198, 0.78);
 }
 
 .t-atlas__tag-tether {
@@ -1316,20 +1301,12 @@
   overflow-wrap: anywhere;
 }
 
-.t-atlas__tag.is-active .t-atlas__tag-term {
-  color: rgba(255,255,255,0.98);
-}
-
 .t-atlas__tag-pinyin {
   font-family: var(--font-display);
   font-size: 10px;
   color: rgba(53, 53, 87, 0.58);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.t-atlas__tag.is-active .t-atlas__tag-pinyin {
-  color: rgba(255,231,241,0.86);
 }
 
 @keyframes t-atlas-tag-orbit {

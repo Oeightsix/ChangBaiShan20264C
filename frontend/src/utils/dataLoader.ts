@@ -79,7 +79,7 @@ export function loadBooks() {
 }
 
 export function loadYamenHierarchy() {
-  return loadJson<YamenHierarchyItem[]>('/data/chapter2_yamen_hierarchy.json')
+  return loadJson<YamenHierarchyItem[]>('/data/chapter2/chapter2_yamen_hierarchy.json')
 }
 
 export async function loadYamenTimeMachineData() {
@@ -113,7 +113,7 @@ export function loadYamenLayoutData() {
 }
 
 export function loadPalaceAxis() {
-  return loadJson<PalaceAxisItem[]>('/data/chapter3_palace_axis.json')
+  return loadJson<PalaceAxisItem[]>('/data/chapter3/chapter3_palace_axis.json')
 }
 
 export async function loadGlobalPalaces() {
