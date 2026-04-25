@@ -139,7 +139,7 @@ const globalPalaces = {
 }
 
 const forbiddenCityEvents = {
-  forbidden_city_events: readCsv('11_bridge_construction_steps.csv').map((row) => ({
+  forbidden_city_events: readCsv('06_forbidden_city_events.csv').map((row) => ({
     id: row[0],
     year: numberOrNull(row[1]),
     event: row[2],

@@ -12,10 +12,13 @@ import BridgeSpanProfileAxis from '../components/visualizations/BridgeSpanProfil
 import BridgeStructureAtlas from '../components/visualizations/BridgeStructureAtlas'
 import DougongAnatomyExplorer from '../components/visualizations/DougongAnatomyExplorer'
 import EnvLayerCompositeMap from '../components/visualizations/EnvLayerCompositeMap'
+import ForbiddenCityEventTimeline from '../components/visualizations/ForbiddenCityEventTimeline'
 import ForbiddenCityTimeSandbox from '../components/visualizations/ForbiddenCityTimeSandbox'
 import PalaceAxisAdvancedCharts from '../components/visualizations/PalaceAxisAdvancedCharts'
 import PalaceAxisDataAtlas from '../components/visualizations/PalaceAxisDataAtlas'
 import PalaceGlobalScaleArena from '../components/visualizations/PalaceGlobalScaleArena'
+import PalaceHierarchyBubbleMatrix from '../components/visualizations/PalaceHierarchyBubbleMatrix'
+import PalaceSectionProfile from '../components/visualizations/PalaceSectionProfile'
 import PalaceAxisScroll from '../components/visualizations/PalaceAxisScroll'
 import ProvinceCartogramMap from '../components/visualizations/ProvinceCartogramMap'
 import ResidenceClimateMatrix, { type ClimateKey } from '../components/visualizations/ResidenceClimateMatrix'
@@ -1056,6 +1059,97 @@ export function ThemePalacePage() {
       ? `${Math.min(...eventYears)}-${Math.max(...eventYears)}`
       : '1406-2002'
 
+    const hierarchyItems = palaceAxis.filter((item) => Number.isFinite(item.building_area_sqm) && Number.isFinite(item.height_m))
+    const taihe = hierarchyItems.find((item) => item.id === 'taihedian') ?? hierarchyItems[0]
+    const referencePalace = rankedPalaces.find((item) => item.name.includes('紫禁城')) ?? forbiddenCity
+    const referenceRatio =
+      referencePalace && referencePalace.area_m2 > 0 ? largestPalace.area_m2 / referencePalace.area_m2 : largestRatio
+    const redesignedStats: ChapterFrameStat[] = [
+      {
+        label: '中轴节点',
+        value: `${palaceAxis.length} 座`,
+        note: '第一部分以紫禁城中轴叙事长卷建立空间序列，从大清门一路推进到乾清宫。',
+      },
+      {
+        label: '礼制顶点',
+        value: taihe?.name_zh ?? '太和殿',
+        note: taihe ? `体量 ${taihe.building_area_sqm ?? '-'} m²，高度 ${taihe.height_m ?? '-'} m，作为建筑等级与体量关系的视觉锚点。` : '体量数据待补。',
+      },
+      {
+        label: '岁月跨度',
+        value: eventRange,
+        note: '第三部分聚焦建造、重建、灾害三类事件，用时间轴把静态建筑放回历史变迁。',
+      },
+      {
+        label: '全球尺度',
+        value: `${referenceRatio.toFixed(2)}x`,
+        note: `以${referencePalace.name}为参照，当前数据中最大样本为${largestPalace.name}。`,
+      },
+    ]
+
+    const redesignedSections: ChapterFrameSection[] = [
+      {
+        id: 'axis-scroll',
+        label: '中轴叙事长卷',
+        sublabel: 'The Central Axis Scroll',
+        kicker: 'Part I',
+        title: '中轴叙事长卷',
+        summary: '空间序列',
+        content: <PalaceAxisScroll items={palaceAxis} />,
+      },
+      {
+        id: 'architectural-hierarchy',
+        label: '禁城规制',
+        sublabel: 'Architectural Hierarchy',
+        kicker: 'Part II',
+        title: '禁城规制：建筑等级与体量',
+        summary: '面积 × 高度 × 屋顶',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard accent="var(--accent-gold)">
+              <PalaceHierarchyBubbleMatrix items={palaceAxis} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
+        id: 'echoes-of-time',
+        label: '岁月回响',
+        sublabel: 'Echoes of Time',
+        kicker: 'Part III',
+        title: '岁月回响：历史变迁的时间轴',
+        summary: '营建与灾毁',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard accent="var(--accent-red)">
+              <ForbiddenCityEventTimeline events={forbiddenCityEvents} />
+            </ChartCard>
+            <ChartCard eyebrow="Section Profile" title="宫殿剖面图" accent="var(--accent-gold)">
+              <PalaceSectionProfile items={palaceAxis} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
+        id: 'global-scale',
+        label: '寰宇宏图',
+        sublabel: 'Global Scale',
+        kicker: 'Part IV',
+        title: '寰宇宏图：全球视野下的宫殿对比',
+        summary: '全球体量',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard accent="var(--accent-red)">
+              <PalaceGlobalScaleArena items={globalPalaces} />
+            </ChartCard>
+          </div>
+        ),
+      },
+    ]
+
+    return { stats: redesignedStats, sections: redesignedSections }
+
+    /*
     const stats: ChapterFrameStat[] = [
       {
         label: '全球对照',
@@ -1174,7 +1268,7 @@ export function ThemePalacePage() {
       },
     ]
 
-    return { stats, sections }
+    */
   }, [
     architectureTerms,
     dougongComponents,
