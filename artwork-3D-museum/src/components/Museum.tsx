@@ -84,8 +84,8 @@ const Museum: React.FC<MuseumProps> = () => {
           return null;
         })}
 
-        <ambientLight intensity={0.3} />
-        <directionalLight intensity={2.5} position={[0, -100, 5]} />
+        <ambientLight intensity={0.5} />
+        <directionalLight intensity={3.0} position={[0, -100, 5]} />
 
         <SpotlightGroup roomHeight={defaultRoomDimensions.height} />
         <CeilingLight position={[-0.75, 3.95, 5]} />

@@ -15,12 +15,13 @@ const Room: React.FC<RoomProps> = ({
   height,
   wallTiltAngle = 0.15,
 }) => {
-  const wallPrimaryColor = "#7899B9";
-  const wallFrontColor = "#7FA0C0";
+  // 墙面颜色设置
+  const wallLeftColor = "#4E90F5"; // 左墙颜色
+  const wallRightColor = "#8AC000"; // 右墙颜色
+  const wallFrontColor = "#F3F6F3"; // 正面墙颜色
+
   const frontWidth = width - 1 * (length * Math.sin(wallTiltAngle));
-
   const ceilingWidth = width + 1 * (length * Math.tan(wallTiltAngle));
-
   const sideWallLength = length / Math.cos(wallTiltAngle);
 
   return (
@@ -50,7 +51,7 @@ const Room: React.FC<RoomProps> = ({
       >
         <planeGeometry args={[sideWallLength, height]} />
         <meshStandardMaterial
-          color={wallPrimaryColor}
+          color={wallLeftColor}
           metalness={0}
           roughness={0.9}
         />
@@ -74,7 +75,7 @@ const Room: React.FC<RoomProps> = ({
       >
         <planeGeometry args={[sideWallLength, height]} />
         <meshStandardMaterial
-          color={wallPrimaryColor}
+          color={wallRightColor}
           metalness={0}
           roughness={0.9}
         />

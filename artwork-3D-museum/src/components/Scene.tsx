@@ -3,7 +3,6 @@ import { Canvas } from "@react-three/fiber";
 import {
   AdaptiveDpr,
   AdaptiveEvents,
-  Environment,
   Preload,
 } from "@react-three/drei";
 import { Perf } from "r3f-perf";
@@ -40,8 +39,8 @@ const Scene: React.FC<SceneProps> = ({ images }) => {
       <Canvas
         shadows
         camera={{
-          position: [0, 2, 14],
-          fov: 60,
+          position: [0, 2, 15.5],
+          fov: 75,
         }}
         dpr={[1.5, 2.5]}
       >
@@ -49,10 +48,9 @@ const Scene: React.FC<SceneProps> = ({ images }) => {
         <AdaptiveDpr pixelated />
         <AdaptiveEvents />
         {/* <Perf minimal={true} /> */}
-        <color attach="background" args={["#000000"]} />
+        <color attach="background" args={["#111018"]} />
         <Suspense fallback={<EmptyFallback onLoaded={handleAssetsLoaded} />}>
           <Museum images={images} />
-          <Environment preset="city" />
         </Suspense>
       </Canvas>
     </div>

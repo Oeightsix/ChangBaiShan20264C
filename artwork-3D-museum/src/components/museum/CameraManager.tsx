@@ -117,7 +117,8 @@ const CameraManager: React.FC<CameraManagerProps> = ({
   const resetCamera = useCallback(async () => {
     if (!cameraControlsRef.current) return;
 
-    await cameraControlsRef.current.setLookAt(0, 2, 14, 0, 0, 0, true);
+    // Default "front-facing" view into the room (avoid staring at the front wall).
+    await cameraControlsRef.current.setLookAt(0, 2.1, 13, 0, 1.7, 6.5, true);
 
     if (onFrameChange) {
       onFrameChange(-1);
