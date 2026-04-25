@@ -398,13 +398,6 @@ export default function ThemeChapterFrame({
 
       {showArtifacts ? (
         <section className="theme-story-artifacts rx d2">
-          <div className="section-label">
-            <span className="sl-num t-num">01</span>
-            <div className="sl-line" />
-            <span className="sl-text">Artifact Spotlight · 章节线索</span>
-            <div className="sl-line" />
-          </div>
-
           <div className="artifact-row">
             {artifactCards.map((item) => (
               <article key={item.num} className="artifact-card">

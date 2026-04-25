@@ -1,11 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PalaceAxisItem } from '../../types/data'
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion'
 
 interface PalaceAxisScrollProps {
   items: PalaceAxisItem[]
 }
 
 const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif'] as const
+const MOBILE_MEDIA_QUERY = '(max-width: 1024px)'
 
 const NODE_IMAGE_ALIASES: Record<string, string[]> = {
   daqingmen: ['大清门', '天安门'],
@@ -43,11 +45,13 @@ function PalacePhotoAsset({
   className,
   alt,
   loading = 'lazy',
+  fetchPriority = 'auto',
 }: {
   item: PalaceAxisItem
   className: string
   alt: string
   loading?: 'lazy' | 'eager'
+  fetchPriority?: 'high' | 'low' | 'auto'
 }) {
   const sources = useMemo(() => buildPhotoCandidates(item), [item])
   const [sourceIndex, setSourceIndex] = useState(0)
@@ -66,11 +70,41 @@ function PalacePhotoAsset({
       className={className}
       loading={loading}
       decoding="async"
+      fetchPriority={fetchPriority}
       onError={() => {
         setSourceIndex((current) => (current < sources.length - 1 ? current + 1 : current))
       }}
     />
   )
+}
+
+function useIsMobileViewport() {
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(MOBILE_MEDIA_QUERY).matches : false,
+  )
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY)
+    const legacyMediaQuery = mediaQuery as MediaQueryList & {
+      addListener?: (listener: (event: MediaQueryListEvent) => void) => void
+      removeListener?: (listener: (event: MediaQueryListEvent) => void) => void
+    }
+    const updateViewport = () => setIsMobileViewport(mediaQuery.matches)
+
+    updateViewport()
+
+    if ('addEventListener' in mediaQuery) {
+      mediaQuery.addEventListener('change', updateViewport)
+      return () => mediaQuery.removeEventListener('change', updateViewport)
+    }
+
+    legacyMediaQuery.addListener?.(updateViewport)
+    return () => legacyMediaQuery.removeListener?.(updateViewport)
+  }, [])
+
+  return isMobileViewport
 }
 
 // ---------- SVG silhouette ----------
@@ -143,7 +177,7 @@ function PalaceAxisSilhouette({ activeIndex }: { activeIndex: number }) {
             key={i}
             style={{
               filter: active
-                ? 'drop-shadow(0 0 6px rgba(210,168,88,0.55))'
+                ? 'drop-shadow(0 0 3px rgba(210,168,88,0.38))'
                 : 'none',
             }}
           >
@@ -188,9 +222,13 @@ function PalaceAxisSilhouette({ activeIndex }: { activeIndex: number }) {
 
 export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
   const safeItems = items.slice(0, 8)
+  const prefersReducedMotion = usePrefersReducedMotion()
+  const isMobileViewport = useIsMobileViewport()
   const desktopRef = useRef<HTMLDivElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const stepRefs = useRef<Array<HTMLDivElement | null>>([])
+  const activeIndexRef = useRef(0)
+  const previousPhotoIndexRef = useRef(0)
   const wheelLockRef = useRef(false)
   const pointerStateRef = useRef({
     active: false,
@@ -199,15 +237,20 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
     startY: 0,
   })
   const [activeIndex, setActiveIndex] = useState(0)
+  const [visiblePhotoIndexes, setVisiblePhotoIndexes] = useState<number[]>([0])
+  const scrollBehavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth'
 
-  const scrollToStep = (nextIndex: number, behavior: ScrollBehavior = 'smooth') => {
-    const bounded = Math.max(0, Math.min(nextIndex, safeItems.length - 1))
-    setActiveIndex(bounded)
-    stepRefs.current[bounded]?.scrollIntoView({
-      behavior,
-      block: 'start',
-    })
-  }
+  const scrollToStep = useCallback(
+    (nextIndex: number, behavior: ScrollBehavior = scrollBehavior) => {
+      const bounded = Math.max(0, Math.min(nextIndex, safeItems.length - 1))
+      setActiveIndex((current) => (current === bounded ? current : bounded))
+      stepRefs.current[bounded]?.scrollIntoView({
+        behavior,
+        block: 'start',
+      })
+    },
+    [safeItems.length, scrollBehavior],
+  )
 
   useEffect(() => {
     setActiveIndex((current) => Math.min(current, Math.max(0, safeItems.length - 1)))
@@ -226,7 +269,7 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
         if (!visible) return
         const next = Number((visible.target as HTMLElement).dataset.index ?? 0)
         if (Number.isFinite(next)) {
-          setActiveIndex(next)
+          setActiveIndex((current) => (current === next ? current : next))
         }
       },
       {
@@ -243,8 +286,29 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
   const activeItem = safeItems[boundedIndex]
 
   useEffect(() => {
+    activeIndexRef.current = boundedIndex
+  }, [boundedIndex])
+
+  useEffect(() => {
+    const previousIndex = Math.max(0, Math.min(previousPhotoIndexRef.current, safeItems.length - 1))
+    previousPhotoIndexRef.current = boundedIndex
+
+    if (prefersReducedMotion || previousIndex === boundedIndex) {
+      setVisiblePhotoIndexes([boundedIndex])
+      return
+    }
+
+    setVisiblePhotoIndexes([previousIndex, boundedIndex])
+    const timeoutId = window.setTimeout(() => {
+      setVisiblePhotoIndexes([boundedIndex])
+    }, 260)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [boundedIndex, prefersReducedMotion, safeItems.length])
+
+  useEffect(() => {
     const root = desktopRef.current
-    if (!root || safeItems.length <= 1) return
+    if (!root || safeItems.length <= 1 || isMobileViewport) return
 
     const handleWheel = (event: WheelEvent) => {
       if (event.ctrlKey || wheelLockRef.current) return
@@ -253,32 +317,33 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
       const inView = rect.top < window.innerHeight * 0.82 && rect.bottom > window.innerHeight * 0.18
       if (!inView) return
 
+      const currentIndex = activeIndexRef.current
       const direction = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
       if (Math.abs(direction) < 18) return
 
-      if (direction > 0 && boundedIndex < safeItems.length - 1) {
+      if (direction > 0 && currentIndex < safeItems.length - 1) {
         event.preventDefault()
         wheelLockRef.current = true
-        scrollToStep(boundedIndex + 1)
+        scrollToStep(currentIndex + 1)
         window.setTimeout(() => {
           wheelLockRef.current = false
-        }, 720)
+        }, prefersReducedMotion ? 120 : 420)
         return
       }
 
-      if (direction < 0 && boundedIndex > 0) {
+      if (direction < 0 && currentIndex > 0) {
         event.preventDefault()
         wheelLockRef.current = true
-        scrollToStep(boundedIndex - 1)
+        scrollToStep(currentIndex - 1)
         window.setTimeout(() => {
           wheelLockRef.current = false
-        }, 720)
+        }, prefersReducedMotion ? 120 : 420)
       }
     }
 
     root.addEventListener('wheel', handleWheel, { passive: false })
     return () => root.removeEventListener('wheel', handleWheel)
-  }, [boundedIndex, safeItems.length])
+  }, [isMobileViewport, prefersReducedMotion, safeItems.length, scrollToStep])
 
   const timelineProgress = safeItems.length > 1 ? (boundedIndex / (safeItems.length - 1)) * 100 : 0
 
@@ -287,7 +352,8 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
   return (
     <div className="palace-axis-wrap">
       <div className="palace-axis-scrollama">
-        <div ref={desktopRef} className="palace-axis-desktop">
+        {!isMobileViewport ? (
+          <div ref={desktopRef} className="palace-axis-desktop">
           <div
             ref={stageRef}
             className="palace-axis-stage"
@@ -360,7 +426,9 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
             <PalaceAxisSilhouette activeIndex={boundedIndex} />
 
             <div className="palace-axis-photo-stack" aria-label="紫禁城中轴实景照片叙事">
-              {safeItems.map((item, index) => {
+              {visiblePhotoIndexes.map((index) => {
+                const item = safeItems[index]
+                if (!item) return null
                 const isActive = index === boundedIndex
                 const shift = (index - (safeItems.length - 1) / 2) * 1.35
 
@@ -374,7 +442,8 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
                       item={item}
                       className="palace-axis-photo__img"
                       alt={`${item.name_zh}实景照片`}
-                      loading={index < 2 ? 'eager' : 'lazy'}
+                      loading={isActive || index < 2 ? 'eager' : 'lazy'}
+                      fetchPriority={isActive ? 'high' : 'low'}
                     />
                   </div>
                 )
@@ -409,7 +478,7 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
               </div>
             </div>
 
-            <aside className="palace-axis-card" key={activeItem.id}>
+            <aside className="palace-axis-card">
               <p className="palace-axis-card__overline">
                 Museum Label · Cat. III-{String(boundedIndex + 1).padStart(2, '0')}
               </p>
@@ -463,13 +532,19 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
               </div>
             ))}
           </div>
-        </div>
-
+          </div>
+        ) : (
         <div className="palace-axis-mobile">
           {safeItems.map((item, index) => (
             <article key={`${item.id}-mobile`} className="palace-axis-mobile-card">
               <div className="palace-axis-mobile-card__image">
-                <PalacePhotoAsset item={item} className="palace-axis-mobile-photo" alt={`${item.name_zh}实景照片`} />
+                <PalacePhotoAsset
+                  item={item}
+                  className="palace-axis-mobile-photo"
+                  alt={`${item.name_zh}实景照片`}
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'low'}
+                />
               </div>
 
               <p className="palace-axis-mobile-card__kicker">节点 {String(index + 1).padStart(2, '0')}</p>
@@ -496,6 +571,7 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
             </article>
           ))}
         </div>
+        )}
       </div>
 
     </div>

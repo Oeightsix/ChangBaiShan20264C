@@ -3114,6 +3114,7 @@
   touch-action: none;
   user-select: none;
   overscroll-behavior: contain;
+  contain: layout paint;
 }
 
 .palace-axis-silhouette {
@@ -3127,9 +3128,7 @@
 }
 
 .palace-axis-silhouette g {
-  transition:
-    opacity var(--transition-base),
-    filter var(--transition-base);
+  transition: opacity 320ms var(--ease-out);
 }
 
 .palace-axis-stage:focus-visible {
@@ -3141,13 +3140,16 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  pointer-events: none;
+  contain: paint;
 }
 
 .palace-axis-photo {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity var(--transition-base);
+  transition: opacity 240ms var(--ease-out);
+  will-change: opacity;
 }
 
 .palace-axis-photo.is-active {
@@ -3155,30 +3157,30 @@
 }
 
 .palace-axis-photo__img {
-  width: 100%;
+  width: calc(100% + 132px);
   height: 100%;
+  max-width: none;
+  margin-left: -66px;
   object-fit: cover;
   object-position: center 30%;
   transform: translate3d(var(--photo-shift, 0%), 0, 0) scale(1.02);
-  filter: saturate(0.74) contrast(1.06) brightness(0.78);
-  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
-  transition:
-    transform var(--transition-cinematic),
-    filter var(--transition-cinematic);
+  transform-origin: center center;
+  filter: saturate(0.94) contrast(1.01) brightness(0.92);
+  transition: transform 420ms var(--ease-out);
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .palace-axis-photo.is-active .palace-axis-photo__img {
-  transform: translate3d(var(--photo-shift, 0%), 0, 0) scale(1.08);
-  filter: saturate(0.9) contrast(1.08) brightness(0.86);
+  transform: translate3d(var(--photo-shift, 0%), 0, 0) scale(1.06);
 }
 
 .palace-axis-stage-wash {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(98deg, rgba(8, 7, 6, 0.64) 0%, rgba(8, 7, 6, 0.28) 38%, rgba(8, 7, 6, 0.08) 62%, rgba(8, 7, 6, 0.44) 100%),
-    linear-gradient(to top, rgba(8, 7, 6, 0.0) 0%, rgba(8, 7, 6, 0.0) 28%, rgba(8, 7, 6, 0.38) 100%);
+    linear-gradient(98deg, rgba(8, 7, 6, 0.42) 0%, rgba(8, 7, 6, 0.16) 38%, rgba(8, 7, 6, 0.04) 62%, rgba(8, 7, 6, 0.26) 100%),
+    linear-gradient(to top, rgba(8, 7, 6, 0.0) 0%, rgba(8, 7, 6, 0.0) 28%, rgba(8, 7, 6, 0.22) 100%);
   pointer-events: none;
   z-index: 1;
 }
@@ -3285,8 +3287,7 @@
   top: 24px;
   width: min(360px, 36%);
   border: 1px solid var(--rule);
-  background: rgba(236, 227, 201, 0.94);
-  backdrop-filter: blur(2px);
+  background: rgba(236, 227, 201, 0.98);
   padding: 14px 16px;
   z-index: 4;
   animation: palace-card-in var(--transition-slow) both;
@@ -3384,6 +3385,18 @@
 .palace-axis-step__note {
   margin-top: 10px;
   color: var(--ink-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palace-axis-silhouette g,
+  .palace-axis-photo,
+  .palace-axis-photo__img,
+  .palace-axis-timeline__track span,
+  .palace-axis-node,
+  .palace-axis-node-dot,
+  .palace-axis-step {
+    transition: none;
+  }
 }
 
 .palace-axis-mobile {

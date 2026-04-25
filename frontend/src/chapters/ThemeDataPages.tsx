@@ -1174,6 +1174,7 @@ export function ThemePalacePage() {
       stats={content.stats}
       sections={content.sections}
       showSignatureVisual={false}
+      showArtifacts={false}
     />
   )
 }
