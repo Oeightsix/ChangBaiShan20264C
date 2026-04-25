@@ -9,6 +9,7 @@ const repoRoot = path.resolve(__dirname, '..', '..')
 const worksheetDir = path.join(repoRoot, 'data', 'ai_workbench', 'worksheets')
 const chapter5DataDir = path.join(repoRoot, 'frontend', 'public', 'data', 'chapter5')
 const nodeMediaImageDir = path.join(repoRoot, 'frontend', 'public', 'images', 'craft', 'node-media')
+const craftImageDir = path.join(repoRoot, 'frontend', 'public', 'images', 'craft')
 const architectureTermsPath = path.join(repoRoot, 'frontend', 'public', 'data', 'add', 'architecture_terms.json')
 const scientistsPath = path.join(chapter5DataDir, 'scientists.json')
 const booksPath = path.join(chapter5DataDir, 'books.json')
@@ -16,6 +17,7 @@ const relationsPath = path.join(chapter5DataDir, 'chapter5_relations.json')
 
 const today = new Date().toISOString().slice(0, 10)
 const IMAGE_EXTS = ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif']
+const IGNORE_CRAFT_DIRS = new Set(['hero', 'structure', '术语词典'])
 
 function ensureDir(dir) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
@@ -122,7 +124,81 @@ function normalizeWebPath(raw) {
   return normalized
 }
 
+function normalizeName(raw) {
+  return String(raw ?? '')
+    .replace(/\.[^/.]+$/g, '')
+    .replace(/[《》「」『』()（）\[\]【】·・•,，、:：;；.。\-\s]/g, '')
+    .toLowerCase()
+}
+
+function listImageFiles(dir, base = dir) {
+  const items = []
+  if (!fs.existsSync(dir)) return items
+  const entries = fs.readdirSync(dir, { withFileTypes: true })
+  entries.forEach((entry) => {
+    const abs = path.join(dir, entry.name)
+    const rel = path.relative(base, abs).replace(/\\/g, '/')
+    if (entry.isDirectory()) {
+      items.push(...listImageFiles(abs, base))
+      return
+    }
+    const ext = path.extname(entry.name).toLowerCase()
+    if (!IMAGE_EXTS.includes(ext)) return
+    items.push({
+      abs,
+      rel,
+      baseName: path.basename(entry.name, ext),
+      ext,
+    })
+  })
+  return items
+}
+
+function buildCraftImageIndex() {
+  const allFiles = listImageFiles(craftImageDir)
+  return allFiles
+    .filter((item) => {
+      const topDir = item.rel.split('/')[0]
+      return !IGNORE_CRAFT_DIRS.has(topDir)
+    })
+    .map((item) => {
+      const webPath = `/images/craft/${item.rel}`
+      return {
+        ...item,
+        webPath,
+        normBase: normalizeName(item.baseName),
+        inNodeMedia: item.rel.startsWith('node-media/'),
+      }
+    })
+}
+
+const craftImageIndex = buildCraftImageIndex()
+
 function deriveNodeMediaImage(nodeName) {
+  const exactByNodeMedia = IMAGE_EXTS
+    .map((ext) => `/images/craft/node-media/${nodeName}${ext}`)
+    .find((webPath) => fs.existsSync(path.join(repoRoot, 'frontend', 'public', webPath.replace(/^\//, ''))))
+  if (exactByNodeMedia) return exactByNodeMedia
+
+  const nodeNorm = normalizeName(nodeName)
+  if (!nodeNorm) return ''
+
+  const candidates = craftImageIndex
+    .map((item) => {
+      let score = 0
+      if (item.baseName === nodeName) score = 140
+      else if (item.normBase === nodeNorm) score = 130
+      else if (item.baseName.includes(nodeName) || nodeName.includes(item.baseName)) score = 110
+      else if (item.normBase.includes(nodeNorm) || nodeNorm.includes(item.normBase)) score = 90
+      if (item.inNodeMedia) score += 20
+      score -= Math.max(0, item.baseName.length - nodeName.length) * 0.6
+      return { ...item, score }
+    })
+    .filter((item) => item.score >= 96)
+    .sort((a, b) => b.score - a.score || a.baseName.length - b.baseName.length)
+
+  if (candidates.length > 0) return candidates[0].webPath
+
   for (const ext of IMAGE_EXTS) {
     const fileName = `${nodeName}${ext}`
     const abs = path.join(nodeMediaImageDir, fileName)

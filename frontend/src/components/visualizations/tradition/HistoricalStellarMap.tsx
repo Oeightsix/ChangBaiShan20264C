@@ -121,6 +121,7 @@ export default function HistoricalStellarMap({ scientists, books, relations, nod
   const [size, setSize] = useState<{ w: number; h: number }>({ w: 1080, h: 1400 })
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [pinId, setPinId] = useState<string | null>(null)
+  const [linkMode, setLinkMode] = useState<'mainline' | 'all'>('mainline')
 
   useEffect(() => {
     const node = wrapRef.current
@@ -349,6 +350,52 @@ export default function HistoricalStellarMap({ scientists, books, relations, nod
     return s
   }, [activeId, links])
 
+  const mainlineLinkIds = useMemo(() => {
+    if (links.length === 0) return new Set<string>()
+    const scores = links.map((link) => {
+      const source = nodeIndex.get(link.source)
+      const target = nodeIndex.get(link.target)
+      const degreeScore = (source?.degree ?? 0) + (target?.degree ?? 0)
+      const mediaScore = (source?.media?.priority ?? 0) + (target?.media?.priority ?? 0)
+      const accentBoost = link.accent === 'construction' ? 2.6 : link.accent === 'writing' ? 2.2 : 1.3
+      const keywordBoost = /(营造法式|工程做法|考工记|园冶|样式雷|开创|奠基|主导|编修|营建|都城|法典|重修)/.test(
+        `${link.relation} ${link.description}`,
+      )
+        ? 3.2
+        : 0
+      const score = degreeScore * 1.25 + mediaScore * 2 + accentBoost + keywordBoost
+      return { id: link.id, score }
+    })
+    const keepCount = Math.min(28, Math.max(16, Math.round(links.length * 0.24)))
+    return new Set(
+      scores
+        .sort((a, b) => b.score - a.score)
+        .slice(0, keepCount)
+        .map((item) => item.id),
+    )
+  }, [links, nodeIndex])
+
+  const mainlineNodeIds = useMemo(() => {
+    const ids = new Set<string>()
+    links.forEach((link) => {
+      if (!mainlineLinkIds.has(link.id)) return
+      ids.add(link.source)
+      ids.add(link.target)
+    })
+    return ids
+  }, [links, mainlineLinkIds])
+
+  const visibleLinkCount = useMemo(() => {
+    const ids = new Set<string>()
+    links.forEach((link) => {
+      if (linkMode === 'all' || mainlineLinkIds.has(link.id)) {
+        ids.add(link.id)
+      }
+    })
+    activeLinks.forEach((id) => ids.add(id))
+    return ids.size
+  }, [activeLinks, linkMode, links, mainlineLinkIds])
+
   // top nodes for the side panel default state
   const topNodes = useMemo(() => {
     const scoreOf = (node: StellarNode) => node.degree * 100 + (node.media?.priority ?? 0) * 5
@@ -442,7 +489,9 @@ export default function HistoricalStellarMap({ scientists, books, relations, nod
     ctx.stroke()
 
     ctx.lineCap = 'round'
+    const isLinkVisibleByMode = (linkId: string) => linkMode === 'all' || mainlineLinkIds.has(linkId)
     renderLinks.forEach((l) => {
+      if (!isLinkVisibleByMode(l.id) && !activeLinks.has(l.id)) return
       const isActive = activeId ? activeLinks.has(l.id) : false
       const dimmed = Boolean(activeId && !isActive)
       if (dimmed) {
@@ -504,24 +553,58 @@ export default function HistoricalStellarMap({ scientists, books, relations, nod
       ctx.restore()
     })
 
-    renderNodes.forEach((n) => {
-      const shouldLabel = activeId ? activeNeighbors.has(n.id) : (n.degree >= 3 || (n.media?.priority ?? 0) >= 5)
-      if (!shouldLabel) return
-      const dimmed = Boolean(activeId && !activeNeighbors.has(n.id))
-      const isActive = activeId === n.id
+    const labelCandidates = renderNodes
+      .map((n) => {
+        const isActive = activeId === n.id
+        const isNeighbor = activeNeighbors.has(n.id)
+        const baseShow = activeId
+          ? isNeighbor
+          : (n.degree >= 3 || (n.media?.priority ?? 0) >= 5 || (mainlineNodeIds.has(n.id) && n.degree >= 2))
+        if (!baseShow) return null
+        const dimmed = Boolean(activeId && !isNeighbor)
+        const anchorLeft = n.cx < size.w / 2
+        const tx = anchorLeft ? n.cx - n.r - 7 : n.cx + n.r + 7
+        const priority = (isActive ? 900 : 0) + (isNeighbor ? 360 : 0) + (n.media?.priority ?? 0) * 26 + n.degree * 6
+        return {
+          id: n.id,
+          text: n.label,
+          x: tx,
+          y: n.cy + 4,
+          anchorLeft,
+          dimmed,
+          force: isActive || (pinId != null && pinId === n.id),
+          font: `${isActive ? '700 ' : ''}12px "Noto Serif SC", "Songti SC", serif`,
+          color: isActive || isNeighbor ? ink900 : ink700,
+          priority,
+        }
+      })
+      .filter((item): item is NonNullable<typeof item> => Boolean(item))
+      .sort((a, b) => b.priority - a.priority)
+
+    const placed: Array<{ x: number; y: number; w: number; h: number }> = []
+    labelCandidates.forEach((item) => {
+      ctx.font = item.font
+      const width = Math.max(12, ctx.measureText(item.text).width)
+      const boxX = item.anchorLeft ? item.x - width : item.x
+      const boxY = item.y - 11
+      const boxW = width + 2
+      const boxH = 16
+      const overlap = placed.some((p) => (
+        !(boxX + boxW + 7 < p.x || p.x + p.w + 7 < boxX || boxY + boxH + 4 < p.y || p.y + p.h + 4 < boxY)
+      ))
+      if (overlap && !item.force) return
+      placed.push({ x: boxX, y: boxY, w: boxW, h: boxH })
       ctx.save()
-      if (dimmed) ctx.globalAlpha = 0.16
-      const anchorLeft = n.cx < size.w / 2
-      const tx = anchorLeft ? n.cx - n.r - 7 : n.cx + n.r + 7
-      ctx.textAlign = anchorLeft ? 'right' : 'left'
-      ctx.fillStyle = isActive || activeNeighbors.has(n.id) ? ink900 : ink700
-      ctx.font = `${isActive ? '700 ' : ''}12px "Noto Serif SC", "Songti SC", serif`
-      ctx.fillText(n.label, tx, n.cy + 4)
+      if (item.dimmed) ctx.globalAlpha = 0.16
+      ctx.font = item.font
+      ctx.textAlign = item.anchorLeft ? 'right' : 'left'
+      ctx.fillStyle = item.color
+      ctx.fillText(item.text, item.x, item.y)
       ctx.restore()
     })
 
     ctx.restore()
-  }, [activeId, activeLinks, activeNeighbors, renderLinks, renderNodes, size])
+  }, [activeId, activeLinks, activeNeighbors, linkMode, mainlineLinkIds, mainlineNodeIds, pinId, renderLinks, renderNodes, size])
 
   const hitTestNode = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
@@ -552,12 +635,28 @@ export default function HistoricalStellarMap({ scientists, books, relations, nod
           <p className="t-stellar__kicker">Act II · Historical Stellar Map</p>
           <h2 className="t-stellar__title">历史星晷</h2>
           <p className="t-stellar__desc">
-            垂直时间如墨斗线自春秋垂至近现代。 {nodes.length} 枚节点—— 人物、典籍、建筑—— 在同一时间行上左右
-            错落， {links.length} 条关系以水墨曲线跨越千年。悬停任意节点，其知识血脉骤亮，其余世界归寂。
+            悬停任意节点，其知识血脉骤亮，其余世界归寂。
           </p>
-          <p className="t-stellar__time-note">
-            展陈注记：朝代段按阅读密度压缩，纵向星轨表达知识关系位置，不作等比例年代尺。
-          </p>
+       
+          <div className="t-stellar__controls" role="group" aria-label="关系显示模式">
+            <button
+              type="button"
+              className={`t-stellar__mode ${linkMode === 'mainline' ? 'is-active' : ''}`}
+              onClick={() => setLinkMode('mainline')}
+            >
+              主线
+              <em>{mainlineLinkIds.size}</em>
+            </button>
+            <button
+              type="button"
+              className={`t-stellar__mode ${linkMode === 'all' ? 'is-active' : ''}`}
+              onClick={() => setLinkMode('all')}
+            >
+              全部
+              <em>{links.length}</em>
+            </button>
+            <span className="t-stellar__mode-note">当前显示 {visibleLinkCount} / {links.length} 条关系</span>
+          </div>
         </div>
         <dl className="t-stellar__legend" aria-label="图例">
           <div><dt><i className="shape circle" /></dt><dd>人物 · Scholar</dd></div>

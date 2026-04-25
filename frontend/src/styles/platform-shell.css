@@ -111,7 +111,7 @@
   background-image:
     linear-gradient(90deg, rgba(26, 22, 18, 0.28), rgba(247, 241, 225, 0.08) 42%, rgba(247, 241, 225, 0.42) 100%),
     linear-gradient(180deg, rgba(247, 241, 225, 0.06) 0%, rgba(247, 241, 225, 0.16) 52%, rgba(247, 241, 225, 0.74) 100%),
-    url('/images/hero/宫门.jpg');
+    url('/images/hero/hero.png');
   background-size: cover;
   background-position: center 30%;
   opacity: 0.84;
@@ -126,43 +126,12 @@
   mix-blend-mode: multiply;
 }
 
-.museum-label-strip {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 72px;
-  background: rgba(236, 227, 201, 0.96);
-  border-left: 1px solid var(--rule);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  writing-mode: vertical-rl;
-  z-index: 10;
-}
-
-.accession {
-  font-family: var(--font-display);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: var(--ink-300);
-  transform: rotate(180deg);
-}
-
-.accession-divider {
-  width: 1px;
-  height: 40px;
-  background: var(--rule);
-}
 
 .hero-copy {
   position: relative;
   z-index: 12;
-  width: min(1040px, calc(100% - 144px));
+  width: min(1040px, 100%);
   padding: 0 72px clamp(80px, 10vh, 124px);
-  padding-right: calc(72px + 72px);
 }
 
 .platform-home-hero .t-display {
@@ -253,17 +222,7 @@
   background: rgba(61, 51, 41, 0.36);
 }
 
-.ex-num {
-  position: absolute;
-  right: min(8vw, 132px);
-  bottom: clamp(120px, 17vh, 190px);
-  font-family: var(--font-display);
-  font-size: clamp(96px, 17vw, 260px);
-  line-height: 1;
-  color: rgba(26, 22, 18, 0.055);
-  font-weight: 700;
-  pointer-events: none;
-}
+
 
 .hero-mist {
   inset: auto 0 0;
@@ -273,7 +232,7 @@
 
 .hero-proof-grid {
   position: absolute;
-  right: calc(72px + 72px);
+  right: 72px;
   bottom: clamp(86px, 12vh, 140px);
   z-index: 12;
   display: grid;
@@ -936,7 +895,7 @@
   color: var(--ink-800);
 }
 
-.ask-msg__bubble p + p {
+.ask-msg__bubble p+p {
   margin-top: 10px;
 }
 
@@ -1496,6 +1455,7 @@
 }
 
 @keyframes home-cue-draw {
+
   0%,
   100% {
     transform: scaleX(0.36);
@@ -1509,6 +1469,7 @@
 }
 
 @keyframes ask-pulse {
+
   0%,
   100% {
     opacity: 0.42;
@@ -1518,5 +1479,62 @@
   50% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* 龙的容器：负责定位和高级感水印效果 */
+.watermark-dragon-wrapper {
+  position: fixed;
+  /* 固定在屏幕上，不随页面滚动 */
+  top: 10%;
+  /* 稍微偏出屏幕外，显得更大气 */
+  right: 0%;
+  width: 720px;
+  /* 根据需要调整大小 */
+  z-index: 10;
+  /* 确保层级正确 */
+
+  /* 【关键高级感设置】 */
+  opacity: 0.15;
+  /* 透明度极低，似有若无 */
+  mix-blend-mode: multiply;
+  /* 正片叠底，让线条像墨水一样融入米黄色背景 */
+  pointer-events: none;
+  /* 绝对不能阻挡鼠标点击网页内容！ */
+}
+
+/* 龙本体：负责游动动画 */
+.swimming-dragon {
+  width: 100%;
+  height: auto;
+
+  /* 1. 绑定 HTML 中定义的微观扭曲滤镜，模拟肌肉蠕动/热浪/水波 */
+  filter: url(#dragon-slither);
+
+  /* 2. 绑定 CSS 宏观游动动画，15秒一个循环，极其舒缓 */
+  animation: dragonFloat 15s ease-in-out infinite;
+  transform-origin: center center;
+  /* 以中心点为基准进行旋转缩放 */
+}
+
+/* 定义游弋（漂浮+旋转+呼吸缩放）的关键帧 */
+@keyframes dragonFloat {
+  0% {
+    transform: translateY(0px) translateX(0px) rotate(0deg) scale(1, 1);
+  }
+
+  33% {
+    /* 向上游动，微微低头，身体微微拉长（吸气） */
+    transform: translateY(-25px) translateX(15px) rotate(2deg) scale(1.02, 0.98);
+  }
+
+  66% {
+    /* 向下游动，微微抬头，身体微微压扁（呼气） */
+    transform: translateY(15px) translateX(-10px) rotate(-1deg) scale(0.98, 1.02);
+  }
+
+  100% {
+    /* 回到原点 */
+    transform: translateY(0px) translateX(0px) rotate(0deg) scale(1, 1);
   }
 }

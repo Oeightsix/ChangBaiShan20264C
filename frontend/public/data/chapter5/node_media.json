@@ -1,7 +1,7 @@
 {
   "schemaVersion": "node-media-v1",
   "chapter": "chapter5",
-  "updatedAt": "2026-04-24",
+  "updatedAt": "2026-04-25",
   "items": [
     {
       "nodeType": "person",
@@ -44,6 +44,7 @@
     {
       "nodeType": "person",
       "nodeName": "蒯祥",
+      "image": "/images/craft/node-media/蒯祥.png",
       "imageKind": "portrait-line",
       "caption": "蒯祥画像",
       "shortIdentity": "明代营缮总管",
@@ -88,6 +89,7 @@
     {
       "nodeType": "person",
       "nodeName": "陈从周",
+      "image": "/images/craft/node-media/陈从周.png",
       "imageKind": "photo-archive",
       "caption": "陈从周工作照",
       "shortIdentity": "古建园林专家",
@@ -101,6 +103,7 @@
     {
       "nodeType": "person",
       "nodeName": "茅以升",
+      "image": "/images/craft/node-media/茅以升.png",
       "imageKind": "portrait-photo",
       "caption": "茅以升晚年像",
       "shortIdentity": "桥梁工程泰斗",
@@ -114,6 +117,7 @@
     {
       "nodeType": "person",
       "nodeName": "阳城延",
+      "image": "/images/craft/node-media/阳城延.png",
       "imageKind": "none",
       "shortIdentity": "西汉将作少府",
       "keyContribution": "开创西汉都城规划制度，主导营建长乐宫与未央宫。",
@@ -126,6 +130,7 @@
     {
       "nodeType": "person",
       "nodeName": "蒯富",
+      "image": "/images/craft/node-media/蒯富.png",
       "imageKind": "none",
       "shortIdentity": "香山帮初代核心",
       "keyContribution": "奠基香山帮木构体系，主理明初南京故宫与北京故宫前期营造。",
@@ -138,6 +143,7 @@
     {
       "nodeType": "person",
       "nodeName": "雷发达",
+      "image": "/images/craft/node-media/雷发达.png",
       "imageKind": "portrait-line",
       "caption": "雷发达画像",
       "shortIdentity": "样式雷家族奠基人",
@@ -153,6 +159,7 @@
     {
       "nodeType": "person",
       "nodeName": "雷家玺",
+      "image": "/images/craft/node-media/雷家玺.png",
       "imageKind": "none",
       "shortIdentity": "清代样式房掌案",
       "keyContribution": "主持清漪园全盛时期规划，集南北造园艺术之大成。",
@@ -165,6 +172,7 @@
     {
       "nodeType": "person",
       "nodeName": "雷廷昌",
+      "image": "/images/craft/node-media/雷廷昌.png",
       "imageKind": "none",
       "shortIdentity": "清末样式房掌案",
       "keyContribution": "执掌算房期间维护天安门核心门阙，主持颐和园重修。",
@@ -265,6 +273,7 @@
     {
       "nodeType": "book",
       "nodeName": "鲁班经（匠家镜）",
+      "image": "/images/craft/node-media/鲁班经（匠家镜）.png",
       "imageKind": "book-cover",
       "caption": "《鲁班经》书影",
       "shortIdentity": "民间木工营造总书",
@@ -311,6 +320,7 @@
     {
       "nodeType": "book",
       "nodeName": "长物志",
+      "image": "/images/craft/node-media/长物志.png",
       "imageKind": "book-page",
       "caption": "《长物志》刻本影印",
       "shortIdentity": "文人宅居美学专著",
@@ -325,6 +335,7 @@
     {
       "nodeType": "book",
       "nodeName": "三辅黄图",
+      "image": "/images/craft/node-media/三辅黄图.png",
       "imageKind": "book-page",
       "caption": "《三辅黄图》书影",
       "shortIdentity": "秦汉都城宫室专志",
@@ -406,6 +417,7 @@
     {
       "nodeType": "building",
       "nodeName": "圆明园",
+      "image": "/images/craft/node-media/圆明园.png",
       "imageKind": "photo-real",
       "caption": "圆明园遗址",
       "shortIdentity": "清代万园之园",
@@ -419,6 +431,7 @@
     {
       "nodeType": "book",
       "nodeName": "样式雷工程画档则例",
+      "image": "/images/craft/node-media/样式雷工程画档则例.png",
       "imageKind": "book-image-needed",
       "caption": "样式雷工程画档则例书影待补",
       "shortIdentity": "清 · 样式雷世家 · 清代皇家建筑设计营造档案",
@@ -431,6 +444,7 @@
     {
       "nodeType": "building",
       "nodeName": "观星台",
+      "image": "/images/craft/node-media/观星台.png",
       "imageKind": "building-image-needed",
       "caption": "观星台图像待补",
       "shortIdentity": "北宋 · 营造实例",
@@ -443,6 +457,7 @@
     {
       "nodeType": "building",
       "nodeName": "天安门",
+      "image": "/images/craft/node-media/天安门.png",
       "imageKind": "building-image-needed",
       "caption": "天安门图像待补",
       "shortIdentity": "春秋 · 礼制建筑实例",
@@ -455,6 +470,7 @@
     {
       "nodeType": "building",
       "nodeName": "拙政园",
+      "image": "/images/craft/node-media/拙政园.png",
       "imageKind": "building-image-needed",
       "caption": "拙政园图像待补",
       "shortIdentity": "明 · 园林营造实例",
@@ -659,6 +675,7 @@
     {
       "nodeType": "book",
       "nodeName": "东陵工程做法则例",
+      "image": "/images/craft/node-media/东陵工程做法则例.png",
       "imageKind": "book-image-needed",
       "caption": "东陵工程做法则例书影待补",
       "shortIdentity": "清 · 清宫工部 · 清代帝陵营造专项大典",
@@ -689,6 +706,7 @@
     {
       "nodeType": "book",
       "nodeName": "热河行宫工程做法",
+      "image": "/images/craft/node-media/热河行宫工程做法.png",
       "imageKind": "book-image-needed",
       "caption": "热河行宫工程做法书影待补",
       "shortIdentity": "清 · 清宫工部 · 避暑山庄行宫营造专书",
@@ -701,6 +719,7 @@
     {
       "nodeType": "book",
       "nodeName": "西陵工程做法则例",
+      "image": "/images/craft/node-media/西陵工程做法则例.png",
       "imageKind": "book-image-needed",
       "caption": "西陵工程做法则例书影待补",
       "shortIdentity": "清 · 清宫工部 · 清西陵陵寝营造专书",
@@ -722,6 +741,7 @@
     {
       "nodeType": "book",
       "nodeName": "圆明园内工则例",
+      "image": "/images/craft/node-media/圆明园.png",
       "imageKind": "book-image-needed",
       "caption": "圆明园内工则例书影待补",
       "shortIdentity": "清 · 清内务府营造司 · 皇家园林营造专项法典",
@@ -815,6 +835,7 @@
     {
       "nodeType": "building",
       "nodeName": "南京故宫",
+      "image": "/images/craft/node-media/南京故宫.png",
       "imageKind": "building-image-needed",
       "caption": "南京故宫图像待补",
       "shortIdentity": "明 · 礼制建筑实例",
@@ -869,6 +890,7 @@
     {
       "nodeType": "building",
       "nodeName": "沈阳故宫",
+      "image": "/images/craft/node-media/沈阳故宫.png",
       "imageKind": "building-image-needed",
       "caption": "沈阳故宫图像待补",
       "shortIdentity": "清 · 礼制建筑实例",
@@ -1046,6 +1068,7 @@
     {
       "nodeType": "person",
       "nodeName": "公输般（鲁班）",
+      "image": "/images/craft/node-media/公输般（鲁班）.png",
       "imageKind": "portrait-needed",
       "caption": "公输般资料图待补",
       "shortIdentity": "春秋 · 工匠、百工宗师",
@@ -1096,6 +1119,7 @@
     {
       "nodeType": "person",
       "nodeName": "华拱",
+      "image": "/images/craft/营造法式-华拱，慢拱，瓜子拱.jpg",
       "imageKind": "portrait-needed",
       "caption": "华拱资料图待补",
       "shortIdentity": "宋 · 桥梁工匠宗师",
@@ -1111,6 +1135,7 @@
     {
       "nodeType": "person",
       "nodeName": "雷景修",
+      "image": "/images/craft/node-media/雷景修.png",
       "imageKind": "portrait-needed",
       "caption": "雷景修资料图待补",
       "shortIdentity": "清 · 样式房掌案",
@@ -1463,8 +1488,8 @@
       "nodeType": "person",
       "nodeName": "喻皓（喻浩）",
       "image": "/images/craft/node-media/喻皓（喻浩）.jpeg",
-      "imageKind": "portrait-needed",
-      "caption": "喻皓资料图待补",
+      "imageKind": "portrait-photo",
+      "caption": "喻皓画像",
       "shortIdentity": "五代 · 都料匠（建筑总匠首）",
       "keyContribution": "创立木塔三分受力理论；解决木塔倾斜、风振稳定；首创先做模型后施工；著《木经》奠定《营造法式》基础",
       "relatedBooks": [
@@ -1491,6 +1516,83 @@
         "泰山岱庙"
       ],
       "priority": 2
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "佛光寺大殿",
+      "image": "/images/craft/node-media/佛光寺大殿.jpeg",
+      "imageKind": "photo-real",
+      "caption": "五台山佛光寺东大殿",
+      "shortIdentity": "唐代木构建筑标本",
+      "keyContribution": "打破‘中国无唐代木构’断言的国宝级实体，展现唐代斗拱雄大的结构美学。",
+      "relatedBooks": [
+        "中国建筑史"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "building",
+      "nodeName": "应县木塔",
+      "image": "/images/craft/node-media/应县木塔.jpeg",
+      "imageKind": "photo-real",
+      "caption": "应县木塔仰视",
+      "shortIdentity": "辽代纯木构高塔",
+      "keyContribution": "世界现存最高、最古老的纯木结构楼阁式建筑，中国暗层结构与斗拱集成的巅峰。",
+      "relatedBooks": [
+        "中国建筑史"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "天工开物",
+      "image": "/images/craft/node-media/天工开物.jpeg",
+      "imageKind": "book-page",
+      "caption": "《天工开物》砖瓦烧制图",
+      "shortIdentity": "明代农业与手工业科技百科",
+      "keyContribution": "详实记录砖瓦烧制、石灰煅烧等建材底层工艺，补足了建筑供应链的生产视角。",
+      "relatedBuildings": [
+        "故宫",
+        "安济桥（大石桥）"
+      ],
+      "priority": 4
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "中国建筑史",
+      "image": "/images/craft/node-media/中国建筑史.jpeg",
+      "imageKind": "book-cover",
+      "caption": "《中国建筑史》书影",
+      "shortIdentity": "现代视角的中国建筑史奠基作",
+      "keyContribution": "梁思成于战火中写就，首次以科学方法系统梳理了中国古代建筑的演变脉络与结构特征。",
+      "relatedBooks": [
+        "营造法式",
+        "中国营造学社汇刊"
+      ],
+      "relatedBuildings": [
+        "佛光寺大殿",
+        "应县木塔"
+      ],
+      "priority": 5
+    },
+    {
+      "nodeType": "book",
+      "nodeName": "中国营造学社汇刊",
+      "image": "/images/craft/node-media/中国营造学社汇刊.jpeg",
+      "imageKind": "book-cover",
+      "caption": "《汇刊》书影",
+      "shortIdentity": "近代古建筑研究核心期刊",
+      "keyContribution": "发表海量田野测绘报告与学术论文，是中国建筑史学真正走向现代科学体系的里程碑。",
+      "relatedBooks": [
+        "中国建筑史",
+        "清式营造辞解"
+      ],
+      "relatedBuildings": [
+        "佛光寺大殿",
+        "安济桥（大石桥）",
+        "应县木塔"
+      ],
+      "priority": 4
     }
   ]
 }

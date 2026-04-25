@@ -134,18 +134,18 @@ const DEFAULT_TUNING: AtlasTuning = {
   leftSpan: 36,
   rightStart: 69,
   rightSpan: 22,
-  leftMin: -36,
-  leftMax: 20,
-  rightMin: 86,
-  rightMax: 98,
-  tagTopMin: 18,
+  leftMin: 8,
+  leftMax: 36,
+  rightMin: 64,
+  rightMax: 92,
+  tagTopMin: 8,
   tagTopMax: 94,
   maxTagWidth: 112,
   imageScaleBase: 0.82,
   imageTop: 60,
   imageWidth: 73,
   imageHeight: 0,
-  collisionRadius: 7.5,
+  collisionRadius: 8.5,
   collisionStrength: 0.9,
   repelStrength: 20,
   anchorStrength: 0.45,
@@ -268,9 +268,13 @@ function baseTagPosition(
   const leftMin = isLeftWing ? tuning.leftMin : tuning.rightMin
   const leftMax = isLeftWing ? tuning.leftMax : tuning.rightMax
   const left = clamp(leftBase + columnSeed * span + laneOffset, leftMin, leftMax)
+  
+  // Right side spreads more vertically and can go higher
+  const baseSpread = isLeftWing ? 3.5 : 12.0;
+  const topMin = isLeftWing ? tuning.tagTopMin : 6;
   const top = clamp(
-    item.y + ((termIndex % 4) - 1.5) * 2.2 + layerIndex * 0.7,
-    tuning.tagTopMin,
+    item.y + ((termIndex % 5) - 2) * baseSpread + layerIndex * 1.5,
+    topMin,
     tuning.tagTopMax,
   )
   return { left, top, isLeftWing }
@@ -308,9 +312,9 @@ function resolveTagLayouts(layers: AtlasRuntimeLayer[], tuning: AtlasTuning) {
     .force(
       'collide',
       forceCollide<AtlasCollisionNode>()
-        .radius((node) => node.radius)
-        .strength(tuning.collisionStrength)
-        .iterations(2),
+        .radius((node) => node.radius + 1.5) // Extra padding to strictly prevent overlap
+        .strength(1.0) // Strict collision
+        .iterations(4), // More iterations for accuracy
     )
     .force('charge', forceManyBody<AtlasCollisionNode>().strength(-tuning.repelStrength).distanceMax(24))
     .stop()
@@ -319,7 +323,8 @@ function resolveTagLayouts(layers: AtlasRuntimeLayer[], tuning: AtlasTuning) {
     simulation.tick()
     for (const node of nodes) {
       node.x = clamp(node.x ?? node.targetX, node.leftMin, node.leftMax)
-      node.y = clamp(node.y ?? node.targetY, node.topMin, node.topMax)
+      const topMin = node.targetX >= 50 ? 6 : node.topMin
+      node.y = clamp(node.y ?? node.targetY, topMin, node.topMax)
     }
   }
   simulation.stop()
