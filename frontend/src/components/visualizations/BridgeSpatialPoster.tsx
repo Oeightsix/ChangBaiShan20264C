@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import * as d3 from 'd3'
-import type { BridgeDetailItem, ChinaProvinceFeatureProperties, GeoJsonFeatureCollection } from '../../types/data'
+import type { BridgeDetailItem } from '../../types/data'
 import {
   BRIDGE_STRUCTURE_COLORS,
+  BRIDGE_STRUCTURE_ORDER,
   formatBridgeFamilyLabel,
   normalizeBridgeStructure,
   parseBridgeBuiltYear,
@@ -13,10 +14,11 @@ import { formatProvinceLabel, normalizeProvinceName } from '../../utils/province
 interface BridgeSpatialPosterProps {
   items: BridgeDetailItem[]
   activeProvince?: string | null
-  provinces?: GeoJsonFeatureCollection<ChinaProvinceFeatureProperties> | null
+  activeStructure?: BridgeStructureFamily | null
+  onSelectStructure?: (structure: BridgeStructureFamily | null) => void
 }
 
-interface PosterPoint {
+interface RelayPoint {
   id: string
   name: string
   province: string
@@ -24,26 +26,42 @@ interface PosterPoint {
   family: BridgeStructureFamily
   span: number
   year: number
-  lon: number
-  lat: number
+  dynasty: string
 }
 
-const WIDTH = 760
-const HEIGHT = 560
-const EXTENT: [[number, number], [number, number]] = [
-  [40, 76],
-  [WIDTH - 40, HEIGHT - 42],
-]
+interface LaidOutRelayPoint extends RelayPoint {
+  x: number
+  y: number
+  r: number
+}
+
+const WIDTH = 920
+const HEIGHT = 520
+const MARGIN = { top: 34, right: 28, bottom: 52, left: 108 }
+
+function buildYearDomain(values: number[]) {
+  if (values.length === 0) return [0, 1] as [number, number]
+
+  const [min, max] = d3.extent(values) as [number, number]
+  if (min === max) return [min - 60, max + 60]
+
+  const padding = Math.max(28, (max - min) * 0.08)
+  return [min - padding, max + padding] as [number, number]
+}
+
+function formatYear(value: number) {
+  return Number.isFinite(value) ? `${Math.round(value)}` : '—'
+}
 
 export default function BridgeSpatialPoster({
   items,
   activeProvince = null,
-  provinces = null,
+  activeStructure = null,
+  onSelectStructure,
 }: BridgeSpatialPosterProps) {
-  const points = useMemo(
+  const points = useMemo<RelayPoint[]>(
     () =>
       items
-        .filter((item) => typeof item.longitude === 'number' && typeof item.latitude === 'number')
         .map((item) => ({
           id: item.id,
           name: item.name,
@@ -52,203 +70,332 @@ export default function BridgeSpatialPoster({
           family: normalizeBridgeStructure(item.structure_type, item.engineering_feature, item.name),
           span: item.span_m ?? item.total_length_m ?? 12,
           year: parseBridgeBuiltYear(item.built_year, item.dynasty),
-          lon: item.longitude as number,
-          lat: item.latitude as number,
+          dynasty: item.dynasty,
         }))
         .sort((a, b) => a.year - b.year || b.span - a.span),
     [items],
   )
 
   const focusProvince = activeProvince ? normalizeProvinceName(activeProvince) : null
-  const filteredPoints = focusProvince ? points.filter((item) => item.provinceKey === focusProvince) : points
-  const displayPoints = filteredPoints.length > 0 ? filteredPoints : points
+  const provinceScopedPoints = useMemo(() => {
+    if (!focusProvince) return points
+    return points.filter((item) => item.provinceKey === focusProvince)
+  }, [focusProvince, points])
 
-  const provinceFeatures = useMemo(() => {
-    if (!provinces?.features) return []
-    const activeKeys = new Set(points.map((item) => item.provinceKey).filter(Boolean))
-    return provinces.features.filter((feature) => {
-      const key = normalizeProvinceName(feature.properties.name)
-      return feature.properties.level === 'province' && key ? activeKeys.has(key) : false
-    })
-  }, [points, provinces])
-
-  const geoSource = useMemo(() => {
-    if (provinceFeatures.length > 0) {
-      return {
-        type: 'FeatureCollection',
-        features: provinceFeatures,
-      } as GeoJsonFeatureCollection<ChinaProvinceFeatureProperties>
-    }
-
-    return {
-      type: 'FeatureCollection',
-      features: points.map((point) => ({
-        type: 'Feature',
-        properties: { id: point.id },
-        geometry: {
-          type: 'Point',
-          coordinates: [point.lon, point.lat],
-        },
-      })),
-    } as GeoJsonFeatureCollection
-  }, [points, provinceFeatures])
-
-  const projection = useMemo(
-    () => d3.geoMercator().fitExtent(EXTENT, geoSource as never),
-    [geoSource],
-  )
-  const path = useMemo(() => d3.geoPath(projection), [projection])
-  const radius = d3.scaleSqrt().domain(d3.extent(points, (item) => item.span) as [number, number]).range([4, 10])
-
-  const pointPositions = useMemo(
-    () =>
-      points
-        .map((point) => {
-          const projected = projection([point.lon, point.lat])
-          if (!projected) return null
-          return {
-            ...point,
-            x: projected[0],
-            y: projected[1],
-            r: radius(point.span),
-          }
-        })
-        .filter((item): item is PosterPoint & { x: number; y: number; r: number } => Boolean(item)),
-    [points, projection, radius],
-  )
-
-  const links = useMemo(() => {
-    const grouped = d3.group(pointPositions, (item) => item.family)
-    const line = d3
-      .line<PosterPoint & { x: number; y: number; r: number }>()
-      .x((d) => d.x)
-      .y((d) => d.y)
-      .curve(d3.curveCatmullRom.alpha(0.55))
-
-    return [...grouped.entries()].map(([family, group]) => ({
-      family,
-      path: line(group.sort((a, b) => a.year - b.year)) ?? '',
-    }))
-  }, [pointPositions])
-
-  const labels = useMemo(
-    () =>
-      displayPoints
-        .slice()
-        .sort((a, b) => b.span - a.span || a.year - b.year)
-        .slice(0, focusProvince ? 6 : 8)
-        .map((point) => pointPositions.find((item) => item.id === point.id))
-        .filter(Boolean),
-    [displayPoints, focusProvince, pointPositions],
-  )
+  const displayPoints = provinceScopedPoints.length > 0 ? provinceScopedPoints : points
 
   const familyCounts = useMemo(
     () =>
-      d3
-        .rollups(
-          points,
-          (group) => group.length,
-          (item) => item.family,
-        )
-        .map(([family, count]) => ({ family, count }))
-        .sort((a, b) => b.count - a.count),
-    [points],
+      BRIDGE_STRUCTURE_ORDER.map((family) => ({
+        family,
+        count: displayPoints.filter((item) => item.family === family).length,
+      })).filter((item) => item.count > 0),
+    [displayPoints],
   )
 
-  const oldest = points[0]
-  const latest = points[points.length - 1]
+  const availableFamilies = familyCounts.map((item) => item.family)
+  const resolvedStructure =
+    activeStructure && availableFamilies.includes(activeStructure) ? activeStructure : null
+
+  const laneFamilies = availableFamilies.length > 0 ? availableFamilies : BRIDGE_STRUCTURE_ORDER
+
+  const [selectedPointId, setSelectedPointId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const candidatePool = resolvedStructure
+      ? displayPoints.filter((item) => item.family === resolvedStructure)
+      : displayPoints
+    const nextSelected =
+      candidatePool.slice().sort((a, b) => b.span - a.span || a.year - b.year)[0]?.id ??
+      displayPoints[0]?.id ??
+      null
+
+    setSelectedPointId((previous) => {
+      if (previous && candidatePool.some((item) => item.id === previous)) return previous
+      return nextSelected
+    })
+  }, [displayPoints, resolvedStructure])
+
+  const x = useMemo(
+    () => d3.scaleLinear().domain(buildYearDomain(displayPoints.map((item) => item.year))).range([MARGIN.left, WIDTH - MARGIN.right]),
+    [displayPoints],
+  )
+
+  const yBand = useMemo(
+    () =>
+      d3
+        .scaleBand<BridgeStructureFamily>()
+        .domain(laneFamilies)
+        .range([MARGIN.top, HEIGHT - MARGIN.bottom])
+        .paddingInner(0.18)
+        .paddingOuter(0.08),
+    [laneFamilies],
+  )
+
+  const radius = useMemo(() => {
+    const extent = d3.extent(displayPoints, (item) => item.span)
+    const [minSpan, maxSpan] = extent[0] == null || extent[1] == null ? [8, 80] : extent
+    return d3.scaleSqrt().domain([minSpan, maxSpan]).range([5.2, 12.4])
+  }, [displayPoints])
+
+  const laidOutPoints = useMemo<LaidOutRelayPoint[]>(() => {
+    const spanExtentByFamily = new Map<BridgeStructureFamily, [number, number]>()
+
+    laneFamilies.forEach((family) => {
+      const familyPoints = displayPoints.filter((item) => item.family === family)
+      const extent = d3.extent(familyPoints, (item) => item.span)
+      if (extent[0] == null || extent[1] == null) {
+        spanExtentByFamily.set(family, [8, 80])
+      } else if (extent[0] === extent[1]) {
+        spanExtentByFamily.set(family, [extent[0] - 1, extent[1] + 1])
+      } else {
+        spanExtentByFamily.set(family, [extent[0], extent[1]])
+      }
+    })
+
+    return displayPoints.map((point) => {
+      const laneTop = yBand(point.family) ?? MARGIN.top
+      const laneHeight = yBand.bandwidth()
+      const [minSpan, maxSpan] = spanExtentByFamily.get(point.family) ?? [8, 80]
+      const spanScale = d3
+        .scaleLinear()
+        .domain([minSpan, maxSpan])
+        .range([laneTop + laneHeight - 12, laneTop + 12])
+
+      return {
+        ...point,
+        x: x(point.year),
+        y: spanScale(point.span),
+        r: radius(point.span),
+      }
+    })
+  }, [displayPoints, laneFamilies, radius, x, yBand])
+
+  const links = useMemo(() => {
+    const line = d3
+      .line<LaidOutRelayPoint>()
+      .x((point) => point.x)
+      .y((point) => point.y)
+      .curve(d3.curveMonotoneX)
+
+    return laneFamilies.map((family) => {
+      const familyPoints = laidOutPoints
+        .filter((item) => item.family === family)
+        .sort((a, b) => a.year - b.year || a.span - b.span)
+
+      return {
+        family,
+        path: familyPoints.length > 1 ? line(familyPoints) ?? '' : '',
+      }
+    })
+  }, [laneFamilies, laidOutPoints])
+
+  const selectedPoint =
+    laidOutPoints.find((item) => item.id === selectedPointId) ??
+    laidOutPoints.find((item) => item.family === resolvedStructure) ??
+    laidOutPoints[0] ??
+    null
+
+  const labeledPoints = useMemo(() => {
+    const source = resolvedStructure
+      ? laidOutPoints.filter((item) => item.family === resolvedStructure)
+      : laidOutPoints
+
+    return source
+      .slice()
+      .sort((a, b) => b.span - a.span || a.year - b.year)
+      .slice(0, focusProvince ? 4 : 6)
+  }, [focusProvince, laidOutPoints, resolvedStructure])
+
+  const xTicks = x.ticks(6)
 
   return (
-    <div className="bridge-spatial-poster">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="bridge-spatial-poster__svg" aria-label="50座桥梁空间分布与年代接力图">
+    <div className="bridge-spatial-poster bridge-relay-axis">
+      <div className="bridge-poster-meta">
+        <div className="bridge-poster-meta__item">
+          <span className="bridge-poster-meta__label">省域筛选</span>
+          <strong className="bridge-poster-meta__value">
+            {focusProvince ? formatProvinceLabel(focusProvince) : '全国样本'}
+          </strong>
+        </div>
+        <div className="bridge-poster-meta__item">
+          <span className="bridge-poster-meta__label">桥型联动</span>
+          <strong className="bridge-poster-meta__value">
+            {resolvedStructure ? formatBridgeFamilyLabel(resolvedStructure) : '全部桥型'}
+          </strong>
+        </div>
+        <div className="bridge-poster-meta__item">
+          <span className="bridge-poster-meta__label">接力样本</span>
+          <strong className="bridge-poster-meta__value">{displayPoints.length} 座</strong>
+        </div>
+      </div>
+
+      <div className="bridge-relay-axis__chips" role="tablist" aria-label="桥型联动">
+        <button
+          type="button"
+          className={`bridge-relay-axis__chip${resolvedStructure === null ? ' is-active' : ''}`}
+          onClick={() => onSelectStructure?.(null)}
+        >
+          全部桥型
+        </button>
+        {familyCounts.map((item) => (
+          <button
+            key={item.family}
+            type="button"
+            className={`bridge-relay-axis__chip${resolvedStructure === item.family ? ' is-active' : ''}`}
+            onClick={() => onSelectStructure?.(resolvedStructure === item.family ? null : item.family)}
+          >
+            <span
+              className="bridge-relay-axis__chip-swatch"
+              style={{ backgroundColor: BRIDGE_STRUCTURE_COLORS[item.family] }}
+            />
+            {formatBridgeFamilyLabel(item.family)}
+            <strong>{item.count}</strong>
+          </button>
+        ))}
+      </div>
+
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="bridge-spatial-poster__svg" aria-label="桥型年代接力轴">
         <defs>
-          <linearGradient id="bridge-spatial-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#F8F4EB" />
-            <stop offset="100%" stopColor="#E8E1D6" />
+          <linearGradient id="bridge-relay-surface" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#f8f4eb" />
+            <stop offset="100%" stopColor="#ebe2d5" />
           </linearGradient>
         </defs>
 
-        <rect x="0" y="0" width={WIDTH} height={HEIGHT} rx="28" fill="url(#bridge-spatial-bg)" />
-        <rect x="18" y="18" width={WIDTH - 36} height={HEIGHT - 36} rx="22" fill="rgba(255,255,255,0.34)" stroke="rgba(62,48,34,0.08)" />
+        <rect x="0" y="0" width={WIDTH} height={HEIGHT} rx="28" fill="url(#bridge-relay-surface)" />
+        <rect
+          x="16"
+          y="16"
+          width={WIDTH - 32}
+          height={HEIGHT - 32}
+          rx="22"
+          fill="rgba(255,255,255,0.28)"
+          stroke="rgba(62,48,34,0.08)"
+        />
 
-        <g transform="translate(34 34)">
-          <text className="bridge-spatial-poster__kicker">Spatial Relay</text>
-          <text className="bridge-spatial-poster__title" y="30">50座桥梁空间分布与年代接力</text>
-          <text className="bridge-spatial-poster__meta" y="54">
-            {focusProvince ? `当前焦点：${formatProvinceLabel(focusProvince)}` : '按桥型颜色区分，按年代顺序串联'}
-          </text>
-        </g>
+        {laneFamilies.map((family) => {
+          const laneTop = yBand(family) ?? 0
+          const isActive = !resolvedStructure || resolvedStructure === family
 
-        <g>
-          {provinceFeatures.map((feature, index) => (
-            <path
-              key={`spatial-province-${feature.properties.adcode ?? index}`}
-              d={path(feature as never) ?? ''}
-              className="bridge-spatial-poster__province"
+          return (
+            <g key={`lane-${family}`}>
+              <rect
+                x={MARGIN.left - 12}
+                y={laneTop}
+                width={WIDTH - MARGIN.left - MARGIN.right + 24}
+                height={yBand.bandwidth()}
+                rx="18"
+                className={`bridge-relay-axis__lane${isActive ? ' is-active' : ''}`}
+              />
+              <text
+                x={MARGIN.left - 24}
+                y={laneTop + yBand.bandwidth() / 2 + 4}
+                textAnchor="end"
+                className={`bridge-relay-axis__lane-label${isActive ? ' is-active' : ''}`}
+              >
+                {formatBridgeFamilyLabel(family)}
+              </text>
+            </g>
+          )
+        })}
+
+        {xTicks.map((tick) => (
+          <g key={`tick-${tick}`}>
+            <line
+              x1={x(tick)}
+              x2={x(tick)}
+              y1={MARGIN.top - 6}
+              y2={HEIGHT - MARGIN.bottom + 10}
+              className="bridge-relay-axis__grid-line"
             />
-          ))}
-        </g>
+            <text x={x(tick)} y={HEIGHT - 18} textAnchor="middle" className="bridge-relay-axis__tick">
+              {formatYear(tick)}
+            </text>
+          </g>
+        ))}
 
-        <g>
-          {links.map((item) => (
+        {links.map((item) => {
+          if (!item.path) return null
+          const isActive = !resolvedStructure || resolvedStructure === item.family
+          return (
             <path
-              key={`spatial-link-${item.family}`}
+              key={`relay-link-${item.family}`}
               d={item.path}
               fill="none"
               stroke={BRIDGE_STRUCTURE_COLORS[item.family]}
-              strokeWidth="2.4"
-              strokeOpacity="0.28"
+              strokeWidth={isActive ? 3.2 : 2.1}
+              opacity={isActive ? 0.74 : 0.2}
+              className="bridge-relay-axis__link"
             />
-          ))}
-        </g>
+          )
+        })}
 
-        <g>
-          {pointPositions.map((point) => {
-            const isFocused = !focusProvince || point.provinceKey === focusProvince
-            return (
-              <g key={point.id} transform={`translate(${point.x}, ${point.y})`} opacity={isFocused ? 1 : 0.22}>
-                <circle r={point.r + 4} fill={BRIDGE_STRUCTURE_COLORS[point.family]} opacity="0.15" />
-                <circle r={point.r} fill={BRIDGE_STRUCTURE_COLORS[point.family]} stroke="rgba(255,255,255,0.94)" strokeWidth="1.4" />
-                <title>{`${point.name} · ${point.province} · ${point.year}`}</title>
-              </g>
-            )
-          })}
-        </g>
-
-        <g>
-          {labels.map((point) => {
-            if (!point) return null
-            return (
-              <g key={`spatial-label-${point.id}`} transform={`translate(${point.x + point.r + 6}, ${point.y - 4})`}>
-                <text className="bridge-spatial-poster__label">{point.name}</text>
-              </g>
-            )
-          })}
-        </g>
-
-        <g transform={`translate(${WIDTH - 178}, 102)`}>
-          <rect x="0" y="0" width="136" height="150" rx="18" fill="rgba(255,250,242,0.9)" stroke="rgba(62,48,34,0.08)" />
-          <text x="16" y="24" className="bridge-spatial-poster__panel-kicker">Structure Legend</text>
-          {familyCounts.slice(0, 4).map((item, index) => (
-            <g key={item.family} transform={`translate(16, ${46 + index * 24})`}>
-              <circle cx="8" cy="0" r="7" fill={BRIDGE_STRUCTURE_COLORS[item.family]} />
-              <text x="24" y="4" className="bridge-spatial-poster__legend-name">
-                {formatBridgeFamilyLabel(item.family)}
-              </text>
-              <text x="102" y="4" className="bridge-spatial-poster__legend-value">{item.count}</text>
+        {laidOutPoints.map((point) => {
+          const isStructureMuted = resolvedStructure !== null && point.family !== resolvedStructure
+          const isSelected = selectedPoint?.id === point.id
+          return (
+            <g
+              key={point.id}
+              transform={`translate(${point.x}, ${point.y})`}
+              className="bridge-relay-axis__point"
+              opacity={isStructureMuted ? 0.18 : 1}
+              onClick={() => setSelectedPointId(point.id)}
+            >
+              <circle r={point.r + 2.4} fill={BRIDGE_STRUCTURE_COLORS[point.family]} opacity={isSelected ? 0.24 : 0.12} />
+              <circle
+                r={point.r}
+                fill={BRIDGE_STRUCTURE_COLORS[point.family]}
+                stroke={isSelected ? 'rgba(43,33,22,0.86)' : 'rgba(255,255,255,0.94)'}
+                strokeWidth={isSelected ? 2.1 : 1.4}
+              />
+              <title>{`${point.name} · ${point.province} · ${point.year}`}</title>
             </g>
-          ))}
-        </g>
+          )
+        })}
 
-        <g transform={`translate(${WIDTH - 178}, 276)`}>
-          <rect x="0" y="0" width="136" height="122" rx="18" fill="rgba(255,250,242,0.9)" stroke="rgba(62,48,34,0.08)" />
-          <text x="16" y="24" className="bridge-spatial-poster__panel-kicker">Chronology</text>
-          <text x="16" y="52" className="bridge-spatial-poster__chron-label">最早样本</text>
-          <text x="16" y="72" className="bridge-spatial-poster__chron-value">{oldest ? `${oldest.year} · ${oldest.name}` : '—'}</text>
-          <text x="16" y="96" className="bridge-spatial-poster__chron-label">最新样本</text>
-          <text x="16" y="116" className="bridge-spatial-poster__chron-value">{latest ? `${latest.year} · ${latest.name}` : '—'}</text>
-        </g>
+        {labeledPoints.map((point) => {
+          const isStructureMuted = resolvedStructure !== null && point.family !== resolvedStructure
+          const preferLeft = point.x > WIDTH - 190
+          return (
+            <g
+              key={`relay-label-${point.id}`}
+              transform={`translate(${preferLeft ? point.x - point.r - 8 : point.x + point.r + 8}, ${point.y - 4})`}
+              opacity={isStructureMuted ? 0.26 : 1}
+            >
+              <text
+                className="bridge-relay-axis__point-label"
+                textAnchor={preferLeft ? 'end' : 'start'}
+              >
+                {point.name}
+              </text>
+            </g>
+          )
+        })}
       </svg>
+
+      <div className="bridge-relay-axis__summary">
+        <div className="bridge-relay-axis__summary-card">
+          <span className="bridge-relay-axis__summary-label">当前样本</span>
+          <strong className="bridge-relay-axis__summary-title">{selectedPoint?.name ?? '—'}</strong>
+          <p className="bridge-relay-axis__summary-copy">
+            {selectedPoint
+              ? `${selectedPoint.dynasty} · ${selectedPoint.province} · ${formatBridgeFamilyLabel(selectedPoint.family)}`
+              : '点击节点查看该桥在接力轴中的位置。'}
+          </p>
+        </div>
+        <div className="bridge-relay-axis__summary-card">
+          <span className="bridge-relay-axis__summary-label">工程尺度</span>
+          <strong className="bridge-relay-axis__summary-title">
+            {selectedPoint ? `${selectedPoint.span.toFixed(selectedPoint.span >= 100 ? 0 : 1)} m` : '—'}
+          </strong>
+          <p className="bridge-relay-axis__summary-copy">
+            {selectedPoint
+              ? `建成年代约 ${selectedPoint.year}，省份筛选后仍保持绝对年份坐标。`
+              : '接力轴按绝对年份排序，桥型以分层泳道呈现。'}
+          </p>
+        </div>
+      </div>
     </div>
   )
 }

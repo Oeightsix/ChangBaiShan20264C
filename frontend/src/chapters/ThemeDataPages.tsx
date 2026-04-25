@@ -67,6 +67,7 @@ import {
   formatBridgeFamilyLabel,
   normalizeBridgeName,
   normalizeBridgeStructure,
+  type BridgeStructureFamily,
 } from '../utils/bridgeUtils'
 import { formatProvinceLabel, normalizeProvinceName } from '../utils/provinceUtils'
 import { isPresentPath, toModeRoute } from '../utils/routeMode'
@@ -1184,6 +1185,7 @@ export function ThemeBridgePage() {
   const bridgeConstructionSteps = useBridgeConstructionSteps()
   const bridgeTypeMeta = useBridgeTypeMeta()
   const [activeProvince, setActiveProvince] = useState<string | null>(null)
+  const [activeStructure, setActiveStructure] = useState<BridgeStructureFamily | null>(null)
 
   const content = useMemo(() => {
     if (
@@ -1271,28 +1273,30 @@ export function ThemeBridgePage() {
         title: '从省域分布到桥型接力',
         summary: '空间叙事',
         content: (
-          <div className="viz-grid">
+          <div className="viz-grid bridge-relay-layout">
             <ChartCard
               accent="var(--accent-gold)"
-              eyebrow="Province Density"
-              title="全国桥梁省域热度"
+              eyebrow="Province Linkage"
+              title="省域分布联动图"
             >
               <BridgeProvincePoster
                 items={bridgeDetails}
                 activeProvince={activeProvince}
+                activeStructure={activeStructure}
                 onSelectProvince={setActiveProvince}
                 provinces={provinces}
               />
             </ChartCard>
             <ChartCard
               accent="var(--accent-blue)"
-              eyebrow="Relay Map"
-              title="桥型在全国样本中的空间接力"
+              eyebrow="Relay Axis"
+              title="桥型年代接力轴"
             >
               <BridgeSpatialPoster
                 items={bridgeDetails}
                 activeProvince={activeProvince}
-                provinces={provinces}
+                activeStructure={activeStructure}
+                onSelectStructure={setActiveStructure}
               />
             </ChartCard>
           </div>
@@ -1332,7 +1336,7 @@ export function ThemeBridgePage() {
     ]
 
     return { stats, sections }
-  }, [activeProvince, bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings, provinces])
+  }, [activeProvince, activeStructure, bridgeConstructionSteps, bridgeDetails, bridgeTypeMeta, buildings, provinces])
 
   if (!content) {
     return (

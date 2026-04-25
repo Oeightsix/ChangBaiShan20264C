@@ -1802,9 +1802,51 @@
   border-color: rgba(26, 22, 18, 0.18);
 }
 
+.bridge-relay-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.bridge-relay-layout > .viz-card {
+  height: 100%;
+}
+
+.bridge-relay-layout > .viz-card .viz-card__body {
+  flex: 1;
+}
+
 .bridge-province-poster,
 .bridge-spatial-poster {
   display: grid;
+  gap: 14px;
+  height: 100%;
+}
+
+.bridge-poster-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bridge-poster-meta__item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.bridge-poster-meta__label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-500);
+}
+
+.bridge-poster-meta__value {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink-900);
 }
 
 .bridge-province-poster__svg,
@@ -1812,27 +1854,6 @@
   width: 100%;
   height: auto;
   display: block;
-}
-
-.bridge-province-poster__kicker,
-.bridge-spatial-poster__kicker {
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  fill: var(--ink-500);
-}
-
-.bridge-province-poster__title,
-.bridge-spatial-poster__title {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  fill: var(--ink-900);
-}
-
-.bridge-province-poster__meta,
-.bridge-spatial-poster__meta {
-  font-size: 12px;
-  fill: var(--ink-500);
 }
 
 .bridge-province-poster__shape {
@@ -1861,53 +1882,160 @@
   stroke-linejoin: round;
 }
 
-.bridge-province-poster__panel-kicker,
-.bridge-spatial-poster__panel-kicker {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.bridge-province-poster__point {
+  pointer-events: none;
+}
+
+.bridge-province-poster__footer {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bridge-province-poster__footer-card {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.bridge-province-poster__footer-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-500);
+}
+
+.bridge-province-poster__footer-value {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--ink-900);
+}
+
+.bridge-province-poster__footer-copy {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-600);
+}
+
+.bridge-relay-axis__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bridge-relay-axis__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.46);
+  color: var(--ink-700);
+  cursor: pointer;
+  transition: border-color var(--transition-base), background var(--transition-base), color var(--transition-base);
+}
+
+.bridge-relay-axis__chip:hover,
+.bridge-relay-axis__chip.is-active {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(26, 22, 18, 0.18);
+  color: var(--ink-900);
+}
+
+.bridge-relay-axis__chip strong {
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: var(--ink-500);
+}
+
+.bridge-relay-axis__chip-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.bridge-relay-axis__lane {
+  fill: rgba(246, 240, 230, 0.76);
+  stroke: rgba(70, 54, 36, 0.08);
+}
+
+.bridge-relay-axis__lane.is-active {
+  fill: rgba(255, 249, 238, 0.94);
+  stroke: rgba(70, 54, 36, 0.14);
+}
+
+.bridge-relay-axis__lane-label {
+  font-size: 12px;
   fill: var(--ink-500);
 }
 
-.bridge-province-poster__rank {
+.bridge-relay-axis__lane-label.is-active {
+  fill: var(--ink-900);
+  font-weight: 700;
+}
+
+.bridge-relay-axis__grid-line {
+  stroke: rgba(70, 54, 36, 0.12);
+  stroke-dasharray: 3 8;
+}
+
+.bridge-relay-axis__tick {
+  font-size: 11px;
+  fill: var(--ink-500);
+}
+
+.bridge-relay-axis__link {
+  pointer-events: none;
+}
+
+.bridge-relay-axis__point {
   cursor: pointer;
 }
 
-.bridge-province-poster__rank-index,
-.bridge-province-poster__rank-value,
-.bridge-spatial-poster__legend-value {
-  font-family: var(--font-display);
-  font-size: 11px;
-  fill: var(--ink-500);
-}
-
-.bridge-province-poster__rank-name,
-.bridge-spatial-poster__legend-name,
-.bridge-spatial-poster__chron-value {
-  font-size: 12px;
-  fill: var(--ink-900);
-}
-
-.bridge-province-poster__legend,
-.bridge-spatial-poster__chron-label {
-  font-size: 11px;
-  fill: var(--ink-500);
-}
-
-.bridge-spatial-poster__province {
-  fill: rgba(205, 193, 176, 0.28);
-  stroke: rgba(62, 48, 34, 0.14);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.bridge-spatial-poster__label {
+.bridge-relay-axis__point-label {
   font-size: 10px;
   fill: rgba(53, 39, 24, 0.94);
   paint-order: stroke;
-  stroke: rgba(255, 252, 246, 0.92);
+  stroke: rgba(255, 252, 246, 0.94);
   stroke-width: 3px;
   stroke-linejoin: round;
+}
+
+.bridge-relay-axis__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bridge-relay-axis__summary-card {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.bridge-relay-axis__summary-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-500);
+}
+
+.bridge-relay-axis__summary-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--ink-900);
+}
+
+.bridge-relay-axis__summary-copy {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-600);
 }
 
 .res-axis-label {
@@ -7763,6 +7891,16 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .bridge-relay-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bridge-poster-meta,
+  .bridge-relay-axis__summary,
+  .bridge-province-poster__footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .theme-story-page--chapter1 {
     gap: 64px;
   }
@@ -8080,6 +8218,12 @@
 
   .bridge-archive-atlas__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bridge-poster-meta,
+  .bridge-relay-axis__summary,
+  .bridge-province-poster__footer {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bridge-archive-atlas__result {
