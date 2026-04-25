@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import ChapterArchiveBlock from '../components/platform/ChapterArchiveBlock'
+import AchievementCompass from '../components/visualizations/AchievementCompass'
 import { CHAPTER_DEFINITIONS } from '../content/chapters'
 import { CHAPTER_ARTIFACT_IMAGES } from '../content/chapterImages'
 import { useChapterStepContext } from '../contexts/ChapterStepContext'
@@ -328,9 +329,11 @@ export default function ThemeChapterFrame({
 
   if (!chapterMeta) return null
   const showArchive = chapterId !== 'chapter1'
+  const showAchievementLens = chapterId === 'chapter3'
   const showHero = showSignatureVisual
   const sectionNumberOffset = showArtifacts ? 2 : 1
-  const archiveSectionNumber = sections.length + sectionNumberOffset
+  const achievementSectionNumber = sections.length + sectionNumberOffset
+  const archiveSectionNumber = achievementSectionNumber + (showAchievementLens ? 1 : 0)
 
   return (
     <div className={`theme-story-page theme-story-page--${chapterId}`}>
@@ -508,6 +511,18 @@ export default function ThemeChapterFrame({
           </section>
         )
       })}
+
+      {showAchievementLens ? (
+        <section className="theme-story-section rx theme-story-section--achievement-compass">
+          <div className="section-label">
+            <span className="sl-num t-num">{String(achievementSectionNumber).padStart(2, '0')}</span>
+            <div className="sl-line" />
+            <span className="sl-text">Government Evidence · 官府成就证据链</span>
+            <div className="sl-line" />
+          </div>
+          <AchievementCompass stats={stats} sections={sections} />
+        </section>
+      ) : null}
 
       {showArchive ? (
         <section className="theme-story-section rx">

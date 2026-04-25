@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import * as d3 from 'd3'
 import type {
   ChinaProvinceFeatureProperties,
@@ -22,7 +22,51 @@ type ProvinceFeature = GeoJSON.Feature<GeoJSON.Geometry, ChinaProvinceFeaturePro
 type TimeMachineRecord = YamenTimeMachineData['records'][number]
 type EventRecord = YamenTimeMachineData['events'][number]
 
-const TYPE_ORDER = ['县', '州', '厅', '府', '长官司', '羁縻州', '土司', '安抚司', '宣抚司'] as const
+const TYPE_GROUPS = [
+  {
+    id: 'county',
+    label: '县级治所',
+    shortLabel: '县治',
+    types: ['县', '侨县'],
+    color: '#5A8C66',
+  },
+  {
+    id: 'prefecture',
+    label: '州厅府治',
+    shortLabel: '州府',
+    types: ['州', '厅', '府', '军', '监'],
+    color: '#447A8A',
+  },
+  {
+    id: 'native',
+    label: '土司羁縻',
+    shortLabel: '土司',
+    types: ['土司', '土州', '羁縻州', '长官司', '安抚司', '宣抚司', '宣慰司', '御夷州', '部', '赕', '甸', '诏'],
+    color: '#8A6B8E',
+  },
+  {
+    id: 'military',
+    label: '军卫屯所',
+    shortLabel: '军卫',
+    types: ['卫', '所', '千户', '千户所', '城', '寨', '砦', '亭'],
+    color: '#8A5B44',
+  },
+  {
+    id: 'enfeoffment',
+    label: '封国侯国',
+    shortLabel: '封国',
+    types: ['国', '侯国'],
+    color: '#4C6B9C',
+  },
+  {
+    id: 'other',
+    label: '其他建制',
+    shortLabel: '其他',
+    types: [],
+    color: '#7E756A',
+  },
+] as const
+type TypeGroup = (typeof TYPE_GROUPS)[number]
 
 const TYPE_COLORS: Record<string, string> = {
   县: '#5A8C66',
@@ -35,6 +79,16 @@ const TYPE_COLORS: Record<string, string> = {
   安抚司: '#8B7355',
   宣抚司: '#716091',
 }
+
+const TYPE_GROUP_ORDER = TYPE_GROUPS.map((group) => group.id)
+const TYPE_GROUP_BY_ID = new Map<string, TypeGroup>(TYPE_GROUPS.map((group) => [group.id, group]))
+const TYPE_GROUP_BY_RAW = new Map<string, TypeGroup>()
+
+TYPE_GROUPS.forEach((group) => {
+  group.types.forEach((type) => {
+    TYPE_GROUP_BY_RAW.set(type, group)
+  })
+})
 
 const STATUS_ORDER = ['active', 'renamed', 'moved', 'abolished', 'historical'] as const
 
@@ -217,6 +271,16 @@ function buildYearMarks(data: YamenTimeMachineData, activeSiteId: string) {
   return [...marks].sort((left, right) => left - right)
 }
 
+function findNearestYearIndex(yearMarks: number[], targetYear: number) {
+  if (yearMarks.length === 0) return 0
+
+  return yearMarks.reduce((bestIndex, currentYear, currentIndex) => {
+    const currentDistance = Math.abs(currentYear - targetYear)
+    const bestDistance = Math.abs(yearMarks[bestIndex] - targetYear)
+    return currentDistance < bestDistance ? currentIndex : bestIndex
+  }, 0)
+}
+
 function getEventTypeStyle(eventType: string) {
   return (
     EVENT_TYPE_COLORS[eventType] ?? {
@@ -248,10 +312,27 @@ function formatEventTitle(
   return `${baseName}${formatEventType(event.event_type)}`
 }
 
-function sortTypes(values: string[]) {
+function getRecordType(record: TimeMachineRecord) {
+  return record.admin_type?.trim() || record.level?.trim() || '未标注'
+}
+
+function getTypeGroup(type: string) {
+  return TYPE_GROUP_BY_RAW.get(type) ?? TYPE_GROUP_BY_ID.get('other') ?? TYPE_GROUPS[TYPE_GROUPS.length - 1]
+}
+
+function getRecordTypeGroup(record: TimeMachineRecord) {
+  return getTypeGroup(getRecordType(record))
+}
+
+function getTypeFilterLabel(filter: string) {
+  if (filter === 'all') return '全部'
+  return TYPE_GROUP_BY_ID.get(filter)?.label ?? filter
+}
+
+function sortTypeGroups(values: string[]) {
   return values.slice().sort((left, right) => {
-    const leftIndex = TYPE_ORDER.indexOf(left as (typeof TYPE_ORDER)[number])
-    const rightIndex = TYPE_ORDER.indexOf(right as (typeof TYPE_ORDER)[number])
+    const leftIndex = TYPE_GROUP_ORDER.indexOf(left as (typeof TYPE_GROUP_ORDER)[number])
+    const rightIndex = TYPE_GROUP_ORDER.indexOf(right as (typeof TYPE_GROUP_ORDER)[number])
     const safeLeft = leftIndex === -1 ? 999 : leftIndex
     const safeRight = rightIndex === -1 ? 999 : rightIndex
     if (safeLeft !== safeRight) return safeLeft - safeRight
@@ -287,6 +368,8 @@ export default function YamenTimeMachine({
   const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter)
   const yearMarks = useMemo(() => buildYearMarks(data, activeSiteId), [activeSiteId, data])
   const [yearIndex, setYearIndex] = useState(0)
+  const lastStableYearRef = useRef<number | null>(null)
+  const pendingSelectionYearRef = useRef<number | null>(null)
 
   const year = yearMarks[yearIndex] ?? toYearRange(data).min
   const selectedRecord = data.records.find((record) => record.site_id === activeSiteId) ?? null
@@ -304,18 +387,19 @@ export default function YamenTimeMachine({
 
   useEffect(() => {
     if (yearMarks.length === 0) return
-    if (typeof initialYear === 'number') {
-      const nearestIndex = yearMarks.reduce((bestIndex, currentYear, currentIndex) => {
-        const currentDistance = Math.abs(currentYear - initialYear)
-        const bestDistance = Math.abs(yearMarks[bestIndex] - initialYear)
-        return currentDistance < bestDistance ? currentIndex : bestIndex
-      }, 0)
-      setYearIndex(nearestIndex)
-      return
-    }
 
-    setYearIndex(0)
+    const targetYear =
+      typeof initialYear === 'number'
+        ? initialYear
+        : pendingSelectionYearRef.current ?? lastStableYearRef.current ?? year
+
+    pendingSelectionYearRef.current = null
+    setYearIndex(findNearestYearIndex(yearMarks, targetYear))
   }, [initialYear, yearMarks])
+
+  useEffect(() => {
+    lastStableYearRef.current = year
+  }, [year])
 
   useEffect(() => {
     if (!playing || yearMarks.length <= 1) return
@@ -344,10 +428,22 @@ export default function YamenTimeMachine({
 
   const path = useMemo(() => d3.geoPath(projection), [projection])
 
-  const allTypes = useMemo(
-    () => sortTypes(Array.from(new Set(data.records.map((record) => record.level).filter(Boolean)))),
-    [data.records],
-  )
+  const allTypes = useMemo(() => {
+    const counts = new Map<string, number>()
+    data.records.forEach((record) => {
+      const group = getRecordTypeGroup(record)
+      counts.set(group.id, (counts.get(group.id) ?? 0) + 1)
+    })
+
+    return sortTypeGroups(Array.from(counts.keys())).map((id) => {
+      const group = TYPE_GROUP_BY_ID.get(id) ?? getTypeGroup('')
+      return {
+        id,
+        label: group.label,
+        count: counts.get(id) ?? 0,
+      }
+    })
+  }, [data.records])
 
   const allStatus = useMemo(() => {
     const values = Array.from(new Set(data.records.map((record) => record.status).filter(Boolean)))
@@ -362,7 +458,13 @@ export default function YamenTimeMachine({
       .filter((record) => {
         if (typeof record.lon !== 'number' || typeof record.lat !== 'number') return false
         if (!isRecordVisibleInYear(record, year)) return false
-        if (typeFilter !== 'all' && record.level !== typeFilter) return false
+        if (
+          typeFilter !== 'all' &&
+          getRecordTypeGroup(record).id !== typeFilter &&
+          getRecordType(record) !== typeFilter
+        ) {
+          return false
+        }
         if (statusFilter !== 'all' && record.status !== statusFilter) return false
         return true
       })
@@ -483,15 +585,19 @@ export default function YamenTimeMachine({
   const typeStats = useMemo(() => {
     const counts = new Map<string, number>()
     visibleRecords.forEach((record) => {
-      counts.set(record.level, (counts.get(record.level) ?? 0) + 1)
+      const group = getRecordTypeGroup(record)
+      counts.set(group.id, (counts.get(group.id) ?? 0) + 1)
     })
 
-    return sortTypes(Array.from(counts.keys()))
-      .map((type) => ({
-        type,
-        count: counts.get(type) ?? 0,
-        color: TYPE_COLORS[type] ?? '#7E756A',
-      }))
+    return sortTypeGroups(Array.from(counts.keys()))
+      .map((id) => {
+        const group = TYPE_GROUP_BY_ID.get(id) ?? getTypeGroup('')
+        return {
+          type: group.shortLabel,
+          count: counts.get(id) ?? 0,
+          color: group.color,
+        }
+      })
       .filter((item) => item.count > 0)
       .slice(0, 8)
   }, [visibleRecords])
@@ -513,6 +619,7 @@ export default function YamenTimeMachine({
       : '点击地图中的任意点位，可以联动县衙游览与事件带。'
 
   const handleSelectSite = (siteId: string) => {
+    pendingSelectionYearRef.current = year
     setPlaying(false)
     onSelectSite(siteId)
   }
@@ -562,12 +669,12 @@ export default function YamenTimeMachine({
         </label>
 
         <label className="yamen-time-machine__select-wrap">
-          <span>建制类型</span>
+          <span>建制分类</span>
           <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
             <option value="all">全部</option>
             {allTypes.map((type) => (
-              <option key={type} value={type}>
-                {type}
+              <option key={type.id} value={type.id}>
+                {`${type.label}（${type.count}）`}
               </option>
             ))}
           </select>
@@ -615,7 +722,9 @@ export default function YamenTimeMachine({
 
             <g>
               {projectedRecords.map((record) => {
-                const color = TYPE_COLORS[record.level] ?? '#7E756A'
+                const rawType = getRecordType(record)
+                const typeGroup = getRecordTypeGroup(record)
+                const color = typeGroup.color ?? TYPE_COLORS[rawType] ?? '#7E756A'
                 const radius = record.isSelected
                   ? 6
                   : record.record_kind === 'curated_yamen'
@@ -637,7 +746,7 @@ export default function YamenTimeMachine({
                     className={`yamen-time-machine__point${record.isSelected ? ' is-selected' : ''}`}
                     onClick={() => handleSelectSite(record.site_id)}
                   >
-                    <title>{`${record.name} · ${record.level} · ${formatYearRange(
+                    <title>{`${record.name} · ${typeGroup.label} / ${rawType} · ${formatYearRange(
                       record.start_year,
                       record.end_year,
                     )}`}</title>
@@ -675,7 +784,7 @@ export default function YamenTimeMachine({
               {selectedFeature?.emphasis ? <span>{selectedFeature.emphasis}</span> : null}
               {selectedCurrentRecord ? (
                 <strong>
-                  {`${selectedCurrentRecord.level} · ${formatYearRange(
+                  {`${getRecordTypeGroup(selectedCurrentRecord).label} / ${getRecordType(selectedCurrentRecord)} · ${formatYearRange(
                     selectedCurrentRecord.start_year,
                     selectedCurrentRecord.end_year,
                   )}`}
@@ -691,6 +800,10 @@ export default function YamenTimeMachine({
             <div>
               <span>可见节点</span>
               <strong>{projectedRecords.length}</strong>
+            </div>
+            <div>
+              <span>当前分类</span>
+              <strong>{getTypeFilterLabel(typeFilter)}</strong>
             </div>
             <div>
               <span>联动记录</span>
