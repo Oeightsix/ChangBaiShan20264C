@@ -298,8 +298,6 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
   const maxPlatform = Math.max(...prepared.map((item) => item.platform_height_m ?? 0), 1)
   const maxRank = Math.max(...prepared.map((item) => item.ritual_rank ?? 0), 1)
   const maxBays = Math.max(...prepared.map((item) => item.bay_count), 1)
-  const maxYear = Math.max(...prepared.map((item) => item.rebuilt_year ?? item.built_year ?? 1420), 1421)
-  const minYear = Math.min(...prepared.map((item) => item.built_year ?? 1420), 1420)
   const heightDeltas = prepared.map((item, index) => ({
     item,
     delta: index === 0 ? item.height : item.height - prepared[index - 1].height,
@@ -733,38 +731,30 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
 
           <section className="palace-section-profile__chart-card palace-section-profile__chart-card--waterfall">
             <div className="palace-section-profile__chart-head">
-              <span>Waterfall · Gantt</span>
-              <strong>高度跃迁与营建年代</strong>
+              <span>Height Waterfall</span>
+              <strong>中轴高度跃迁</strong>
             </div>
-            <svg className="palace-section-profile__advanced-chart palace-section-profile__waterfall" viewBox="0 0 340 132" role="img" aria-label="瀑布图与甘特图：高度变化和建造重修年代">
-              <line x1="24" y1="70" x2="318" y2="70" />
+            <svg className="palace-section-profile__advanced-chart palace-section-profile__waterfall palace-section-profile__waterfall--height-only" viewBox="0 0 340 360" role="img" aria-label="瀑布图：中轴宫殿高度跃迁">
+              <text x="18" y="26">相邻节点高度差 m</text>
+              <line x1="24" y1="180" x2="320" y2="180" />
+              {[0.25, 0.5, 0.75, 1].map((tick) => (
+                <line key={tick} x1="24" y1={180 - tick * 128} x2="320" y2={180 - tick * 128} className="palace-section-profile__waterfall-grid" />
+              ))}
               {heightDeltas.map(({ item, delta }, index) => {
-                const x = 28 + index * (286 / Math.max(1, heightDeltas.length - 1))
-                const barHeight = scaleRange(Math.abs(delta), 0, maxDelta, 4, 44)
-                const y = delta >= 0 ? 70 - barHeight : 70
+                const x = 38 + index * (268 / Math.max(1, heightDeltas.length - 1))
+                const barHeight = scaleRange(Math.abs(delta), 0, maxDelta, 18, 128)
+                const y = delta >= 0 ? 180 - barHeight : 180
                 const active = item.id === activeItem.id
                 return (
                   <g key={`${item.id}-waterfall`} className={active ? 'is-active palace-section-profile__waterfall-bar' : 'palace-section-profile__waterfall-bar'} onClick={() => selectItem(item)}>
-                    <rect x={x - 9} y={y} width="18" height={barHeight} fill={delta >= 0 ? item.color : '#2E5266'} />
-                    <text x={x} y={delta >= 0 ? y - 4 : y + barHeight + 10} textAnchor="middle">{delta >= 0 ? '+' : ''}{delta.toFixed(1)}</text>
+                    <rect x={x - 13} y={y} width="26" height={barHeight} fill={delta >= 0 ? item.color : '#2E5266'} />
+                    <text x={x} y={delta >= 0 ? y - 9 : y + barHeight + 16} textAnchor="middle">{delta >= 0 ? '+' : ''}{delta.toFixed(1)}</text>
+                    <text x={x} y="296" textAnchor="middle">{index + 1}</text>
+                    <text x={x} y="318" textAnchor="middle" className="palace-section-profile__waterfall-name">{item.name_zh}</text>
+                    <text x={x} y="338" textAnchor="middle">{formatMetric(item.height, 'm')}</text>
                   </g>
-                )
-              })}
-              <g className="palace-section-profile__gantt" transform="translate(24 96)">
-                {prepared.map((item, index) => {
-                  const built = item.built_year ?? minYear
-                  const rebuilt = item.rebuilt_year ?? built + 18
-                  const x = scaleRange(built, minYear, maxYear, 0, 286)
-                  const width = Math.max(10, scaleRange(rebuilt, minYear, maxYear, 0, 286) - x)
-                  return (
-                    <g key={`${item.id}-gantt`} className={item.id === activeItem.id ? 'is-active palace-section-profile__gantt-row' : 'palace-section-profile__gantt-row'} transform={`translate(0 ${index * 3.6})`} onClick={() => selectItem(item)}>
-                      <rect x={x} y="0" width={width} height="2.2" fill={item.color} />
-                    </g>
                   )
                 })}
-                <text x="0" y="30">{minYear}</text>
-                <text x="286" y="30" textAnchor="end">{maxYear}</text>
-              </g>
             </svg>
           </section>
         </aside>
