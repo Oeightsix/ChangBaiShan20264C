@@ -1140,10 +1140,10 @@ export function ThemePalacePage() {
       {
         id: 'palace-section-profile',
         label: '层台殿影',
-        sublabel: 'Section Profile',
+        sublabel: '3D Linked Profile',
         kicker: 'Part III',
-        title: '层台殿影：宫殿剖面与礼制高度',
-        summary: '高度 × 台基 × 屋顶',
+        title: '层台殿影：三维宫殿与礼制图谱联动',
+        summary: '3D模型 × 礼制流向 × 体量气泡',
         content: (
           <div className="viz-grid viz-grid--single">
             <ChartCard accent="var(--accent-gold)">

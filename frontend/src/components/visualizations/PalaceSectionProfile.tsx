@@ -7,8 +7,6 @@ interface PalaceSectionProfileProps {
   items: PalaceAxisItem[]
 }
 
-type ViewMode = 'orbit' | 'front' | 'side'
-
 interface PreparedPalace extends PalaceAxisItem {
   color: string
   height: number
@@ -24,6 +22,8 @@ interface PalaceObjectRef {
 }
 
 const PROFILE_ORDER = [
+  'daqingmen',
+  'tiananmen',
   'wumen',
   'taihemen',
   'taihedian',
@@ -32,22 +32,16 @@ const PROFILE_ORDER = [
   'qianqinggong',
 ]
 
-const PROFILE_COLORS = ['#8B7355', '#B08D4C', '#B03A2E', '#2E5266', '#6B8E6B', '#8B7355']
-
-const PROFILE_IMAGES: Record<string, string> = {
-  wumen: '/images/palace/午门.jpg',
-  taihemen: '/images/palace/太和门.jpg',
-  taihedian: '/images/palace/太和殿匾额.jpg',
-  zhonghedian: '/images/palace/中和殿.jpg',
-  baohedian: '/images/palace/保和殿.jpg',
-  qianqinggong: '/images/palace/乾清宫.jpg',
-}
-
-const HEIGHT_PLANES = [0, 19, 38]
+const PROFILE_COLORS = ['#6B8E6B', '#B08D4C', '#8B7355', '#B08D4C', '#B03A2E', '#2E5266', '#6B8E6B', '#8B7355']
 
 function formatMetric(value: number | undefined, unit = '') {
   if (!Number.isFinite(value)) return '待补'
   return `${new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format(value as number)}${unit}`
+}
+
+function scaleRange(value: number, min: number, max: number, outMin: number, outMax: number) {
+  if (max <= min) return (outMin + outMax) / 2
+  return outMin + ((value - min) / (max - min)) * (outMax - outMin)
 }
 
 function buildRoof(width: number, depth: number, height: number, roofForm: string) {
@@ -102,6 +96,150 @@ function createLabel(text: string, className: string) {
   return sprite
 }
 
+function addMesh<T extends THREE.Mesh>(
+  group: THREE.Group,
+  mesh: T,
+  itemId: string,
+  meshes: THREE.Mesh[],
+  castShadow = true,
+) {
+  mesh.castShadow = castShadow
+  mesh.receiveShadow = true
+  mesh.userData.id = itemId
+  group.add(mesh)
+  meshes.push(mesh)
+  return mesh
+}
+
+function addBox(
+  group: THREE.Group,
+  size: [number, number, number],
+  position: [number, number, number],
+  material: THREE.Material,
+  itemId: string,
+  meshes: THREE.Mesh[],
+) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material)
+  mesh.position.set(...position)
+  return addMesh(group, mesh, itemId, meshes)
+}
+
+function addColumn(
+  group: THREE.Group,
+  radius: number,
+  height: number,
+  position: [number, number, number],
+  material: THREE.Material,
+  itemId: string,
+  meshes: THREE.Mesh[],
+) {
+  const column = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.82, radius, height, 16), material)
+  column.position.set(...position)
+  return addMesh(group, column, itemId, meshes)
+}
+
+function addDougongRow(
+  group: THREE.Group,
+  item: PreparedPalace,
+  width: number,
+  y: number,
+  z: number,
+  material: THREE.Material,
+  meshes: THREE.Mesh[],
+) {
+  const count = Math.max(4, Math.min(item.bay_count + 1, 12))
+  Array.from({ length: count }).forEach((_, index) => {
+    const t = count === 1 ? 0.5 : index / (count - 1)
+    const x = -width * 0.43 + t * width * 0.86
+    addBox(group, [0.34, 0.18, 0.28], [x, y, z], material, item.id, meshes)
+    addBox(group, [0.5, 0.12, 0.18], [x, y + 0.2, z], material, item.id, meshes)
+  })
+}
+
+function addRidgeBeasts(
+  group: THREE.Group,
+  item: PreparedPalace,
+  width: number,
+  y: number,
+  z: number,
+  material: THREE.Material,
+  meshes: THREE.Mesh[],
+  offsetX = 0,
+) {
+  const count = Math.max(3, Math.min(item.ritual_rank ?? 5, 9))
+  Array.from({ length: count }).forEach((_, index) => {
+    const x = offsetX - width * 0.28 + index * ((width * 0.56) / Math.max(1, count - 1))
+    const beast = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 5), material)
+    beast.position.set(x, y, z)
+    beast.rotation.z = Math.PI
+    addMesh(group, beast, item.id, meshes)
+  })
+}
+
+function addRoofSet(
+  group: THREE.Group,
+  item: PreparedPalace,
+  width: number,
+  depth: number,
+  y: number,
+  roofHeight: number,
+  material: THREE.Material,
+  trimMaterial: THREE.Material,
+  meshes: THREE.Mesh[],
+  offsetX = 0,
+) {
+  const isPointed = item.roof_form.includes('攒尖')
+  const isDouble = item.roof_form.includes('重檐')
+  const lowerHeight = isDouble ? roofHeight * 0.42 : roofHeight
+  const upperHeight = isDouble ? roofHeight * 0.62 : roofHeight
+  const eaveDepth = isDouble ? 0.34 : 0.28
+
+  if (isDouble) {
+    const lower = addMesh(
+      group,
+      new THREE.Mesh(buildRoof(width * 1.2, depth * 1.22, lowerHeight, item.roof_form), material),
+      item.id,
+      meshes,
+    )
+    lower.position.set(offsetX, y, 0)
+    addBox(group, [width * 1.28, 0.22, depth * 1.28], [offsetX, y - 0.05, 0], trimMaterial, item.id, meshes)
+    addBox(group, [width * 0.48, 0.1, 0.14], [offsetX, y + lowerHeight + 0.03, 0], trimMaterial, item.id, meshes)
+  }
+
+  const upper = addMesh(
+    group,
+    new THREE.Mesh(buildRoof(width * (isDouble ? 0.98 : 1.24), depth * (isDouble ? 1.02 : 1.28), upperHeight, item.roof_form), material),
+    item.id,
+    meshes,
+  )
+  upper.position.set(offsetX, isDouble ? y + lowerHeight * 0.74 : y, 0)
+  if (isPointed) {
+    upper.rotation.y = Math.PI / 4
+    upper.position.y += upperHeight / 2
+  }
+
+  addBox(group, [width * (isDouble ? 1.04 : 1.3), 0.2, depth * (isDouble ? 1.08 : 1.34)], [offsetX, upper.position.y - 0.05, 0], trimMaterial, item.id, meshes)
+  addBox(group, [width * 0.42, 0.12, 0.18], [offsetX, upper.position.y + upperHeight + 0.04, 0], trimMaterial, item.id, meshes)
+  addBox(group, [width * 0.08, 0.1, depth * 0.78], [offsetX - width * 0.32, upper.position.y + upperHeight * 0.42, 0], trimMaterial, item.id, meshes)
+  addBox(group, [width * 0.08, 0.1, depth * 0.78], [offsetX + width * 0.32, upper.position.y + upperHeight * 0.42, 0], trimMaterial, item.id, meshes)
+  addBox(group, [width * 1.28, 0.08, 0.08], [offsetX, y + eaveDepth, -depth * 0.68], trimMaterial, item.id, meshes)
+  addBox(group, [width * 1.28, 0.08, 0.08], [offsetX, y + eaveDepth, depth * 0.68], trimMaterial, item.id, meshes)
+  ;[-1, 1].forEach((sideX) => {
+    ;[-1, 1].forEach((sideZ) => {
+      const corner = addBox(
+        group,
+        [0.38, 0.08, 0.08],
+        [offsetX + sideX * width * 0.66, y + eaveDepth + 0.18, sideZ * depth * 0.7],
+        trimMaterial,
+        item.id,
+        meshes,
+      )
+      corner.rotation.z = sideX * 0.34
+    })
+  })
+  addRidgeBeasts(group, item, width, upper.position.y + upperHeight + 0.24, -depth * 0.08, trimMaterial, meshes, offsetX)
+}
+
 export default function PalaceSectionProfile({ items }: PalaceSectionProfileProps) {
   const mountRef = useRef<HTMLDivElement | null>(null)
   const objectsRef = useRef<PalaceObjectRef[]>([])
@@ -110,11 +248,8 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
   const targetCameraRef = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null)
   const activeIdRef = useRef('')
   const hoverIdRef = useRef<string | null>(null)
-  const highlightedLevelRef = useRef<number>(19)
   const [activeId, setActiveId] = useState('')
   const [hoverId, setHoverId] = useState<string | null>(null)
-  const [highlightedLevel, setHighlightedLevel] = useState(19)
-  const [viewMode, setViewMode] = useState<ViewMode>('orbit')
 
   const prepared = useMemo<PreparedPalace[]>(() => {
     const itemMap = new Map(items.map((item) => [item.id, item]))
@@ -129,7 +264,7 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
         ...item,
         color: PROFILE_COLORS[index % PROFILE_COLORS.length],
         height,
-        modelWidth: Math.max(4.8, item.bay_count * 0.82),
+        modelWidth: Math.max(4.4, item.bay_count * 0.66),
         modelDepth: Math.max(4.2, depthBayCount * 1.1),
         platformHeight: Math.max(0.8, Math.min(item.platform_height_m ?? height * 0.12, height * 0.36)),
       }
@@ -149,37 +284,32 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
     hoverIdRef.current = hoverId
   }, [hoverId])
 
-  useEffect(() => {
-    highlightedLevelRef.current = highlightedLevel
-  }, [highlightedLevel])
-
   const activeItem = prepared.find((item) => item.id === activeId) ?? prepared[0]
-  const highestItem = prepared.slice().sort((a, b) => b.height - a.height)[0]
-  const widestItem = prepared.slice().sort((a, b) => b.bay_count - a.bay_count)[0]
-  const activeImage = activeItem ? PROFILE_IMAGES[activeItem.id] ?? '/images/palace/紫禁城俯瞰.jpg' : '/images/palace/紫禁城俯瞰.jpg'
+  const maxHeight = Math.max(...prepared.map((item) => item.height), 1)
+  const maxArea = Math.max(...prepared.map((item) => item.building_area_sqm ?? 0), 1)
+  const minArea = Math.min(...prepared.map((item) => item.building_area_sqm ?? maxArea), maxArea)
+  const minHeight = Math.min(...prepared.map((item) => item.height), maxHeight)
+  const maxPillars = Math.max(...prepared.map((item) => item.interior_pillars ?? 0), 1)
+  const maxPlatform = Math.max(...prepared.map((item) => item.platform_height_m ?? 0), 1)
+  const roofGroups = Array.from(new Set(prepared.map((item) => item.roof_form || '屋顶待补')))
+  const rankGroups = Array.from(new Set(prepared.map((item) => `${item.ritual_rank ?? '待补'}级`))).sort((a, b) => b.localeCompare(a, 'zh-CN'))
 
-  const focusCamera = useCallback((item: PreparedPalace | undefined, mode: ViewMode = 'orbit') => {
+  const focusCamera = useCallback((item: PreparedPalace | undefined) => {
     const camera = cameraRef.current
     const controls = controlsRef.current
     if (!camera || !controls || !item) return
 
     const centerX = objectsRef.current.find((entry) => entry.item.id === item.id)?.group.position.x ?? 0
-    const target = new THREE.Vector3(centerX, Math.max(11, item.height * 0.44), 0)
-    const distance = mode === 'side' ? 48 : 38
-    const position =
-      mode === 'side'
-        ? new THREE.Vector3(centerX + 0.1, item.height * 0.64 + 10, distance)
-        : mode === 'front'
-          ? new THREE.Vector3(centerX, item.height * 0.6 + 10, -distance)
-          : new THREE.Vector3(centerX + 26, item.height * 0.7 + 14, 32)
+    const target = new THREE.Vector3(centerX, Math.max(10, item.height * 0.34), 0)
+    const position = new THREE.Vector3(centerX, 27, -94)
 
     targetCameraRef.current = { position, target }
   }, [])
 
   useEffect(() => {
     if (!activeItem) return
-    focusCamera(activeItem, viewMode)
-  }, [activeItem, focusCamera, viewMode])
+    focusCamera(activeItem)
+  }, [activeItem, focusCamera])
 
   useEffect(() => {
     const mount = mountRef.current
@@ -187,10 +317,10 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
 
     const scene = new THREE.Scene()
     scene.background = new THREE.Color('#eee2b7')
-    scene.fog = new THREE.Fog('#eee2b7', 42, 86)
+    scene.fog = new THREE.Fog('#eee2b7', 78, 140)
 
-    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 280)
-    camera.position.set(0, 32, 54)
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 320)
+    camera.position.set(18, 38, 88)
     cameraRef.current = camera
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true })
@@ -203,8 +333,8 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
     controls.dampingFactor = 0.08
-    controls.minDistance = 24
-    controls.maxDistance = 98
+    controls.minDistance = 34
+    controls.maxDistance = 150
     controls.maxPolarAngle = Math.PI * 0.48
     controls.target.set(0, 14, 0)
     controlsRef.current = controls
@@ -226,69 +356,37 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
     scene.add(fillLight)
 
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(120, 48),
+      new THREE.PlaneGeometry(170, 68),
       new THREE.MeshStandardMaterial({ color: '#f7f1e1', roughness: 0.86, metalness: 0.02 }),
     )
     floor.rotation.x = -Math.PI / 2
     floor.receiveShadow = true
     scene.add(floor)
 
-    const grid = new THREE.GridHelper(120, 24, '#b08d4c', '#d8c9a2')
+    const grid = new THREE.GridHelper(170, 34, '#b08d4c', '#d8c9a2')
     grid.position.y = 0.02
     scene.add(grid)
 
-    const span = 100
-    const planeMeshes = HEIGHT_PLANES.map((level) => {
-      const material = new THREE.MeshBasicMaterial({
-        color: level === highlightedLevelRef.current ? '#B03A2E' : '#B08D4C',
-        transparent: true,
-        opacity: level === highlightedLevelRef.current ? 0.18 : 0.08,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      })
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(span, 22, 16, 4), material)
-      plane.rotation.x = -Math.PI / 2
-      plane.position.y = level
-      plane.name = `height-plane-${level}`
-      scene.add(plane)
-
-      const line = new THREE.LineSegments(
-        new THREE.WireframeGeometry(new THREE.PlaneGeometry(span, 22, 16, 4)),
-        new THREE.LineBasicMaterial({
-          color: level === highlightedLevelRef.current ? '#B03A2E' : '#B08D4C',
-          transparent: true,
-          opacity: level === highlightedLevelRef.current ? 0.42 : 0.18,
-        }),
-      )
-      line.rotation.x = -Math.PI / 2
-      line.position.y = level + 0.02
-      scene.add(line)
-
-      const label = createLabel(`${level}m`, 'height')
-      label.position.set(-span / 2 - 3, level + 0.2, -11)
-      scene.add(label)
-      return { level, plane, line, label }
-    })
-
-    const totalWidth = prepared.reduce((sum, item) => sum + item.modelWidth, 0) + (prepared.length - 1) * 8.2
+    const totalWidth = prepared.reduce((sum, item) => sum + item.modelWidth, 0) + (prepared.length - 1) * 5.8
     let cursor = -totalWidth / 2
     const palaceObjects: PalaceObjectRef[] = []
 
     prepared.forEach((item) => {
       const group = new THREE.Group()
       const centerX = cursor + item.modelWidth / 2
-      cursor += item.modelWidth + 8.2
+      cursor += item.modelWidth + 5.8
       group.position.x = centerX
       group.userData.id = item.id
 
-      const baseMaterial = new THREE.MeshStandardMaterial({
-        color: '#f3ead5',
+      const wallMaterial = new THREE.MeshStandardMaterial({
+        color: '#ead8b6',
         roughness: 0.74,
         metalness: 0.04,
         transparent: true,
       })
+      const doorMaterial = new THREE.MeshStandardMaterial({ color: '#5c2d22', roughness: 0.72, transparent: true })
       const platformMaterial = new THREE.MeshStandardMaterial({
-        color: '#d2bd8c',
+        color: '#c7b186',
         roughness: 0.82,
         transparent: true,
       })
@@ -298,38 +396,84 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
         metalness: 0.02,
         transparent: true,
       })
+      const trimMaterial = new THREE.MeshStandardMaterial({ color: '#d8b356', roughness: 0.5, metalness: 0.06, transparent: true })
+      const columnMaterial = new THREE.MeshStandardMaterial({ color: '#8b2f24', roughness: 0.66, transparent: true })
+      const bracketMaterial = new THREE.MeshStandardMaterial({ color: '#715237', roughness: 0.7, transparent: true })
 
       const roofHeight = Math.max(2.8, item.height * 0.18)
       const bodyHeight = Math.max(4, item.height - item.platformHeight - roofHeight)
-      const platform = new THREE.Mesh(
-        new THREE.BoxGeometry(item.modelWidth * 1.28, item.platformHeight, item.modelDepth * 1.24),
-        platformMaterial,
-      )
-      platform.position.y = item.platformHeight / 2
+      const platformLayers = Math.max(1, Math.min(item.platform_layers ?? item.terrace_tiers ?? 1, 3))
+      const meshes: THREE.Mesh[] = []
 
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(item.modelWidth, bodyHeight, item.modelDepth),
-        baseMaterial,
-      )
-      body.position.y = item.platformHeight + bodyHeight / 2
-
-      const columnMaterial = new THREE.MeshStandardMaterial({ color: '#8b5c3e', roughness: 0.7, transparent: true })
-      const columnCount = Math.max(4, Math.min(item.bay_count, 11))
-      const columnMeshes = Array.from({ length: columnCount }, (_, index) => {
-        const column = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, bodyHeight * 0.86, 10), columnMaterial)
-        const t = columnCount === 1 ? 0.5 : index / (columnCount - 1)
-        column.position.set(-item.modelWidth * 0.42 + t * item.modelWidth * 0.84, item.platformHeight + bodyHeight * 0.43, -item.modelDepth * 0.52)
-        return column
+      Array.from({ length: platformLayers }).forEach((_, layer) => {
+        const layerHeight = item.platformHeight / platformLayers
+        const inset = layer * 0.28
+        addBox(
+          group,
+          [item.modelWidth * 1.5 - inset, layerHeight * 0.92, item.modelDepth * 1.42 - inset],
+          [0, layerHeight * (layer + 0.5), 0],
+          platformMaterial,
+          item.id,
+          meshes,
+        )
       })
 
-      const roof = new THREE.Mesh(
-        buildRoof(item.modelWidth * 1.26, item.modelDepth * 1.28, roofHeight, item.roof_form),
+      const stairWidth = Math.min(item.modelWidth * 0.48, 3.2)
+      Array.from({ length: 4 }).forEach((_, step) => {
+        addBox(
+          group,
+          [stairWidth + step * 0.28, 0.13, 0.44],
+          [0, 0.12 + step * 0.13, -item.modelDepth * 0.82 - step * 0.28],
+          platformMaterial,
+          item.id,
+          meshes,
+        )
+      })
+
+      const wallHeight = bodyHeight * 0.72
+      const wallY = item.platformHeight + wallHeight / 2
+      const wallWidth = item.modelWidth * 0.88
+      const wallDepth = item.modelDepth * 0.78
+      addBox(group, [wallWidth, wallHeight, wallDepth], [0, wallY, 0], wallMaterial, item.id, meshes)
+
+      const doorCount = Math.max(1, Math.min(3, Math.floor(item.bay_count / 3)))
+      Array.from({ length: doorCount }).forEach((_, index) => {
+        const t = doorCount === 1 ? 0.5 : index / (doorCount - 1)
+        const x = -wallWidth * 0.24 + t * wallWidth * 0.48
+        addBox(group, [wallWidth * 0.16, wallHeight * 0.58, 0.08], [x, item.platformHeight + wallHeight * 0.32, -wallDepth / 2 - 0.05], doorMaterial, item.id, meshes)
+      })
+
+      const columnCount = Math.max(4, Math.min(item.bay_count + 1, 12))
+      Array.from({ length: columnCount }).forEach((_, index) => {
+        const t = columnCount === 1 ? 0.5 : index / (columnCount - 1)
+        const x = -item.modelWidth * 0.48 + t * item.modelWidth * 0.96
+        const columnHeight = wallHeight * 0.95
+        addColumn(group, 0.11 + (item.pillar_diameter_m ?? 0.7) * 0.035, columnHeight, [x, item.platformHeight + columnHeight / 2, -item.modelDepth * 0.48], columnMaterial, item.id, meshes)
+        addColumn(group, 0.09, columnHeight * 0.92, [x, item.platformHeight + columnHeight * 0.46, item.modelDepth * 0.42], columnMaterial, item.id, meshes)
+      })
+
+      addBox(group, [item.modelWidth * 1.1, 0.28, item.modelDepth * 0.94], [0, item.platformHeight + wallHeight + 0.18, 0], bracketMaterial, item.id, meshes)
+      addDougongRow(group, item, item.modelWidth, item.platformHeight + wallHeight + 0.42, -item.modelDepth * 0.54, bracketMaterial, meshes)
+      addDougongRow(group, item, item.modelWidth, item.platformHeight + wallHeight + 0.42, item.modelDepth * 0.5, bracketMaterial, meshes)
+
+      addRoofSet(
+        group,
+        item,
+        item.modelWidth,
+        item.modelDepth,
+        item.platformHeight + wallHeight + 0.62,
+        roofHeight,
         roofMaterial,
+        trimMaterial,
+        meshes,
       )
-      roof.position.y = item.platformHeight + bodyHeight
-      if (item.roof_form.includes('攒尖')) {
-        roof.rotation.y = Math.PI / 4
-        roof.position.y += roofHeight / 2
+
+      if (item.id === 'wumen') {
+        ;[-1, 1].forEach((side) => {
+          const wingX = side * item.modelWidth * 0.72
+          addBox(group, [item.modelWidth * 0.34, wallHeight * 0.66, item.modelDepth * 0.62], [wingX, item.platformHeight + wallHeight * 0.33, 0], wallMaterial, item.id, meshes)
+          addRoofSet(group, item, item.modelWidth * 0.38, item.modelDepth * 0.66, item.platformHeight + wallHeight * 0.7, roofHeight * 0.58, roofMaterial, trimMaterial, meshes, wingX)
+        })
       }
 
       const edges = new THREE.LineSegments(
@@ -342,13 +486,6 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
       const label = createLabel(item.name_zh, 'building')
       label.position.set(0, -1.2, item.modelDepth * 0.82)
 
-      const meshes = [platform, body, roof, ...columnMeshes]
-      meshes.forEach((mesh) => {
-        mesh.castShadow = true
-        mesh.receiveShadow = true
-        mesh.userData.id = item.id
-        group.add(mesh)
-      })
       group.add(edges, label)
       scene.add(group)
       palaceObjects.push({ item, group, meshes })
@@ -393,8 +530,7 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
       const item = palaceObjects.find((entry) => entry.item.id === id)?.item
       if (!item) return
       setActiveId(item.id)
-      setViewMode('front')
-      focusCamera(item, 'front')
+      focusCamera(item)
     }
 
     renderer.domElement.addEventListener('pointermove', handlePointerMove)
@@ -404,7 +540,7 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
     const resizeObserver = new ResizeObserver(updateSize)
     resizeObserver.observe(mount)
     updateSize()
-    focusCamera(prepared.find((item) => item.id === activeIdRef.current) ?? prepared[0], 'orbit')
+    focusCamera(prepared.find((item) => item.id === activeIdRef.current) ?? prepared[0])
 
     let frameId = 0
     const clock = new THREE.Clock()
@@ -415,17 +551,25 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
       if (targetCamera) {
         camera.position.lerp(targetCamera.position, 0.065)
         controls.target.lerp(targetCamera.target, 0.08)
+        if (camera.position.distanceTo(targetCamera.position) < 0.12 && controls.target.distanceTo(targetCamera.target) < 0.08) {
+          camera.position.copy(targetCamera.position)
+          controls.target.copy(targetCamera.target)
+          targetCameraRef.current = null
+        }
       }
       controls.update()
 
       palaceObjects.forEach((entry) => {
         const isActive = entry.item.id === activeIdRef.current
         const isHovered = entry.item.id === hoverIdRef.current
-        const dimmed = activeIdRef.current && !isActive
+        const dimmed = false
         const pulse = 0.5 + Math.sin(elapsed * 3.2) * 0.5
+        entry.group.visible = true
         entry.meshes.forEach((mesh) => {
           const material = mesh.material as THREE.MeshStandardMaterial
-          material.opacity = dimmed ? 0.28 : 1
+          material.transparent = dimmed
+          material.depthWrite = !dimmed
+          material.opacity = dimmed ? 0.08 : 1
           material.emissive = new THREE.Color(isHovered ? '#d2a858' : '#000000')
           material.emissiveIntensity = isHovered ? 0.26 + pulse * 0.22 : 0
         })
@@ -435,16 +579,6 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
           material.opacity = isHovered || isActive ? (isHovered ? 0.72 + pulse * 0.18 : 0.28) : 0
         }
         entry.group.scale.y = isHovered ? 1 + pulse * 0.012 : 1
-      })
-
-      planeMeshes.forEach(({ level, plane, line }) => {
-        const active = level === highlightedLevelRef.current
-        const material = plane.material as THREE.MeshBasicMaterial
-        const lineMaterial = line.material as THREE.LineBasicMaterial
-        material.color.set(active ? '#B03A2E' : '#B08D4C')
-        material.opacity = active ? 0.2 + Math.sin(elapsed * 2.2) * 0.025 : 0.075
-        lineMaterial.color.set(active ? '#B03A2E' : '#B08D4C')
-        lineMaterial.opacity = active ? 0.44 : 0.18
       })
 
       renderer.render(scene, camera)
@@ -477,119 +611,127 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
     }
   }, [focusCamera, prepared])
 
-  const handleLevelClick = (level: number) => {
-    setHighlightedLevel(level)
-    setViewMode('side')
-    focusCamera(activeItem, 'side')
-  }
-
-  const handleViewClick = (mode: ViewMode) => {
-    setViewMode(mode)
-    focusCamera(activeItem, mode)
-  }
-
   if (prepared.length === 0 || !activeItem) {
     return <div className="viz-empty-state">宫殿剖面图所需的高度数据为空。</div>
+  }
+
+  const selectItem = (item: PreparedPalace) => {
+    setActiveId(item.id)
+    focusCamera(item)
   }
 
   return (
     <div className="palace-section-profile palace-section-profile--three">
       <header className="palace-section-profile__intro">
-        <span>Interactive Section Model</span>
-        <h4>以三维白模重建六座核心宫殿，让礼制高度在同一基准面上显形。</h4>
-        <p>建筑高度沿垂直轴生成，开间数驱动横向体量；点击高度面切换侧剖视角，点击建筑聚焦正面并读取参数。</p>
+        <span>Linked 3D Model · Data View</span>
+        <h4>以可旋转三维宫殿模型联动礼制、屋顶与体量图表，观察中轴门殿的等级秩序。</h4>
+        <p>左侧拖动旋转查看构件与台基层次，点击底部序列或右侧图表可同步聚焦建筑，并自动回到该建筑的正视图。</p>
       </header>
 
-      <div className="palace-section-profile__stage palace-section-profile__stage--three">
-        <div ref={mountRef} className="palace-section-profile__canvas" aria-label="紫禁城核心宫殿三维剖面白模" />
+      <div className="palace-section-profile__body">
+        <div className="palace-section-profile__stage palace-section-profile__stage--three">
+          <div ref={mountRef} className="palace-section-profile__canvas" aria-label="紫禁城核心宫殿三维剖面白模" />
 
-        <div className="palace-section-profile__hud palace-section-profile__hud--view" aria-label="视角切换">
-          {(['orbit', 'front', 'side'] as ViewMode[]).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              className={viewMode === mode ? 'is-active' : ''}
-              onClick={() => handleViewClick(mode)}
-            >
-              {mode === 'orbit' ? '自由' : mode === 'front' ? '正面' : '侧剖'}
-            </button>
-          ))}
+          <div className="palace-section-profile__sequence" aria-label="中轴宫殿序列选择">
+            {prepared.map((item) => (
+              <button
+                key={`${item.id}-tab`}
+                type="button"
+                className={item.id === activeItem.id ? 'is-active' : ''}
+                onClick={() => selectItem(item)}
+              >
+                <i style={{ '--palace-color': item.color } as React.CSSProperties} />
+                <strong>{item.name_zh}</strong>
+                <span>{formatMetric(item.height, ' m')} · {item.bay_count} 间</span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="palace-section-profile__hud palace-section-profile__hud--levels" aria-label="高度刻度切换">
-          {HEIGHT_PLANES.map((level) => (
-            <button
-              key={level}
-              type="button"
-              className={highlightedLevel === level ? 'is-active' : ''}
-              onClick={() => handleLevelClick(level)}
-            >
-              {level}m
-            </button>
-          ))}
-        </div>
+        <aside className="palace-section-profile__charts" aria-label="宫殿数据对比">
+          <section className="palace-section-profile__chart-card palace-section-profile__chart-card--sankey">
+            <div className="palace-section-profile__chart-head">
+              <span>Rank Flow</span>
+              <strong>{activeItem.ritual_rank ?? '待补'}级 · {activeItem.roof_form || '屋顶待补'}</strong>
+            </div>
+            <svg className="palace-section-profile__sankey" viewBox="0 0 340 245" role="img" aria-label="礼制等级到屋顶形制再到建筑的流向图">
+              <defs>
+                <filter id="palace-flow-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="rgba(97, 62, 35, 0.18)" />
+                </filter>
+              </defs>
+              {prepared.map((item, index) => {
+                const rankLabel = `${item.ritual_rank ?? '待补'}级`
+                const rankY = 36 + rankGroups.indexOf(rankLabel) * (172 / Math.max(1, rankGroups.length - 1))
+                const roofY = 28 + roofGroups.indexOf(item.roof_form || '屋顶待补') * (184 / Math.max(1, roofGroups.length - 1))
+                const palaceY = 18 + index * (206 / Math.max(1, prepared.length - 1))
+                const active = item.id === activeItem.id
+                const width = active ? 9 : 4 + ((item.ritual_rank ?? 5) / 9) * 2.4
+                return (
+                  <g key={`${item.id}-flow`} className={active ? 'is-active' : ''}>
+                    <path d={`M 68 ${rankY} C 116 ${rankY}, 104 ${roofY}, 152 ${roofY}`} stroke={item.color} strokeWidth={width} />
+                    <path d={`M 188 ${roofY} C 236 ${roofY}, 224 ${palaceY}, 272 ${palaceY}`} stroke={item.color} strokeWidth={width} />
+                  </g>
+                )
+              })}
+              {rankGroups.map((rank, index) => (
+                <g key={rank} transform={`translate(12 ${36 + index * (172 / Math.max(1, rankGroups.length - 1))})`}>
+                  <rect width="48" height="18" rx="2" />
+                  <text x="24" y="12" textAnchor="middle">{rank}</text>
+                </g>
+              ))}
+              {roofGroups.map((roof, index) => (
+                <g key={roof} transform={`translate(136 ${28 + index * (184 / Math.max(1, roofGroups.length - 1))})`}>
+                  <rect width="82" height="20" rx="2" />
+                  <text x="41" y="13" textAnchor="middle">{roof}</text>
+                </g>
+              ))}
+              {prepared.map((item, index) => (
+                <g
+                  key={`${item.id}-node`}
+                  className={item.id === activeItem.id ? 'is-active palace-section-profile__sankey-node' : 'palace-section-profile__sankey-node'}
+                  transform={`translate(270 ${18 + index * (206 / Math.max(1, prepared.length - 1))})`}
+                  onClick={() => selectItem(item)}
+                >
+                  <rect width="58" height="18" rx="2" />
+                  <text x="29" y="12" textAnchor="middle">{item.name_zh}</text>
+                </g>
+              ))}
+            </svg>
+          </section>
 
-        <div className="palace-section-profile__overlay">
-          <span>{hoverId ? 'Hover Focus' : 'Selected Palace'}</span>
-          <strong>{(prepared.find((item) => item.id === hoverId) ?? activeItem).name_zh}</strong>
-          <p>{(prepared.find((item) => item.id === hoverId) ?? activeItem).function}</p>
-        </div>
-
-        <div className="palace-section-profile__tabs">
-          {prepared.map((item) => (
-            <button
-              key={`${item.id}-tab`}
-              type="button"
-              className={item.id === activeItem.id ? 'is-active' : ''}
-              onClick={() => {
-                setActiveId(item.id)
-                setViewMode('front')
-                focusCamera(item, 'front')
-              }}
-            >
-              <strong>{item.name_zh}</strong>
-              <span>{formatMetric(item.height, ' m')} · {item.bay_count} 间</span>
-            </button>
-          ))}
-        </div>
+          <section className="palace-section-profile__chart-card palace-section-profile__chart-card--bubble">
+            <div className="palace-section-profile__chart-head">
+              <span>Mass Bubble</span>
+              <strong>{formatMetric(activeItem.height, 'm')} · {formatMetric(activeItem.building_area_sqm, 'm²')}</strong>
+            </div>
+            <svg className="palace-section-profile__bubble-chart" viewBox="0 0 340 245" role="img" aria-label="宫殿面积高度气泡图">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <g key={index}>
+                  <line x1={46 + index * 84} y1="24" x2={46 + index * 84} y2="204" />
+                  <line x1="46" y1={24 + index * 60} x2="300" y2={24 + index * 60} />
+                </g>
+              ))}
+              <text x="172" y="232" textAnchor="middle">面积 m²</text>
+              <text x="-114" y="14" transform="rotate(-90)" textAnchor="middle">高度 m</text>
+              {prepared.map((item) => (
+                <g
+                  key={`${item.id}-bubble`}
+                  className={item.id === activeItem.id ? 'is-active palace-section-profile__bubble' : 'palace-section-profile__bubble'}
+                  transform={`translate(${scaleRange(item.building_area_sqm ?? minArea, minArea, maxArea, 58, 288)} ${scaleRange(item.height, minHeight, maxHeight, 190, 36)})`}
+                  onClick={() => selectItem(item)}
+                >
+                  <circle
+                    r={7 + ((item.interior_pillars ?? 0) / maxPillars) * 12 + ((item.platform_height_m ?? 0) / maxPlatform) * 4}
+                    fill={item.color}
+                  />
+                  <text y={item.id === activeItem.id ? -18 : -13} textAnchor="middle">{item.name_zh}</text>
+                </g>
+              ))}
+            </svg>
+          </section>
+        </aside>
       </div>
-
-      <aside className="palace-section-profile__aside">
-        <figure className="palace-section-profile__photo">
-          <img src={activeImage} alt={`${activeItem.name_zh}实景`} loading="lazy" decoding="async" />
-          <figcaption>
-            <span>Active Palace</span>
-            <strong>{activeItem.name_zh}</strong>
-          </figcaption>
-        </figure>
-
-        <div className="palace-section-profile__detail">
-          <span>Profile Focus</span>
-          <h5>{activeItem.name_zh}</h5>
-          <p>{activeItem.note}</p>
-          <dl>
-            <div><dt>总高</dt><dd>{formatMetric(activeItem.height, ' m')}</dd></div>
-            <div><dt>台基高度</dt><dd>{formatMetric(activeItem.platform_height_m, ' m')}</dd></div>
-            <div><dt>台基层数</dt><dd>{formatMetric(activeItem.platform_layers, ' 层')}</dd></div>
-            <div><dt>开间数</dt><dd>{formatMetric(activeItem.bay_count, ' 间')}</dd></div>
-            <div><dt>模型横向</dt><dd>{formatMetric(activeItem.modelWidth, ' u')}</dd></div>
-            <div><dt>屋顶形式</dt><dd>{activeItem.roof_form || '待补'}</dd></div>
-          </dl>
-        </div>
-
-        <div className="palace-section-profile__insights" aria-label="剖面读图指标">
-          <article>
-            <span>最高点</span>
-            <strong>{highestItem.name_zh}</strong>
-            <p>{formatMetric(highestItem.height, ' m')}</p>
-          </article>
-          <article>
-            <span>最大开间</span>
-            <strong>{widestItem.name_zh}</strong>
-            <p>{formatMetric(widestItem.bay_count, ' 间')}</p>
-          </article>
-        </div>
-      </aside>
     </div>
   )
 }
