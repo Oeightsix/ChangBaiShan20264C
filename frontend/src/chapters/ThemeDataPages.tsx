@@ -1128,7 +1128,7 @@ export function ThemePalacePage() {
         sublabel: 'Architectural Hierarchy',
         kicker: 'Part II',
         title: '禁城规制：建筑等级与体量',
-        summary: '面积 × 高度 × 屋顶',
+        summary: '玫瑰图 × 平行坐标 × 气泡散点',
         content: (
           <div className="viz-grid viz-grid--single">
             <ChartCard accent="var(--accent-gold)">
@@ -1143,7 +1143,7 @@ export function ThemePalacePage() {
         sublabel: '3D Linked Profile',
         kicker: 'Part III',
         title: '层台殿影：三维宫殿与礼制图谱联动',
-        summary: '3D模型 × 礼制流向 × 体量气泡',
+        summary: '3D模型 × 当前画像 × 高度序列',
         content: (
           <div className="viz-grid viz-grid--single">
             <ChartCard accent="var(--accent-gold)">

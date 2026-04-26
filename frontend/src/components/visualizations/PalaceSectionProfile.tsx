@@ -44,6 +44,13 @@ function scaleRange(value: number, min: number, max: number, outMin: number, out
   return outMin + ((value - min) / (max - min)) * (outMax - outMin)
 }
 
+function polarPoint(cx: number, cy: number, radius: number, angle: number) {
+  return {
+    x: cx + Math.cos(angle) * radius,
+    y: cy + Math.sin(angle) * radius,
+  }
+}
+
 function buildRoof(width: number, depth: number, height: number, roofForm: string) {
   if (roofForm.includes('攒尖')) {
     return new THREE.ConeGeometry(Math.max(width, depth) * 0.72, height, 4)
@@ -287,12 +294,33 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
   const activeItem = prepared.find((item) => item.id === activeId) ?? prepared[0]
   const maxHeight = Math.max(...prepared.map((item) => item.height), 1)
   const maxArea = Math.max(...prepared.map((item) => item.building_area_sqm ?? 0), 1)
-  const minArea = Math.min(...prepared.map((item) => item.building_area_sqm ?? maxArea), maxArea)
-  const minHeight = Math.min(...prepared.map((item) => item.height), maxHeight)
   const maxPillars = Math.max(...prepared.map((item) => item.interior_pillars ?? 0), 1)
   const maxPlatform = Math.max(...prepared.map((item) => item.platform_height_m ?? 0), 1)
-  const roofGroups = Array.from(new Set(prepared.map((item) => item.roof_form || '屋顶待补')))
-  const rankGroups = Array.from(new Set(prepared.map((item) => `${item.ritual_rank ?? '待补'}级`))).sort((a, b) => b.localeCompare(a, 'zh-CN'))
+  const maxRank = Math.max(...prepared.map((item) => item.ritual_rank ?? 0), 1)
+  const maxBays = Math.max(...prepared.map((item) => item.bay_count), 1)
+  const maxYear = Math.max(...prepared.map((item) => item.rebuilt_year ?? item.built_year ?? 1420), 1421)
+  const minYear = Math.min(...prepared.map((item) => item.built_year ?? 1420), 1420)
+  const heightDeltas = prepared.map((item, index) => ({
+    item,
+    delta: index === 0 ? item.height : item.height - prepared[index - 1].height,
+  }))
+  const maxDelta = Math.max(...heightDeltas.map((entry) => Math.abs(entry.delta)), 1)
+  const radarAxes = [
+    { key: 'height', label: '高', value: activeItem ? activeItem.height / maxHeight : 0 },
+    { key: 'area', label: '面', value: activeItem ? (activeItem.building_area_sqm ?? 0) / maxArea : 0 },
+    { key: 'rank', label: '礼', value: activeItem ? (activeItem.ritual_rank ?? 0) / maxRank : 0 },
+    { key: 'bays', label: '间', value: activeItem ? activeItem.bay_count / maxBays : 0 },
+    { key: 'pillars', label: '柱', value: activeItem ? (activeItem.interior_pillars ?? 0) / maxPillars : 0 },
+    { key: 'platform', label: '台', value: activeItem ? (activeItem.platform_height_m ?? 0) / maxPlatform : 0 },
+  ]
+  const radarAverage = radarAxes.map((axis) => {
+    if (axis.key === 'height') return prepared.reduce((sum, item) => sum + item.height / maxHeight, 0) / prepared.length
+    if (axis.key === 'area') return prepared.reduce((sum, item) => sum + (item.building_area_sqm ?? 0) / maxArea, 0) / prepared.length
+    if (axis.key === 'rank') return prepared.reduce((sum, item) => sum + (item.ritual_rank ?? 0) / maxRank, 0) / prepared.length
+    if (axis.key === 'bays') return prepared.reduce((sum, item) => sum + item.bay_count / maxBays, 0) / prepared.length
+    if (axis.key === 'pillars') return prepared.reduce((sum, item) => sum + (item.interior_pillars ?? 0) / maxPillars, 0) / prepared.length
+    return prepared.reduce((sum, item) => sum + (item.platform_height_m ?? 0) / maxPlatform, 0) / prepared.length
+  })
 
   const focusCamera = useCallback((item: PreparedPalace | undefined) => {
     const camera = cameraRef.current
@@ -624,8 +652,8 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
     <div className="palace-section-profile palace-section-profile--three">
       <header className="palace-section-profile__intro">
         <span>Linked 3D Model · Data View</span>
-        <h4>以可旋转三维宫殿模型联动礼制、屋顶与体量图表，观察中轴门殿的等级秩序。</h4>
-        <p>左侧拖动旋转查看构件与台基层次，点击底部序列或右侧图表可同步聚焦建筑，并自动回到该建筑的正视图。</p>
+        <h4>以可旋转三维宫殿模型联动当前建筑画像和高度序列，观察台基、屋顶与礼制高度的对应关系。</h4>
+        <p>左侧拖动旋转查看构件与台基层次，点击底部序列或右侧图表节点，都会同步聚焦当前建筑并更新剖面数据画像。</p>
       </header>
 
       <div className="palace-section-profile__body">
@@ -648,86 +676,95 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
           </div>
         </div>
 
-        <aside className="palace-section-profile__charts" aria-label="宫殿数据对比">
-          <section className="palace-section-profile__chart-card palace-section-profile__chart-card--sankey">
+        <aside className="palace-section-profile__charts palace-section-profile__charts--advanced" aria-label="宫殿高级数据图表">
+          <section className="palace-section-profile__chart-card palace-section-profile__chart-card--radar">
             <div className="palace-section-profile__chart-head">
-              <span>Rank Flow</span>
-              <strong>{activeItem.ritual_rank ?? '待补'}级 · {activeItem.roof_form || '屋顶待补'}</strong>
+              <span>Multi-axis Radar</span>
+              <strong>{activeItem.name_zh} 综合轮廓</strong>
             </div>
-            <svg className="palace-section-profile__sankey" viewBox="0 0 340 245" role="img" aria-label="礼制等级到屋顶形制再到建筑的流向图">
-              <defs>
-                <filter id="palace-flow-glow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="rgba(97, 62, 35, 0.18)" />
-                </filter>
-              </defs>
-              {prepared.map((item, index) => {
-                const rankLabel = `${item.ritual_rank ?? '待补'}级`
-                const rankY = 36 + rankGroups.indexOf(rankLabel) * (172 / Math.max(1, rankGroups.length - 1))
-                const roofY = 28 + roofGroups.indexOf(item.roof_form || '屋顶待补') * (184 / Math.max(1, roofGroups.length - 1))
-                const palaceY = 18 + index * (206 / Math.max(1, prepared.length - 1))
-                const active = item.id === activeItem.id
-                const width = active ? 9 : 4 + ((item.ritual_rank ?? 5) / 9) * 2.4
-                return (
-                  <g key={`${item.id}-flow`} className={active ? 'is-active' : ''}>
-                    <path d={`M 68 ${rankY} C 116 ${rankY}, 104 ${roofY}, 152 ${roofY}`} stroke={item.color} strokeWidth={width} />
-                    <path d={`M 188 ${roofY} C 236 ${roofY}, 224 ${palaceY}, 272 ${palaceY}`} stroke={item.color} strokeWidth={width} />
-                  </g>
-                )
-              })}
-              {rankGroups.map((rank, index) => (
-                <g key={rank} transform={`translate(12 ${36 + index * (172 / Math.max(1, rankGroups.length - 1))})`}>
-                  <rect width="48" height="18" rx="2" />
-                  <text x="24" y="12" textAnchor="middle">{rank}</text>
-                </g>
-              ))}
-              {roofGroups.map((roof, index) => (
-                <g key={roof} transform={`translate(136 ${28 + index * (184 / Math.max(1, roofGroups.length - 1))})`}>
-                  <rect width="82" height="20" rx="2" />
-                  <text x="41" y="13" textAnchor="middle">{roof}</text>
-                </g>
-              ))}
-              {prepared.map((item, index) => (
-                <g
-                  key={`${item.id}-node`}
-                  className={item.id === activeItem.id ? 'is-active palace-section-profile__sankey-node' : 'palace-section-profile__sankey-node'}
-                  transform={`translate(270 ${18 + index * (206 / Math.max(1, prepared.length - 1))})`}
-                  onClick={() => selectItem(item)}
-                >
-                  <rect width="58" height="18" rx="2" />
-                  <text x="29" y="12" textAnchor="middle">{item.name_zh}</text>
-                </g>
-              ))}
+            <svg className="palace-section-profile__advanced-chart palace-section-profile__radar" viewBox="0 0 340 132" role="img" aria-label="多轴雷达图：当前建筑综合指标">
+              <g transform="translate(92 66)">
+                {[22, 42, 62].map((radius) => (
+                  <polygon
+                    key={radius}
+                    points={radarAxes.map((_, index) => {
+                      const angle = -Math.PI / 2 + index * ((Math.PI * 2) / radarAxes.length)
+                      const point = polarPoint(0, 0, radius, angle)
+                      return `${point.x},${point.y}`
+                    }).join(' ')}
+                  />
+                ))}
+                {radarAxes.map((axis, index) => {
+                  const angle = -Math.PI / 2 + index * ((Math.PI * 2) / radarAxes.length)
+                  const lineEnd = polarPoint(0, 0, 66, angle)
+                  const label = polarPoint(0, 0, 76, angle)
+                  return (
+                    <g key={axis.key}>
+                      <line x1="0" y1="0" x2={lineEnd.x} y2={lineEnd.y} />
+                      <text x={label.x} y={label.y} textAnchor="middle">{axis.label}</text>
+                    </g>
+                  )
+                })}
+                <polygon
+                  className="palace-section-profile__radar-average"
+                  points={radarAverage.map((value, index) => {
+                    const angle = -Math.PI / 2 + index * ((Math.PI * 2) / radarAxes.length)
+                    const point = polarPoint(0, 0, 12 + value * 50, angle)
+                    return `${point.x},${point.y}`
+                  }).join(' ')}
+                />
+                <polygon
+                  className="palace-section-profile__radar-active"
+                  points={radarAxes.map((axis, index) => {
+                    const angle = -Math.PI / 2 + index * ((Math.PI * 2) / radarAxes.length)
+                    const point = polarPoint(0, 0, 12 + axis.value * 50, angle)
+                    return `${point.x},${point.y}`
+                  }).join(' ')}
+                />
+              </g>
+              <g className="palace-section-profile__radar-readout" transform="translate(184 28)">
+                <text x="0" y="0">{activeItem.roof_form}</text>
+                <text x="0" y="24">高度 {formatMetric(activeItem.height, 'm')}</text>
+                <text x="0" y="48">面积 {formatMetric(activeItem.building_area_sqm, 'm²')}</text>
+                <text x="0" y="72">柱数 {formatMetric(activeItem.interior_pillars, '根')}</text>
+              </g>
             </svg>
           </section>
 
-          <section className="palace-section-profile__chart-card palace-section-profile__chart-card--bubble">
+          <section className="palace-section-profile__chart-card palace-section-profile__chart-card--waterfall">
             <div className="palace-section-profile__chart-head">
-              <span>Mass Bubble</span>
-              <strong>{formatMetric(activeItem.height, 'm')} · {formatMetric(activeItem.building_area_sqm, 'm²')}</strong>
+              <span>Waterfall · Gantt</span>
+              <strong>高度跃迁与营建年代</strong>
             </div>
-            <svg className="palace-section-profile__bubble-chart" viewBox="0 0 340 245" role="img" aria-label="宫殿面积高度气泡图">
-              {Array.from({ length: 4 }).map((_, index) => (
-                <g key={index}>
-                  <line x1={46 + index * 84} y1="24" x2={46 + index * 84} y2="204" />
-                  <line x1="46" y1={24 + index * 60} x2="300" y2={24 + index * 60} />
-                </g>
-              ))}
-              <text x="172" y="232" textAnchor="middle">面积 m²</text>
-              <text x="-114" y="14" transform="rotate(-90)" textAnchor="middle">高度 m</text>
-              {prepared.map((item) => (
-                <g
-                  key={`${item.id}-bubble`}
-                  className={item.id === activeItem.id ? 'is-active palace-section-profile__bubble' : 'palace-section-profile__bubble'}
-                  transform={`translate(${scaleRange(item.building_area_sqm ?? minArea, minArea, maxArea, 58, 288)} ${scaleRange(item.height, minHeight, maxHeight, 190, 36)})`}
-                  onClick={() => selectItem(item)}
-                >
-                  <circle
-                    r={7 + ((item.interior_pillars ?? 0) / maxPillars) * 12 + ((item.platform_height_m ?? 0) / maxPlatform) * 4}
-                    fill={item.color}
-                  />
-                  <text y={item.id === activeItem.id ? -18 : -13} textAnchor="middle">{item.name_zh}</text>
-                </g>
-              ))}
+            <svg className="palace-section-profile__advanced-chart palace-section-profile__waterfall" viewBox="0 0 340 132" role="img" aria-label="瀑布图与甘特图：高度变化和建造重修年代">
+              <line x1="24" y1="70" x2="318" y2="70" />
+              {heightDeltas.map(({ item, delta }, index) => {
+                const x = 28 + index * (286 / Math.max(1, heightDeltas.length - 1))
+                const barHeight = scaleRange(Math.abs(delta), 0, maxDelta, 4, 44)
+                const y = delta >= 0 ? 70 - barHeight : 70
+                const active = item.id === activeItem.id
+                return (
+                  <g key={`${item.id}-waterfall`} className={active ? 'is-active palace-section-profile__waterfall-bar' : 'palace-section-profile__waterfall-bar'} onClick={() => selectItem(item)}>
+                    <rect x={x - 9} y={y} width="18" height={barHeight} fill={delta >= 0 ? item.color : '#2E5266'} />
+                    <text x={x} y={delta >= 0 ? y - 4 : y + barHeight + 10} textAnchor="middle">{delta >= 0 ? '+' : ''}{delta.toFixed(1)}</text>
+                  </g>
+                )
+              })}
+              <g className="palace-section-profile__gantt" transform="translate(24 96)">
+                {prepared.map((item, index) => {
+                  const built = item.built_year ?? minYear
+                  const rebuilt = item.rebuilt_year ?? built + 18
+                  const x = scaleRange(built, minYear, maxYear, 0, 286)
+                  const width = Math.max(10, scaleRange(rebuilt, minYear, maxYear, 0, 286) - x)
+                  return (
+                    <g key={`${item.id}-gantt`} className={item.id === activeItem.id ? 'is-active palace-section-profile__gantt-row' : 'palace-section-profile__gantt-row'} transform={`translate(0 ${index * 3.6})`} onClick={() => selectItem(item)}>
+                      <rect x={x} y="0" width={width} height="2.2" fill={item.color} />
+                    </g>
+                  )
+                })}
+                <text x="0" y="30">{minYear}</text>
+                <text x="286" y="30" textAnchor="end">{maxYear}</text>
+              </g>
             </svg>
           </section>
         </aside>
