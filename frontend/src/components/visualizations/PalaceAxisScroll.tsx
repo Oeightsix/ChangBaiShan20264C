@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { PalaceAxisItem } from '../../types/data'
+import type { ArchiveItem, PalaceAxisItem } from '../../types/data'
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion'
 
 interface PalaceAxisScrollProps {
   items: PalaceAxisItem[]
+  archives?: ArchiveItem[]
 }
 
 const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif'] as const
@@ -38,6 +39,35 @@ function buildPhotoCandidates(item: PalaceAxisItem) {
 
   candidates.add('/images/palace/太和殿匾额.jpg')
   return Array.from(candidates)
+}
+
+function normalizeArchiveKey(value: string) {
+  return value
+    .replace(/^palace-/, '')
+    .replace(/殿|宫|门/g, '')
+    .trim()
+    .toLowerCase()
+}
+
+function findArchiveForItem(item: PalaceAxisItem, archives: ArchiveItem[]) {
+  const itemId = normalizeArchiveKey(item.id)
+  const itemName = normalizeArchiveKey(item.name_zh)
+
+  return archives.find((archive) => {
+    const archiveId = normalizeArchiveKey(archive.id)
+    const archiveName = normalizeArchiveKey(archive.name)
+
+    return (
+      archive.name === item.name_zh ||
+      item.name_zh.includes(archive.name) ||
+      archive.name.includes(item.name_zh) ||
+      item.id.includes(archiveId) ||
+      archiveId.includes(itemId) ||
+      itemId.includes(archiveId) ||
+      itemName.includes(archiveName) ||
+      archiveName.includes(itemName)
+    )
+  })
 }
 
 function PalacePhotoAsset({
@@ -220,7 +250,7 @@ function PalaceAxisSilhouette({ activeIndex }: { activeIndex: number }) {
   )
 }
 
-export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
+export default function PalaceAxisScroll({ items, archives = [] }: PalaceAxisScrollProps) {
   const safeItems = items.slice(0, 8)
   const prefersReducedMotion = usePrefersReducedMotion()
   const isMobileViewport = useIsMobileViewport()
@@ -282,6 +312,7 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
 
   const boundedIndex = Math.max(0, Math.min(activeIndex, safeItems.length - 1))
   const activeItem = safeItems[boundedIndex]
+  const activeArchive = activeItem ? findArchiveForItem(activeItem, archives) : undefined
 
   useEffect(() => {
     activeIndexRef.current = boundedIndex
@@ -488,6 +519,18 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
                   <dd>{formatYear(activeItem)}</dd>
                 </div>
               </dl>
+              {activeArchive ? (
+                <div className="palace-axis-card__archive">
+                  <p className="palace-axis-card__archive-title">典藏摘要</p>
+                  <p>{activeArchive.intro_short}</p>
+                  <p>{activeArchive.story}</p>
+                  {activeArchive.refs.length > 0 ? (
+                    <p className="palace-axis-card__refs">
+                      来源：{activeArchive.refs.map((ref) => ref.title).join('；')}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
             </aside>
           </div>
 
@@ -507,6 +550,11 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
                 <h5>{item.name_zh}</h5>
                 <p>{item.function}</p>
                 <p className="palace-axis-step__note">{item.note}</p>
+                {findArchiveForItem(item, archives) ? (
+                  <p className="palace-axis-step__archive">
+                    {findArchiveForItem(item, archives)?.intro_long}
+                  </p>
+                ) : null}
               </div>
             ))}
           </div>
@@ -546,6 +594,11 @@ export default function PalaceAxisScroll({ items }: PalaceAxisScrollProps) {
                   <dd>{item.ritual_rank ?? '未定'}</dd>
                 </div>
               </dl>
+              {findArchiveForItem(item, archives) ? (
+                <p className="palace-axis-mobile-card__archive">
+                  {findArchiveForItem(item, archives)?.intro_short}
+                </p>
+              ) : null}
             </article>
           ))}
         </div>

@@ -157,9 +157,6 @@ export default function PalaceGlobalScaleArena({ items }: PalaceGlobalScaleArena
   const maxArea = Math.max(...prepared.map((item) => item.area_m2), 1)
   const maxLength = Math.max(...prepared.map((item) => item.footprint_length_m ?? 0), 1)
   const maxWidth = Math.max(...prepared.map((item) => item.footprint_width_m ?? 0), 1)
-  const minYear = Math.min(...prepared.map((item) => item.built_year ?? item.completed_year ?? 0))
-  const maxYear = Math.max(...prepared.map((item) => item.completed_year ?? item.built_year ?? 0), 1)
-  const yearSpan = Math.max(maxYear - minYear, 1)
 
   const bubbleWidth = 960
   const bubbleHeight = 320
@@ -175,12 +172,6 @@ export default function PalaceGlobalScaleArena({ items }: PalaceGlobalScaleArena
   const footprintCellH = 128
   const footprintGapX = 24
   const footprintGapY = 22
-
-  const timelineWidth = 960
-  const timelineHeight = 260
-  const timelineMargin = { left: 160, right: 32, top: 34, bottom: 36 }
-  const timelineInnerW = timelineWidth - timelineMargin.left - timelineMargin.right
-  const timelineRowH = 34
 
   return (
     <div className="palace-global-scale">
@@ -369,59 +360,6 @@ export default function PalaceGlobalScaleArena({ items }: PalaceGlobalScaleArena
           </svg>
         </article>
 
-        <article className="palace-global-scale__panel palace-global-scale__panel--timeline">
-          <div className="palace-global-scale__panel-head">
-            <span>Build Span</span>
-            <h5>建造与定型时间带</h5>
-          </div>
-          <svg className="viz-svg" viewBox={`0 0 ${timelineWidth} ${timelineHeight}`} role="img" aria-label="全球宫殿建造区间时间带">
-            <rect width={timelineWidth} height={timelineHeight} fill="rgba(255,255,255,0.62)" />
-            <g transform={`translate(${timelineMargin.left},${timelineMargin.top})`}>
-              <line x1={0} y1={0} x2={timelineInnerW} y2={0} stroke="rgba(61,51,41,0.16)" />
-              <text x={0} y={-10} className="viz-axis-label">{minYear}</text>
-              <text x={timelineInnerW} y={-10} textAnchor="end" className="viz-axis-label">{maxYear}</text>
-
-              {prepared.map((item, index) => {
-                const start = item.built_year ?? item.completed_year ?? minYear
-                const end = item.completed_year ?? item.built_year ?? start
-                const x1 = ((start - minYear) / yearSpan) * timelineInnerW
-                const x2 = ((end - minYear) / yearSpan) * timelineInnerW
-                const y = 24 + index * timelineRowH
-                const active = item.uid === activeItem.uid
-
-                return (
-                  <g
-                    key={`${item.uid}-timeline`}
-                    className="palace-global-scale__timeline-row"
-                    onMouseEnter={() => setActiveId(item.uid)}
-                    onFocus={() => setActiveId(item.uid)}
-                    onClick={() => setActiveId(item.uid)}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <text x={-18} y={y + 4} textAnchor="end" className="viz-axis-text">
-                      {item.name}
-                    </text>
-                    <line
-                      x1={x1}
-                      y1={y}
-                      x2={x2}
-                      y2={y}
-                      stroke={item.color}
-                      strokeWidth={active ? 5 : 3}
-                      strokeOpacity={active ? 0.92 : 0.68}
-                    />
-                    <circle cx={x1} cy={y} r={active ? 5 : 4} fill={item.color} />
-                    <circle cx={x2} cy={y} r={active ? 5 : 4} fill="#fff" stroke={item.color} strokeWidth={2} />
-                    <text x={x2 + 10} y={y + 4} className="viz-meta-text">
-                      {formatYearRange(item)}
-                    </text>
-                  </g>
-                )
-              })}
-            </g>
-          </svg>
-        </article>
       </div>
     </div>
   )

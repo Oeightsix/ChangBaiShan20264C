@@ -28,6 +28,7 @@ interface ThemeChapterFrameProps {
   heroContent?: React.ReactNode
   showSignatureVisual?: boolean
   showArtifacts?: boolean
+  showArchive?: boolean
   archiveContent?: React.ReactNode
   wallLabelBackgroundImage?: string
 }
@@ -251,6 +252,7 @@ export default function ThemeChapterFrame({
   heroContent,
   showSignatureVisual = true,
   showArtifacts = true,
+  showArchive,
   archiveContent,
   wallLabelBackgroundImage,
 }: ThemeChapterFrameProps) {
@@ -327,7 +329,7 @@ export default function ThemeChapterFrame({
   }, [sections.length, setActiveStep])
 
   if (!chapterMeta) return null
-  const showArchive = chapterId !== 'chapter1'
+  const showArchiveSection = showArchive ?? chapterId !== 'chapter1'
   const showHero = showSignatureVisual
   const sectionNumberOffset = showArtifacts ? 2 : 1
   const archiveSectionNumber = sections.length + sectionNumberOffset
@@ -509,7 +511,7 @@ export default function ThemeChapterFrame({
         )
       })}
 
-      {showArchive ? (
+      {showArchiveSection ? (
         <section className="theme-story-section rx">
           <div className="section-label">
             <span className="sl-num t-num">{String(archiveSectionNumber).padStart(2, '0')}</span>

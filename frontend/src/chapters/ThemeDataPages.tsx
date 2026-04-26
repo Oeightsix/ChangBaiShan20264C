@@ -334,6 +334,30 @@ function useGovernanceArchive() {
   return archive
 }
 
+function usePalaceArchive() {
+  const [archive, setArchive] = useState<ChapterArchiveData | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadChapterArchive('chapter4')
+      .then((data) => {
+        if (!isMounted) return
+        setArchive(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setArchive(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return archive
+}
+
 function useYamenTour() {
   const [data, setData] = useState<YamenTourData | null>(null)
 
@@ -1028,6 +1052,7 @@ export function ThemePalacePage() {
   const forbiddenCityEvents = useForbiddenCityEvents()
   const dougongComponents = useDougongComponents()
   const architectureTerms = useArchitectureTerms()
+  const palaceArchive = usePalaceArchive()
 
   const content = useMemo(() => {
     if (
@@ -1078,7 +1103,7 @@ export function ThemePalacePage() {
       {
         label: '岁月跨度',
         value: eventRange,
-        note: '第三部分聚焦建造、重建、灾害三类事件，用时间轴把静态建筑放回历史变迁。',
+        note: '第四部分聚焦建造、重建、灾害三类事件，用时间轴把静态建筑放回历史变迁。',
       },
       {
         label: '全球尺度',
@@ -1095,7 +1120,7 @@ export function ThemePalacePage() {
         kicker: 'Part I',
         title: '中轴叙事长卷',
         summary: '空间序列',
-        content: <PalaceAxisScroll items={palaceAxis} />,
+        content: <PalaceAxisScroll items={palaceAxis} archives={palaceArchive?.items ?? []} />,
       },
       {
         id: 'architectural-hierarchy',
@@ -1113,19 +1138,31 @@ export function ThemePalacePage() {
         ),
       },
       {
+        id: 'palace-section-profile',
+        label: '层台殿影',
+        sublabel: 'Section Profile',
+        kicker: 'Part III',
+        title: '层台殿影：宫殿剖面与礼制高度',
+        summary: '高度 × 台基 × 屋顶',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard accent="var(--accent-gold)">
+              <PalaceSectionProfile items={palaceAxis} />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
         id: 'echoes-of-time',
         label: '岁月回响',
         sublabel: 'Echoes of Time',
-        kicker: 'Part III',
+        kicker: 'Part IV',
         title: '岁月回响：历史变迁的时间轴',
         summary: '营建与灾毁',
         content: (
           <div className="viz-grid viz-grid--single">
             <ChartCard accent="var(--accent-red)">
               <ForbiddenCityEventTimeline events={forbiddenCityEvents} />
-            </ChartCard>
-            <ChartCard eyebrow="Section Profile" title="宫殿剖面图" accent="var(--accent-gold)">
-              <PalaceSectionProfile items={palaceAxis} />
             </ChartCard>
           </div>
         ),
@@ -1134,7 +1171,7 @@ export function ThemePalacePage() {
         id: 'global-scale',
         label: '寰宇宏图',
         sublabel: 'Global Scale',
-        kicker: 'Part IV',
+        kicker: 'Part V',
         title: '寰宇宏图：全球视野下的宫殿对比',
         summary: '全球体量',
         content: (
@@ -1274,6 +1311,7 @@ export function ThemePalacePage() {
     dougongComponents,
     forbiddenCityEvents,
     globalPalaces,
+    palaceArchive,
     palaceAxis,
     taiheHall,
   ])
@@ -1295,6 +1333,7 @@ export function ThemePalacePage() {
       sections={content.sections}
       showSignatureVisual={false}
       showArtifacts={false}
+      showArchive={false}
     />
   )
 }

@@ -5,15 +5,41 @@ interface PalaceHierarchyBubbleMatrixProps {
   items: PalaceAxisItem[]
 }
 
-const ROOF_META: Record<string, { label: string; color: string; shape: 'circle' | 'diamond' | 'square' | 'triangle' }> = {
-  '重檐庑殿顶': { label: '重檐庑殿顶', color: '#B03A2E', shape: 'diamond' },
-  '重檐歇山顶': { label: '重檐歇山顶', color: '#B08D4C', shape: 'circle' },
-  '单檐歇山顶': { label: '单檐歇山顶', color: '#6B8E6B', shape: 'square' },
-  '单檐四角攒尖顶': { label: '单檐四角攒尖顶', color: '#2E5266', shape: 'triangle' },
+interface PreparedPalace extends PalaceAxisItem {
+  area: number
+  height: number
+  roofColor: string
+  roofTier: string
+  rankLabel: string
 }
 
-function roofMeta(roofForm: string) {
-  return ROOF_META[roofForm] ?? { label: roofForm || '屋顶待补', color: '#8B7355', shape: 'circle' as const }
+const AXIS_ORDER = [
+  'daqingmen',
+  'tiananmen',
+  'wumen',
+  'taihemen',
+  'taihedian',
+  'zhonghedian',
+  'baohedian',
+  'qianqinggong',
+]
+
+const ROOF_COLORS: Record<string, string> = {
+  '重檐庑殿顶': '#a8342a',
+  '重檐歇山顶': '#b7863f',
+  '单檐歇山顶': '#527260',
+  '单檐四角攒尖顶': '#315f78',
+}
+
+const PALACE_IMAGES: Record<string, string> = {
+  daqingmen: '/images/palace/大清门.jpg',
+  tiananmen: '/images/palace/天安门.jpg',
+  wumen: '/images/palace/午门.jpg',
+  taihemen: '/images/palace/太和门.jpg',
+  taihedian: '/images/palace/太和殿匾额.jpg',
+  zhonghedian: '/images/palace/中和殿.jpg',
+  baohedian: '/images/palace/保和殿.jpg',
+  qianqinggong: '/images/palace/乾清宫.jpg',
 }
 
 function formatNumber(value: number | undefined, suffix = '') {
@@ -21,186 +47,177 @@ function formatNumber(value: number | undefined, suffix = '') {
   return `${new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format(value as number)}${suffix}`
 }
 
-function scale(value: number, min: number, max: number, outMin: number, outMax: number) {
-  if (max <= min) return (outMin + outMax) / 2
-  return outMin + ((value - min) / (max - min)) * (outMax - outMin)
+function pct(value: number, max: number, floor = 6) {
+  if (!Number.isFinite(value) || max <= 0) return `${floor}%`
+  return `${Math.max(floor, (value / max) * 100)}%`
+}
+
+function roofTier(roofForm: string) {
+  if (roofForm.includes('重檐庑殿')) return '最高屋顶'
+  if (roofForm.includes('重檐')) return '重檐序列'
+  if (roofForm.includes('攒尖')) return '礼仪节点'
+  return '门殿等级'
 }
 
 export default function PalaceHierarchyBubbleMatrix({ items }: PalaceHierarchyBubbleMatrixProps) {
-  const prepared = useMemo(() => {
-    return items
+  const prepared = useMemo<PreparedPalace[]>(() => {
+    const itemMap = new Map(items.map((item) => [item.id, item]))
+    return AXIS_ORDER.map((id) => itemMap.get(id))
+      .filter((item): item is PalaceAxisItem => Boolean(item))
       .filter((item) => Number.isFinite(item.building_area_sqm) && Number.isFinite(item.height_m))
       .map((item) => ({
         ...item,
         area: item.building_area_sqm as number,
         height: item.height_m as number,
-        roof: roofMeta(item.roof_form),
+        roofColor: ROOF_COLORS[item.roof_form] ?? '#80664b',
+        roofTier: roofTier(item.roof_form),
+        rankLabel: item.ritual_rank ? `${item.ritual_rank} 级` : '待补',
       }))
   }, [items])
-  const [activeId, setActiveId] = useState(prepared.find((item) => item.id === 'taihedian')?.id ?? prepared[0]?.id ?? '')
+
+  const [activeId, setActiveId] = useState('taihedian')
 
   if (prepared.length === 0) {
     return <div className="viz-empty-state">宫殿体量数据为空。</div>
   }
 
-  const width = 860
-  const height = 520
-  const margin = { top: 36, right: 44, bottom: 76, left: 86 }
-  const innerW = width - margin.left - margin.right
-  const innerH = height - margin.top - margin.bottom
-  const minArea = Math.min(...prepared.map((item) => item.area))
-  const maxArea = Math.max(...prepared.map((item) => item.area))
-  const minHeight = Math.min(...prepared.map((item) => item.height))
-  const maxHeight = Math.max(...prepared.map((item) => item.height))
-  const maxRank = Math.max(...prepared.map((item) => item.ritual_rank ?? 1), 1)
   const activeItem = prepared.find((item) => item.id === activeId) ?? prepared[0]
-  const roofGroups = Array.from(new Map(prepared.map((item) => [item.roof.label, item.roof])).values())
-  const roofCounts = roofGroups.map((roof) => ({
-    ...roof,
-    count: prepared.filter((item) => item.roof.label === roof.label).length,
-  }))
-  const rankLevels = Array.from(new Set(prepared.map((item) => item.ritual_rank).filter(Boolean) as number[]))
-    .sort((a, b) => b - a)
-    .map((rank) => ({
-      rank,
-      count: prepared.filter((item) => item.ritual_rank === rank).length,
-      totalArea: prepared
-        .filter((item) => item.ritual_rank === rank)
-        .reduce((sum, item) => sum + item.area, 0),
-    }))
-  const maxRankArea = Math.max(...rankLevels.map((item) => item.totalArea), 1)
-  const largestAreaItem = prepared.slice().sort((a, b) => b.area - a.area)[0]
-  const tallestItem = prepared.slice().sort((a, b) => b.height - a.height)[0]
+  const maxArea = Math.max(...prepared.map((item) => item.area), 1)
+  const maxHeight = Math.max(...prepared.map((item) => item.height), 1)
+  const maxPillars = Math.max(...prepared.map((item) => item.interior_pillars ?? 0), 1)
+  const maxPlatform = Math.max(...prepared.map((item) => item.platform_height_m ?? 0), 1)
+  const roofGroups = Array.from(new Map(prepared.map((item) => [item.roof_form, item])).values())
+  const topRankCount = prepared.filter((item) => (item.ritual_rank ?? 0) >= 9).length
+  const meanHeight = prepared.reduce((sum, item) => sum + item.height, 0) / prepared.length
+  const totalAxisArea = prepared.reduce((sum, item) => sum + item.area, 0)
+  const activeImage = PALACE_IMAGES[activeItem.id] ?? '/images/palace/紫禁城俯瞰.jpg'
 
   return (
-    <div className="palace-hierarchy">
-      <div className="palace-hierarchy__stage">
-        <svg className="viz-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="紫禁城建筑等级与体量气泡矩阵">
-          <defs>
-            <filter id="palace-bubble-shadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="rgba(61,39,24,0.22)" />
-            </filter>
-          </defs>
-          <rect width={width} height={height} fill="rgba(255,255,255,0.56)" />
-          <g transform={`translate(${margin.left},${margin.top})`}>
-            {Array.from({ length: 5 }).map((_, index) => {
-              const x = (innerW / 4) * index
-              const y = (innerH / 4) * index
-              return (
-                <g key={index}>
-                  <line x1={x} y1={0} x2={x} y2={innerH} stroke="rgba(61,51,41,0.08)" />
-                  <line x1={0} y1={y} x2={innerW} y2={y} stroke="rgba(61,51,41,0.08)" />
-                </g>
-              )
-            })}
-            <line x1={0} y1={innerH} x2={innerW} y2={innerH} stroke="rgba(61,51,41,0.28)" />
-            <line x1={0} y1={0} x2={0} y2={innerH} stroke="rgba(61,51,41,0.28)" />
-
-            {prepared.map((item) => {
-              const x = scale(item.area, minArea, maxArea, 24, innerW - 24)
-              const y = scale(item.height, minHeight, maxHeight, innerH - 24, 24)
-              const radius = 10 + ((item.ritual_rank ?? 1) / maxRank) * 16
-              const active = item.id === activeItem.id
-              const commonProps = {
-                fill: item.roof.color,
-                fillOpacity: active ? 0.88 : 0.62,
-                stroke: active ? '#2D1F15' : 'rgba(61,51,41,0.42)',
-                strokeWidth: active ? 2.4 : 1.1,
-                filter: active ? 'url(#palace-bubble-shadow)' : undefined,
-              }
-
-              return (
-                <g
-                  key={item.id}
-                  transform={`translate(${x},${y})`}
-                  className="palace-hierarchy__point"
-                  onMouseEnter={() => setActiveId(item.id)}
-                  onFocus={() => setActiveId(item.id)}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`${item.name_zh} ${item.roof_form}`}
-                >
-                  {item.roof.shape === 'diamond' ? (
-                    <rect x={-radius * 0.72} y={-radius * 0.72} width={radius * 1.44} height={radius * 1.44} transform="rotate(45)" {...commonProps} />
-                  ) : item.roof.shape === 'square' ? (
-                    <rect x={-radius} y={-radius} width={radius * 2} height={radius * 2} rx={3} {...commonProps} />
-                  ) : item.roof.shape === 'triangle' ? (
-                    <path d={`M 0 ${-radius * 1.18} L ${radius * 1.15} ${radius} L ${-radius * 1.15} ${radius} Z`} {...commonProps} />
-                  ) : (
-                    <circle r={radius} {...commonProps} />
-                  )}
-                  <text y={radius + 17} textAnchor="middle" className="palace-hierarchy__name">
-                    {item.name_zh}
-                  </text>
-                </g>
-              )
-            })}
-
-            <text x={innerW / 2} y={innerH + 48} textAnchor="middle" className="viz-axis-title">
-              占地面积 m²
-            </text>
-            <text transform={`translate(${-54},${innerH / 2}) rotate(-90)`} textAnchor="middle" className="viz-axis-title">
-              高度 m
-            </text>
-            <text x={0} y={innerH + 24} className="viz-axis-label">{formatNumber(minArea)}</text>
-            <text x={innerW} y={innerH + 24} textAnchor="end" className="viz-axis-label">{formatNumber(maxArea)}</text>
-            <text x={-12} y={innerH} textAnchor="end" className="viz-axis-label">{formatNumber(minHeight)}</text>
-            <text x={-12} y={8} textAnchor="end" className="viz-axis-label">{formatNumber(maxHeight)}</text>
-          </g>
-        </svg>
-      </div>
-
-      <aside className="palace-hierarchy__panel">
-        <span>Architectural Hierarchy</span>
-        <h4>{activeItem.name_zh}</h4>
-        <p>{activeItem.note}</p>
-        <dl>
-          <div><dt>屋顶形式</dt><dd>{activeItem.roof_form}</dd></div>
-          <div><dt>占地面积</dt><dd>{formatNumber(activeItem.area, ' m²')}</dd></div>
-          <div><dt>高度</dt><dd>{formatNumber(activeItem.height, ' m')}</dd></div>
-          <div><dt>礼制等级</dt><dd>{activeItem.ritual_rank ?? '待补'}</dd></div>
-        </dl>
-        <div className="palace-hierarchy__legend">
-          {roofGroups.map((roof) => (
-            <span key={roof.label}>
-              <i style={{ '--roof-color': roof.color } as React.CSSProperties} />
-              {roof.label}
-            </span>
-          ))}
+    <div className="palace-hierarchy palace-hierarchy--board">
+      <section className="palace-hierarchy__hero">
+        <div>
+          <span>Architectural Hierarchy</span>
+          <h4>把等级、屋顶和体量压回同一条中轴线。</h4>
         </div>
-        <div className="palace-hierarchy__roof-counts">
-          {roofCounts.map((roof) => (
-            <article key={`${roof.label}-count`}>
-              <i style={{ '--roof-color': roof.color } as React.CSSProperties} />
-              <span>{roof.label}</span>
-              <strong>{roof.count}</strong>
-            </article>
-          ))}
-        </div>
-      </aside>
+        <p>
+          面积决定视觉宽度，高度决定竖向权重，屋顶形式和台基层数标记礼制级别。点击任一节点即可查看它在禁城序列中的规制身份。
+        </p>
+      </section>
 
-      <div className="palace-hierarchy__insights">
+      <section className="palace-hierarchy__metrics" aria-label="禁城规制总览">
         <article>
-          <span>Dominant Volume</span>
-          <strong>{largestAreaItem.name_zh}</strong>
-          <p>{formatNumber(largestAreaItem.area, ' m²')} · {largestAreaItem.roof_form}</p>
+          <span>中轴样本</span>
+          <strong>{prepared.length}</strong>
+          <p>座核心门殿</p>
         </article>
         <article>
-          <span>Vertical Peak</span>
-          <strong>{tallestItem.name_zh}</strong>
-          <p>{formatNumber(tallestItem.height, ' m')} · 礼制等级 {tallestItem.ritual_rank ?? '待补'}</p>
+          <span>一等礼制</span>
+          <strong>{topRankCount}</strong>
+          <p>座 9 级建筑</p>
         </article>
-        <article className="palace-hierarchy__rank-ladder">
-          <span>Rank Ladder</span>
-          {rankLevels.map((item) => (
-            <div key={item.rank}>
-              <em>{item.rank} 级</em>
-              <i style={{ '--rank-width': `${(item.totalArea / maxRankArea) * 100}%` } as React.CSSProperties} />
-              <b>{item.count} 座</b>
+        <article>
+          <span>平均高度</span>
+          <strong>{formatNumber(meanHeight, 'm')}</strong>
+          <p>含台基与屋顶</p>
+        </article>
+        <article>
+          <span>合计面积</span>
+          <strong>{formatNumber(totalAxisArea, 'm²')}</strong>
+          <p>当前录入样本</p>
+        </article>
+      </section>
+
+      <section className="palace-hierarchy__axis-card" aria-label="紫禁城中轴建筑等级序列">
+        <div className="palace-hierarchy__axis-spine" />
+        {prepared.map((item, index) => {
+          const active = item.id === activeItem.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`palace-hierarchy__axis-node${active ? ' is-active' : ''}`}
+              style={{
+                '--node-width': pct(item.area, maxArea, 24),
+                '--node-height': `${34 + (item.height / maxHeight) * 40}px`,
+                '--roof-color': item.roofColor,
+              } as React.CSSProperties}
+              onClick={() => setActiveId(item.id)}
+            >
+              <span className="palace-hierarchy__axis-index">{String(index + 1).padStart(2, '0')}</span>
+              <span className="palace-hierarchy__mass">
+                <i />
+                <b>{item.name_zh}</b>
+              </span>
+              <span className="palace-hierarchy__axis-meta">
+                {item.rankLabel} · {formatNumber(item.area, 'm²')} · {formatNumber(item.height, 'm')}
+              </span>
+            </button>
+          )
+        })}
+      </section>
+
+      <aside className="palace-hierarchy__focus">
+        <figure>
+          <img src={activeImage} alt={`${activeItem.name_zh}实景`} loading="lazy" decoding="async" />
+          <figcaption>
+            <span>{activeItem.roofTier}</span>
+            <strong>{activeItem.name_zh}</strong>
+          </figcaption>
+        </figure>
+        <div className="palace-hierarchy__focus-body">
+          <span>{activeItem.name_en}</span>
+          <h4>{activeItem.function}</h4>
+          <p>{activeItem.note}</p>
+          <dl>
+            <div><dt>屋顶</dt><dd>{activeItem.roof_form}</dd></div>
+            <div><dt>礼制等级</dt><dd>{activeItem.rankLabel}</dd></div>
+            <div><dt>开间</dt><dd>{formatNumber(activeItem.bay_count, ' 间')}</dd></div>
+            <div><dt>台基</dt><dd>{formatNumber(activeItem.platform_layers, ' 层')} / {formatNumber(activeItem.platform_height_m, 'm')}</dd></div>
+          </dl>
+        </div>
+
+        <section className="palace-hierarchy__compare" aria-label="规制参数横向比较">
+          <div className="palace-hierarchy__compare-head">
+            <span>Regulation Parameters</span>
+            <div className="palace-hierarchy__legend">
+              {roofGroups.map((item) => (
+                <span key={item.roof_form}>
+                  <i style={{ '--roof-color': item.roofColor } as React.CSSProperties} />
+                  {item.roof_form}
+                </span>
+              ))}
             </div>
-          ))}
-        </article>
-      </div>
+          </div>
+          <div className="palace-hierarchy__rows">
+            {prepared.map((item) => (
+              <button
+                key={`${item.id}-row`}
+                type="button"
+                className={item.id === activeItem.id ? 'is-active' : ''}
+                onClick={() => setActiveId(item.id)}
+              >
+                <strong>{item.name_zh}</strong>
+                <span>
+                  <i style={{ '--bar-width': pct(item.area, maxArea), '--bar-color': item.roofColor } as React.CSSProperties} />
+                  <b>{formatNumber(item.area, 'm²')}</b>
+                </span>
+                <span>
+                  <i style={{ '--bar-width': pct(item.height, maxHeight), '--bar-color': '#a8342a' } as React.CSSProperties} />
+                  <b>{formatNumber(item.height, 'm')}</b>
+                </span>
+                <span>
+                  <i style={{ '--bar-width': pct(item.interior_pillars ?? 0, maxPillars), '--bar-color': '#315f78' } as React.CSSProperties} />
+                  <b>{formatNumber(item.interior_pillars, ' 柱')}</b>
+                </span>
+                <span>
+                  <i style={{ '--bar-width': pct(item.platform_height_m ?? 0, maxPlatform), '--bar-color': '#527260' } as React.CSSProperties} />
+                  <b>{formatNumber(item.platform_height_m, 'm')}</b>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </aside>
     </div>
   )
 }
