@@ -60,7 +60,7 @@ const TitleScreen: React.FC<TitleScreenProps> = ({ onFading, onComplete }) => {
             fontFamily: "'Noto Serif SC', serif",
           }}
         >
-          序 <span className="mx-4 opacity-50">·</span> 千木之石
+          千木之石<span className="mx-4 opacity-50">·</span>栖息之智
         </h1>
       </div>
     </div>

@@ -44,7 +44,7 @@ export default function SpotLight({
       </mesh>
       <mesh position={[0, -0.17, 0.08]} rotation={[-Math.PI / 4, 0, 0]}>
         <cylinderGeometry args={[0.06, 0.06, 0.01, 16]} />
-        <meshBasicMaterial color="#f0e199" />
+        <meshBasicMaterial color="#fff7d1" />
       </mesh>
 
       <object3D ref={targetRef} position={[0, -5, 5]} />
@@ -52,7 +52,8 @@ export default function SpotLight({
       <spotLight
         ref={spotLightRef}
         position={[0, -0.2, 0.07]}
-        intensity={80}
+        intensity={150}
+        color="#fff4e0"
         angle={lightAngle}
         penumbra={1}
         decay={2}

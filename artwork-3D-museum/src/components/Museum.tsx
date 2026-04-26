@@ -56,6 +56,9 @@ const Museum: React.FC<MuseumProps> = () => {
 
         {images.map((image, index) => {
           if (index < framePositions.length) {
+            // 为第4张图（索引为3，即中间的匾额）设置更大的宽度
+            const frameWidth = index === 3 ? 4.5 : 1.5;
+            
             return (
               <React.Fragment key={index}>
                 <Frame
@@ -63,6 +66,7 @@ const Museum: React.FC<MuseumProps> = () => {
                   rotation={frameRotations[index]}
                   image={image}
                   index={index}
+                  width={frameWidth}
                   ref={(el) => {
                     frameRefs.current[index] = el;
                   }}

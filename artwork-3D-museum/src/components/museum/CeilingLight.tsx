@@ -11,7 +11,7 @@ export default function CeilingLight({
       </mesh>
       <mesh position={[0, 0.01, 0]}>
         <cylinderGeometry args={[0.08, 0.08, 0.01, 16]} />
-        <meshStandardMaterial color="#ede1a6" metalness={0.3} roughness={0.7} />
+        <meshStandardMaterial color="#fff7d1" metalness={0.3} roughness={0.7} />
       </mesh>
     </group>
   );

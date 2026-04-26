@@ -9,7 +9,7 @@ import type {
   GeoJsonFeatureCollection,
   TimelineData,
 } from '../types/data'
-import { loadBuildingsGeoJson, loadChinaProvinceGeoJson, loadTimelineData } from '../utils/dataLoader'
+import { loadBuildingsGeoJson, loadChinaProvinceGeoJson, loadTimelineData, loadGlobalRivers } from '../utils/dataLoader'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
 
 function formatNumber(value: number) {
@@ -20,11 +20,16 @@ export default function ThemeChapterPrelude() {
   const [buildings, setBuildings] = useState<GeoJsonFeatureCollection<BuildingPointProperties> | null>(null)
   const [provinces, setProvinces] = useState<GeoJsonFeatureCollection<ChinaProvinceFeatureProperties> | null>(null)
   const [timeline, setTimeline] = useState<TimelineData | null>(null)
+  const [rivers, setRivers] = useState<GeoJsonFeatureCollection | null>(null)
 
   useEffect(() => {
     let isMounted = true
 
-    Promise.all([loadBuildingsGeoJson(), loadTimelineData(), loadChinaProvinceGeoJson()])
+    Promise.all([
+      loadBuildingsGeoJson(),
+      loadTimelineData(),
+      loadChinaProvinceGeoJson(),
+    ])
       .then(([buildingsData, timelineData, provinceData]) => {
         if (!isMounted) return
         setBuildings(buildingsData)
@@ -36,6 +41,17 @@ export default function ThemeChapterPrelude() {
         setBuildings(null)
         setProvinces(null)
         setTimeline(null)
+      })
+
+    // Rivers are optional and should never block the Prelude.
+    loadGlobalRivers()
+      .then((riversData) => {
+        if (!isMounted) return
+        setRivers(riversData)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRivers(null)
       })
 
     return () => {
@@ -90,45 +106,48 @@ export default function ThemeChapterPrelude() {
         label: '密度等高线地图',
         sublabel: 'Installation 07 · Density Topography',
         kicker: 'Spatial Installation',
-        title: '古建筑分布密度等高线',
+        title: '木石陈迹的时空地形拓扑',
         summary: '装置 07',
-        content: <AncientDensityContourMap buildings={buildings} provinces={provinces} />,
+        content: (
+          <AncientDensityContourMap
+            buildings={buildings}
+            provinces={provinces}
+            rivers={rivers}
+          />
+        ),
       },
       {
-        id: 'atlas-wall',
-        label: '古建筑图鉴墙',
-        sublabel: 'Installation 09 · Atlas Wall',
-        kicker: 'Atlas Installation',
-        title: '古建筑图鉴重组墙',
-        summary: '装置 09',
-        content: (
-          <div className="prelude-atlas-shell">
-            <AncientCatalogWall data={buildings} />
-          </div>
-        ),
+        id: 'catalog-wall',
+        label: '建筑样本编目墙',
+        sublabel: 'Installation 03 · Cataloging the Ancient',
+        kicker: 'Visual Archive',
+        title: '千年遗珍的全样本数字化编目',
+        summary: '装置 03',
+        content: <AncientCatalogWall data={buildings} />,
       },
     ]
 
     return { stats, sections }
-  }, [buildings, provinces, timeline])
+  }, [buildings, provinces, timeline, rivers])
 
   if (!content) {
     return (
-      <div className="theme-story-loading">
-        <span>Loading Prelude</span>
-        <strong>正在加载序章的样本总览与时空泳道</strong>
+      <div className="prelude-loading">
+        <div className="prelude-loading__spinner" />
+        <p>正在读取时空样本数据...</p>
       </div>
     )
   }
 
   return (
-    <ThemeChapterFrame
-      chapterId="chapter1"
-      intro="千年木石"
-      stats={content.stats}
-      sections={content.sections}
-      heroContent={<HeroEaves3D />}
-      wallLabelBackgroundImage="/images/hero/古建群横向长景.jpg"
-    />
+    <div className="theme-prelude">
+      <HeroEaves3D />
+      <ThemeChapterFrame
+        chapterId="chapter1"
+        intro="千年木石"
+        stats={content.stats}
+        sections={content.sections}
+      />
+    </div>
   )
 }

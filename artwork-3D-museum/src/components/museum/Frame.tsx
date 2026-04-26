@@ -8,13 +8,14 @@ interface FrameProps {
   rotation: [number, number, number];
   image: ImageMetadata;
   index: number;
+  width?: number; // 添加可选的 width 属性
   onFrameClick?: (index: number) => void;
 }
 
 useFont.preload(`${import.meta.env.BASE_URL}fonts/Inter_28pt-SemiBold.ttf`);
 
 const Frame = forwardRef<THREE.Mesh, FrameProps>(
-  ({ position, rotation, image, index, onFrameClick }, ref) => {
+  ({ position, rotation, image, index, width = 1.5, onFrameClick }, ref) => {
     const [hovered, setHovered] = useState(false);
 
     const [error, setError] = useState(false);
@@ -44,7 +45,6 @@ const Frame = forwardRef<THREE.Mesh, FrameProps>(
 
     const aspectRatio =
       texture && texture.image ? texture.image.width / texture.image.height : 1;
-    const width = 1.5;
     const height = width / aspectRatio;
 
     React.useEffect(() => {
