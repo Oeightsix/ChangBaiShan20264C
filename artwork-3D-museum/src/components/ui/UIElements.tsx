@@ -3,7 +3,11 @@ import TourControls from "./TourControls";
 import { useAnimation } from "../../contexts/AnimationContext";
 import TitleScreen from "./TitleOverlay";
 
-const UIElements: React.FC = () => {
+interface UIElementsProps {
+  hideTourControls?: boolean;
+}
+
+const UIElements: React.FC<UIElementsProps> = ({ hideTourControls = false }) => {
   const {
     currentScreen,
     handleTitleFading,
@@ -21,7 +25,7 @@ const UIElements: React.FC = () => {
       )}
 
       {/* UI controls (visible only in scene mode) */}
-      {currentScreen === "scene" && (
+      {currentScreen === "scene" && !hideTourControls && (
         <>
           <TourControls
             style={{

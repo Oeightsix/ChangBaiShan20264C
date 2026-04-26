@@ -97,8 +97,9 @@ const R_SCROLL_H = 1080
 const R_HORIZON_Y = 640
 const R_RIVER_H = 120
 const R_LAND_BOTTOM = R_SCROLL_H - 180
-const R_OPEN_FLAP_W = 420
-const R_CLOSE_FLAP_W = 420
+// Reserve minimal "scroll flap" space so the panorama content starts near the left edge.
+const R_OPEN_FLAP_W = 48
+const R_CLOSE_FLAP_W = 160
 
 function rColWidth(idx: number): number {
   const total = (['minju', 'guanfu', 'huanggong', 'qiaoliang'] as LaneKey[])
@@ -114,6 +115,8 @@ const R_COL_X: number[] = (() => {
   return out
 })()
 const R_TOTAL_W = R_OPEN_FLAP_W + R_COL_W.reduce((a, b) => a + b, 0) + R_CLOSE_FLAP_W
+// Trim the lead-in blank area so colored content starts closer to the left viewport edge.
+const R_LEAD_TRIM = 140
 
 function prngLocal(s: string): () => number {
   let h = 2166136261
@@ -180,10 +183,10 @@ function buildMountainPath(
 // ─────────────────────────────────────────────────────────────────────────────
 
 const MOUNTAIN_DATA = DYNASTIES.map((_, i) => ({
-  far: buildMountainPath(i, R_COL_W[i], R_COL_X[i], R_HORIZON_Y - 50, 340, 'minju', 'far'),
-  mid: buildMountainPath(i, R_COL_W[i], R_COL_X[i], R_HORIZON_Y - 20, 280, 'minju', 'mid'),
-  near: buildMountainPath(i, R_COL_W[i], R_COL_X[i], R_HORIZON_Y, 220, 'minju', 'near'),
-  hill: buildMountainPath(i, R_COL_W[i], R_COL_X[i], R_LAND_BOTTOM, 120, 'guanfu', 'hill'),
+  far: buildMountainPath(i, R_COL_W[i], R_COL_X[i], R_HORIZON_Y - 50, 250, 'minju', 'far'),
+  mid: buildMountainPath(i, R_COL_W[i], R_COL_X[i], R_HORIZON_Y - 20, 220, 'minju', 'mid'),
+  near: buildMountainPath(i, R_COL_W[i], R_COL_X[i], R_HORIZON_Y, 190, 'minju', 'near'),
+  hill: buildMountainPath(i, R_COL_W[i], R_COL_X[i], R_LAND_BOTTOM, 250, 'guanfu', 'hill'),
 }))
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -352,7 +355,7 @@ const PAVILION_DATA: PavilionItem[][] = DYNASTIES.map((_, idx) => {
     return {
       cx: R_COL_X[idx] + fx * R_COL_W[idx],
       cy: R_HORIZON_Y - altitude,
-      scale: 0.8 + rand() * 0.5,
+      scale: 4 + rand() * 0.5,
       phase: rand() * Math.PI * 2,
     }
   })
@@ -401,7 +404,7 @@ const BRIDGE_DATA: BridgeItem[][] = DYNASTIES.map((_, idx) => {
     const fx = 0.08 + rand() * 0.84
     return {
       cx: R_COL_X[idx] + fx * R_COL_W[idx],
-      size: 0.7 + rand() * 0.9,
+      size: 3 + rand() * 0.9,
       phase: rand(),
     }
   })
@@ -537,7 +540,7 @@ function OpeningFlapR({ revealT, scale = 1 }: { revealT: number; scale?: number 
     <g opacity={revealT}>
 
 
-      <g transform={`translate(210, ${R_SCROLL_H - 160})`}
+      <g transform={`translate(${Math.max(56, R_OPEN_FLAP_W * 0.5)}, ${R_SCROLL_H - 160})`}
         opacity={clamp((revealT - 0.3) / 0.4, 0, 1)}>
         <rect x={-38} y={-38} width={76} height={76} fill="var(--cinnabar)"
           opacity="0.88" filter="url(#r-wash)" />
@@ -583,56 +586,28 @@ function ColophonR({ x, revealT, scale = 1 }: { x: number; revealT: number; scal
 // ─────────────────────────────────────────────────────────────────────────────
 
 function ScrollRodR({ x, side }: { x: number; side: 'left' | 'right' }) {
-  const rodW = 44
-  const capH = 30
+  const rodW = 120
+  const capH = 42
   return (
     <g>
       <rect
-        x={side === 'left' ? x + 14 : x - 78}
-        y={0} width={64} height={R_SCROLL_H}
-        fill="var(--silk)" opacity="0.8"
+        x={side === 'left' ? x + 8 : x - 108}
+        y={0}
+        width={58}
+        height={R_SCROLL_H}
+        fill="var(--silk)"
+        opacity="0.62"
       />
       <rect x={x - rodW / 2} y={-capH} width={rodW} height={R_SCROLL_H + capH * 2}
         fill="url(#rod-grad)"
       />
-      <rect x={x - rodW / 2 - 6} y={-capH - 8} width={rodW + 12} height={capH + 8}
+      <rect x={x - rodW / 2 - 12} y={-capH - 12} width={rodW + 24} height={capH + 12}
         fill="url(#rod-cap)"
       />
-      <rect x={x - rodW / 2 - 6} y={R_SCROLL_H} width={rodW + 12} height={capH + 8}
+      <rect x={x - rodW / 2 - 12} y={R_SCROLL_H} width={rodW + 24} height={capH + 12}
         fill="url(#rod-cap)"
       />
     </g>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Header chrome overlay
-// ─────────────────────────────────────────────────────────────────────────────
-
-function HeaderChromeR({ active, activeIdx, panProgress }: {
-  active: typeof DYNASTIES[number]
-  activeIdx: number
-  panProgress: number
-}) {
-  const total = (['minju', 'guanfu', 'huanggong', 'qiaoliang'] as LaneKey[])
-    .reduce((s, k) => s + DISTRIBUTION[k][activeIdx], 0)
-  return (
-    <div style={{
-      position: 'absolute', left: 0, right: 0, top: 0,
-      padding: '48px 48px 0',
-      display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-      pointerEvents: 'none', zIndex: 5,
-      color: 'var(--chrome-ink)',
-    }}>
-      <div>
-        <div style={{
-          marginTop: 4, fontFamily: 'var(--font-serif)',
-          fontSize: 26, letterSpacing: '0.04em', fontWeight: 600
-        }}>
-          当前朝代
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -649,14 +624,17 @@ function LegendR() {
   ] as const
   return (
     <div style={{
-      position: 'absolute', left: 48, right: 48, bottom: 92,
-      display: 'flex', flexWrap: 'wrap', gap: 16, padding: '10px 16px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 12,
+      padding: '14px 10px',
+      marginTop: 18,
       background: 'var(--chrome-bg)', border: '1px solid var(--chrome-border)',
       borderRadius: 2,
-      pointerEvents: 'none', zIndex: 5, color: 'var(--chrome-ink)',
+      color: 'var(--chrome-ink)',
     }}>
       {items.map(it => (
-        <div key={it.k} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div key={it.k} style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 72 }}>
           <svg width="22" height="16" viewBox="0 0 22 16">
             {it.glyph === 'mountain' && (
               <polygon points="2,14 8,4 12,10 16,2 20,14" fill={it.c} opacity="0.85" />
@@ -687,61 +665,6 @@ function LegendR() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Dynasty ruler (bottom)
-// ─────────────────────────────────────────────────────────────────────────────
-
-function DynastyRulerR({
-  activeIdx,
-  panProgress,
-}: {
-  activeIdx: number
-  panProgress: number
-}) {
-  return (
-    <>
-      <div style={{
-        position: 'absolute', left: 48, right: 48, bottom: 76,
-        height: 2, pointerEvents: 'none', zIndex: 5,
-        background: 'rgba(61, 51, 41, 0.1)',
-        borderRadius: 1,
-      }}>
-        <div style={{
-          width: `${clamp(panProgress, 0, 1) * 100}%`,
-          height: '100%',
-          background: 'linear-gradient(90deg, var(--gold), var(--cinnabar))',
-          transition: 'width 160ms linear',
-          borderRadius: 1,
-        }} />
-      </div>
-      <div style={{
-        position: 'absolute', left: 48, right: 48, bottom: 32,
-        display: 'flex', height: 38, pointerEvents: 'none', zIndex: 5,
-      }}>
-        {DYNASTIES.map((d, i) => {
-          const act = i === activeIdx
-          return (
-            <div key={d.key} style={{
-              flex: R_COL_W[i],
-              borderTop: act ? '2px solid var(--gold)' : '1px solid var(--chrome-border)',
-              padding: '6px 4px 0', textAlign: 'center',
-              color: act ? 'var(--chrome-ink)' : 'var(--chrome-ink-mute)',
-              transition: 'color 300ms, border-color 300ms',
-            }}>
-              <div style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: act ? 14 : 11, letterSpacing: '0.08em', lineHeight: 1
-              }}>
-                {d.label}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // RiverScene — main visual
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -756,10 +679,10 @@ function RiverScene({ panProgress, animT }: { panProgress: number; animT: number
 
   const t = animT  // subtle animation clock (water, pavilion bob)
 
-  const maxShift = Math.max(0, R_TOTAL_W - R_STAGE_W)
-  const shiftX = -panProgress * maxShift
+  const maxShift = Math.max(0, R_TOTAL_W - R_STAGE_W - R_LEAD_TRIM)
+  const shiftX = -(R_LEAD_TRIM + panProgress * maxShift)
 
-  const viewportCenter = panProgress * maxShift + R_STAGE_W / 2
+  const viewportCenter = R_LEAD_TRIM + panProgress * maxShift + R_STAGE_W / 2
   let activeIdx = 0, best = Infinity
   DYNASTIES.forEach((_, i) => {
     const c = R_COL_X[i] + R_COL_W[i] / 2
@@ -839,14 +762,10 @@ function RiverScene({ panProgress, animT }: { panProgress: number; animT: number
           <line x1={0} x2={R_TOTAL_W} y1={R_SCROLL_H - 50} y2={R_SCROLL_H - 50}
             stroke="var(--brocade-edge)" strokeWidth="0.8" />
 
-          <ScrollRodR x={20} side="left" />
+          <ScrollRodR x={20 + R_LEAD_TRIM} side="left" />
           <ScrollRodR x={R_TOTAL_W - 20} side="right" />
         </g>
       </svg>
-
-      <HeaderChromeR active={DYNASTIES[activeIdx]} activeIdx={activeIdx} panProgress={panProgress} />
-      <LegendR />
-      <DynastyRulerR activeIdx={activeIdx} panProgress={panProgress} />
     </>
   )
 }
@@ -940,35 +859,7 @@ export default function TemporalPanorama3D({ data }: { data: any }) {
 
   // A short opening drift makes the scroll physically reveal itself without
   // turning the installation into an autoplay carousel.
-  useEffect(() => {
-    let startTs: number | null = null
-    const delayMs = 420
-    const durationMs = 2200
-    const targetProgress = 0.055
-
-    const step = (ts: number) => {
-      if (userInteractedRef.current) return
-      if (startTs == null) startTs = ts
-
-      const elapsed = ts - startTs
-      if (elapsed < delayMs) {
-        introRafRef.current = requestAnimationFrame(step)
-        return
-      }
-
-      const t = clamp((elapsed - delayMs) / durationMs, 0, 1)
-      setPanProgress(targetProgress * Easing.easeInOutSine(t))
-
-      if (t < 1) {
-        introRafRef.current = requestAnimationFrame(step)
-      }
-    }
-
-    introRafRef.current = requestAnimationFrame(step)
-    return () => {
-      if (introRafRef.current != null) cancelAnimationFrame(introRafRef.current)
-    }
-  }, [])
+  // Disabled autoplay drift: panorama stays still until user interaction.
 
   // ── Wheel → pan ───────────────────────────────────────────────────────
   useEffect(() => {
@@ -980,7 +871,7 @@ export default function TemporalPanorama3D({ data }: { data: any }) {
       if (introRafRef.current != null) cancelAnimationFrame(introRafRef.current)
       const dominantDelta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
       const logicalDelta = dominantDelta * (R_STAGE_W / Math.max(1, el.clientWidth))
-      const maxShift = Math.max(1, R_TOTAL_W - R_STAGE_W)
+      const maxShift = Math.max(1, R_TOTAL_W - R_STAGE_W - R_LEAD_TRIM)
       setPanProgress(p => clamp(p + logicalDelta / maxShift, 0, 1))
     }
     el.addEventListener('wheel', onWheel, { passive: false })
@@ -1002,7 +893,7 @@ export default function TemporalPanorama3D({ data }: { data: any }) {
     lastXRef.current = e.clientX
     const el = wrapRef.current
     const logicalDx = dx * (R_STAGE_W / Math.max(1, el?.clientWidth ?? R_STAGE_W))
-    const maxShift = Math.max(1, R_TOTAL_W - R_STAGE_W)
+    const maxShift = Math.max(1, R_TOTAL_W - R_STAGE_W - R_LEAD_TRIM)
     setPanProgress(p => clamp(p - logicalDx / maxShift, 0, 1))
   }, [dragging])
 
@@ -1010,16 +901,30 @@ export default function TemporalPanorama3D({ data }: { data: any }) {
 
   return (
     <div className="tp3d">
-      <div
-        className="tp3d-wrap"
-        ref={wrapRef}
-        style={{ cursor: dragging ? 'grabbing' : 'grab' }}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      >
-        <RiverScene panProgress={panProgress} animT={animT} />
+      <div style={{ display: 'grid', gridTemplateColumns: '110px minmax(0, 1fr)', alignItems: 'stretch' }}>
+        <div
+          style={{
+            borderBlock: '1px solid rgba(61, 51, 41, 0.12)',
+            borderInlineStart: '1px solid rgba(61, 51, 41, 0.08)',
+            borderInlineEnd: '1px solid rgba(61, 51, 41, 0.08)',
+            background:
+              'radial-gradient(380px 240px at 50% 22%, rgba(212, 168, 75, 0.12), transparent 72%), linear-gradient(180deg, var(--stage-fg, #fbf4df), var(--stage-bg, #e8dcc0))',
+            paddingInline: 6,
+          }}
+        >
+          <LegendR />
+        </div>
+        <div
+          className="tp3d-wrap"
+          ref={wrapRef}
+          style={{ cursor: dragging ? 'grabbing' : 'grab' }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <RiverScene panProgress={panProgress} animT={animT} />
+        </div>
       </div>
     </div>
   )

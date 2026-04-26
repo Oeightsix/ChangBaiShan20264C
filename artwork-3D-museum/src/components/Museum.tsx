@@ -11,15 +11,14 @@ import { CameraManager } from "./museum/CameraManager";
 import SpotlightGroup from "./museum/SpotlightGroup";
 import { useTour } from "../contexts/TourContext";
 import CeilingLight from "./museum/CeilingLight";
-import { drawingImages } from "../config/imagesConfig";
+import GalleryAmbientLights from "./museum/GalleryAmbientLights";
 
 interface MuseumProps {
   images: ImageMetadata[];
+  onOpenInstallation?: (installationId: string) => void;
 }
 
-const images = drawingImages;
-
-const Museum: React.FC<MuseumProps> = () => {
+const Museum: React.FC<MuseumProps> = ({ images, onOpenInstallation }) => {
   const { currentFrameIndex, setCurrentFrameIndex, startTour, quitTour } =
     useTour();
   const frameRefs = useRef<(THREE.Mesh | null)[]>([]);
@@ -29,7 +28,7 @@ const Museum: React.FC<MuseumProps> = () => {
     while (frameRefs.current.length < images.length) {
       frameRefs.current.push(null);
     }
-  }, []);
+  }, [images.length]);
 
   const { framePositions, frameRotations } = calculateFramePositions(
     defaultRoomDimensions,
@@ -56,9 +55,20 @@ const Museum: React.FC<MuseumProps> = () => {
 
         {images.map((image, index) => {
           if (index < framePositions.length) {
-            // 为第4张图（索引为3，即中间的匾额）设置更大的宽度
-            const frameWidth = index === 3 ? 4.5 : 1.5;
-            
+            // 展位宽度配置表 (在此直接修改数字即可调节大小)
+            const EXHIBIT_WIDTHS: Record<number, number> = {
+              0: 2.0, // 左一：空间脉动
+              1: 1.8, // 左二：时空长卷
+              2: 1.5, // 左三：古建万象
+              3: 4.0, // 正中：木石章匾额 (大)
+              4: 2.0, // 右一：智慧波动
+              5: 1.8, // 右二：形制矩阵
+              6: 2.0, // 右三：大地融合
+            };
+
+            const frameWidth = EXHIBIT_WIDTHS[index] || 1.5;
+
+
             return (
               <React.Fragment key={index}>
                 <Frame
@@ -71,6 +81,27 @@ const Museum: React.FC<MuseumProps> = () => {
                     frameRefs.current[index] = el;
                   }}
                   onFrameClick={(idx) => {
+                    // The "time panorama" frame opens the embedded density topology installation.
+                    if (idx === 0 && onOpenInstallation) {
+                      onOpenInstallation("temporal-panorama");
+                      return;
+                    }
+
+                    if (idx === 1 && onOpenInstallation) {
+                      onOpenInstallation("density-topography");
+                      return;
+                    }
+
+                    if (idx === 2 && onOpenInstallation) {
+                      onOpenInstallation("ancient-catalog");
+                      return;
+                    }
+
+                    if ((idx === 4 || idx === 5) && onOpenInstallation) {
+                      onOpenInstallation("residence-matrix");
+                      return;
+                    }
+
                     if (setCurrentFrameIndex) {
                       if (idx === currentFrameIndex) {
                         quitTour();
@@ -88,8 +119,7 @@ const Museum: React.FC<MuseumProps> = () => {
           return null;
         })}
 
-        <ambientLight intensity={0.5} />
-        <directionalLight intensity={3.0} position={[0, -100, 5]} />
+        <GalleryAmbientLights />
 
         <SpotlightGroup roomHeight={defaultRoomDimensions.height} />
         <CeilingLight position={[-0.75, 3.95, 5]} />

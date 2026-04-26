@@ -10,6 +10,12 @@ interface AncientDensityContourMapProps {
   buildings: GeoJsonFeatureCollection<BuildingPointProperties>
   provinces: GeoJsonFeatureCollection<ChinaProvinceFeatureProperties>
   rivers?: GeoJsonFeatureCollection | null
+  projectionScale?: number
+  projectionCenter?: [number, number]
+  projectionTranslateY?: number
+  showEnglishFooterLabel?: boolean
+  autoPlayOnceFromStart?: boolean
+  autoPlayIntervalMs?: number
 }
 
 const TYPE_META: Array<{ key: string; label: string; color: string }> = [
@@ -23,6 +29,12 @@ export default function AncientDensityContourMap({
   buildings,
   provinces,
   rivers,
+  projectionScale = 850,
+  projectionCenter = [104.5, 37.5],
+  projectionTranslateY = 0,
+  showEnglishFooterLabel = true,
+  autoPlayOnceFromStart = false,
+  autoPlayIntervalMs = 550,
 }: AncientDensityContourMapProps) {
   const centuries = useMemo(() => {
     return Array.from(
@@ -34,7 +46,9 @@ export default function AncientDensityContourMap({
     ).sort((a, b) => a - b)
   }, [buildings])
 
-  const initialCentury = centuries[centuries.length - 1] ?? 20
+  const minCentury = centuries[0] ?? -3
+  const maxCenturyAvailable = centuries[centuries.length - 1] ?? 20
+  const initialCentury = autoPlayOnceFromStart ? minCentury : maxCenturyAvailable
   const [maxCentury, setMaxCentury] = useState(initialCentury)
   const [selectedTypes, setSelectedTypes] = useState<Record<string, boolean>>({
     民居: true,
@@ -50,10 +64,10 @@ export default function AncientDensityContourMap({
   const projection = useMemo(() => {
     return d3
       .geoMercator()
-      .center([104.5, 37.5])
-      .scale(850)
-      .translate([svgWidth / 2, svgHeight / 2])
-  }, [svgWidth, svgHeight])
+      .center(projectionCenter)
+      .scale(projectionScale)
+      .translate([svgWidth / 2, svgHeight / 2 + projectionTranslateY])
+  }, [svgWidth, svgHeight, projectionCenter, projectionScale, projectionTranslateY])
 
   const mapPath = useMemo(() => {
     return d3.geoPath().projection(projection)
@@ -97,10 +111,10 @@ export default function AncientDensityContourMap({
   }, [filteredPoints, svgHeight, svgWidth])
 
   const maxValue = d3.max(contours, (item) => item.value) ?? 0
-  // 拓扑渐变色：从 冰晶色 到 深靛青 (矿物色系)
+  // 拓扑渐变色：从 冰薄荷 到 荧光翠绿 (#1ff29a 色系)
   const contourColor = d3
     .scaleSequential<string>(
-      d3.interpolateRgbBasis(['#F8F9FA', '#C1D9E1', '#74B9FF', '#0984E3', '#003E73'])
+      d3.interpolateRgbBasis(['#F0FFF9', '#A7FFD9', '#1FF29A', '#16A66D', '#0D5C3C'])
     )
     .domain([0, maxValue || 1])
 
@@ -123,6 +137,38 @@ export default function AncientDensityContourMap({
       .map((feature) => mapPath(feature as any) ?? '')
       .filter((value): value is string => Boolean(value))
   }, [mapPath, rivers])
+
+  const autoplayTimerRef = React.useRef<number | null>(null)
+
+  React.useEffect(() => {
+    if (!autoPlayOnceFromStart) return
+    if (autoplayTimerRef.current !== null) {
+      window.clearInterval(autoplayTimerRef.current)
+      autoplayTimerRef.current = null
+    }
+
+    setMaxCentury(minCentury)
+    let cursor = minCentury
+    autoplayTimerRef.current = window.setInterval(() => {
+      cursor += 1
+      if (cursor >= maxCenturyAvailable) {
+        setMaxCentury(maxCenturyAvailable)
+        if (autoplayTimerRef.current !== null) {
+          window.clearInterval(autoplayTimerRef.current)
+          autoplayTimerRef.current = null
+        }
+        return
+      }
+      setMaxCentury(cursor)
+    }, autoPlayIntervalMs)
+
+    return () => {
+      if (autoplayTimerRef.current !== null) {
+        window.clearInterval(autoplayTimerRef.current)
+        autoplayTimerRef.current = null
+      }
+    }
+  }, [autoPlayIntervalMs, autoPlayOnceFromStart, maxCenturyAvailable, minCentury])
 
   return (
     <div className="density-contour">
@@ -156,11 +202,17 @@ export default function AncientDensityContourMap({
           <input
             id="density-century-slider"
             type="range"
-            min={centuries[0] ?? -3}
-            max={centuries[centuries.length - 1] ?? 20}
+            min={minCentury}
+            max={maxCenturyAvailable}
             step={1}
             value={maxCentury}
-            onChange={(event) => setMaxCentury(Number(event.target.value))}
+            onChange={(event) => {
+              if (autoplayTimerRef.current !== null) {
+                window.clearInterval(autoplayTimerRef.current)
+                autoplayTimerRef.current = null
+              }
+              setMaxCentury(Number(event.target.value))
+            }}
           />
         </div>
       </div>
@@ -217,7 +269,7 @@ export default function AncientDensityContourMap({
             </g>
           )}
 
-          {/* 4. 拓扑数据层 (矿物靛蓝) */}
+          {/* 4. 拓扑数据层 (荧光青绿) */}
           <g clipPath="url(#china-mask)">
             <g className="contour-stack">
               {contours.map((contour, index) => (
@@ -234,9 +286,9 @@ export default function AncientDensityContourMap({
                     <path
                       d={contourPath(contour as any) ?? ''}
                       fill="none"
-                      stroke="#003E73"
+                      stroke="#0D5C3C" // 深墨绿描边
                       strokeOpacity={0.3}
-                      strokeWidth={0.5}
+                      strokeWidth={3} // 适当降低刚才增加的厚度，保持精致
                       transform={`translate(0, -${index * 2.6})`}
                     />
                   )}
@@ -244,22 +296,54 @@ export default function AncientDensityContourMap({
               ))}
             </g>
 
-            {/* 5. 样本散点 */}
+            {/* 5. 样本散点 (形状编码：比单纯颜色更稳健) */}
             <g className="point-scatter">
               {filteredPoints.map((point, index) => {
-                const meta = TYPE_META.find(m => m.key === point.type);
-                return (
-                  <circle
-                    key={`point-${index}`}
-                    cx={point.x}
-                    cy={point.y}
-                    r={2.0}
-                    fill={meta?.color || '#333'}
-                    stroke="rgba(255,255,255,0.9)"
-                    strokeWidth="0.6"
-                    style={{ transform: `translate(0, -${contours.length * 1.2}px)` }}
-                  />
-                );
+                const meta = TYPE_META.find((m) => m.key === point.type)
+                const x = point.x
+                const y = point.y
+                const size = 4.2 // 基础尺寸
+                const commonProps = {
+                  fill: meta?.color || '#333',
+                  stroke: 'rgba(255,255,255,0.9)',
+                  strokeWidth: 1.2,
+                  style: { transform: `translate(0, -${contours.length * 1.3}px)` },
+                }
+
+                if (point.type === '民居') {
+                  return <circle key={`p-${index}`} cx={x} cy={y} r={size} {...commonProps} />
+                }
+                if (point.type === '官府') {
+                  return (
+                    <rect
+                      key={`p-${index}`}
+                      x={x - size}
+                      y={y - size}
+                      width={size * 2}
+                      height={size * 2}
+                      {...commonProps}
+                    />
+                  )
+                }
+                if (point.type === '皇宫') {
+                  return (
+                    <polygon
+                      key={`p-${index}`}
+                      points={`${x},${y - size * 1.2} ${x - size * 1.1},${y + size * 0.8} ${x + size * 1.1},${y + size * 0.8}`}
+                      {...commonProps}
+                    />
+                  )
+                }
+                if (point.type === '桥梁') {
+                  return (
+                    <polygon
+                      key={`p-${index}`}
+                      points={`${x},${y - size * 1.2} ${x - size * 1.2},${y} ${x},${y + size * 1.2} ${x + size * 1.2},${y}`}
+                      {...commonProps}
+                    />
+                  )
+                }
+                return null
               })}
             </g>
           </g>
@@ -278,17 +362,6 @@ export default function AncientDensityContourMap({
           </g>
 
           {/* 7. 标注文字 */}
-          <text
-            x={svgWidth - padding}
-            y={svgHeight - padding}
-            fontFamily="'Noto Serif SC', serif"
-            fontSize="12"
-            letterSpacing="0.2em"
-            fill="rgba(61,51,41,0.4)"
-            textAnchor="end"
-          >
-            TRACES OF MILLENNIAL WOOD AND STONE · SPATIAL TOPOGRAPHY
-          </text>
         </svg>
       </div>
     </div>

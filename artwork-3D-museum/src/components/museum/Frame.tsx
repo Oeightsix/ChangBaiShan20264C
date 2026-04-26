@@ -98,11 +98,11 @@ const Frame = forwardRef<THREE.Mesh, FrameProps>(
           </mesh>
         </mesh>
 
-        <mesh position={[width / 2 + 0.2, height / 2 - 0.2, -0.05]}>
+        <mesh position={[width / 2 + 0.1, height / 2 - 0.2, -0.05]}>
           <Text
             position={[0, 0, 0.015]}
-            fontSize={0.06}
-            color="#eee"
+            fontSize={0.045}
+            color="#8A8378"
             anchorX="left"
             anchorY="middle"
             maxWidth={0.7}

@@ -45,7 +45,7 @@ function createPage(
     groupId: 'chapters',
     groupSlug: 'chapters',
     pageSlug,
-    route: `/platform/${pageSlug}`,
+    route: (chapterId === 'chapter1' || chapterId === 'chapter2') ? '/platform/museum' : `/platform/${pageSlug}`,
     chapterId,
     accent: chapter.accent,
   }

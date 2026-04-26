@@ -19,19 +19,28 @@ type GLTFResult = GLTF & {
   };
 };
 
-export function MetalBench(props: JSX.IntrinsicElements["group"]) {
-  const { nodes, materials } = useGLTF(
+export function MetalBench(props: any) {
+  const { nodes } = useGLTF(
     `${import.meta.env.BASE_URL}models/metal_bench.glb`
   ) as GLTFResult;
+
+  // 使用传入的 scale 或默认 scale
+  const finalScale = props.scale || [0.45, 0.5, 0.4];
+
   return (
-    <group {...props} dispose={null} scale={[0.45, 0.5, 0.4]}>
+    <group {...props} dispose={null} scale={finalScale}>
       <mesh
         castShadow
         receiveShadow
         geometry={nodes.Object_4.geometry}
-        material={materials.Metal}
         position={[0, 1.21, 0]}
-      />
+      >
+        <meshStandardMaterial 
+          color="#2B2A28" 
+          metalness={0.25} 
+          roughness={0.62} 
+        />
+      </mesh>
     </group>
   );
 }

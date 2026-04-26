@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import * as d3 from 'd3'
 import type {
   BuildingPointProperties,
@@ -51,6 +51,21 @@ export default function EnvLayerCompositeMap({
   provinces,
   initialType = '民居',
 }: EnvLayerCompositeMapProps) {
+  const availableTypes = useMemo(() => {
+    const typeSet = new Set<string>()
+    buildings.features.forEach((feature) => {
+      const t = feature.properties?.bld_type
+      if (typeof t === 'string' && t.trim()) {
+        typeSet.add(t)
+      }
+    })
+
+    const preferredOrder = TYPE_META.map((item) => item.key)
+    const orderedKnown = preferredOrder.filter((key) => typeSet.has(key))
+    const extras = Array.from(typeSet).filter((key) => !preferredOrder.includes(key))
+    return [...orderedKnown, ...extras]
+  }, [buildings.features])
+
   const [layers, setLayers] = useState({
     terrain: true,
     rivers: true,
@@ -58,18 +73,41 @@ export default function EnvLayerCompositeMap({
     routes: false,
     points: true,
   })
-  const [selectedTypes, setSelectedTypes] = useState<Record<string, boolean>>({
-    民居: initialType === '民居',
-    官府: initialType === '官府',
-    皇宫: initialType === '皇宫',
-    桥梁: initialType === '桥梁',
-  })
+  const [selectedTypes, setSelectedTypes] = useState<Record<string, boolean>>({})
+
+  useEffect(() => {
+    if (availableTypes.length === 0) {
+      setSelectedTypes({})
+      return
+    }
+
+    setSelectedTypes((prev) => {
+      const next: Record<string, boolean> = {}
+      availableTypes.forEach((type) => {
+        next[type] = prev[type] ?? (type === initialType)
+      })
+
+      if (!Object.values(next).some(Boolean)) {
+        next[availableTypes[0]] = true
+      }
+
+      return next
+    })
+  }, [availableTypes, initialType])
 
   const width = 860
   const height = 540
   const padding = 24
 
   const projection = useMemo(() => {
+    if (!provinces?.features?.length) {
+      return d3
+        .geoMercator()
+        .center([104.5, 35.5])
+        .scale(760)
+        .translate([width / 2, height / 2])
+    }
+
     return d3
       .geoMercator()
       .fitExtent(
@@ -77,14 +115,14 @@ export default function EnvLayerCompositeMap({
           [padding, padding],
           [width - padding, height - padding],
         ],
-        provinces as unknown as GeoJSON.FeatureCollection<GeoJSON.Geometry, GeoJSON.GeoJsonProperties>,
+        provinces as unknown as GeoJSON.GeoJSON,
       )
-  }, [provinces])
+  }, [height, padding, provinces, width])
 
   const mapPath = useMemo(() => d3.geoPath(projection), [projection])
   const contourPath = useMemo(() => d3.geoPath(d3.geoIdentity()), [])
 
-  const projectedPoints = useMemo(() => {
+  const filteredPoints = useMemo(() => {
     const elevExtent = d3.extent(buildings.features, (feature) => Number(feature.properties?.elevation ?? 0))
     const rainExtent = d3.extent(buildings.features, (feature) => Number(feature.properties?.precipitation ?? 0))
     const elevMin = elevExtent[0] ?? 0
@@ -113,8 +151,38 @@ export default function EnvLayerCompositeMap({
       .filter((item): item is ProjectedPoint => Boolean(item))
   }, [buildings.features, projection, selectedTypes])
 
+  const allPoints = useMemo(() => {
+    const elevExtent = d3.extent(buildings.features, (feature) => Number(feature.properties?.elevation ?? 0))
+    const rainExtent = d3.extent(buildings.features, (feature) => Number(feature.properties?.precipitation ?? 0))
+    const elevMin = elevExtent[0] ?? 0
+    const elevMax = elevExtent[1] ?? 1
+    const rainMin = rainExtent[0] ?? 0
+    const rainMax = rainExtent[1] ?? 1
+
+    return buildings.features
+      .map((feature) => {
+        const item = feature.properties
+        if (!item) return null
+        const projected = projection([item.longitude, item.latitude])
+        if (!projected) return null
+
+        const elevation = normalize(Number(item.elevation ?? 0), elevMin, elevMax)
+        const precipitation = normalize(Number(item.precipitation ?? 0), rainMin, rainMax)
+
+        return {
+          x: projected[0],
+          y: projected[1],
+          type: item.bld_type,
+          elevation,
+          precipitation,
+        } as ProjectedPoint
+      })
+      .filter((item): item is ProjectedPoint => Boolean(item))
+  }, [buildings.features, projection])
+
   const terrainContours = useMemo(() => {
-    if (projectedPoints.length < 4) return []
+    const source = filteredPoints.length >= 4 ? filteredPoints : allPoints
+    if (source.length < 4) return []
     return d3
       .contourDensity<ProjectedPoint>()
       .x((d) => d.x)
@@ -122,11 +190,12 @@ export default function EnvLayerCompositeMap({
       .weight((d) => 0.45 + d.elevation * 1.2)
       .size([width, height])
       .bandwidth(26)
-      .thresholds(9)(projectedPoints)
-  }, [projectedPoints])
+      .thresholds(9)(source)
+  }, [allPoints, filteredPoints])
 
   const rainContours = useMemo(() => {
-    if (projectedPoints.length < 4) return []
+    const source = filteredPoints.length >= 4 ? filteredPoints : allPoints
+    if (source.length < 4) return []
     return d3
       .contourDensity<ProjectedPoint>()
       .x((d) => d.x)
@@ -134,8 +203,8 @@ export default function EnvLayerCompositeMap({
       .weight((d) => 0.4 + d.precipitation * 1.3)
       .size([width, height])
       .bandwidth(30)
-      .thresholds(8)(projectedPoints)
-  }, [projectedPoints])
+      .thresholds(8)(source)
+  }, [allPoints, filteredPoints])
 
   const projectedRivers = useMemo(() => {
     return RIVER_LINES.map((line) =>
@@ -152,6 +221,15 @@ export default function EnvLayerCompositeMap({
         .filter((point): point is [number, number] => Boolean(point)),
     )
   }, [projection])
+
+  const provincePaths = useMemo(() => {
+    return provinces.features
+      .map((feature, index) => ({
+        key: `province-base-${index}`,
+        d: mapPath(feature as unknown as GeoJSON.Feature),
+      }))
+      .filter((item): item is { key: string; d: string } => typeof item.d === 'string' && item.d.length > 0)
+  }, [mapPath, provinces.features])
 
   return (
     <div className="env-layer-map">
@@ -182,25 +260,29 @@ export default function EnvLayerCompositeMap({
         </div>
 
         <div className="env-layer-map__type-toggles">
-          {TYPE_META.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              className={`env-type-toggle ${selectedTypes[item.key] ? 'is-active' : ''}`}
-              style={{ '--type-color': item.color } as React.CSSProperties}
-              onClick={() =>
-                setSelectedTypes((prev) => ({
-                  ...prev,
-                  [item.key]: !prev[item.key],
-                }))
-              }
-            >
-              <svg width="8" height="8" viewBox="0 0 8 8" style={{ marginRight: 4, verticalAlign: '-0.5px' }}>
-                <circle cx="4" cy="4" r="3.5" fill={selectedTypes[item.key] ? item.color : 'rgba(61,51,41,0.2)'} />
-              </svg>
-              {item.key}
-            </button>
-          ))}
+          {availableTypes.map((typeKey) => {
+            const meta = TYPE_META.find((item) => item.key === typeKey)
+            const color = meta?.color ?? '#8B7355'
+            return (
+              <button
+                key={typeKey}
+                type="button"
+                className={`env-type-toggle ${selectedTypes[typeKey] ? 'is-active' : ''}`}
+                style={{ '--type-color': color } as React.CSSProperties}
+                onClick={() =>
+                  setSelectedTypes((prev) => ({
+                    ...prev,
+                    [typeKey]: !prev[typeKey],
+                  }))
+                }
+              >
+                <svg width="8" height="8" viewBox="0 0 8 8" style={{ marginRight: 4, verticalAlign: '-0.5px' }}>
+                  <circle cx="4" cy="4" r="3.5" fill={selectedTypes[typeKey] ? color : 'rgba(61,51,41,0.2)'} />
+                </svg>
+                {typeKey}
+              </button>
+            )
+          })}
         </div>
       </div>
 
@@ -209,10 +291,10 @@ export default function EnvLayerCompositeMap({
           <rect x={0} y={0} width={width} height={height} fill="rgba(255,255,255,0.56)" />
 
           <g>
-            {provinces.features.map((feature, index) => (
+            {provincePaths.map((item) => (
               <path
-                key={`province-base-${index}`}
-                d={mapPath(feature as unknown as GeoJSON.Feature) ?? ''}
+                key={item.key}
+                d={item.d}
                 fill="rgba(236,227,201,0.55)"
                 stroke="rgba(61,51,41,0.24)"
                 strokeWidth={0.8}
@@ -281,7 +363,7 @@ export default function EnvLayerCompositeMap({
 
           {layers.points ? (
             <g>
-              {projectedPoints.map((point, index) => (
+              {filteredPoints.map((point, index) => (
                 <circle
                   key={`point-${index}`}
                   cx={point.x}

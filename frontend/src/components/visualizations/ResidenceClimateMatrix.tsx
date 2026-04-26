@@ -55,11 +55,19 @@ function average(values: number[]) {
   return values.reduce((sum, value) => sum + value, 0) / values.length
 }
 
+// Some datasets store temperature in a compressed scale (e.g. 0.3~2.4).
+// Normalize to a Celsius-like range before climate classification/scoring.
+function normalizeTemperature(raw: unknown) {
+  const value = typeof raw === 'number' ? raw : 16
+  if (!Number.isFinite(value)) return 16
+  return value < 6 ? value * 10 : value
+}
+
 function classifyClimate(item: BuildingPointProperties): ClimateKey {
   const climate = item.climate_zone ?? ''
   const precipitation = typeof item.precipitation === 'number' ? item.precipitation : 800
   const elevation = typeof item.elevation === 'number' ? item.elevation : 240
-  const temperature = typeof item.temperature === 'number' ? item.temperature : 16
+  const temperature = normalizeTemperature(item.temperature)
 
   if (elevation >= 1500 || temperature < 8) return 'cold-highland'
   if (climate.includes('干旱') || precipitation < 450) return 'arid'
@@ -73,7 +81,7 @@ function classifyClimate(item: BuildingPointProperties): ClimateKey {
 function getFormScore(item: BuildingPointProperties, form: FormKey) {
   const precipitation = typeof item.precipitation === 'number' ? item.precipitation : 800
   const elevation = typeof item.elevation === 'number' ? item.elevation : 240
-  const temperature = typeof item.temperature === 'number' ? item.temperature : 16
+  const temperature = normalizeTemperature(item.temperature)
   const material = item.material ?? ''
 
   if (form === 'deep-eave') {
@@ -119,56 +127,12 @@ function getTopProvinces(items: BuildingPointProperties[], limit = 4) {
 }
 
 function FormSketch({ formKey }: { formKey: FormKey }) {
-  const strokeColor = 'var(--ch-1)'
-  const strokeWidth = 1.5
-
-  if (formKey === 'deep-eave') {
-    return (
-      <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
-        <path d="M6 24 L20 10 L44 10 L58 24" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
-        <path d="M14 24 L24 16 L40 16 L50 24" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
-        <line x1="10" y1="26" x2="54" y2="26" stroke={strokeColor} strokeWidth={strokeWidth} />
-      </svg>
-    )
-  }
-
-  if (formKey === 'courtyard') {
-    return (
-      <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
-        <rect x="8" y="8" width="48" height="20" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
-        <rect x="24" y="14" width="16" height="8" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
-      </svg>
-    )
-  }
-
-  if (formKey === 'thick-wall') {
-    return (
-      <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
-        <rect x="10" y="8" width="44" height="20" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
-        <line x1="18" y1="8" x2="18" y2="28" stroke={strokeColor} strokeWidth={strokeWidth} />
-        <line x1="46" y1="8" x2="46" y2="28" stroke={strokeColor} strokeWidth={strokeWidth} />
-        <line x1="28" y1="18" x2="36" y2="18" stroke={strokeColor} strokeWidth={strokeWidth} />
-      </svg>
-    )
-  }
-
-  if (formKey === 'raised-base') {
-    return (
-      <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
-        <rect x="10" y="16" width="44" height="10" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
-        <path d="M8 16 L20 8 L44 8 L56 16" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
-        <line x1="18" y1="28" x2="46" y2="28" stroke={strokeColor} strokeWidth={strokeWidth} />
-      </svg>
-    )
-  }
-
+  const imagePath = `/images/dwelling/matrix_forms/${formKey}.png`
+  
   return (
-    <svg viewBox="0 0 64 36" className="res-matrix-sketch" aria-hidden="true">
-      <path d="M8 24 L20 12 L44 12 L56 24" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
-      <line x1="14" y1="24" x2="14" y2="30" stroke={strokeColor} strokeWidth={strokeWidth} />
-      <line x1="50" y1="24" x2="50" y2="30" stroke={strokeColor} strokeWidth={strokeWidth} />
-      <line x1="18" y1="30" x2="46" y2="30" stroke={strokeColor} strokeWidth={strokeWidth} />
-    </svg>
+    <div className="res-matrix-sketch">
+      <img src={imagePath} alt={formKey} />
+    </div>
   )
 }
 
@@ -197,8 +161,8 @@ export default function ResidenceClimateMatrix({
           .map((item) => item.precipitation)
           .filter((value): value is number => typeof value === 'number')
         const temperature = rowItems
-          .map((item) => item.temperature)
-          .filter((value): value is number => typeof value === 'number')
+          .map((item) => normalizeTemperature(item.temperature))
+          .filter((value): value is number => Number.isFinite(value))
         const elevation = rowItems
           .map((item) => item.elevation)
           .filter((value): value is number => typeof value === 'number')
@@ -257,90 +221,108 @@ export default function ResidenceClimateMatrix({
 
   return (
     <div className="res-matrix-wrap">
-      <div className="res-matrix-grid">
-        <div className="res-matrix-corner">5 个环境带 × 5 个形制变量</div>
-        {FORM_COLUMNS.map((column) => (
-          <div key={column.key} className="res-matrix-col-head">
-            <strong>{column.label}</strong>
-            <span>{column.note}</span>
-          </div>
-        ))}
+      <div className="res-matrix-layout">
+        <div className="res-matrix-grid-container">
+          <div className="res-matrix-grid">
+            <div className="res-matrix-corner">
+              <div className="res-matrix-corner__diag" aria-hidden="true">
+                <span className="res-matrix-corner__col">形制变量</span>
+                <span className="res-matrix-corner__row">气候环境带</span>
+              </div>
+            </div>
+            {FORM_COLUMNS.map((column) => (
+              <div key={column.key} className="res-matrix-col-head">
+                <div className="res-matrix-col-head__sketch">
+                  <FormSketch formKey={column.key} />
+                </div>
+                <strong>{column.label}</strong>
+                <span>{column.note}</span>
+              </div>
+            ))}
 
-        {CLIMATE_ROWS.map((row) => (
-          <React.Fragment key={row.key}>
-            <div className={`res-matrix-row-head${externalFocusRow === row.key ? ' is-external-focus' : ''}`}>
-              <strong>{row.label}</strong>
-              <span>{row.note}</span>
-            </div>
-            {FORM_COLUMNS.map((column) => {
-              const key = `${row.key}:${column.key}`
-              const cell = matrix.get(key)
-              const isEmpty = (cell?.sampleCount ?? 0) === 0
-              const isExternalRowFocus = externalFocusRow === row.key
-              const isHovered = Boolean(hoveredCell && (hoveredCell.row === row.key || hoveredCell.col === column.key))
-              const isSelected = selectedCell?.row === row.key && selectedCell?.col === column.key
-              const intensity = isEmpty ? '0' : ((cell?.score ?? 0) / 100).toFixed(2)
+            {CLIMATE_ROWS.map((row) => (
+              <React.Fragment key={row.key}>
+                <div className={`res-matrix-row-head${externalFocusRow === row.key ? ' is-external-focus' : ''}`}>
+                  <strong>{row.label}</strong>
+                  <span>{row.note}</span>
+                </div>
+                {FORM_COLUMNS.map((column) => {
+                  const key = `${row.key}:${column.key}`
+                  const cell = matrix.get(key)
+                  const isEmpty = (cell?.sampleCount ?? 0) === 0
+                  const isExternalRowFocus = externalFocusRow === row.key
+                  const isHovered = Boolean(hoveredCell && (hoveredCell.row === row.key || hoveredCell.col === column.key))
+                  const isSelected = selectedCell?.row === row.key && selectedCell?.col === column.key
+                  const intensity = isEmpty ? '0' : ((cell?.score ?? 0) / 100).toFixed(2)
 
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className={`res-matrix-cell${isHovered ? ' is-hovered' : ''}${isSelected ? ' is-selected' : ''}${isExternalRowFocus ? ' is-external-focus' : ''}${isEmpty ? ' is-empty' : ''}`}
-                  style={{ ['--cell-alpha' as string]: intensity }}
-                  onMouseEnter={() => setHoveredCell({ row: row.key, col: column.key })}
-                  onMouseLeave={() => setHoveredCell(null)}
-                  onClick={() => setSelectedCell({ row: row.key, col: column.key })}
-                >
-                  {isEmpty ? (
-                    <>
-                      <div className="res-matrix-cell__tag" style={{ opacity: 0.4 }}>{column.label}</div>
-                      <div className="res-matrix-cell__empty">—</div>
-                      <div className="res-matrix-cell__metric" style={{ opacity: 0.4 }}>暂无样本</div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="res-matrix-cell__tag">{column.label}</div>
-                      <FormSketch formKey={column.key} />
-                      <div className="res-matrix-cell__value">{cell?.score ?? 0}</div>
-                      <div className="res-matrix-cell__metric">
-                        {cell?.triggerCount ?? 0}/{cell?.sampleCount ?? 0} 触发
-                      </div>
-                    </>
-                  )}
-                </button>
-              )
-            })}
-          </React.Fragment>
-        ))}
-      </div>
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`res-matrix-cell${isHovered ? ' is-hovered' : ''}${isSelected ? ' is-selected' : ''}${isExternalRowFocus ? ' is-external-focus' : ''}${isEmpty ? ' is-empty' : ''}`}
+                      style={{ ['--cell-alpha' as string]: intensity }}
+                      onMouseEnter={() => setHoveredCell({ row: row.key, col: column.key })}
+                      onMouseLeave={() => setHoveredCell(null)}
+                      onClick={() => setSelectedCell({ row: row.key, col: column.key })}
+                    >
+                      {isEmpty ? (
+                        <>
+                          <div className="res-matrix-cell__empty">—</div>
+                          <div className="res-matrix-cell__metric" style={{ opacity: 0.4 }}>暂无样本</div>
+                        </>
+                      ) : (
+                        <>
+                          <FormSketch formKey={column.key} />
+                          <div className="res-matrix-cell__value">{cell?.score ?? 0}</div>
+                          <div className="res-matrix-cell__metric">
+                            {cell?.triggerCount ?? 0}/{cell?.sampleCount ?? 0} 触发
+                          </div>
+                        </>
+                      )}
+                    </button>
+                  )
+                })}
+              </React.Fragment>
+            ))}
 
-      <div className="res-matrix-detail">
-        {selectedData ? (
-          <div className="res-detail-card">
-            <div className="res-detail-card__title">
-              {selectedData.rowLabel} × {selectedData.colLabel}
-            </div>
-            <div className="res-detail-card__meta">
-              指数：{selectedData.cell.score}/100
-            </div>
-            <div className="res-detail-card__meta">
-              触发：{selectedData.cell.triggerCount}/{selectedData.cell.sampleCount}
-            </div>
-            <div className="res-detail-card__meta">
-              均值：降水 {formatAverage(selectedData.cell.avgPrecipitation)} mm / 气温 {formatAverage(selectedData.cell.avgTemperature)} °C / 海拔 {formatAverage(selectedData.cell.avgElevation)} m
-            </div>
-            <div className="res-detail-card__meta">
-              省份：{selectedData.provinces.map(([name, count]) => `${name}(${count})`).join(' / ') || '暂无'}
-            </div>
-            <div className="res-detail-card__meta">
-              样本：{selectedData.samples.map((sample) => sample.name).join('、') || '暂无'}
-            </div>
+            {/* 矩阵括号层：绝对定位在 grid-area 2/2/7/7，不干扰自动布局 */}
+            <div className="res-matrix-bracket-overlay" aria-hidden="true" />
           </div>
-        ) : (
-          <div className="res-detail-placeholder">
-            选择矩阵格
-          </div>
-        )}
+        </div>
+
+        <aside className="res-matrix-detail" aria-label="矩阵说明面板">
+          {selectedData ? (
+            <>
+              <div className="res-matrix-detail__visual">
+                <FormSketch formKey={selectedData.cell.form} />
+              </div>
+              <div className="res-matrix-detail__title">
+                {selectedData.rowLabel} × {selectedData.colLabel}
+              </div>
+              <div className="res-matrix-detail__content">
+                <div className="res-matrix-detail__metric-group">
+                  <div className="res-matrix-detail__item">
+                    <div className="res-matrix-detail__label">形态适应指数</div>
+                    <div className="res-matrix-detail__value">{selectedData.cell.score}/100</div>
+                  </div>
+                  <div className="res-matrix-detail__item">
+                    <div className="res-matrix-detail__label">环境触发频率</div>
+                    <div className="res-matrix-detail__value">{selectedData.cell.triggerCount}/{selectedData.cell.sampleCount}</div>
+                  </div>
+                </div>
+                <div className="res-matrix-detail__desc">
+                  <p><b>环境均值：</b>降水 {formatAverage(selectedData.cell.avgPrecipitation)} mm · 气温 {formatAverage(selectedData.cell.avgTemperature)} °C · 海拔 {formatAverage(selectedData.cell.avgElevation)} m</p>
+                  <p><b>优势分布：</b>{selectedData.provinces.map(([name, count]) => `${name}(${count})`).join(' / ') || '暂无'}</p>
+                  <p><b>典型样本：</b>{selectedData.samples.map((sample) => sample.name).join('、') || '暂无'}</p>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="res-matrix-detail__placeholder">
+              点击矩阵单元格查看形制与气候的内在关联
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   )
