@@ -253,18 +253,6 @@
       "needs_review": "否"
     },
     {
-      "id": "evt-0022",
-      "year": 1923,
-      "event": "建福宫花园火灾，大量文物损毁",
-      "type": "disaster",
-      "zone_id": "jianfugong",
-      "description": "民国十二年，建福宫花园突发大火，殿宇建筑焚毁，宫内收藏大量古籍、珍宝、古物损毁严重",
-      "source": "民国故宫灾异记录",
-      "ai_confidence": "高",
-      "ai_basis": "民国一手档案记载",
-      "needs_review": "否"
-    },
-    {
       "id": "evt-0023",
       "year": 1924,
       "event": "冯玉祥政变，溥仪被逐出紫禁城",
