@@ -6,6 +6,7 @@ import {
 } from '../components/visualizations/DenseCharts'
 import BridgeArchiveAtlas from '../components/platform/BridgeArchiveAtlas'
 import BridgeConstructionAnimator from '../components/visualizations/BridgeConstructionAnimator'
+import BridgeDataInsightCharts from '../components/visualizations/BridgeDataInsightCharts'
 import BridgeProvincePoster from '../components/visualizations/BridgeProvincePoster'
 import BridgeSpatialPoster from '../components/visualizations/BridgeSpatialPoster'
 import BridgeSpanProfileAxis from '../components/visualizations/BridgeSpanProfileAxis'
@@ -1508,6 +1509,25 @@ export function ThemeBridgePage() {
                 activeStructure={activeStructure}
                 onSelectStructure={setActiveStructure}
               />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
+        id: 'bridge-data-insight',
+        label: '桥梁数据剖面',
+        sublabel: 'Sankey + Heatmap + Network',
+        kicker: 'Analytic Dashboard',
+        title: '桥型、材料与年代的多维关系',
+        summary: '数据图解',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard
+              accent="var(--accent-gold)"
+              eyebrow="Data Insight"
+              title="桥梁数据图解组合"
+            >
+              <BridgeDataInsightCharts items={bridgeDetails} />
             </ChartCard>
           </div>
         ),

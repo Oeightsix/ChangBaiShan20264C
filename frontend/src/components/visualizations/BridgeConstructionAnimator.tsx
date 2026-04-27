@@ -14,11 +14,7 @@ const PONTOON_FAMILY = normalizeBridgeStructure('浮桥')
 
 const STEP_IMAGES: Record<string, string> = {
   'bstep-01': '/images/bridge/zhaozhouqiao/01 水文观测与选址.png',
-  'bstep-02': '/images/bridge/zhaozhouqiao/02五层基石建筑.png',
-  'bstep-03': '/images/bridge/zhaozhouqiao/03 木质拱架搭建.png',
   'bstep-04': '/images/bridge/zhaozhouqiao/04 拱脚与拱座砌筑.png',
-  'bstep-05': '/images/bridge/zhaozhouqiao/05 主拱两端向中间砌筑.png',
-  'bstep-06': '/images/bridge/zhaozhouqiao/06合龙.png',
   'bstep-07': '/images/bridge/zhaozhouqiao/07 桥面与腹拱施工.png',
   'bstep-08': '/images/bridge/zhaozhouqiao/08 桥面铺装.png',
   'bstep-09': '/images/bridge/zhaozhouqiao/09 收尾与验收.png',
@@ -36,6 +32,10 @@ const STEP_IMAGES: Record<string, string> = {
   'bstep-21': '/images/bridge/jianchunmenfuqiao/21 浮舟制作与布置.png',
   'bstep-22': '/images/bridge/jianchunmenfuqiao/22 浮舟连接与桥面铺设.png',
   'bstep-23': '/images/bridge/jianchunmenfuqiao/23 活动连接与水位调节.png',
+  'bstep-02': '/images/bridge/zhaozhouqiao/02五层基石建筑.png',
+  'bstep-03': '/images/bridge/zhaozhouqiao/03 木质拱架搭建.png',
+  'bstep-05': '/images/bridge/zhaozhouqiao/05 主拱两端向中间砌筑.png',
+  'bstep-06': '/images/bridge/zhaozhouqiao/06合龙.png',
 }
 
 interface BridgeConstructionAnimatorProps {

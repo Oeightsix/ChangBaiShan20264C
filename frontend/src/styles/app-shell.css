@@ -3831,6 +3831,96 @@
   font-size: 13px;
 }
 
+.bridge-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.bridge-insight-grid--linked {
+  align-items: stretch;
+}
+
+.bridge-insight-panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  background: rgba(255, 255, 255, 0.22);
+  padding: 14px;
+}
+
+.bridge-insight-panel__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+.bridge-insight-panel__head span {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.bridge-insight-panel__head strong {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink-900);
+}
+
+.bridge-insight-panel__head button {
+  border: 1px solid rgba(26, 22, 18, 0.12);
+  background: rgba(255, 255, 255, 0.58);
+  color: var(--ink-700);
+  font-size: 11px;
+  padding: 5px 9px;
+}
+
+.bridge-insight-panel__head button:disabled {
+  opacity: 0.42;
+}
+
+.bridge-insight-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bridge-insight-summary span {
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  background: rgba(255, 255, 255, 0.45);
+  padding: 5px 8px;
+  font-size: 11px;
+  color: var(--ink-700);
+}
+
+.bridge-insight-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 2px solid rgba(46, 82, 102, 0.34);
+  background: rgba(46, 82, 102, 0.06);
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--ink-700);
+}
+
+.bridge-insight-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.bridge-insight-node:focus-visible circle,
+.bridge-insight-node:focus-visible rect {
+  stroke: var(--ink-900);
+  stroke-width: 2;
+}
+
 .yamen-time-machine__panel {
   border: 1px solid rgba(26, 22, 18, 0.1);
   background: rgba(255, 255, 255, 0.58);
@@ -12559,6 +12649,10 @@
 }
 
 @media (max-width: 768px) {
+  .bridge-insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .bridge-construction__steps--two-column {
     column-count: 1;
   }
