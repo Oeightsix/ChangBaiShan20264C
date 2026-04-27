@@ -40,7 +40,7 @@
         "administrative_ratio": 0.4,
         "landscape_ratio": 0.3
       },
-      "notes": "中国历史上规模最大的皇宫之一 :contentReference[oaicite:0]{index=0}"
+      "notes": "中国历史上规模最大的皇宫之一"
     },
 
     {
@@ -79,7 +79,7 @@
         "axis_symmetry": true,
         "grid_structure": true
       },
-      "notes": "宫城中轴对称布局形成 :contentReference[oaicite:1]{index=1}"
+      "notes": "宫城中轴对称布局形成"
     },
 
     {
@@ -186,7 +186,7 @@
         "ritual_order": "最高",
         "symmetry": "极致"
       },
-      "notes": "现存最完整宫殿群 :contentReference[oaicite:2]{index=2}"
+      "notes": "现存最完整宫殿群"
     },
 
     {
@@ -225,7 +225,7 @@
         "landscape_ratio": 0.7,
         "axis_dependence": false
       },
-      "notes": "皇家园林体系代表 :contentReference[oaicite:3]{index=3}"
+      "notes": "皇家园林体系代表"
     }
   ]
 }
