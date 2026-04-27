@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import path from 'path'
@@ -75,42 +75,52 @@ function askAncientArchDevApi() {
   }
 }
 
-export default defineConfig({
-  envDir: '..',
-  plugins: [react(), askAncientArchDevApi()],
+export default defineConfig(({ mode }) => {
+  const rootEnv = loadEnv(mode, path.resolve(__dirname, '..'), '')
 
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
+  for (const [key, value] of Object.entries(rootEnv)) {
+    if (key.startsWith('DEEPSEEK_') && !process.env[key]) {
+      process.env[key] = value
+    }
+  }
+
+  return {
+    envDir: '..',
+    plugins: [react(), askAncientArchDevApi()],
+
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+      },
     },
-  },
 
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return
 
-          if (id.includes('mapbox-gl')) return 'mapbox'
-          if (id.includes('three')) return 'three'
-          if (id.includes('d3')) return 'd3'
-          if (id.includes('gsap')) return 'gsap'
+            if (id.includes('mapbox-gl')) return 'mapbox'
+            if (id.includes('three')) return 'three'
+            if (id.includes('d3')) return 'd3'
+            if (id.includes('gsap')) return 'gsap'
 
-          if (
-            id.includes('react') ||
-            id.includes('react-dom')
-          ) {
-            return 'react'
-          }
+            if (
+              id.includes('react') ||
+              id.includes('react-dom')
+            ) {
+              return 'react'
+            }
 
-          return 'vendor'
+            return 'vendor'
+          },
         },
       },
     },
-  },
 
-  server: {
-    port: 5173,
-    open: true,
-  },
+    server: {
+      port: 5173,
+      open: true,
+    },
+  }
 })
