@@ -617,3 +617,45 @@ export interface ChapterArchiveData {
   updated_at?: string
   items: ArchiveItem[]
 }
+
+export interface ImperialPalaceZone {
+  name: string
+  function: string
+}
+
+export interface ImperialPalaceItem {
+  id: string
+  name: string
+  dynasty: string
+  location: string
+  type: string
+  area: {
+    total_m2: number
+    length_m?: number
+    width_m?: number
+    shape?: string
+    wall_perimeter_m?: number
+  }
+  spatial_structure: {
+    axis: { exists: boolean; strength: string; length_m?: number }
+    layout: string
+    zones: ImperialPalaceZone[]
+    water_system?: { exists: boolean; dominant?: boolean; area_m2?: number }
+  }
+  architecture: {
+    hall_count?: number
+    room_count?: number
+    main_hall?: string
+    main_halls?: string[]
+    gate_count?: number
+    courtyard_count?: number
+    building_count?: number
+    building_features?: string[]
+  }
+  system_features: Record<string, unknown>
+  notes?: string
+}
+
+export interface ImperialPalacesData {
+  palaces: ImperialPalaceItem[]
+}

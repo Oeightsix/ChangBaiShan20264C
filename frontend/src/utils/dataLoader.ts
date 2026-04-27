@@ -34,6 +34,7 @@ import type {
   YamenLayoutData,
   YamenTimeMachineData,
   YamenTourData,
+  ImperialPalacesData,
 } from '../types/data'
 
 const jsonCache = new Map<string, Promise<unknown>>()
@@ -206,4 +207,9 @@ export function loadChapterArchive(chapterId: string) {
     return Promise.resolve({ chapter: chapterId, items: [] } as ChapterArchiveData)
   }
   return loadJson<ChapterArchiveData>(path)
+}
+
+export function loadImperialPalacesData() {
+  return loadJson<ImperialPalacesData>('/data/chapter4/imperial_palaces_comparison.json')
+    .then((data) => data.palaces)
 }

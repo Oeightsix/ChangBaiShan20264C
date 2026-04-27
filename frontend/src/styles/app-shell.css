@@ -334,8 +334,7 @@
 }
 
 .sig-vis--chapter1.sig-vis--custom,
-.sig-vis--chapter2.sig-vis--custom,
-.sig-vis--chapter3.sig-vis--custom {
+.sig-vis--chapter2.sig-vis--custom {
   height: auto;
   min-height: 0;
   overflow: visible;
@@ -343,8 +342,7 @@
 }
 
 .sig-vis--chapter1.sig-vis--custom>*,
-.sig-vis--chapter2.sig-vis--custom>*,
-.sig-vis--chapter3.sig-vis--custom>* {
+.sig-vis--chapter2.sig-vis--custom>* {
   height: auto;
 }
 
@@ -2651,6 +2649,648 @@
   border-color: rgba(107, 142, 107, 0.54);
   background: rgba(107, 142, 107, 0.12);
   transform: translateY(-2px);
+}
+
+.yamen-3d {
+  border: 1px solid var(--rule);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(244, 238, 223, 0.92)),
+    linear-gradient(90deg, rgba(107, 142, 107, 0.08), rgba(255, 255, 255, 0));
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.yamen-3d__head {
+  display: grid;
+  gap: 7px;
+}
+
+.yamen-3d__head span,
+.yamen-3d__panel-kicker {
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.yamen-3d__head h4 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.3vw, 31px);
+  line-height: 1.25;
+  color: var(--ink-900);
+}
+
+.yamen-3d__head p {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--ink-600);
+}
+
+.yamen-3d__body {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(460px, 1fr) minmax(260px, 330px);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.yamen-3d__side,
+.yamen-3d__stage {
+  position: relative;
+  min-height: 680px;
+}
+
+.yamen-3d__side,
+.yamen-3d__panel {
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.58);
+  padding: 16px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.yamen-3d__stage {
+  overflow: hidden;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background:
+    linear-gradient(180deg, rgba(239, 229, 204, 0.2), rgba(239, 229, 204, 0.94)),
+    radial-gradient(circle at 24% 0%, rgba(176, 141, 76, 0.14), transparent 42%);
+}
+
+.yamen-3d__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.yamen-3d__canvas canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.yamen-3d__fallback {
+  position: absolute;
+  left: 18px;
+  bottom: 112px;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+  padding: 16px 18px;
+  border: 1px solid rgba(86, 68, 45, 0.14);
+  background: rgba(247, 241, 225, 0.9);
+  box-shadow: 0 18px 40px rgba(61, 51, 41, 0.14);
+  backdrop-filter: blur(14px);
+}
+
+.yamen-3d__fallback span {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(107, 142, 107, 0.78);
+}
+
+.yamen-3d__fallback strong {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  color: var(--ink-900);
+}
+
+.yamen-3d__fallback p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-600);
+}
+
+.yamen-3d__sequence {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(86, 68, 45, 0.12);
+  background: rgba(247, 241, 225, 0.86);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 38px rgba(61, 51, 41, 0.12);
+}
+
+.yamen-3d__sequence button {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 7px 8px;
+  border: 1px solid rgba(86, 68, 45, 0.1);
+  background: rgba(255, 255, 255, 0.48);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base),
+    transform var(--transition-base);
+}
+
+.yamen-3d__sequence button:hover,
+.yamen-3d__sequence button:focus-visible,
+.yamen-3d__sequence button.is-active {
+  border-color: rgba(107, 142, 107, 0.42);
+  background: rgba(107, 142, 107, 0.12);
+  transform: translateY(-1px);
+}
+
+.yamen-3d__sequence i {
+  grid-row: 1 / span 2;
+  width: 8px;
+  height: 32px;
+  background: var(--node-color);
+}
+
+.yamen-3d__sequence strong,
+.yamen-3d__sequence span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yamen-3d__sequence strong {
+  font-size: 12px;
+  color: var(--ink-900);
+}
+
+.yamen-3d__sequence span {
+  font-size: 10px;
+  color: var(--ink-500);
+}
+
+.yamen-3d__panel h5 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 25px;
+  line-height: 1.25;
+  color: var(--ink-900);
+}
+
+.yamen-3d__panel p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-600);
+}
+
+.yamen-3d__panel dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.yamen-3d__panel dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(26, 22, 18, 0.08);
+}
+
+.yamen-3d__panel dt,
+.yamen-3d__panel dd {
+  margin: 0;
+  font-size: 12px;
+}
+
+.yamen-3d__panel dt {
+  color: var(--ink-500);
+}
+
+.yamen-3d__panel dd {
+  color: var(--ink-900);
+  text-align: right;
+}
+
+.yamen-3d__publicness {
+  height: 9px;
+  overflow: hidden;
+  background: rgba(26, 22, 18, 0.08);
+}
+
+.yamen-3d__publicness span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6b8e6b, #b08d4c);
+  transition: width var(--transition-base);
+}
+
+.yamen-3d__heatmap,
+.yamen-3d__case-flow,
+.yamen-3d__day-dial {
+  display: grid;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(26, 22, 18, 0.08);
+}
+
+.yamen-3d__case-flow>strong,
+.yamen-3d__day-dial>strong {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--ink-900);
+}
+
+.yamen-3d__heat-track {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 68px;
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  overflow: hidden;
+}
+
+.yamen-3d__heat-track button {
+  position: relative;
+  min-width: 0;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.34);
+  background: var(--heat-color);
+  cursor: pointer;
+}
+
+.yamen-3d__heat-track button:last-child {
+  border-right: 0;
+}
+
+.yamen-3d__heat-track button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(26, 22, 18, 0.08));
+}
+
+.yamen-3d__heat-track button.is-active {
+  outline: 2px solid rgba(26, 22, 18, 0.34);
+  outline-offset: -2px;
+}
+
+.yamen-3d__heat-track span {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  z-index: 1;
+  max-width: 56px;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 10px;
+  line-height: 1.2;
+  text-shadow: 0 1px 8px rgba(26, 22, 18, 0.5);
+}
+
+.yamen-3d__heat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+}
+
+.yamen-3d__heat-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ink-500);
+}
+
+.yamen-3d__heat-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.yamen-3d__flow-line {
+  display: grid;
+  gap: 6px;
+}
+
+.yamen-3d__flow-line button {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 9px;
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  background: rgba(255, 255, 255, 0.44);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base),
+    transform var(--transition-base);
+}
+
+.yamen-3d__flow-line button:hover,
+.yamen-3d__flow-line button:focus-visible,
+.yamen-3d__flow-line button.is-active {
+  border-color: rgba(107, 142, 107, 0.42);
+  background: rgba(107, 142, 107, 0.1);
+  transform: translateX(2px);
+}
+
+.yamen-3d__flow-line i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(107, 142, 107, 0.14);
+  color: var(--ink-700);
+  font-style: normal;
+  font-size: 10px;
+}
+
+.yamen-3d__flow-line span {
+  min-width: 0;
+  color: var(--ink-900);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.yamen-3d__flow-line em {
+  grid-column: 2;
+  min-width: 0;
+  color: var(--ink-500);
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.yamen-3d__dial {
+  position: relative;
+  width: min(210px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background:
+    conic-gradient(from -45deg, rgba(138, 91, 68, 0.24), rgba(176, 141, 76, 0.28), rgba(107, 142, 107, 0.22), rgba(91, 74, 61, 0.24), rgba(138, 91, 68, 0.24)),
+    rgba(255, 255, 255, 0.42);
+}
+
+.yamen-3d__dial button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  border-radius: 50%;
+  background: var(--dial-color);
+  color: #fff;
+  cursor: pointer;
+  transform: rotate(var(--dial-rotate)) translateY(-78px) rotate(calc(var(--dial-rotate) * -1));
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.yamen-3d__dial button.is-active,
+.yamen-3d__dial button:hover,
+.yamen-3d__dial button:focus-visible {
+  border-color: rgba(26, 22, 18, 0.24);
+  box-shadow: 0 8px 18px rgba(61, 51, 41, 0.16);
+}
+
+.yamen-3d__dial button span {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.yamen-3d__dial button em {
+  font-style: normal;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.yamen-3d__dial-core {
+  position: absolute;
+  inset: 58px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(26, 22, 18, 0.09);
+  background: rgba(247, 241, 225, 0.8);
+  text-align: center;
+}
+
+.yamen-3d__dial-core span {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-500);
+}
+
+.yamen-3d__dial-core strong {
+  max-width: 72px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--ink-900);
+}
+
+.yamen-3d__note {
+  padding-top: 10px;
+  border-top: 1px solid rgba(26, 22, 18, 0.08);
+  color: var(--ink-500) !important;
+}
+
+.yamen-3d__text-block {
+  display: grid;
+  gap: 5px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(26, 22, 18, 0.08);
+}
+
+.yamen-3d__text-block strong {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--ink-900);
+}
+
+.yamen-3d__text-block p {
+  font-size: 12px;
+}
+
+.yamen-3d__case-study {
+  display: grid;
+  grid-template-columns: minmax(180px, 230px) minmax(220px, 0.8fr) minmax(0, 1.3fr) minmax(200px, 0.72fr);
+  gap: 14px;
+  align-items: stretch;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.68), rgba(247, 241, 225, 0.7)),
+    rgba(255, 255, 255, 0.46);
+  padding: 14px;
+}
+
+.yamen-3d__case-head {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+}
+
+.yamen-3d__case-head span {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.yamen-3d__case-head h5 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--ink-900);
+}
+
+.yamen-3d__case-head p {
+  margin: 0;
+  max-width: 82ch;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-600);
+}
+
+.yamen-3d__case-tabs {
+  display: grid;
+  gap: 8px;
+}
+
+.yamen-3d__case-tabs button {
+  display: grid;
+  gap: 4px;
+  min-height: 54px;
+  padding: 9px 10px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.46);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base),
+    transform var(--transition-base);
+}
+
+.yamen-3d__case-tabs button:hover,
+.yamen-3d__case-tabs button:focus-visible,
+.yamen-3d__case-tabs button.is-active {
+  border-color: rgba(107, 142, 107, 0.42);
+  background: rgba(107, 142, 107, 0.11);
+  transform: translateX(2px);
+}
+
+.yamen-3d__case-tabs span {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.yamen-3d__case-tabs strong {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--ink-900);
+}
+
+.yamen-3d__case-media {
+  min-height: 150px;
+  overflow: hidden;
+  background: rgba(26, 22, 18, 0.06);
+}
+
+.yamen-3d__case-media img {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.yamen-3d__case-placeholder {
+  height: 100%;
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  color: var(--ink-600);
+}
+
+.yamen-3d__case-copy,
+.yamen-3d__case-meta {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.yamen-3d__case-copy span,
+.yamen-3d__case-meta span {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.yamen-3d__case-copy h5,
+.yamen-3d__case-meta strong {
+  margin: 0;
+  font-family: var(--font-serif);
+  color: var(--ink-900);
+}
+
+.yamen-3d__case-copy h5 {
+  font-size: 22px;
+  line-height: 1.28;
+}
+
+.yamen-3d__case-copy p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-600);
+}
+
+.yamen-3d__case-meta {
+  gap: 10px;
+}
+
+.yamen-3d__case-meta div {
+  display: grid;
+  gap: 5px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+}
+
+.yamen-3d__case-meta div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.yamen-3d__case-meta strong {
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .yamen-tour,
@@ -8026,6 +8666,20 @@
     radial-gradient(circle at 48% 26%, rgba(247, 241, 225, 0.2), transparent 54%);
 }
 
+.chapter-photo-hero--government .chapter-photo-hero__veil {
+  background:
+    linear-gradient(180deg, rgba(18, 28, 20, 0.22) 8%, rgba(22, 34, 24, 0.68) 80%),
+    linear-gradient(0deg, rgba(30, 46, 30, 0.12), rgba(30, 46, 30, 0.12));
+}
+
+.chapter-photo-hero--government .chapter-photo-hero__copy {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  text-align: center;
+  justify-items: center;
+}
+
 .chapter-photo-hero__copy {
   position: absolute;
   left: 56px;
@@ -11725,7 +12379,8 @@
     right: 32px;
   }
 
-  .chapter-photo-hero--bridge .chapter-photo-hero__copy {
+  .chapter-photo-hero--bridge .chapter-photo-hero__copy,
+  .chapter-photo-hero--government .chapter-photo-hero__copy {
     top: 52%;
   }
 
@@ -11776,6 +12431,38 @@
   }
 
   .yamen-axis-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .yamen-3d__body {
+    grid-template-columns: minmax(220px, 0.68fr) minmax(0, 1fr);
+  }
+
+  .yamen-3d__stage {
+    min-height: 620px;
+  }
+
+  .yamen-3d__panel {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .yamen-3d__panel-kicker,
+  .yamen-3d__panel h5,
+  .yamen-3d__panel>p,
+  .yamen-3d__heatmap,
+  .yamen-3d__case-flow,
+  .yamen-3d__day-dial,
+  .yamen-3d__note {
+    grid-column: 1 / -1;
+  }
+
+  .yamen-3d__case-study {
+    grid-template-columns: minmax(170px, 220px) minmax(180px, 0.7fr) minmax(0, 1fr);
+  }
+
+  .yamen-3d__case-meta {
+    grid-column: 3;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -12006,6 +12693,39 @@
     padding: 12px;
   }
 
+  .yamen-3d {
+    padding: 14px 12px 12px;
+  }
+
+  .yamen-3d__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yamen-3d__side,
+  .yamen-3d__stage {
+    min-height: 560px;
+  }
+
+  .yamen-3d__sequence {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 188px;
+    overflow-y: auto;
+  }
+
+  .yamen-3d__panel {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .yamen-3d__case-study {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yamen-3d__case-meta {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .yamen-tour,
   .governance-strip,
   .yamen-time-machine {
@@ -12160,7 +12880,8 @@
   }
 
   .chapter-photo-hero--palace .chapter-photo-hero__copy,
-  .chapter-photo-hero--bridge .chapter-photo-hero__copy {
+  .chapter-photo-hero--bridge .chapter-photo-hero__copy,
+  .chapter-photo-hero--government .chapter-photo-hero__copy {
     top: auto;
     bottom: 22px;
     transform: none;
@@ -12315,4 +13036,259 @@
     display: grid;
     gap: 8px;
   }
+}
+
+/* ─── Imperial Palace Compass ───────────────────────────────────────────── */
+
+.imperial-compass {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.imperial-compass__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.imperial-compass__section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #BBBBBB;
+  margin: 0;
+}
+
+/* Theater */
+.imperial-theater-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.imperial-theater {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+}
+
+/* Axis evolution */
+.imperial-evolution-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Detail panel */
+.imperial-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 22px;
+  background: #FAF8F3;
+  border-left: 3px solid #8B7355;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.imperial-detail__header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.imperial-detail__dynasty {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.imperial-detail__name {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+  color: #1A1A18;
+}
+
+.imperial-detail__type {
+  font-size: 12px;
+  color: #888;
+  margin: 0;
+}
+
+.imperial-detail__body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+@media (max-width: 700px) {
+  .imperial-detail__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.imperial-detail__col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.imperial-detail__stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.imperial-detail__stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.imperial-detail__stat span {
+  color: #7A7268;
+}
+
+.imperial-detail__stat strong {
+  font-weight: 600;
+  color: #1A1A18;
+  text-align: right;
+}
+
+.imperial-detail__meta-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #CCCCCC;
+}
+
+.imperial-detail__zones {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.imperial-detail__zone {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.imperial-detail__zone span {
+  color: #3A3730;
+}
+
+.imperial-detail__zone em {
+  font-style: normal;
+  color: #AAAAAA;
+  font-size: 10px;
+}
+
+.imperial-detail__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.imperial-detail__chip {
+  font-size: 10px;
+  padding: 2px 9px;
+  border: 1px solid;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+}
+
+.imperial-detail__notes {
+  font-size: 11px;
+  color: #AAAAAA;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  line-height: 1.7;
+}
+
+/* Axis gauge */
+.imperial-axis-gauge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.imperial-axis-gauge__dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.imperial-axis-gauge__label {
+  font-size: 11px;
+  color: #7A7268;
+  margin-left: 2px;
+}
+
+/* Zone bar */
+.imperial-zone-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.imperial-zone-bar__track {
+  display: flex;
+  height: 10px;
+  border-radius: 2px;
+  overflow: hidden;
+  gap: 1px;
+  background: #EEE;
+}
+
+.imperial-zone-bar__segment {
+  height: 100%;
+  min-width: 2px;
+  transition: width 0.35s ease;
+}
+
+.imperial-zone-bar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.imperial-zone-bar__item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #6A6258;
+}
+
+.imperial-zone-bar__swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.imperial-zone-bar__item strong {
+  font-weight: 600;
+  color: #3A3730;
 }

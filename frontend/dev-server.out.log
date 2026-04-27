@@ -2,44 +2,51 @@
 > changbai-shan-frontend@1.0.0 dev
 > vite --host 127.0.0.1 --port 5173
 
-Port 5173 is in use, trying another one...
-Port 5174 is in use, trying another one...
-Port 5175 is in use, trying another one...
-Port 5176 is in use, trying another one...
 
-  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m415[22m[2m[0m ms[22m
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m832[22m[2m[0m ms[22m
 
-  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5177[22m/[39m
-[2m17:56:35[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:01:57[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:02:09[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:06:38[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:06:48[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:16:32[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:16:41[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:22:28[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:22:52[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:26:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:36:22[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:44:54[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:52:17[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:52:46[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:58:49[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:58:55[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m18:59:01[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m19:05:04[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m19:07:26[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m19:07:43[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m19:11:02[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m19:11:22[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m19:13:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m19:15:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m19:18:09[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m10:11:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
-[2m10:11:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LegacyChapterRedirect.tsx, /src/pages/PlatformArticlePage.tsx, /src/components/platform/PlatformLayout.tsx, /src/pages/PlatformHomePage.tsx, /src/components/platform/ChapterFlowNav.tsx, /src/components/platform/CommandPalette.tsx[22m
-[2m10:11:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
-[2m10:11:33[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mpublic/museum/index.html[22m
-[2m10:11:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
-[2m10:11:33[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/main.tsx[22m
-[2m10:11:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LegacyChapterRedirect.tsx, /src/pages/PlatformArticlePage.tsx, /src/components/platform/PlatformLayout.tsx, /src/pages/PlatformHomePage.tsx, /src/components/platform/ChapterFlowNav.tsx, /src/components/platform/CommandPalette.tsx[22m
-[2m10:11:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
+[2m11:20:01[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/visualizations/YamenAxisSandTable3D.tsx[22m
+[2m11:20:10[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:23:45[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/visualizations/YamenAxisSandTable3D.tsx[22m
+[2m11:24:05[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/visualizations/YamenAxisSandTable3D.tsx[22m
+[2m11:24:41[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:24:58[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:25:11[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:26:42[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/visualizations/YamenAxisSandTable3D.tsx[22m
+[2m11:26:58[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/visualizations/YamenAxisSandTable3D.tsx[22m
+[2m11:28:10[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:28:21[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:28:48[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:29:16[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:31:45[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/visualizations/YamenAxisSandTable3D.tsx[22m
+[2m11:34:41[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/visualizations/YamenAxisSandTable3D.tsx[22m
+[2m11:34:51[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:35:12[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:35:24[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:35:37[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:38:05[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/visualizations/YamenAxisSandTable3D.tsx[22m
+[2m11:38:34[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:39:23[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m11:49:15[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:49:27[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:49:34[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:54:08[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:54:17[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:54:20[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:54:23[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:55:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:55:10[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:55:15[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:55:19[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m11:55:21[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m12:06:02[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/MuseumResidenceMatrixPage.tsx, /src/pages/MuseumAncientCatalogPage.tsx, /src/pages/MuseumDensityTopographyPage.tsx, /src/pages/PlatformGlossaryPage.tsx, /src/pages/GovernanceTimeMachinePage.tsx, /src/chapters/ThemeDataPages.tsx, /src/components/visualizations/ProvinceCartogramMap.tsx, /src/components/platform/ChapterArchiveBlock.tsx[22m
+[2m12:06:10[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/MuseumResidenceMatrixPage.tsx, /src/pages/MuseumAncientCatalogPage.tsx, /src/pages/MuseumDensityTopographyPage.tsx, /src/pages/PlatformGlossaryPage.tsx, /src/pages/GovernanceTimeMachinePage.tsx, /src/chapters/ThemeDataPages.tsx, /src/components/visualizations/ProvinceCartogramMap.tsx, /src/components/platform/ChapterArchiveBlock.tsx[22m
+[2m12:07:53[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m12:08:01[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m12:08:12[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m12:08:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m12:08:27[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m12:08:43[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m12:08:52[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m
+[2m12:08:59[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/chapters/ThemeDataPages.tsx[22m

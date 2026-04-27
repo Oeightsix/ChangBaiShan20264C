@@ -1,0 +1,231 @@
+{
+  "palaces": [
+    {
+      "id": "palace_01",
+      "name": "未央宫",
+      "dynasty": "西汉",
+      "location": "西安",
+      "type": "多中心分散型",
+      "area": {
+        "total_m2": 5000000,
+        "wall_perimeter_m": 8800,
+        "length_m": 2200,
+        "width_m": 2200,
+        "shape": "近正方形"
+      },
+      "spatial_structure": {
+        "axis": {
+          "exists": true,
+          "strength": "弱",
+          "length_m": 1500
+        },
+        "layout": "多中心分布",
+        "zones": [
+          {"name": "前殿区", "function": "政治中心"},
+          {"name": "后宫区", "function": "居住"},
+          {"name": "官署区", "function": "行政"},
+          {"name": "手工业区", "function": "生产"},
+          {"name": "水系区", "function": "景观"}
+        ]
+      },
+      "architecture": {
+        "hall_count": 40,
+        "main_hall": "前殿",
+        "courtyard_count": 8,
+        "building_features": ["高台建筑","多宫并列","功能复合"]
+      },
+      "system_features": {
+        "political_level": "极高",
+        "residential_ratio": 0.3,
+        "administrative_ratio": 0.4,
+        "landscape_ratio": 0.3
+      },
+      "notes": "中国历史上规模最大的皇宫之一 :contentReference[oaicite:0]{index=0}"
+    },
+
+    {
+      "id": "palace_02",
+      "name": "太极宫",
+      "dynasty": "隋唐",
+      "location": "西安",
+      "type": "宫城型",
+      "area": {
+        "total_m2": 1900000,
+        "length_m": 1492,
+        "width_m": 1285,
+        "shape": "长方形"
+      },
+      "spatial_structure": {
+        "axis": {
+          "exists": true,
+          "strength": "中",
+          "length_m": 1200
+        },
+        "layout": "中轴+对称",
+        "zones": [
+          {"name": "前朝", "function": "朝会"},
+          {"name": "后寝", "function": "居住"},
+          {"name": "苑囿", "function": "园林"}
+        ]
+      },
+      "architecture": {
+        "hall_count": 30,
+        "main_hall": "太极殿",
+        "gate_count": 10,
+        "courtyard_count": 10
+      },
+      "system_features": {
+        "political_level": "高",
+        "axis_symmetry": true,
+        "grid_structure": true
+      },
+      "notes": "宫城中轴对称布局形成 :contentReference[oaicite:1]{index=1}"
+    },
+
+    {
+      "id": "palace_03",
+      "name": "大明宫",
+      "dynasty": "唐",
+      "location": "西安",
+      "type": "宫城+园林型",
+      "area": {
+        "total_m2": 3200000,
+        "length_m": 2400,
+        "width_m": 1300
+      },
+      "spatial_structure": {
+        "axis": {
+          "exists": true,
+          "strength": "强",
+          "length_m": 1500
+        },
+        "layout": "轴线+自然融合",
+        "zones": [
+          {"name": "前朝", "function": "政治"},
+          {"name": "后廷", "function": "居住"},
+          {"name": "园林区", "function": "景观"}
+        ],
+        "water_system": {
+          "exists": true,
+          "area_m2": 160000
+        }
+      },
+      "architecture": {
+        "main_hall": "含元殿",
+        "hall_count": 25,
+        "courtyard_count": 12
+      },
+      "system_features": {
+        "landscape_ratio": 0.4,
+        "axis_landscape_integration": true
+      }
+    },
+
+    {
+      "id": "palace_04",
+      "name": "南京故宫",
+      "dynasty": "明",
+      "location": "南京",
+      "type": "中轴型（早期）",
+      "area": {
+        "total_m2": 1000000,
+        "length_m": 1000,
+        "width_m": 1000
+      },
+      "spatial_structure": {
+        "axis": {
+          "exists": true,
+          "strength": "强",
+          "length_m": 800
+        },
+        "layout": "严格中轴",
+        "zones": [
+          {"name": "外朝", "function": "政治"},
+          {"name": "内廷", "function": "居住"}
+        ]
+      },
+      "architecture": {
+        "main_halls": ["奉天殿","华盖殿","谨身殿"],
+        "courtyard_count": 10
+      },
+      "system_features": {
+        "prototype_of_forbidden_city": true
+      }
+    },
+
+    {
+      "id": "palace_05",
+      "name": "北京故宫",
+      "dynasty": "明清",
+      "location": "北京",
+      "type": "中轴极致型",
+      "area": {
+        "total_m2": 720000,
+        "length_m": 961,
+        "width_m": 753
+      },
+      "spatial_structure": {
+        "axis": {
+          "exists": true,
+          "strength": "极强",
+          "length_m": 900
+        },
+        "layout": "严格对称",
+        "zones": [
+          {"name": "外朝", "function": "政治"},
+          {"name": "内廷", "function": "居住"}
+        ]
+      },
+      "architecture": {
+        "hall_count": 70,
+        "room_count": 9000,
+        "main_halls": ["太和殿","中和殿","保和殿"],
+        "courtyard_count": 15
+      },
+      "system_features": {
+        "ritual_order": "最高",
+        "symmetry": "极致"
+      },
+      "notes": "现存最完整宫殿群 :contentReference[oaicite:2]{index=2}"
+    },
+
+    {
+      "id": "palace_06",
+      "name": "圆明园",
+      "dynasty": "清",
+      "location": "北京",
+      "type": "园林型",
+      "area": {
+        "total_m2": 3500000,
+        "length_m": 3000,
+        "width_m": 1200
+      },
+      "spatial_structure": {
+        "axis": {
+          "exists": false,
+          "strength": "无"
+        },
+        "layout": "自由分布",
+        "zones": [
+          {"name": "宫殿区", "function": "政治"},
+          {"name": "园林区", "function": "景观"},
+          {"name": "水系区", "function": "生态"}
+        ],
+        "water_system": {
+          "exists": true,
+          "dominant": true
+        }
+      },
+      "architecture": {
+        "hall_count": 40,
+        "building_count": 150,
+        "courtyard_count": 20
+      },
+      "system_features": {
+        "landscape_ratio": 0.7,
+        "axis_dependence": false
+      },
+      "notes": "皇家园林体系代表 :contentReference[oaicite:3]{index=3}"
+    }
+  ]
+}

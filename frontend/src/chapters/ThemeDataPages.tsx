@@ -25,9 +25,10 @@ import ResidenceClimateMatrix, { type ClimateKey } from '../components/visualiza
 import ResidenceRibbonHero from '../components/visualizations/ResidenceRibbonHero'
 import TaiheHallLayerReveal from '../components/visualizations/TaiheHallLayerReveal'
 import GovernanceEventStrip from '../components/visualizations/GovernanceEventStrip'
+import YamenAxisSandTable3D from '../components/visualizations/YamenAxisSandTable3D'
 import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
-import YamenCountyTour from '../components/visualizations/YamenCountyTour'
 import YamenTimeMachine from '../components/visualizations/YamenTimeMachine'
+import ImperialPalaceCompass from '../components/visualizations/ImperialPalaceCompass'
 import type {
   ArchitectureTermItem,
   ChapterArchiveData,
@@ -46,6 +47,7 @@ import type {
   YamenLayoutData,
   YamenTimeMachineData,
   YamenTourData,
+  ImperialPalaceItem,
 } from '../types/data'
 import {
   loadArchitectureTerms,
@@ -66,6 +68,7 @@ import {
   loadYamenLayoutData,
   loadYamenTimeMachineData,
   loadYamenTourData,
+  loadImperialPalacesData,
 } from '../utils/dataLoader'
 import {
   BRIDGE_STRUCTURE_COLORS,
@@ -356,6 +359,30 @@ function usePalaceArchive() {
   }, [])
 
   return archive
+}
+
+function useImperialPalaces() {
+  const [records, setRecords] = useState<ImperialPalaceItem[] | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadImperialPalacesData()
+      .then((data) => {
+        if (!isMounted) return
+        setRecords(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRecords(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return records
 }
 
 function useYamenTour() {
@@ -690,7 +717,7 @@ function ImmersivePhotoHero({
   subtitle: string
   imageSrc: string
   imageAlt: string
-  tone?: 'palace' | 'bridge'
+  tone?: 'palace' | 'bridge' | 'government'
 }) {
   return (
     <section className={`chapter-photo-hero chapter-photo-hero--${tone}`}>
@@ -941,37 +968,27 @@ export function ThemeGovernmentPage() {
 
     const sections: ChapterFrameSection[] = [
       {
-        id: 'hierarchy-axis',
-        label: '衙署等级展开轴',
-        sublabel: 'Installation 11 · Hierarchy Footprints',
-        kicker: 'Core Installation',
-        title: '四级衙署 footprint 比例对照',
-        summary: '装置 11',
-        content: <YamenHierarchyAxis records={yamenHierarchy} />,
+        id: 'yamen-3d-sand-table',
+        label: '3D 衙署中轴沙盘',
+        sublabel: 'Installation 01 · 3D Axis Sand Table',
+        kicker: 'Signature 3D View',
+        title: '把官府空间立起来观看',
+        summary: '三维沙盘',
+        content: <YamenAxisSandTable3D layout={yamenLayout} tourData={yamenTour} archives={countyArchives} />,
       },
       {
-        id: 'county-tour',
-        label: '县衙游览',
-        sublabel: 'Installation · County Yamen Tour',
-        kicker: 'Immersive Walkthrough',
-        title: '沿着门序进入一座县衙',
-        summary: '空间游览',
-        content: (
-          <YamenCountyTour
-            data={yamenTour}
-            layout={yamenLayout}
-            archives={countyArchives}
-            hierarchy={yamenHierarchy}
-            timeMachineData={yamenTimeMachine}
-            activeSiteId={activeGovernanceSiteId}
-            onSelectSite={setActiveGovernanceSiteId}
-          />
-        ),
+        id: 'hierarchy-axis',
+        label: '衙署等级展开轴',
+        sublabel: 'Installation 02 · Hierarchy Footprints',
+        kicker: 'Core Installation',
+        title: '四级衙署 footprint 比例对照',
+        summary: '装置 02',
+        content: <YamenHierarchyAxis records={yamenHierarchy} />,
       },
       {
         id: 'yamen-time-machine',
         label: '县治网络时光机',
-        sublabel: 'Installation · County Network Time Machine',
+        sublabel: 'Installation 03 · County Network Time Machine',
         kicker: 'Spatial Chronology',
         title: '把所有县治点位放回全国网络中观看',
         summary: '全国网络',
@@ -994,7 +1011,7 @@ export function ThemeGovernmentPage() {
       {
         id: 'governance-event-strip',
         label: '单县迁治事件带',
-        sublabel: 'Installation · County Event Strip',
+        sublabel: 'Installation 04 · County Event Strip',
         kicker: 'Linked Timeline',
         title: '一条时间带看治所延续、迁移与终止',
         summary: '时序细读',
@@ -1029,7 +1046,7 @@ export function ThemeGovernmentPage() {
     return (
       <LoadingState
         title="Loading Government"
-        body="正在加载县衙游览、衙署等级轴与县治网络时光机数据"
+        body="正在加载衙署等级轴与县治网络时光机数据"
       />
     )
   }
@@ -1040,7 +1057,16 @@ export function ThemeGovernmentPage() {
       intro="政·治理之序"
       stats={content.stats}
       sections={content.sections}
-      showSignatureVisual={false}
+      showArtifacts={false}
+      heroContent={
+        <ImmersivePhotoHero
+          title="政·治理之序"
+          subtitle="直隶总督署航拍"
+          imageSrc="/images/government/直隶总督署-航拍.jpg"
+          imageAlt="直隶总督署航拍全景"
+          tone="government"
+        />
+      }
     />
   )
 }
@@ -1053,6 +1079,7 @@ export function ThemePalacePage() {
   const dougongComponents = useDougongComponents()
   const architectureTerms = useArchitectureTerms()
   const palaceArchive = usePalaceArchive()
+  const imperialPalaces = useImperialPalaces()
 
   const content = useMemo(() => {
     if (
@@ -1064,7 +1091,9 @@ export function ThemePalacePage() {
       !forbiddenCityEvents ||
       !dougongComponents ||
       dougongComponents.length === 0 ||
-      !architectureTerms
+      !architectureTerms ||
+      !imperialPalaces ||
+      imperialPalaces.length === 0
     ) {
       return null
     }
@@ -1113,6 +1142,15 @@ export function ThemePalacePage() {
     ]
 
     const redesignedSections: ChapterFrameSection[] = [
+      {
+        id: 'imperial-palace-compass',
+        label: '六朝皇宫格局对照',
+        sublabel: 'Prelude · Imperial Palace Compass',
+        kicker: 'Comparative Atlas',
+        title: '从未央宫到圆明园：六座皇宫的格局演变',
+        summary: '格局对照',
+        content: <ImperialPalaceCompass palaces={imperialPalaces} />,
+      },
       {
         id: 'axis-scroll',
         label: '中轴叙事长卷',
@@ -1311,6 +1349,7 @@ export function ThemePalacePage() {
     dougongComponents,
     forbiddenCityEvents,
     globalPalaces,
+    imperialPalaces,
     palaceArchive,
     palaceAxis,
     taiheHall,
