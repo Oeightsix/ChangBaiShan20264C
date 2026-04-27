@@ -9191,6 +9191,14 @@
     radial-gradient(circle at 18% 16%, rgba(46, 82, 102, 0.14), transparent 52%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(247, 241, 225, 0.58));
   overflow: hidden;
+  aspect-ratio: 760 / 336;
+}
+
+.bridge-construction__stage-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .bridge-construction__layout {
@@ -9302,18 +9310,33 @@
 }
 
 .bridge-construction__steps--two-column {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: block;
+  column-count: 2;
+  column-gap: 8px;
   gap: 8px;
 }
 
 .bridge-construction__steps li {
   border: 1px solid rgba(26, 22, 18, 0.1);
   background: rgba(255, 255, 255, 0.5);
+  break-inside: avoid;
+}
+
+.bridge-construction__steps--two-column li {
+  margin: 0 0 8px;
+}
+
+.bridge-construction__steps li button {
+  width: 100%;
+  min-height: 100%;
+  border: 0;
+  background: transparent;
   padding: 7px 8px;
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
   gap: 8px;
   align-items: center;
+  text-align: left;
 }
 
 .bridge-construction__steps li.is-active {
@@ -11850,7 +11873,7 @@
 
 @media (max-width: 768px) {
   .bridge-construction__steps--two-column {
-    grid-template-columns: minmax(0, 1fr);
+    column-count: 1;
   }
 
   .bridge-archive-atlas__stats {
