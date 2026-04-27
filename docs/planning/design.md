@@ -293,12 +293,6 @@
 - 禁止 HDR、过饱和、水印、明显 AI 痕迹、伪古纹理大面积铺底
 
 ## 12. Responsive Behavior
-
-- Mobile `<768`
-- Tablet `768-1024`
-- Desktop `>1024`
-- Cinema `>1440`
-
 降级原则：
 
 - 横向长卷 → 纵向分步
@@ -308,10 +302,6 @@
 - 正文字号不缩小到 `16px` 以下
 
 ## 13. Non-Negotiables
-
-1. 允许重型 3D / WebGL 主实现，但必须服务叙事，不得为炫技而炫技
-2. 禁用 bounce / spring overshoot
-3. 允许 Material UI / Ant Design 等组件体系，但必须完成主题化改造，不得直接裸用默认样式
 4. 禁用默认 D3 配色
 5. 禁用厚阴影卡片
 6. 禁用玻璃拟态

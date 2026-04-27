@@ -5,6 +5,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import App from './App'
 import './styles/global.css'
+import 'katex/dist/katex.min.css'
 
 gsap.registerPlugin(ScrollTrigger)
 

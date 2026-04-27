@@ -463,16 +463,16 @@ export default function HistoricalStellarMap({ scientists, books, relations, nod
       ctx.stroke()
 
       ctx.fillStyle = ink700
-      ctx.font = '700 15px "Noto Serif SC", "Songti SC", serif'
+      ctx.font = '700 15px "Noto Serif SC", serif'
       ctx.textAlign = 'left'
       ctx.fillText(seg.label, 44, yMid - 3)
       ctx.fillStyle = ink500
-      ctx.font = '10px "Cinzel", "Times New Roman", serif'
+      ctx.font = '10px "Playfair Display", serif'
       ctx.fillText(seg.latin.toUpperCase(), 44, yMid + 14)
       ctx.textAlign = 'right'
-      ctx.font = '12px "Cinzel", "Times New Roman", serif'
+      ctx.font = '12px "Playfair Display", serif'
       ctx.fillText(seg.yearFrom < 0 ? `${Math.abs(seg.yearFrom)} BC` : `${seg.yearFrom} CE`, size.w - 44, yMid - 3)
-      ctx.font = '10px "Cinzel", "Times New Roman", serif'
+      ctx.font = '10px "Playfair Display", serif'
       ctx.fillText(`-> ${seg.yearTo < 0 ? `${Math.abs(seg.yearTo)} BC` : seg.yearTo}`, size.w - 44, yMid + 14)
     })
 
@@ -573,7 +573,7 @@ export default function HistoricalStellarMap({ scientists, books, relations, nod
           anchorLeft,
           dimmed,
           force: isActive || (pinId != null && pinId === n.id),
-          font: `${isActive ? '700 ' : ''}12px "Noto Serif SC", "Songti SC", serif`,
+          font: `${isActive ? '700 ' : ''}12px "Noto Serif SC", serif`,
           color: isActive || isNeighbor ? ink900 : ink700,
           priority,
         }
@@ -637,7 +637,7 @@ export default function HistoricalStellarMap({ scientists, books, relations, nod
           <p className="t-stellar__desc">
             悬停任意节点，其知识血脉骤亮，其余世界归寂。
           </p>
-       
+
           <div className="t-stellar__controls" role="group" aria-label="关系显示模式">
             <button
               type="button"

@@ -270,12 +270,34 @@ export interface PalaceAxisItem {
   function: string
   ritual_rank: number | null
   note: string
+  building_area_sqm?: number
+  height_m?: number
+  interior_pillars?: number
+  pillar_diameter_m?: number
+  platform_height_m?: number
+  platform_layers?: number
+  ai_confidence?: string
+  ai_basis?: string
+  needs_review?: string
 }
 
 export interface GlobalPalaceItem {
+  id?: string
   name: string
   country: string
   area_m2: number
+  built_year?: number
+  completed_year?: number
+  style?: string
+  location_city?: string
+  footprint_length_m?: number
+  footprint_width_m?: number
+  area_scope_note?: string
+  description?: string
+  current_status?: string
+  ai_confidence?: string | number
+  ai_basis?: string
+  needs_review?: string
 }
 
 export interface GlobalPalacesData {
@@ -319,9 +341,17 @@ export interface RoofTypesData {
 }
 
 export interface ForbiddenCityEventItem {
+  id?: string
   year: number
   event: string
   type: 'construction' | 'rebuild' | 'disaster' | 'political' | 'modern' | string
+  entity_id?: string
+  zone_id?: string
+  description?: string
+  source?: string
+  ai_confidence?: string
+  ai_basis?: string
+  needs_review?: string
 }
 
 export interface ForbiddenCityEventsData {

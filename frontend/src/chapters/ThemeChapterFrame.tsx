@@ -29,6 +29,7 @@ interface ThemeChapterFrameProps {
   heroContent?: React.ReactNode
   showSignatureVisual?: boolean
   showArtifacts?: boolean
+  showArchive?: boolean
   archiveContent?: React.ReactNode
   wallLabelBackgroundImage?: string
 }
@@ -42,12 +43,12 @@ interface ArtifactCardData {
 }
 
 const CHAPTER_ENGLISH: Record<string, string> = {
-  chapter1: 'Prologue · A Thousand Years of Wood & Stone',
-  chapter2: 'Dwelling · Climate and Form',
-  chapter3: 'Government · Order and Hierarchy',
-  chapter4: 'Palace · Ritual and Axis',
-  chapter5: 'Bridge · Structure and Span',
-  chapter6: 'Craft Tradition · Knowledge and Transmission',
+  chapter1: '序章 · 千年木石',
+  chapter2: '民居 · 气候与形式',
+  chapter3: '官府 · 秩序与层级',
+  chapter4: '皇宫 · 礼制与轴线',
+  chapter5: '桥梁 · 结构与跨径',
+  chapter6: '营造传统 · 知识与传递',
 }
 
 const CHAPTER_TINTS: Record<string, { sky: string; field: string; line: string; accent: string }> = {
@@ -252,6 +253,7 @@ export default function ThemeChapterFrame({
   heroContent,
   showSignatureVisual = true,
   showArtifacts = true,
+  showArchive,
   archiveContent,
   wallLabelBackgroundImage,
 }: ThemeChapterFrameProps) {
@@ -328,7 +330,7 @@ export default function ThemeChapterFrame({
   }, [sections.length, setActiveStep])
 
   if (!chapterMeta) return null
-  const showArchive = chapterId !== 'chapter1'
+  const showArchiveSection = showArchive ?? chapterId !== 'chapter1'
   const showAchievementLens = chapterId === 'chapter3'
   const showHero = showSignatureVisual
   const sectionNumberOffset = showArtifacts ? 2 : 1
@@ -357,7 +359,7 @@ export default function ThemeChapterFrame({
 
         <div className="ch-wall-label__content">
           <div className="ch-wall-label__intro">
-            <p className="t-over">Chapter {String(chapterMeta.order).padStart(2, '0')}</p>
+            <p className="t-over">第 {String(chapterMeta.order).padStart(2, '0')} 章节</p>
             <div className="ch-cat-box">
               <span className="ch-cat-num t-num">{chapterMeta.roman}</span>
               <div>
@@ -524,12 +526,12 @@ export default function ThemeChapterFrame({
         </section>
       ) : null}
 
-      {showArchive ? (
+      {showArchiveSection ? (
         <section className="theme-story-section rx">
           <div className="section-label">
             <span className="sl-num t-num">{String(archiveSectionNumber).padStart(2, '0')}</span>
             <div className="sl-line" />
-            <span className="sl-text">Collection Archive · 典藏档案</span>
+            <span className="sl-text">典藏档案</span>
             <div className="sl-line" />
           </div>
           {archiveContent ?? <ChapterArchiveBlock chapterId={chapterId} />}

@@ -1,7 +1,9 @@
-import React, { useRef } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import React, { useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
 import { PLATFORM_PAGES } from '../content/platformSite'
 import { isPresentPath, toModeRoute } from '../utils/routeMode'
+import { useTransition } from '../contexts/TransitionContext'
 
 function formatChapterNumber(index: number) {
   return String(index + 1).padStart(2, '0')
@@ -25,76 +27,13 @@ const HOME_HERO_STATS = [
 export default function PlatformHomePage() {
   const location = useLocation()
   const presentMode = isPresentPath(location.pathname)
-  const filmstripRef = useRef<HTMLDivElement | null>(null)
-  const dragStateRef = useRef({
-    pointerId: -1,
-    startX: 0,
-    startY: 0,
-    startScrollLeft: 0,
-    moved: false,
-    captured: false,
-  })
-  const suppressClickRef = useRef(false)
+  const navigate = useNavigate()
+  const { startMuseumTransition } = useTransition()
 
-  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    const container = filmstripRef.current
-    if (!container) return
-
-    dragStateRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startScrollLeft: container.scrollLeft,
-      moved: false,
-      captured: false,
-    }
-  }
-
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const container = filmstripRef.current
-    const dragState = dragStateRef.current
-    if (!container || dragState.pointerId !== event.pointerId) return
-
-    const deltaX = event.clientX - dragState.startX
-    const deltaY = event.clientY - dragState.startY
-    const isHorizontalDrag = Math.abs(deltaX) > Math.abs(deltaY) + 6 && Math.abs(deltaX) > 14
-
-    if (isHorizontalDrag) {
-      dragState.moved = true
-      if (!dragState.captured) {
-        container.setPointerCapture(event.pointerId)
-        dragState.captured = true
-      }
-    }
-
-    if (!dragState.moved) return
-    container.scrollLeft = dragState.startScrollLeft - deltaX
-  }
-
-  const handlePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
-    const container = filmstripRef.current
-    const dragState = dragStateRef.current
-    if (dragState.pointerId !== event.pointerId) return
-
-    if (container && dragState.captured) {
-      container.releasePointerCapture(event.pointerId)
-    }
-
-    suppressClickRef.current = dragState.moved
-    dragStateRef.current = {
-      pointerId: -1,
-      startX: 0,
-      startY: 0,
-      startScrollLeft: container?.scrollLeft ?? 0,
-      moved: false,
-      captured: false,
-    }
-
-    if (suppressClickRef.current) {
-      window.setTimeout(() => {
-        suppressClickRef.current = false
-      }, 80)
-    }
+  const handleEnterExhibition = () => {
+    startMuseumTransition(() => {
+      navigate('/platform/museum')
+    })
   }
 
   return (
@@ -118,10 +57,7 @@ export default function PlatformHomePage() {
 
 
         <div className="hero-copy">
-          <div className="hero-kicker home-fade home-fade--1">
-            <span className="hero-kicker-dot" />
-            <span className="t-over">Special Exhibition · 专题展览</span>
-          </div>
+
           <h1 className="t-display home-fade home-fade--2">筑迹千年</h1>
           <p className="hero-museum-sub home-fade home-fade--3">
             Traces of a Thousand Years: Chinese Architecture Before 1911
@@ -144,28 +80,40 @@ export default function PlatformHomePage() {
           ))}
         </aside>
 
-        <div className="hero-scroll-cue home-fade home-fade--4" aria-hidden="true">
-          Scroll to Index
-        </div>
+
 
         <div className="hero-mist" aria-hidden="true" />
+
+        {/* 入展印章 */}
+        <div className="hero-seal home-fade home-fade--4" onClick={handleEnterExhibition}>
+          <div className="seal-body">
+            <svg viewBox="0 0 100 100" className="seal-svg">
+              <defs>
+                <filter id="ink-spread">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+                  <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="ink" />
+                  <feComposite in="SourceGraphic" in2="ink" operator="atop" />
+                </filter>
+              </defs>
+              <ellipse
+                cx="50" cy="50" rx="42" ry="32"
+                className="seal-path"
+              />
+              <text x="50" y="60" textAnchor="middle" className="seal-text">入展</text>
+            </svg>
+            <div className="seal-ink-glow" />
+          </div>
+        </div>
       </section>
 
-      <section className="chapter-dock home-fade home-fade--4" aria-label="六章入口">
+      <section className="chapter-dock" aria-label="六章入口">
         <div className="chapter-dock__head">
           <span>Exhibition Index</span>
           <strong>六章入口</strong>
-          <em>Drag horizontally</em>
+          <em>Select a Chapter</em>
         </div>
 
-        <div
-          ref={filmstripRef}
-          className="filmstrip"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerEnd}
-          onPointerCancel={handlePointerEnd}
-        >
+        <div className="filmstrip">
           <div className="fs-row">
             {PLATFORM_PAGES.map((page, index) => (
               <Link
@@ -173,12 +121,6 @@ export default function PlatformHomePage() {
                 to={toModeRoute(page.route, presentMode)}
                 className="fs-item"
                 style={{ '--page-accent': page.accent } as React.CSSProperties}
-                onClick={(event) => {
-                  if (suppressClickRef.current) {
-                    event.preventDefault()
-                    suppressClickRef.current = false
-                  }
-                }}
               >
                 <span className="fs-thumb" aria-hidden="true">
                   <img
@@ -189,17 +131,12 @@ export default function PlatformHomePage() {
                     draggable={false}
                   />
                 </span>
-                <span className="fs-cat t-num">{formatChapterNumber(index)}</span>
-                <span className="fs-stripe" style={{ background: page.accent }} />
-                <strong className="fs-title">{page.title}</strong>
-                <span className="fs-en">{page.summary}</span>
-                <span className="fs-dot-row" aria-hidden="true">
-                  <i className="fs-dot fs-dot--fill" />
-                  <i className="fs-dot fs-dot--fill" />
-                  <i className="fs-dot" />
-                  <i className="fs-dot" />
-                  <i className="fs-dot" />
-                </span>
+                <div className="fs-content">
+                  <span className="fs-cat t-num">{formatChapterNumber(index)}</span>
+                  <span className="fs-stripe" style={{ background: page.accent }} />
+                  <strong className="fs-title">{page.title}</strong>
+                  <span className="fs-en">{page.summary}</span>
+                </div>
               </Link>
             ))}
           </div>

@@ -1,0 +1,299 @@
+/* =========================================================
+   千年遗珍全样本编目 · 3D 动力学标本矩阵 (3D Kinetic Matrix)
+   ---------------------------------------------------------
+   设计准则：
+   - 极致统一的栅格 (Infinite Matrix)
+   - 视差倾斜效果 (Parallax Tilt)
+   - 标本盒视觉 (Specimen Box Aesthetic)
+   - 错落进场动效 (Staggered Entrance)
+   ========================================================= */
+
+.catalog-wall--traditional {
+  --catalog-card-scale: 0.84;
+  background: var(--paper-100);
+  min-height: 100vh;
+  padding: 80px 60px;
+  position: relative;
+  overflow: visible;
+  perspective: 2000px; /* 启用整体透视 */
+}
+
+/* 宣纸底纹微动 */
+.catalog-wall--traditional::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('https://www.transparenttextures.com/patterns/rice-paper-3.png');
+  opacity: 0.15;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 顶部工具栏加固 */
+.catalog-wall--traditional .catalog-wall__toolbar {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 80px !important;
+  padding-bottom: 24px !important;
+  border-bottom: 1px solid rgba(26, 22, 18, 0.1) !important;
+  position: relative;
+  z-index: 10;
+}
+
+.catalog-wall--traditional .catalog-wall__modes {
+  display: flex !important;
+  gap: 24px !important;
+}
+
+.catalog-wall--traditional .catalog-wall__mode {
+  background: transparent !important;
+  border: none !important;
+  font-family: var(--font-serif) !important;
+  font-size: 13px !important;
+  letter-spacing: 0.1em !important;
+  color: var(--ink-500) !important;
+  cursor: pointer !important;
+  padding: 8px 0 !important;
+  position: relative;
+  transition: color 0.4s var(--ease-out) !important;
+}
+
+.catalog-wall--traditional .catalog-wall__mode.is-active {
+  color: var(--accents-vermilion) !important;
+  font-weight: 700 !important;
+}
+
+.catalog-wall--traditional .catalog-wall__mode.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accents-vermilion);
+  box-shadow: 0 0 12px rgba(143, 33, 28, 0.2);
+}
+
+.catalog-wall--traditional .catalog-wall__search-wrap {
+  position: relative;
+  width: 280px;
+}
+
+.catalog-wall--traditional .catalog-wall__search {
+  width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(26, 22, 18, 0.15) !important;
+  font-family: var(--font-serif) !important;
+  padding: 10px 0 !important;
+  font-size: 14px !important;
+  color: var(--ink-900) !important;
+  outline: none !important;
+  transition: border-color 0.4s var(--ease-out) !important;
+}
+
+.catalog-wall--traditional .catalog-wall__search:focus {
+  border-color: var(--accents-vermilion) !important;
+}
+
+/* 统计信息与二级筛选 */
+.catalog-wall--traditional .catalog-wall__summary {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 12px 20px !important;
+  margin-bottom: 48px !important;
+  font-family: var(--font-serif) !important;
+  z-index: 10;
+  position: relative;
+}
+
+.catalog-wall--traditional .catalog-wall__chip {
+  background: rgba(255, 255, 255, 0.4) !important;
+  border: 1px solid rgba(26, 22, 18, 0.08) !important;
+  padding: 6px 14px !important;
+  font-family: var(--font-serif) !important;
+  font-size: 12px !important;
+  color: var(--ink-500) !important;
+  cursor: pointer !important;
+  transition: all 0.3s var(--ease-out) !important;
+  border-radius: 2px !important;
+  outline: none !important;
+}
+
+.catalog-wall--traditional .catalog-wall__chip:hover {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border-color: var(--ink-300) !important;
+  color: var(--ink-900) !important;
+}
+
+.catalog-wall--traditional .catalog-wall__chip.is-active {
+  background: #f4ece0 !important; /* 宣纸深色/淡金 */
+  border-color: var(--accents-vermilion) !important;
+  color: var(--accents-vermilion) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(143, 33, 28, 0.05) !important;
+}
+
+/* 核心矩阵容器 */
+.catalog-wall--traditional .catalog-wall__matrix {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)) !important;
+  gap: 24px !important;
+  width: 100% !important;
+  z-index: 5;
+  position: relative;
+  /* 移除全局旋转以保证稳定性 */
+}
+
+/* 标本盒卡片 */
+.catalog-wall--traditional .specimen-box {
+  background: transparent !important;
+  animation: specimen-enter 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--index) * 0.008s); /* 加速进场 */
+}
+
+@keyframes specimen-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(15px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.catalog-wall--traditional .specimen-box__inner {
+  background: var(--paper-200) !important;
+  border: 1px solid rgba(26, 22, 18, 0.1) !important;
+  padding: calc(24px * var(--catalog-card-scale));
+  height: calc(320px * var(--catalog-card-scale));
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) !important;
+  transform-style: preserve-3d;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+  will-change: transform, box-shadow;
+}
+
+.catalog-wall--traditional .specimen-box:hover .specimen-box__inner {
+  transform: translateZ(40px); /* 保持单个元素的 3D 弹出感 */
+  background: #fff !important;
+  border-color: var(--accents-vermilion) !important;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  z-index: 100;
+}
+
+/* 序号 */
+.catalog-wall--traditional .specimen-box__num {
+  font-family: var(--font-display);
+  font-size: calc(32px * var(--catalog-card-scale));
+  color: rgba(26, 22, 18, 0.04);
+  position: absolute;
+  top: calc(12px * var(--catalog-card-scale));
+  left: calc(20px * var(--catalog-card-scale));
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* 头部内容 */
+.catalog-wall--traditional .specimen-box__head {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  margin-top: calc(12px * var(--catalog-card-scale));
+  flex: 1;
+}
+
+.catalog-wall--traditional .specimen-box__name {
+  font-family: var(--font-serif) !important;
+  font-size: calc(21px * var(--catalog-card-scale)) !important;
+  line-height: 1.1 !important; /* 紧凑的双列间距 */
+  writing-mode: vertical-rl !important;
+  text-orientation: mixed !important;
+  color: #000 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.1em !important;
+  height: calc(155px * var(--catalog-card-scale)) !important; /* 严格限制高度，强迫长名字向左换列 */
+  display: block !important;
+  overflow: visible !important;
+}
+
+.catalog-wall--traditional .specimen-box__seals {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: calc(8px * var(--catalog-card-scale)) !important;
+}
+
+/* 数据主体 */
+.catalog-wall--traditional .specimen-box__body {
+  margin-top: auto;
+  border-top: 1px solid rgba(26, 22, 18, 0.15);
+  padding-top: calc(16px * var(--catalog-card-scale));
+  opacity: 1; /* 取消透明度，让颜色最深 */
+}
+
+.catalog-wall--traditional .specimen-box__meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: calc(8px * var(--catalog-card-scale)) !important;
+  font-family: var(--font-serif) !important;
+  font-size: calc(13px * var(--catalog-card-scale)) !important;
+  color: var(--ink-800) !important;
+  font-weight: 600 !important;
+  margin-bottom: 12px !important;
+}
+
+.catalog-wall--traditional .specimen-box__meta span:not(:last-child)::after {
+  content: "·";
+  margin-left: calc(8px * var(--catalog-card-scale));
+  color: rgba(0,0,0,0.1);
+}
+
+.catalog-wall--traditional .specimen-box__data {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: calc(8px * var(--catalog-card-scale)) !important;
+}
+
+.catalog-wall--traditional .specimen-data-item {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.catalog-wall--traditional .specimen-data-label {
+  font-family: var(--font-serif) !important;
+  font-size: calc(11px * var(--catalog-card-scale)) !important;
+  color: var(--ink-900) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+}
+
+.catalog-wall--traditional .specimen-data-value {
+  font-family: var(--font-serif) !important;
+  font-size: calc(13px * var(--catalog-card-scale)) !important;
+  color: var(--accents-vermilion) !important;
+  font-weight: 800 !important;
+}
+
+/* 印章微调 */
+.catalog-wall--traditional .catalog-seal {
+  width: calc(24px * var(--catalog-card-scale)) !important;
+  height: calc(24px * var(--catalog-card-scale)) !important;
+  font-size: calc(9px * var(--catalog-card-scale)) !important;
+  padding: calc(2px * var(--catalog-card-scale)) !important;
+  border-width: 1.5px !important;
+  margin-left: 0 !important;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .catalog-wall--traditional {
+    padding: 40px 20px;
+  }
+  .catalog-wall--traditional .catalog-wall__matrix {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important;
+  }
+}

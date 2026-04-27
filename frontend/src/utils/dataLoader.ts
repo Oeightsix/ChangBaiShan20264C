@@ -160,6 +160,10 @@ export function loadBridgeDetails() {
   return loadJson<BridgeDetailItem[]>('/data/chapter5/bridge_details_v2.json')
 }
 
+export function loadGlobalRivers() {
+  return loadJson<GeoJsonFeatureCollection>('/data/river_system.geojson')
+}
+
 export function loadBridgeContextRivers() {
   return loadJson<GeoJsonFeatureCollection>('/data/chapter5/bridge_context_rivers_v2.geojson')
 }

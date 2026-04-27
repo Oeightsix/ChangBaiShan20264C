@@ -14,8 +14,6 @@ const EVENT_TYPE_META: Record<string, { label: string; color: string }> = {
   modern: { label: '近现代', color: '#5A6762' },
 }
 
-const KEY_YEARS = [1406, 1420, 1644, 1695, 1889, 1911]
-
 function buildingOpacity(item: PalaceAxisItem, year: number) {
   const builtYear = item.built_year ?? Number.MAX_SAFE_INTEGER
   const rebuiltYear = item.rebuilt_year
@@ -33,9 +31,6 @@ export default function ForbiddenCityTimeSandbox({
   items,
   events,
 }: ForbiddenCityTimeSandboxProps) {
-  const [year, setYear] = useState(1420)
-  const [playing, setPlaying] = useState(false)
-
   const sortedItems = useMemo(() => {
     return [...items].sort((a, b) => {
       const ay = a.built_year ?? 0
@@ -46,23 +41,43 @@ export default function ForbiddenCityTimeSandbox({
 
   const filteredEvents = useMemo(() => {
     return events
-      .filter((event) => event.year >= 1406 && event.year <= 1911)
+      .filter((event) => Number.isFinite(event.year))
       .sort((a, b) => a.year - b.year)
   }, [events])
+
+  const yearRange = useMemo(() => {
+    if (filteredEvents.length === 0) return { min: 1406, max: 2002 }
+    return {
+      min: Math.min(...filteredEvents.map((event) => event.year)),
+      max: Math.max(...filteredEvents.map((event) => event.year)),
+    }
+  }, [filteredEvents])
+
+  const keyYears = useMemo(() => {
+    const candidates = [1406, 1420, 1644, 1695, 1889, 1912, 1925, 2002]
+    return candidates.filter((year) => year >= yearRange.min && year <= yearRange.max)
+  }, [yearRange.max, yearRange.min])
+
+  const [year, setYear] = useState(yearRange.min)
+  const [playing, setPlaying] = useState(false)
+
+  useEffect(() => {
+    setYear((current) => Math.min(Math.max(current, yearRange.min), yearRange.max))
+  }, [yearRange.max, yearRange.min])
 
   const activeEvents = useMemo(() => {
     const exact = filteredEvents.filter((event) => event.year === year)
     if (exact.length > 0) return exact
-    return filteredEvents.filter((event) => Math.abs(event.year - year) <= 1).slice(0, 2)
+    return filteredEvents.filter((event) => Math.abs(event.year - year) <= 1).slice(0, 3)
   }, [filteredEvents, year])
 
   useEffect(() => {
     if (!playing) return
     const timer = window.setInterval(() => {
-      setYear((prev) => (prev >= 1911 ? 1406 : prev + 1))
-    }, 140)
+      setYear((prev) => (prev >= yearRange.max ? yearRange.min : prev + 1))
+    }, 110)
     return () => window.clearInterval(timer)
-  }, [playing])
+  }, [playing, yearRange.max, yearRange.min])
 
   if (sortedItems.length === 0) {
     return <div className="viz-empty-state">中轴建筑数据为空，无法渲染时间沙盘。</div>
@@ -74,7 +89,7 @@ export default function ForbiddenCityTimeSandbox({
         <button type="button" onClick={() => setPlaying((prev) => !prev)}>
           {playing ? '暂停播放' : '播放时间'}
         </button>
-        {KEY_YEARS.map((keyYear) => (
+        {keyYears.map((keyYear) => (
           <button key={keyYear} type="button" onClick={() => setYear(keyYear)}>
             {keyYear}
           </button>
@@ -83,8 +98,8 @@ export default function ForbiddenCityTimeSandbox({
         <input
           id="palace-time-year"
           type="range"
-          min={1406}
-          max={1911}
+          min={yearRange.min}
+          max={yearRange.max}
           step={1}
           value={year}
           onChange={(event) => setYear(Number(event.target.value))}
@@ -106,9 +121,10 @@ export default function ForbiddenCityTimeSandbox({
             const width = 38 + item.bay_count * 3
             const height = 20 + item.terrace_tiers * 12
             const opacity = buildingOpacity(item, year)
-            const isEventRelated =
-              activeEvents.length > 0 &&
-              activeEvents.some((event) => event.event.includes(item.name_zh.slice(0, 2)))
+            const isEventRelated = activeEvents.some((event) => {
+              if (event.entity_id) return event.entity_id === item.id
+              return event.event.includes(item.name_zh.slice(0, 2))
+            })
 
             return (
               <g key={item.id} transform={`translate(${x},${210 - height})`}>
@@ -152,12 +168,13 @@ export default function ForbiddenCityTimeSandbox({
               <span>{event.year}</span>
               <strong>{event.event}</strong>
               <em>{EVENT_TYPE_META[event.type]?.label ?? '事件'}</em>
+              {event.description ? <p>{event.description}</p> : null}
             </article>
           ))
         ) : (
           <article className="is-empty">
             <span>{year}</span>
-            <strong>该年份无核心事件卡，继续拖动时间轴查看营建/重建节点。</strong>
+            <strong>该年份无核心事件卡，继续拖动时间轴查看营建、重建与保护节点。</strong>
           </article>
         )}
       </div>
