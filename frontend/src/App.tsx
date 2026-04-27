@@ -11,6 +11,7 @@ import MuseumDensityTopographyPage from './pages/MuseumDensityTopographyPage'
 import MuseumTemporalPanoramaPage from './pages/MuseumTemporalPanoramaPage'
 import MuseumAncientCatalogPage from './pages/MuseumAncientCatalogPage'
 import MuseumResidenceMatrixPage from './pages/MuseumResidenceMatrixPage'
+import GovernorOfficeModelPage from './pages/GovernorOfficeModelPage'
 import { TransitionProvider } from './contexts/TransitionContext'
 import { GlobalAudioProvider } from './contexts/GlobalAudioContext'
 import './styles/app-shell.css'
@@ -38,6 +39,7 @@ export default function App() {
             <Route index element={<PlatformHomePage />} />
             <Route path="glossary" element={<PlatformGlossaryPage />} />
             <Route path="museum" element={<PlatformMuseumPage />} />
+            <Route path="governance-order/governor-office-model" element={<GovernorOfficeModelPage />} />
             <Route path="chapters" element={<Navigate to="/platform" replace />} />
             <Route path="chapters/:pageSlug" element={<LegacyPlatformRedirect />} />
             <Route path="overview" element={<LegacyPlatformRedirect />} />
@@ -54,6 +56,7 @@ export default function App() {
             <Route index element={<PlatformHomePage />} />
             <Route path="glossary" element={<PlatformGlossaryPage />} />
             <Route path="museum" element={<PlatformMuseumPage />} />
+            <Route path="governance-order/governor-office-model" element={<GovernorOfficeModelPage />} />
             <Route path="chapters" element={<Navigate to="/present" replace />} />
             <Route path="chapters/:pageSlug" element={<LegacyPlatformRedirect />} />
             <Route path="overview" element={<LegacyPlatformRedirect />} />

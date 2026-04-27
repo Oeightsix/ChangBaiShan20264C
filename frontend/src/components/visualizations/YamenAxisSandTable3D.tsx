@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { ArchiveItem, YamenLayoutData, YamenTourData } from '../../types/data'
@@ -218,6 +219,7 @@ export default function YamenAxisSandTable3D({ layout, tourData, archives = [] }
     archives[0] ??
     null
   const activeImage = activeArchive?.images[0] ?? null
+  const activeArchiveHasModel = activeArchive?.name.includes('直隶总督署') ?? false
 
   useEffect(() => {
     if (activeArchiveId && archives.some((archive) => archive.id === activeArchiveId)) return
@@ -679,6 +681,11 @@ export default function YamenAxisSandTable3D({ layout, tourData, archives = [] }
               '以具体县衙案例验证中轴门序、审理空间与后署空间的层层递进。'}
           </p>
           {activeArchive?.story ? <p>{activeArchive.story}</p> : null}
+          {activeArchiveHasModel ? (
+            <Link className="yamen-3d__case-model-link" to="/platform/governance-order/governor-office-model">
+              查看三维模型
+            </Link>
+          ) : null}
         </div>
         <div className="yamen-3d__case-meta">
           <div>

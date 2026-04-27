@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { ArchiveItem, ChapterArchiveData } from '../../types/data'
 import { loadChapterArchive } from '../../utils/dataLoader'
 
@@ -30,6 +31,7 @@ export default function ChapterArchiveBlock({ chapterId }: { chapterId: string }
   )
   const activeImages = activeItem?.images ?? []
   const activeRefs = activeItem?.refs ?? []
+  const activeItemHasModel = activeItem?.name.includes('直隶总督署') ?? false
 
   useEffect(() => {
     if (items.length === 0) {
@@ -111,6 +113,11 @@ export default function ChapterArchiveBlock({ chapterId }: { chapterId: string }
                 {activeItem.intro_short ? <p>{activeItem.intro_short}</p> : null}
                 {activeItem.intro_long ? <p>{activeItem.intro_long}</p> : null}
                 {activeItem.story ? <p>{activeItem.story}</p> : null}
+                {activeItemHasModel ? (
+                  <Link className="chapter-archive-detail__model-link" to="/platform/governance-order/governor-office-model">
+                    查看三维模型
+                  </Link>
+                ) : null}
               </div>
 
               {activeItem.coords ? (

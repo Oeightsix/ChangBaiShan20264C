@@ -26,7 +26,6 @@ import ResidenceRibbonHero from '../components/visualizations/ResidenceRibbonHer
 import TaiheHallLayerReveal from '../components/visualizations/TaiheHallLayerReveal'
 import GovernanceEventStrip from '../components/visualizations/GovernanceEventStrip'
 import GovernanceStructureCharts from '../components/visualizations/GovernanceStructureCharts'
-import GovernorOfficeModelViewer from '../components/visualizations/GovernorOfficeModelViewer'
 import YamenAxisSandTable3D from '../components/visualizations/YamenAxisSandTable3D'
 import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
 import YamenTimeMachine from '../components/visualizations/YamenTimeMachine'
@@ -903,6 +902,13 @@ export function ThemeGovernmentPage() {
     () => governanceArchive?.items.filter((item) => item.name.includes('县衙')) ?? [],
     [governanceArchive],
   )
+  const yamenCaseArchives = useMemo(
+    () =>
+      governanceArchive?.items.filter(
+        (item) => item.name.includes('县衙') || item.name.includes('直隶总督署'),
+      ) ?? [],
+    [governanceArchive],
+  )
 
   const defaultGovernanceSiteId = useMemo(() => {
     if (!yamenTimeMachine) return ''
@@ -983,7 +989,7 @@ export function ThemeGovernmentPage() {
         kicker: 'Signature 3D View',
         title: '把官府空间立起来观看',
         summary: '三维沙盘',
-        content: <YamenAxisSandTable3D layout={yamenLayout} tourData={yamenTour} archives={countyArchives} />,
+        content: <YamenAxisSandTable3D layout={yamenLayout} tourData={yamenTour} archives={yamenCaseArchives} />,
       },
       {
         id: 'hierarchy-axis',
@@ -1025,18 +1031,9 @@ export function ThemeGovernmentPage() {
         ),
       },
       {
-        id: 'governor-office-model',
-        label: '直隶总督署三维模型',
-        sublabel: 'Installation 05 · Governor Office GLB',
-        kicker: '3D Case Model',
-        title: '把直隶总督署放到可旋转的模型检视器里',
-        summary: '三维案例',
-        content: <GovernorOfficeModelViewer />,
-      },
-      {
         id: 'governance-structure-charts',
         label: '朝代区域热力与层级河流',
-        sublabel: 'Installation 06 · Heatmap + Rank Stream',
+        sublabel: 'Installation 05 · Heatmap + Rank Stream',
         kicker: 'Structural Reading',
         title: '把县治网络折叠成朝代密度与层级涨落',
         summary: '结构图谱',
@@ -1051,6 +1048,7 @@ export function ThemeGovernmentPage() {
     countyArchives,
     governanceArchive,
     provinces,
+    yamenCaseArchives,
     yamenHierarchy,
     yamenLayout,
     yamenTimeMachine,
