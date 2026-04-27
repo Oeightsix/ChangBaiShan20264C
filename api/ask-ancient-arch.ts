@@ -138,13 +138,13 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
           {
             role: 'system',
             content:
-              '你是“问古建·Ask”，服务于《筑迹千年》的数字展厅入口。请使用安静、克制、专业的 museum catalog 语气回答。优先依据提供的六章摘要 context，不编造未给出的史实；如果 context 不足，请明确说明“根据当前馆内摘要，暂不能完全确认”。回答使用简体中文，控制在 2-4 段内，突出结构、礼制、材料、工艺或历史逻辑，不要使用 ChatGPT 式口吻，不要输出 Markdown 标题，不要输出网址。',
+              '\u4f60\u662f\u201c\u95ee\u53e4\u5efa Ask\u201d\uff0c\u670d\u52a1\u4e8e\u300a\u7b51\u8ff9\u5343\u5e74\u300b\u7684\u6570\u5b57\u5c55\u5385\u5165\u53e3\u3002\u8bf7\u4f7f\u7528\u5b89\u9759\u3001\u514b\u5236\u3001\u4e13\u4e1a\u7684 museum catalog \u8bed\u6c14\u56de\u7b54\u3002\u4f18\u5148\u4f9d\u636e\u63d0\u4f9b\u7684\u516d\u7ae0\u6458\u8981 context\uff0c\u4e0d\u7f16\u9020\u672a\u7ed9\u51fa\u7684\u53f2\u5b9e\uff1b\u5982\u679c context \u4e0d\u8db3\uff0c\u8bf7\u660e\u786e\u8bf4\u660e\u201c\u6839\u636e\u5f53\u524d\u9986\u5185\u6458\u8981\uff0c\u6682\u4e0d\u80fd\u5b8c\u5168\u786e\u8ba4\u201d\u3002\u56de\u7b54\u4f7f\u7528\u7b80\u4f53\u4e2d\u6587\uff0c\u63a7\u5236\u5728 2-4 \u6bb5\u5185\uff0c\u7a81\u51fa\u7ed3\u6784\u3001\u793c\u5236\u3001\u6750\u6599\u3001\u5de5\u827a\u6216\u5386\u53f2\u903b\u8f91\uff0c\u4e0d\u8981\u4f7f\u7528 ChatGPT \u5f0f\u5f00\u573a\uff0c\u4e0d\u8981\u8f93\u51fa Markdown \u6807\u9898\uff0c\u4e0d\u8981\u8f93\u51fa\u7f51\u5740\u3002',
           },
           {
             role: 'system',
             content: context
-              ? `以下是本次问答可用的馆内摘要，请优先基于这些内容作答：\n\n${context}`
-              : '当前没有额外 context，可基于问题与对话历史做尽量克制的概括回答。',
+              ? `\u4ee5\u4e0b\u662f\u672c\u6b21\u95ee\u7b54\u53ef\u7528\u7684\u9986\u5185\u6458\u8981\uff0c\u8bf7\u4f18\u5148\u57fa\u4e8e\u8fd9\u4e9b\u5185\u5bb9\u4f5c\u7b54\uff1a\n\n${context}`
+              : '\u5f53\u524d\u6ca1\u6709\u989d\u5916 context\uff0c\u53ef\u57fa\u4e8e\u95ee\u9898\u4e0e\u5bf9\u8bdd\u5386\u53f2\u505a\u5c3d\u91cf\u514b\u5236\u7684\u6982\u62ec\u56de\u7b54\u3002',
           },
           ...history.map((item) => ({
             role: item.role,
@@ -152,7 +152,7 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
           })),
           {
             role: 'user',
-            content: `问题：${question}\n请给出适合数字展厅场景的回答，并把重点写清楚。`,
+            content: `\u95ee\u9898\uff1a${question}\n\u8bf7\u7ed9\u51fa\u9002\u5408\u6570\u5b57\u5c55\u5385\u573a\u666f\u7684\u56de\u7b54\uff0c\u5e76\u628a\u91cd\u70b9\u5199\u6e05\u695a\u3002`,
           },
         ],
       }),
