@@ -8762,6 +8762,13 @@
     linear-gradient(0deg, rgba(30, 46, 30, 0.12), rgba(30, 46, 30, 0.12));
 }
 
+.chapter-photo-hero--palace .chapter-photo-hero__veil {
+  background:
+    linear-gradient(180deg, rgba(38, 22, 18, 0.2) 8%, rgba(38, 22, 18, 0.66) 80%),
+    radial-gradient(circle at 50% 30%, rgba(232, 202, 122, 0.18), transparent 56%);
+}
+
+.chapter-photo-hero--palace .chapter-photo-hero__copy,
 .chapter-photo-hero--government .chapter-photo-hero__copy {
   top: 50%;
   bottom: auto;
@@ -8778,11 +8785,6 @@
   color: #fff;
   display: grid;
   gap: 10px;
-}
-
-.chapter-photo-hero--palace .chapter-photo-hero__copy {
-  top: 52px;
-  bottom: auto;
 }
 
 .chapter-photo-hero--bridge .chapter-photo-hero__copy {

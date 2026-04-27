@@ -1382,9 +1382,17 @@ export function ThemePalacePage() {
       intro="极·礼制之巅"
       stats={content.stats}
       sections={content.sections}
-      showSignatureVisual={false}
       showArtifacts={false}
       showArchive={false}
+      heroContent={
+        <ImmersivePhotoHero
+          title="极·礼制之巅"
+          subtitle="紫禁城俯瞰"
+          imageSrc="/images/palace/紫禁城俯瞰.jpg"
+          imageAlt="紫禁城俯瞰全景"
+          tone="palace"
+        />
+      }
     />
   )
 }
