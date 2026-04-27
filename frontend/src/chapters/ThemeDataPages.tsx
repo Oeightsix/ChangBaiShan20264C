@@ -170,7 +170,7 @@ function buildBridgeEnvironmentPoints(
     }
   })
 
-  return items
+  const points = items
     .map((item) => {
       const namedMatch = catalogByName.get(normalizeBridgeName(item.name))
       const detailLongitude = typeof item.longitude === 'number' ? item.longitude : null
@@ -215,6 +215,17 @@ function buildBridgeEnvironmentPoints(
       }
     })
     .filter((item): item is NonNullable<typeof item> => Boolean(item))
+
+  const highestPoint = points.reduce<typeof points[number] | null>(
+    (highest, point) => (!highest || point.y > highest.y ? point : highest),
+    null,
+  )
+
+  if (!highestPoint || highestPoint.y < 2000) {
+    return points
+  }
+
+  return points.filter((point) => point !== highestPoint)
 }
 
 function useBuildings() {

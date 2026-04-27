@@ -12,6 +12,32 @@ const ARCH_FAMILY = normalizeBridgeStructure('拱桥')
 const SUSPENSION_FAMILY = normalizeBridgeStructure('索桥')
 const PONTOON_FAMILY = normalizeBridgeStructure('浮桥')
 
+const STEP_IMAGES: Record<string, string> = {
+  'bstep-01': '/images/bridge/zhaozhouqiao/01 水文观测与选址.png',
+  'bstep-02': '/images/bridge/zhaozhouqiao/02五层基石建筑.png',
+  'bstep-03': '/images/bridge/zhaozhouqiao/03 木质拱架搭建.png',
+  'bstep-04': '/images/bridge/zhaozhouqiao/04 拱脚与拱座砌筑.png',
+  'bstep-05': '/images/bridge/zhaozhouqiao/05 主拱两端向中间砌筑.png',
+  'bstep-06': '/images/bridge/zhaozhouqiao/06合龙.png',
+  'bstep-07': '/images/bridge/zhaozhouqiao/07 桥面与腹拱施工.png',
+  'bstep-08': '/images/bridge/zhaozhouqiao/08 桥面铺装.png',
+  'bstep-09': '/images/bridge/zhaozhouqiao/09 收尾与验收.png',
+  'bstep-10': '/images/bridge/anpingqiao/10 测量定位.png',
+  'bstep-11': '/images/bridge/anpingqiao/11 桥墩砌筑.png',
+  'bstep-12': '/images/bridge/anpingqiao/12 石梁加工运输.png',
+  'bstep-13': '/images/bridge/anpingqiao/13 架梁（退潮）.png',
+  'bstep-14': '/images/bridge/anpingqiao/14 涨潮运输.png',
+  'bstep-15': '/images/bridge/anpingqiao/15 精确定位落梁.png',
+  'bstep-16': '/images/bridge/anpingqiao/16 桥面铺装.png',
+  'bstep-17': '/images/bridge/ludingqiao/17 锚碇建造.png',
+  'bstep-18': '/images/bridge/ludingqiao/18 架设主索.png',
+  'bstep-19': '/images/bridge/ludingqiao/19 安装底链与扶手链.png',
+  'bstep-20': '/images/bridge/ludingqiao/20 铺设木板.png',
+  'bstep-21': '/images/bridge/jianchunmenfuqiao/21 浮舟制作与布置.png',
+  'bstep-22': '/images/bridge/jianchunmenfuqiao/22 浮舟连接与桥面铺设.png',
+  'bstep-23': '/images/bridge/jianchunmenfuqiao/23 活动连接与水位调节.png',
+}
+
 interface BridgeConstructionAnimatorProps {
   steps: BridgeConstructionStepItem[]
   bridges?: BridgeDetailItem[]
@@ -200,6 +226,7 @@ export default function BridgeConstructionAnimator({
   const structure = normalizeBridgeStructure(currentStep?.structure_type ?? '')
   const progress = getStepProgress(activeStep, activeSteps.length)
   const activeBridgeMeta = activeBridge ? bridgeMetaByName.get(normalizeBridgeName(activeBridge)) ?? null : null
+  const currentStepImage = currentStep ? STEP_IMAGES[currentStep.id] : null
 
   useEffect(() => {
     if (!playing || activeSteps.length === 0) return
@@ -249,7 +276,17 @@ export default function BridgeConstructionAnimator({
 
       <div className="bridge-construction__layout">
         <div className="bridge-construction__stage">
-          <svg className="viz-svg" viewBox="0 0 760 336" role="img" aria-label="桥梁施工步骤动画">
+          {currentStepImage ? (
+            <img
+              key={currentStep.id}
+              className="bridge-construction__stage-image"
+              src={currentStepImage}
+              alt={`${activeBridge ?? '桥梁'} ${currentStep.title}`}
+              loading="eager"
+              decoding="async"
+            />
+          ) : (
+            <svg className="viz-svg" viewBox="0 0 760 336" role="img" aria-label="桥梁施工步骤动画">
             <defs>
               <linearGradient id="bridge-construction-water" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="rgba(120, 150, 173, 0.22)" />
@@ -263,7 +300,8 @@ export default function BridgeConstructionAnimator({
             />
             <line x1="30" y1="230" x2="730" y2="230" stroke="rgba(46,82,102,0.38)" strokeWidth="2" />
             <StructureSketch structure={structure} progress={progress} />
-          </svg>
+            </svg>
+          )}
         </div>
 
         <aside className="bridge-construction__detail">
@@ -324,19 +362,28 @@ export default function BridgeConstructionAnimator({
         }`}
       >
         {activeSteps.map((step, index) => (
-          <li
-            key={step.id}
-            className={index === activeStep ? 'is-active' : ''}
-            onMouseEnter={() => {
-              setPlaying(false)
-              setActiveStep(index)
-            }}
-          >
-            <span>{String(step.step_order).padStart(2, '0')}</span>
-            <div>
-              <p>{step.title}</p>
-              <small>{step.duration_note ?? '工期未标注'}</small>
-            </div>
+          <li key={step.id} className={index === activeStep ? 'is-active' : ''}>
+            <button
+              type="button"
+              onClick={() => {
+                setPlaying(false)
+                setActiveStep(index)
+              }}
+              onFocus={() => {
+                setPlaying(false)
+                setActiveStep(index)
+              }}
+              onMouseEnter={() => {
+                setPlaying(false)
+                setActiveStep(index)
+              }}
+            >
+              <span>{String(step.step_order).padStart(2, '0')}</span>
+              <div>
+                <p>{step.title}</p>
+                <small>{step.duration_note ?? '工期未标注'}</small>
+              </div>
+            </button>
           </li>
         ))}
       </ol>
