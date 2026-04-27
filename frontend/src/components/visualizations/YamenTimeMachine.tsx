@@ -11,8 +11,6 @@ interface YamenTimeMachineProps {
   provinces: GeoJsonFeatureCollection<ChinaProvinceFeatureProperties>
   activeSiteId: string
   onSelectSite: (siteId: string) => void
-  expandLabel?: string
-  onExpand?: () => void
   initialYear?: number
   initialTypeFilter?: string
   initialStatusFilter?: string
@@ -357,8 +355,6 @@ export default function YamenTimeMachine({
   provinces,
   activeSiteId,
   onSelectSite,
-  expandLabel = '新页面查看',
-  onExpand,
   initialYear,
   initialTypeFilter = 'all',
   initialStatusFilter = 'all',
@@ -635,13 +631,6 @@ export default function YamenTimeMachine({
           </p>
         </div>
 
-        {onExpand ? (
-          <div className="yamen-time-machine__head-actions">
-            <button type="button" className="yamen-time-machine__expand" onClick={onExpand}>
-              {expandLabel}
-            </button>
-          </div>
-        ) : null}
       </div>
 
       <div className="yamen-time-machine__controls">

@@ -5,7 +5,6 @@ import LegacyChapterRedirect from './pages/LegacyChapterRedirect'
 import LegacyPlatformRedirect from './pages/LegacyPlatformRedirect'
 import PlatformArticlePage from './pages/PlatformArticlePage'
 import PlatformGlossaryPage from './pages/PlatformGlossaryPage'
-import GovernanceTimeMachinePage from './pages/GovernanceTimeMachinePage'
 import PlatformHomePage from './pages/PlatformHomePage'
 import PlatformMuseumPage from './pages/PlatformMuseumPage'
 import MuseumDensityTopographyPage from './pages/MuseumDensityTopographyPage'
@@ -38,7 +37,6 @@ export default function App() {
           <Route path="/platform" element={<PlatformLayout />}>
             <Route index element={<PlatformHomePage />} />
             <Route path="glossary" element={<PlatformGlossaryPage />} />
-            <Route path="governance-order/time-machine" element={<GovernanceTimeMachinePage />} />
             <Route path="museum" element={<PlatformMuseumPage />} />
             <Route path="chapters" element={<Navigate to="/platform" replace />} />
             <Route path="chapters/:pageSlug" element={<LegacyPlatformRedirect />} />
@@ -55,7 +53,6 @@ export default function App() {
           <Route path="/present" element={<PlatformLayout presentMode />}>
             <Route index element={<PlatformHomePage />} />
             <Route path="glossary" element={<PlatformGlossaryPage />} />
-            <Route path="governance-order/time-machine" element={<GovernanceTimeMachinePage />} />
             <Route path="museum" element={<PlatformMuseumPage />} />
             <Route path="chapters" element={<Navigate to="/present" replace />} />
             <Route path="chapters/:pageSlug" element={<LegacyPlatformRedirect />} />

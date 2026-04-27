@@ -432,6 +432,7 @@ export default function ThemeChapterFrame({
 
         return (
           <section
+            id={section.id}
             key={section.id}
             ref={(node) => {
               sectionRefs.current[index] = node

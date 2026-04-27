@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
 import {
   ChartCard,
   ScatterPlotChart,
@@ -26,6 +25,8 @@ import ResidenceClimateMatrix, { type ClimateKey } from '../components/visualiza
 import ResidenceRibbonHero from '../components/visualizations/ResidenceRibbonHero'
 import TaiheHallLayerReveal from '../components/visualizations/TaiheHallLayerReveal'
 import GovernanceEventStrip from '../components/visualizations/GovernanceEventStrip'
+import GovernanceStructureCharts from '../components/visualizations/GovernanceStructureCharts'
+import GovernorOfficeModelViewer from '../components/visualizations/GovernorOfficeModelViewer'
 import YamenAxisSandTable3D from '../components/visualizations/YamenAxisSandTable3D'
 import YamenHierarchyAxis from '../components/visualizations/YamenHierarchyAxis'
 import YamenTimeMachine from '../components/visualizations/YamenTimeMachine'
@@ -79,7 +80,6 @@ import {
   type BridgeStructureFamily,
 } from '../utils/bridgeUtils'
 import { formatProvinceLabel, normalizeProvinceName } from '../utils/provinceUtils'
-import { isPresentPath, toModeRoute } from '../utils/routeMode'
 import ThemeChapterFrame, { type ChapterFrameSection, type ChapterFrameStat } from './ThemeChapterFrame'
 
 const MATERIAL_COLORS: Record<string, string> = {
@@ -890,9 +890,6 @@ export function ThemeResidencePage() {
 }
 
 export function ThemeGovernmentPage() {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const presentMode = isPresentPath(location.pathname)
   const buildings = useBuildings()
   const provinces = useProvinces()
   const yamenHierarchy = useYamenHierarchy()
@@ -1010,13 +1007,6 @@ export function ThemeGovernmentPage() {
             provinces={provinces}
             activeSiteId={activeGovernanceSiteId}
             onSelectSite={setActiveGovernanceSiteId}
-            onExpand={() => {
-              const params = new URLSearchParams({
-                site: activeGovernanceSiteId,
-                from: `${location.pathname}${location.search}${location.hash}`,
-              })
-              navigate(`${toModeRoute('/platform/governance-order/time-machine', presentMode)}?${params.toString()}`)
-            }}
           />
         ),
       },
@@ -1034,6 +1024,24 @@ export function ThemeGovernmentPage() {
           />
         ),
       },
+      {
+        id: 'governor-office-model',
+        label: '直隶总督署三维模型',
+        sublabel: 'Installation 05 · Governor Office GLB',
+        kicker: '3D Case Model',
+        title: '把直隶总督署放到可旋转的模型检视器里',
+        summary: '三维案例',
+        content: <GovernorOfficeModelViewer />,
+      },
+      {
+        id: 'governance-structure-charts',
+        label: '朝代区域热力与层级河流',
+        sublabel: 'Installation 06 · Heatmap + Rank Stream',
+        kicker: 'Structural Reading',
+        title: '把县治网络折叠成朝代密度与层级涨落',
+        summary: '结构图谱',
+        content: <GovernanceStructureCharts data={yamenTimeMachine} />,
+      },
     ]
 
     return { stats, sections }
@@ -1042,11 +1050,6 @@ export function ThemeGovernmentPage() {
     buildings,
     countyArchives,
     governanceArchive,
-    location.hash,
-    location.pathname,
-    location.search,
-    navigate,
-    presentMode,
     provinces,
     yamenHierarchy,
     yamenLayout,
