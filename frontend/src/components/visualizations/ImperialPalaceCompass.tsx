@@ -427,12 +427,13 @@ function FootprintTheater({
             <g key={palace.id} onClick={() => onSelect(palace.id)} style={{ cursor: 'pointer' }}>
               {/* Cell background */}
               <rect
+                className="imperial-theater__cell"
                 x={cx}
                 y={cy}
                 width={CELL_W}
                 height={CELL_H}
                 fill={isActive ? `${color}0D` : 'transparent'}
-                stroke={isActive ? color : '#DDD8CF'}
+                stroke={isActive ? color : 'rgba(86, 68, 45, 0.14)'}
                 strokeWidth={isActive ? 1.5 : 0.5}
                 rx={1}
               />
