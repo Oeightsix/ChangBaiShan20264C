@@ -257,6 +257,7 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
   const hoverIdRef = useRef<string | null>(null)
   const [activeId, setActiveId] = useState('')
   const [hoverId, setHoverId] = useState<string | null>(null)
+  const [renderFallback, setRenderFallback] = useState(false)
 
   const prepared = useMemo<PreparedPalace[]>(() => {
     const itemMap = new Map(items.map((item) => [item.id, item]))
@@ -341,6 +342,15 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
     const mount = mountRef.current
     if (!mount || prepared.length === 0) return
 
+    const probe = document.createElement('canvas')
+    const webglAvailable = Boolean(probe.getContext('webgl2') || probe.getContext('webgl'))
+    if (!webglAvailable) {
+      setRenderFallback(true)
+      return
+    }
+
+    setRenderFallback(false)
+
     const scene = new THREE.Scene()
     scene.background = new THREE.Color('#eee2b7')
     scene.fog = new THREE.Fog('#eee2b7', 78, 140)
@@ -349,7 +359,13 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
     camera.position.set(18, 38, 88)
     cameraRef.current = camera
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true })
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true })
+    } catch {
+      setRenderFallback(true)
+      return
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -632,7 +648,9 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
         }
       })
       renderer.dispose()
-      mount.removeChild(renderer.domElement)
+      if (renderer.domElement.parentElement === mount) {
+        mount.removeChild(renderer.domElement)
+      }
       objectsRef.current = []
     }
   }, [focusCamera, prepared])
@@ -656,7 +674,19 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
 
       <div className="palace-section-profile__body">
         <div className="palace-section-profile__stage palace-section-profile__stage--three">
-          <div ref={mountRef} className="palace-section-profile__canvas" aria-label="紫禁城核心宫殿三维剖面白模" />
+          <div
+            ref={mountRef}
+            className={`palace-section-profile__canvas${renderFallback ? ' is-fallback' : ''}`}
+            aria-label="紫禁城核心宫殿三维剖面白模"
+          >
+            {renderFallback ? (
+              <div className="palace-section-profile__fallback">
+                <span>3D Preview</span>
+                <strong>三维模型暂不可用</strong>
+                <p>当前环境未能创建 WebGL 画布，已保留宫殿影像与右侧数据联动。</p>
+              </div>
+            ) : null}
+          </div>
 
           <div className="palace-section-profile__sequence" aria-label="中轴宫殿序列选择">
             {prepared.map((item) => (
