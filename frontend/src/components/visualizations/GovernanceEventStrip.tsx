@@ -100,9 +100,9 @@ export default function GovernanceEventStrip({
       <div className="governance-strip__head">
         <div>
           <p className="governance-strip__kicker">Installation · County Event Strip</p>
-          <h4 className="governance-strip__title">单县迁治事件带</h4>
+          <h4 className="governance-strip__title">选中县治的迁治细读</h4>
           <p className="governance-strip__desc">
-            点击一个点位后，这里会把它对应的时序记录拉成一条横向事件带。若该点位属于已建档县衙，就展示整条县治谱系；否则展示当前点位本身的事件线。
+            上方地图选中一个点位后，这里把它对应的延续、迁移和终止记录拉成一条横向事件带。
           </p>
         </div>
 

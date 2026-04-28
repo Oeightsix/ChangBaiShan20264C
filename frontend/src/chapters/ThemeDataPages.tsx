@@ -998,50 +998,42 @@ export function ThemeGovernmentPage() {
       },
       {
         id: 'hierarchy-axis',
-        label: '衙署等级展开轴',
+        label: '尺度秩序：四级衙署的轴线展开',
         sublabel: 'Installation 02 · Hierarchy Footprints',
         kicker: 'Core Installation',
-        title: '四级衙署 footprint 比例对照',
-        summary: '装置 02',
+        title: '从县衙到督抚署：把行政等级换算成空间尺度',
+        summary: '等级尺度',
         content: <YamenHierarchyAxis records={yamenHierarchy} />,
       },
       {
         id: 'yamen-time-machine',
-        label: '县治网络时光机',
-        sublabel: 'Installation 03 · County Network Time Machine',
-        kicker: 'Spatial Chronology',
-        title: '把所有县治点位放回全国网络中观看',
-        summary: '全国网络',
+        label: '县治网络：全国点位与单县迁治',
+        sublabel: 'Installation 03 · County Network + Event Timeline',
+        kicker: 'Networked Chronology',
+        title: '先看县治如何铺开，再读一座县衙如何迁移延续',
+        summary: '网络与事件',
         content: (
-          <YamenTimeMachine
-            data={yamenTimeMachine}
-            provinces={provinces}
-            activeSiteId={activeGovernanceSiteId}
-            onSelectSite={setActiveGovernanceSiteId}
-          />
-        ),
-      },
-      {
-        id: 'governance-event-strip',
-        label: '单县迁治事件带',
-        sublabel: 'Installation 04 · County Event Strip',
-        kicker: 'Linked Timeline',
-        title: '一条时间带看治所延续、迁移与终止',
-        summary: '时序细读',
-        content: (
-          <GovernanceEventStrip
-            data={yamenTimeMachine}
-            activeSiteId={activeGovernanceSiteId}
-          />
+          <div className="governance-network-suite">
+            <YamenTimeMachine
+              data={yamenTimeMachine}
+              provinces={provinces}
+              activeSiteId={activeGovernanceSiteId}
+              onSelectSite={setActiveGovernanceSiteId}
+            />
+            <GovernanceEventStrip
+              data={yamenTimeMachine}
+              activeSiteId={activeGovernanceSiteId}
+            />
+          </div>
         ),
       },
       {
         id: 'governance-structure-charts',
-        label: '朝代区域热力与层级河流',
-        sublabel: 'Installation 05 · Heatmap + Rank Stream',
+        label: '制度图谱：朝代密度与层级流变',
+        sublabel: 'Installation 04 · Heatmap + Rank Stream',
         kicker: 'Structural Reading',
-        title: '把县治网络折叠成朝代密度与层级涨落',
-        summary: '结构图谱',
+        title: '把县治数据折叠成两张制度剖面图',
+        summary: '制度结构',
         content: <GovernanceStructureCharts data={yamenTimeMachine} />,
       },
     ]

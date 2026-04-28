@@ -289,9 +289,9 @@ export default function GovernanceStructureCharts({ data }: GovernanceStructureC
     <div className="governance-structure">
       <div className="governance-structure__head">
         <p className="governance-structure__kicker">Installation · Governance Structure Atlas</p>
-        <h4 className="governance-structure__title">从点位时光机读出制度结构</h4>
+        <h4 className="governance-structure__title">朝代密度与行政层级的制度剖面</h4>
         <p className="governance-structure__desc">
-          同一批县治网络数据被重新折叠成两张图：一张看朝代与区域的密度更替，一张看县、州、府厅、军卫与土司羁縻层级的历史涨落。
+          同一批县治网络数据被折叠成两张图：一张看朝代与区域的密度更替，一张看县、州、府厅、军卫与土司羁縻层级的历史涨落。
         </p>
       </div>
 

@@ -627,7 +627,7 @@ export default function YamenTimeMachine({
           <p className="yamen-time-machine__kicker">Installation · County Network Time Machine</p>
           <h4 className="yamen-time-machine__title">县治网络时光机</h4>
           <p className="yamen-time-machine__desc">
-            dataverse 县治点位和你原来整理的 30 个官府点位现在都在同一层里显示。旧 30 点会按各自的起止年份显隐，不会常驻；点击任意一点时，时间播放会自动暂停，避免点位抖动。
+            把 dataverse 县治点位和已整理官府样本放在同一张时空底图中，先看治理节点如何随年代铺开，再向下联动单县事件带。
           </p>
         </div>
 

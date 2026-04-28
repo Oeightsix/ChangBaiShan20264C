@@ -46,7 +46,7 @@ const GOVERNMENT_EVIDENCE: GovernmentEvidence[] = [
     keyword: '迁治 / 改名 / 废止 / 延续',
     thesis: '官府建筑和县治体系不是静止的，它们会随着行政调整、城市变迁和地方治理需求不断迁移与重组。',
     evidence: '单县迁治事件带把同一县治谱系中的设置、迁治、改名、废止串联起来，说明制度如何在时间中延续。',
-    linkedSectionIds: ['governance-event-strip', 'yamen-time-machine'],
+    linkedSectionIds: ['yamen-time-machine'],
   },
   {
     id: 'standardized-building',

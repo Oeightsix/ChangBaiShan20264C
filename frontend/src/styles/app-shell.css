@@ -3406,6 +3406,11 @@
   gap: 16px;
 }
 
+.governance-network-suite {
+  display: grid;
+  gap: 18px;
+}
+
 .yamen-tour__head,
 .governance-strip__head {
   display: grid;
