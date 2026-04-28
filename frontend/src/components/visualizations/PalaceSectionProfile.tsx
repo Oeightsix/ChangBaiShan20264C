@@ -774,14 +774,22 @@ export default function PalaceSectionProfile({ items }: PalaceSectionProfileProp
                 const x = 38 + index * (268 / Math.max(1, heightDeltas.length - 1))
                 const barHeight = scaleRange(Math.abs(delta), 0, maxDelta, 18, 128)
                 const y = delta >= 0 ? 180 - barHeight : 180
+                const deltaLabelY = delta >= 0 ? y - 9 : y + barHeight + 16
                 const active = item.id === activeItem.id
                 return (
                   <g key={`${item.id}-waterfall`} className={active ? 'is-active palace-section-profile__waterfall-bar' : 'palace-section-profile__waterfall-bar'} onClick={() => selectItem(item)}>
                     <rect x={x - 13} y={y} width="26" height={barHeight} fill={delta >= 0 ? item.color : '#2E5266'} />
-                    <text x={x} y={delta >= 0 ? y - 9 : y + barHeight + 16} textAnchor="middle">{delta >= 0 ? '+' : ''}{delta.toFixed(1)}</text>
-                    <text x={x} y="296" textAnchor="middle">{index + 1}</text>
-                    <text x={x} y="318" textAnchor="middle" className="palace-section-profile__waterfall-name">{item.name_zh}</text>
-                    <text x={x} y="338" textAnchor="middle">{formatMetric(item.height, 'm')}</text>
+                    <text
+                      x={x}
+                      y={deltaLabelY}
+                      textAnchor="middle"
+                      className="palace-section-profile__waterfall-value"
+                    >
+                      {delta >= 0 ? '+' : ''}{delta.toFixed(1)}
+                    </text>
+                    <text x={x} y="304" textAnchor="middle" className="palace-section-profile__waterfall-index">{index + 1}</text>
+                    <text x={x} y="326" textAnchor="middle" className="palace-section-profile__waterfall-name">{item.name_zh}</text>
+                    <text x={x} y="346" textAnchor="middle" className="palace-section-profile__waterfall-height">{formatMetric(item.height, 'm')}</text>
                   </g>
                   )
                 })}

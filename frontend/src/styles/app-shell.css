@@ -7178,6 +7178,22 @@
   font-size: 11px;
 }
 
+.palace-section-profile__waterfall-value {
+  font-size: 10px;
+  font-weight: 650;
+  fill: var(--ink-900);
+}
+
+.palace-section-profile__waterfall-index,
+.palace-section-profile__waterfall-height {
+  font-size: 9px;
+  fill: rgba(61, 51, 41, 0.58);
+}
+
+.palace-section-profile__waterfall-name {
+  font-size: 10px;
+}
+
 .palace-section-profile__waterfall--height-only>text {
   font-family: var(--font-serif);
   font-size: 13px;
