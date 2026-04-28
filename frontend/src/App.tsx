@@ -12,6 +12,9 @@ import MuseumTemporalPanoramaPage from './pages/MuseumTemporalPanoramaPage'
 import MuseumAncientCatalogPage from './pages/MuseumAncientCatalogPage'
 import MuseumResidenceMatrixPage from './pages/MuseumResidenceMatrixPage'
 import GovernorOfficeModelPage from './pages/GovernorOfficeModelPage'
+import MuseumEnvLayerMapPage from './pages/MuseumEnvLayerMapPage'
+import MuseumHabitatParallelEvolutionPage from './pages/MuseumHabitatParallelEvolutionPage'
+import PlatformDataScreenPage from './pages/PlatformDataScreenPage'
 import { TransitionProvider } from './contexts/TransitionContext'
 import { GlobalAudioProvider } from './contexts/GlobalAudioContext'
 import './styles/app-shell.css'
@@ -31,10 +34,16 @@ export default function App() {
           <Route path="/platform/museum/temporal-panorama" element={<MuseumTemporalPanoramaPage />} />
           <Route path="/platform/museum/ancient-catalog" element={<MuseumAncientCatalogPage />} />
           <Route path="/platform/museum/residence-matrix" element={<MuseumResidenceMatrixPage />} />
+          <Route path="/platform/museum/env-layer-map" element={<MuseumEnvLayerMapPage />} />
+          <Route path="/platform/museum/habitat-parallel-evolution" element={<MuseumHabitatParallelEvolutionPage />} />
+          <Route path="/platform/data-screen" element={<PlatformDataScreenPage />} />
           <Route path="/present/museum/density-topography" element={<MuseumDensityTopographyPage />} />
           <Route path="/present/museum/temporal-panorama" element={<MuseumTemporalPanoramaPage />} />
           <Route path="/present/museum/ancient-catalog" element={<MuseumAncientCatalogPage />} />
           <Route path="/present/museum/residence-matrix" element={<MuseumResidenceMatrixPage />} />
+          <Route path="/present/museum/env-layer-map" element={<MuseumEnvLayerMapPage />} />
+          <Route path="/present/museum/habitat-parallel-evolution" element={<MuseumHabitatParallelEvolutionPage />} />
+          <Route path="/present/data-screen" element={<PlatformDataScreenPage />} />
           <Route path="/platform" element={<PlatformLayout />}>
             <Route index element={<PlatformHomePage />} />
             <Route path="glossary" element={<PlatformGlossaryPage />} />

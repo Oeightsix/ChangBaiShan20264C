@@ -1,0 +1,538 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/App.tsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=14cd806f"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("E:/project/ChangBaiShan20264C/frontend/src/App.tsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=14cd806f"; const Suspense = __vite__cjsImport3_react["Suspense"];
+import { Navigate, Route, Routes } from "/node_modules/.vite/deps/react-router-dom.js?v=14cd806f";
+import PlatformLayout from "/src/components/platform/PlatformLayout.tsx";
+import LegacyChapterRedirect from "/src/pages/LegacyChapterRedirect.tsx";
+import LegacyPlatformRedirect from "/src/pages/LegacyPlatformRedirect.tsx";
+import PlatformArticlePage from "/src/pages/PlatformArticlePage.tsx";
+import PlatformGlossaryPage from "/src/pages/PlatformGlossaryPage.tsx";
+import GovernanceTimeMachinePage from "/src/pages/GovernanceTimeMachinePage.tsx";
+import PlatformHomePage from "/src/pages/PlatformHomePage.tsx";
+import PlatformMuseumPage from "/src/pages/PlatformMuseumPage.tsx";
+import MuseumDensityTopographyPage from "/src/pages/MuseumDensityTopographyPage.tsx";
+import MuseumTemporalPanoramaPage from "/src/pages/MuseumTemporalPanoramaPage.tsx";
+import MuseumAncientCatalogPage from "/src/pages/MuseumAncientCatalogPage.tsx";
+import MuseumResidenceMatrixPage from "/src/pages/MuseumResidenceMatrixPage.tsx";
+import MuseumEnvLayerMapPage from "/src/pages/MuseumEnvLayerMapPage.tsx";
+import MuseumHabitatParallelEvolutionPage from "/src/pages/MuseumHabitatParallelEvolutionPage.tsx";
+import PlatformDataScreenPage from "/src/pages/PlatformDataScreenPage.tsx";
+import { TransitionProvider } from "/src/contexts/TransitionContext.tsx";
+import { GlobalAudioProvider } from "/src/contexts/GlobalAudioContext.tsx";
+import "/src/styles/app-shell.css";
+import "/src/styles/platform-shell.css";
+import "/src/styles/tradition.css";
+export default function App() {
+  return /* @__PURE__ */ jsxDEV(TransitionProvider, { children: /* @__PURE__ */ jsxDEV(GlobalAudioProvider, { children: /* @__PURE__ */ jsxDEV(Suspense, { fallback: null, children: /* @__PURE__ */ jsxDEV(Routes, { children: [
+    /* @__PURE__ */ jsxDEV(Route, { path: "/", element: /* @__PURE__ */ jsxDEV(Navigate, { to: "/platform", replace: true }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 49,
+      columnNumber: 36
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 49,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/home", element: /* @__PURE__ */ jsxDEV(Navigate, { to: "/platform", replace: true }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 50,
+      columnNumber: 40
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 50,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/glossary", element: /* @__PURE__ */ jsxDEV(Navigate, { to: "/platform/glossary", replace: true }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 51,
+      columnNumber: 44
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 51,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/platform/museum/density-topography", element: /* @__PURE__ */ jsxDEV(MuseumDensityTopographyPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 52,
+      columnNumber: 70
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 52,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/platform/museum/temporal-panorama", element: /* @__PURE__ */ jsxDEV(MuseumTemporalPanoramaPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 53,
+      columnNumber: 69
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 53,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/platform/museum/ancient-catalog", element: /* @__PURE__ */ jsxDEV(MuseumAncientCatalogPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 54,
+      columnNumber: 67
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 54,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/platform/museum/residence-matrix", element: /* @__PURE__ */ jsxDEV(MuseumResidenceMatrixPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 55,
+      columnNumber: 68
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 55,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/platform/museum/env-layer-map", element: /* @__PURE__ */ jsxDEV(MuseumEnvLayerMapPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 56,
+      columnNumber: 65
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 56,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/platform/museum/habitat-parallel-evolution", element: /* @__PURE__ */ jsxDEV(MuseumHabitatParallelEvolutionPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 57,
+      columnNumber: 78
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 57,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/platform/data-screen", element: /* @__PURE__ */ jsxDEV(PlatformDataScreenPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 58,
+      columnNumber: 56
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 58,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/present/museum/density-topography", element: /* @__PURE__ */ jsxDEV(MuseumDensityTopographyPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 59,
+      columnNumber: 69
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 59,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/present/museum/temporal-panorama", element: /* @__PURE__ */ jsxDEV(MuseumTemporalPanoramaPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 60,
+      columnNumber: 68
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 60,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/present/museum/ancient-catalog", element: /* @__PURE__ */ jsxDEV(MuseumAncientCatalogPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 61,
+      columnNumber: 66
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 61,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/present/museum/residence-matrix", element: /* @__PURE__ */ jsxDEV(MuseumResidenceMatrixPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 62,
+      columnNumber: 67
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 62,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/present/museum/env-layer-map", element: /* @__PURE__ */ jsxDEV(MuseumEnvLayerMapPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 63,
+      columnNumber: 64
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 63,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/present/museum/habitat-parallel-evolution", element: /* @__PURE__ */ jsxDEV(MuseumHabitatParallelEvolutionPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 64,
+      columnNumber: 77
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 64,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/present/data-screen", element: /* @__PURE__ */ jsxDEV(PlatformDataScreenPage, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 65,
+      columnNumber: 55
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 65,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/platform", element: /* @__PURE__ */ jsxDEV(PlatformLayout, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 66,
+      columnNumber: 44
+    }, this), children: [
+      /* @__PURE__ */ jsxDEV(Route, { index: true, element: /* @__PURE__ */ jsxDEV(PlatformHomePage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 67,
+        columnNumber: 35
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 67,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "glossary", element: /* @__PURE__ */ jsxDEV(PlatformGlossaryPage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 68,
+        columnNumber: 45
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 68,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "governance-order/time-machine", element: /* @__PURE__ */ jsxDEV(GovernanceTimeMachinePage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 69,
+        columnNumber: 66
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 69,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "museum", element: /* @__PURE__ */ jsxDEV(PlatformMuseumPage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 70,
+        columnNumber: 43
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 70,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "chapters", element: /* @__PURE__ */ jsxDEV(Navigate, { to: "/platform", replace: true }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 71,
+        columnNumber: 45
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 71,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "chapters/:pageSlug", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 72,
+        columnNumber: 55
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 72,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "overview", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 73,
+        columnNumber: 45
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 73,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "overview/:legacyPage", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 74,
+        columnNumber: 57
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 74,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "typologies", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 75,
+        columnNumber: 47
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 75,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "typologies/:legacyPage", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 76,
+        columnNumber: 59
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 76,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "knowledge", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 77,
+        columnNumber: 46
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 77,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "knowledge/:legacyPage", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 78,
+        columnNumber: 58
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 78,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "conservation", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 79,
+        columnNumber: 49
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 79,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "conservation/:legacyPage", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 80,
+        columnNumber: 61
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 80,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: ":pageSlug", element: /* @__PURE__ */ jsxDEV(PlatformArticlePage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 81,
+        columnNumber: 46
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 81,
+        columnNumber: 13
+      }, this)
+    ] }, void 0, true, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 66,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/present", element: /* @__PURE__ */ jsxDEV(PlatformLayout, { presentMode: true }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 83,
+      columnNumber: 43
+    }, this), children: [
+      /* @__PURE__ */ jsxDEV(Route, { index: true, element: /* @__PURE__ */ jsxDEV(PlatformHomePage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 84,
+        columnNumber: 35
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 84,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "glossary", element: /* @__PURE__ */ jsxDEV(PlatformGlossaryPage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 85,
+        columnNumber: 45
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 85,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "governance-order/time-machine", element: /* @__PURE__ */ jsxDEV(GovernanceTimeMachinePage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 86,
+        columnNumber: 66
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 86,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "museum", element: /* @__PURE__ */ jsxDEV(PlatformMuseumPage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 87,
+        columnNumber: 43
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 87,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "chapters", element: /* @__PURE__ */ jsxDEV(Navigate, { to: "/present", replace: true }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 88,
+        columnNumber: 45
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 88,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "chapters/:pageSlug", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 89,
+        columnNumber: 55
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 89,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "overview", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 90,
+        columnNumber: 45
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 90,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "overview/:legacyPage", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 91,
+        columnNumber: 57
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 91,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "typologies", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 92,
+        columnNumber: 47
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 92,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "typologies/:legacyPage", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 93,
+        columnNumber: 59
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 93,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "knowledge", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 94,
+        columnNumber: 46
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 94,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "knowledge/:legacyPage", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 95,
+        columnNumber: 58
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 95,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "conservation", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 96,
+        columnNumber: 49
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 96,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: "conservation/:legacyPage", element: /* @__PURE__ */ jsxDEV(LegacyPlatformRedirect, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 97,
+        columnNumber: 61
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 97,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ jsxDEV(Route, { path: ":pageSlug", element: /* @__PURE__ */ jsxDEV(PlatformArticlePage, {}, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 98,
+        columnNumber: 46
+      }, this) }, void 0, false, {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+        lineNumber: 98,
+        columnNumber: 13
+      }, this)
+    ] }, void 0, true, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 83,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "/chapter/:id", element: /* @__PURE__ */ jsxDEV(LegacyChapterRedirect, {}, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 100,
+      columnNumber: 47
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 100,
+      columnNumber: 11
+    }, this),
+    /* @__PURE__ */ jsxDEV(Route, { path: "*", element: /* @__PURE__ */ jsxDEV(Navigate, { to: "/platform", replace: true }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 101,
+      columnNumber: 36
+    }, this) }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+      lineNumber: 101,
+      columnNumber: 11
+    }, this)
+  ] }, void 0, true, {
+    fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+    lineNumber: 48,
+    columnNumber: 9
+  }, this) }, void 0, false, {
+    fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+    lineNumber: 47,
+    columnNumber: 9
+  }, this) }, void 0, false, {
+    fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+    lineNumber: 46,
+    columnNumber: 7
+  }, this) }, void 0, false, {
+    fileName: "E:/project/ChangBaiShan20264C/frontend/src/App.tsx",
+    lineNumber: 45,
+    columnNumber: 5
+  }, this);
+}
+_c = App;
+var _c;
+$RefreshReg$(_c, "App");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("E:/project/ChangBaiShan20264C/frontend/src/App.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("E:/project/ChangBaiShan20264C/frontend/src/App.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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O0FBQUE7QUFBQSxTQTREQTtBQUVKO0FBQUNDLEtBaEV1QkQ7QUFBRyxJQUFBQztBQUFBLGFBQUFBLElBQUEiLCJuYW1lcyI6WyJTdXNwZW5zZSIsIk5hdmlnYXRlIiwiUm91dGUiLCJSb3V0ZXMiLCJQbGF0Zm9ybUxheW91dCIsIkxlZ2FjeUNoYXB0ZXJSZWRpcmVjdCIsIkxlZ2FjeVBsYXRmb3JtUmVkaXJlY3QiLCJQbGF0Zm9ybUFydGljbGVQYWdlIiwiUGxhdGZvcm1HbG9zc2FyeVBhZ2UiLCJHb3Zlcm5hbmNlVGltZU1hY2hpbmVQYWdlIiwiUGxhdGZvcm1Ib21lUGFnZSIsIlBsYXRmb3JtTXVzZXVtUGFnZSIsIk11c2V1bURlbnNpdHlUb3BvZ3JhcGh5UGFnZSIsIk11c2V1bVRlbXBvcmFsUGFub3JhbWFQYWdlIiwiTXVzZXVtQW5jaWVudENhdGFsb2dQYWdlIiwiTXVzZXVtUmVzaWRlbmNlTWF0cml4UGFnZSIsIk11c2V1bUVudkxheWVyTWFwUGFnZSIsIk11c2V1bUhhYml0YXRQYXJhbGxlbEV2b2x1dGlvblBhZ2UiLCJQbGF0Zm9ybURhdGFTY3JlZW5QYWdlIiwiVHJhbnNpdGlvblByb3ZpZGVyIiwiR2xvYmFsQXVkaW9Qcm92aWRlciIsIkFwcCIsIl9jIl0sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkFwcC50c3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IFJlYWN0LCB7IFN1c3BlbnNlIH0gZnJvbSAncmVhY3QnXHJcbmltcG9ydCB7IE5hdmlnYXRlLCBSb3V0ZSwgUm91dGVzIH0gZnJvbSAncmVhY3Qtcm91dGVyLWRvbSdcclxuaW1wb3J0IFBsYXRmb3JtTGF5b3V0IGZyb20gJy4vY29tcG9uZW50cy9wbGF0Zm9ybS9QbGF0Zm9ybUxheW91dCdcclxuaW1wb3J0IExlZ2FjeUNoYXB0ZXJSZWRpcmVjdCBmcm9tICcuL3BhZ2VzL0xlZ2FjeUNoYXB0ZXJSZWRpcmVjdCdcclxuaW1wb3J0IExlZ2FjeVBsYXRmb3JtUmVkaXJlY3QgZnJvbSAnLi9wYWdlcy9MZWdhY3lQbGF0Zm9ybVJlZGlyZWN0J1xyXG5pbXBvcnQgUGxhdGZvcm1BcnRpY2xlUGFnZSBmcm9tICcuL3BhZ2VzL1BsYXRmb3JtQXJ0aWNsZVBhZ2UnXHJcbmltcG9ydCBQbGF0Zm9ybUdsb3NzYXJ5UGFnZSBmcm9tICcuL3BhZ2VzL1BsYXRmb3JtR2xvc3NhcnlQYWdlJ1xyXG5pbXBvcnQgR292ZXJuYW5jZVRpbWVNYWNoaW5lUGFnZSBmcm9tICcuL3BhZ2VzL0dvdmVybmFuY2VUaW1lTWFjaGluZVBhZ2UnXG5pbXBvcnQgUGxhdGZvcm1Ib21lUGFnZSBmcm9tICcuL3BhZ2VzL1BsYXRmb3JtSG9tZVBhZ2UnXG5pbXBvcnQgUGxhdGZvcm1NdXNldW1QYWdlIGZyb20gJy4vcGFnZXMvUGxhdGZvcm1NdXNldW1QYWdlJ1xuaW1wb3J0IE11c2V1bURlbnNpdHlUb3BvZ3JhcGh5UGFnZSBmcm9tICcuL3BhZ2VzL011c2V1bURlbnNpdHlUb3BvZ3JhcGh5UGFnZSdcbmltcG9ydCBNdXNldW1UZW1wb3JhbFBhbm9yYW1hUGFnZSBmcm9tICcuL3BhZ2VzL011c2V1bVRlbXBvcmFsUGFub3JhbWFQYWdlJ1xuaW1wb3J0IE11c2V1bUFuY2llbnRDYXRhbG9nUGFnZSBmcm9tICcuL3BhZ2VzL011c2V1bUFuY2llbnRDYXRhbG9nUGFnZSdcbmltcG9ydCBNdXNldW1SZXNpZGVuY2VNYXRyaXhQYWdlIGZyb20gJy4vcGFnZXMvTXVzZXVtUmVzaWRlbmNlTWF0cml4UGFnZSdcbmltcG9ydCBNdXNldW1FbnZMYXllck1hcFBhZ2UgZnJvbSAnLi9wYWdlcy9NdXNldW1FbnZMYXllck1hcFBhZ2UnXG5pbXBvcnQgTXVzZXVtSGFiaXRhdFBhcmFsbGVsRXZvbHV0aW9uUGFnZSBmcm9tICcuL3BhZ2VzL011c2V1bUhhYml0YXRQYXJhbGxlbEV2b2x1dGlvblBhZ2UnXG5pbXBvcnQgUGxhdGZvcm1EYXRhU2NyZWVuUGFnZSBmcm9tICcuL3BhZ2VzL1BsYXRmb3JtRGF0YVNjcmVlblBhZ2UnXG5pbXBvcnQgeyBUcmFuc2l0aW9uUHJvdmlkZXIgfSBmcm9tICcuL2NvbnRleHRzL1RyYW5zaXRpb25Db250ZXh0J1xyXG5pbXBvcnQgeyBHbG9iYWxBdWRpb1Byb3ZpZGVyIH0gZnJvbSAnLi9jb250ZXh0cy9HbG9iYWxBdWRpb0NvbnRleHQnXHJcbmltcG9ydCAnLi9zdHlsZXMvYXBwLXNoZWxsLmNzcydcclxuaW1wb3J0ICcuL3N0eWxlcy9wbGF0Zm9ybS1zaGVsbC5jc3MnXHJcbmltcG9ydCAnLi9zdHlsZXMvdHJhZGl0aW9uLmNzcydcclxuXHJcbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIEFwcCgpIHtcclxuICByZXR1cm4gKFxyXG4gICAgPFRyYW5zaXRpb25Qcm92aWRlcj5cclxuICAgICAgPEdsb2JhbEF1ZGlvUHJvdmlkZXI+XHJcbiAgICAgICAgPFN1c3BlbnNlIGZhbGxiYWNrPXtudWxsfT5cclxuICAgICAgICA8Um91dGVzPlxuICAgICAgICAgIDxSb3V0ZSBwYXRoPVwiL1wiIGVsZW1lbnQ9ezxOYXZpZ2F0ZSB0bz1cIi9wbGF0Zm9ybVwiIHJlcGxhY2UgLz59IC8+XG4gICAgICAgICAgPFJvdXRlIHBhdGg9XCIvaG9tZVwiIGVsZW1lbnQ9ezxOYXZpZ2F0ZSB0bz1cIi9wbGF0Zm9ybVwiIHJlcGxhY2UgLz59IC8+XG4gICAgICAgICAgPFJvdXRlIHBhdGg9XCIvZ2xvc3NhcnlcIiBlbGVtZW50PXs8TmF2aWdhdGUgdG89XCIvcGxhdGZvcm0vZ2xvc3NhcnlcIiByZXBsYWNlIC8+fSAvPlxuICAgICAgICAgIDxSb3V0ZSBwYXRoPVwiL3BsYXRmb3JtL211c2V1bS9kZW5zaXR5LXRvcG9ncmFwaHlcIiBlbGVtZW50PXs8TXVzZXVtRGVuc2l0eVRvcG9ncmFwaHlQYWdlIC8+fSAvPlxuICAgICAgICAgIDxSb3V0ZSBwYXRoPVwiL3BsYXRmb3JtL211c2V1bS90ZW1wb3JhbC1wYW5vcmFtYVwiIGVsZW1lbnQ9ezxNdXNldW1UZW1wb3JhbFBhbm9yYW1hUGFnZSAvPn0gLz5cbiAgICAgICAgICA8Um91dGUgcGF0aD1cIi9wbGF0Zm9ybS9tdXNldW0vYW5jaWVudC1jYXRhbG9nXCIgZWxlbWVudD17PE11c2V1bUFuY2llbnRDYXRhbG9nUGFnZSAvPn0gLz5cbiAgICAgICAgICA8Um91dGUgcGF0aD1cIi9wbGF0Zm9ybS9tdXNldW0vcmVzaWRlbmNlLW1hdHJpeFwiIGVsZW1lbnQ9ezxNdXNldW1SZXNpZGVuY2VNYXRyaXhQYWdlIC8+fSAvPlxuICAgICAgICAgIDxSb3V0ZSBwYXRoPVwiL3BsYXRmb3JtL211c2V1bS9lbnYtbGF5ZXItbWFwXCIgZWxlbWVudD17PE11c2V1bUVudkxheWVyTWFwUGFnZSAvPn0gLz5cbiAgICAgICAgICA8Um91dGUgcGF0aD1cIi9wbGF0Zm9ybS9tdXNldW0vaGFiaXRhdC1wYXJhbGxlbC1ldm9sdXRpb25cIiBlbGVtZW50PXs8TXVzZXVtSGFiaXRhdFBhcmFsbGVsRXZvbHV0aW9uUGFnZSAvPn0gLz5cbiAgICAgICAgICA8Um91dGUgcGF0aD1cIi9wbGF0Zm9ybS9kYXRhLXNjcmVlblwiIGVsZW1lbnQ9ezxQbGF0Zm9ybURhdGFTY3JlZW5QYWdlIC8+fSAvPlxuICAgICAgICAgIDxSb3V0ZSBwYXRoPVwiL3ByZXNlbnQvbXVzZXVtL2RlbnNpdHktdG9wb2dyYXBoeVwiIGVsZW1lbnQ9ezxNdXNldW1EZW5zaXR5VG9wb2dyYXBoeVBhZ2UgLz59IC8+XG4gICAgICAgICAgPFJvdXRlIHBhdGg9XCIvcHJlc2VudC9tdXNldW0vdGVtcG9yYWwtcGFub3JhbWFcIiBlbGVtZW50PXs8TXVzZXVtVGVtcG9yYWxQYW5vcmFtYVBhZ2UgLz59IC8+XG4gICAgICAgICAgPFJvdXRlIHBhdGg9XCIvcHJlc2VudC9tdXNldW0vYW5jaWVudC1jYXRhbG9nXCIgZWxlbWVudD17PE11c2V1bUFuY2llbnRDYXRhbG9nUGFnZSAvPn0gLz5cbiAgICAgICAgICA8Um91dGUgcGF0aD1cIi9wcmVzZW50L211c2V1bS9yZXNpZGVuY2UtbWF0cml4XCIgZWxlbWVudD17PE11c2V1bVJlc2lkZW5jZU1hdHJpeFBhZ2UgLz59IC8+XG4gICAgICAgICAgPFJvdXRlIHBhdGg9XCIvcHJlc2VudC9tdXNldW0vZW52LWxheWVyLW1hcFwiIGVsZW1lbnQ9ezxNdXNldW1FbnZMYXllck1hcFBhZ2UgLz59IC8+XG4gICAgICAgICAgPFJvdXRlIHBhdGg9XCIvcHJlc2VudC9tdXNldW0vaGFiaXRhdC1wYXJhbGxlbC1ldm9sdXRpb25cIiBlbGVtZW50PXs8TXVzZXVtSGFiaXRhdFBhcmFsbGVsRXZvbHV0aW9uUGFnZSAvPn0gLz5cbiAgICAgICAgICA8Um91dGUgcGF0aD1cIi9wcmVzZW50L2RhdGEtc2NyZWVuXCIgZWxlbWVudD17PFBsYXRmb3JtRGF0YVNjcmVlblBhZ2UgLz59IC8+XG4gICAgICAgICAgPFJvdXRlIHBhdGg9XCIvcGxhdGZvcm1cIiBlbGVtZW50PXs8UGxhdGZvcm1MYXlvdXQgLz59PlxuICAgICAgICAgICAgPFJvdXRlIGluZGV4IGVsZW1lbnQ9ezxQbGF0Zm9ybUhvbWVQYWdlIC8+fSAvPlxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJnbG9zc2FyeVwiIGVsZW1lbnQ9ezxQbGF0Zm9ybUdsb3NzYXJ5UGFnZSAvPn0gLz5cbiAgICAgICAgICAgIDxSb3V0ZSBwYXRoPVwiZ292ZXJuYW5jZS1vcmRlci90aW1lLW1hY2hpbmVcIiBlbGVtZW50PXs8R292ZXJuYW5jZVRpbWVNYWNoaW5lUGFnZSAvPn0gLz5cbiAgICAgICAgICAgIDxSb3V0ZSBwYXRoPVwibXVzZXVtXCIgZWxlbWVudD17PFBsYXRmb3JtTXVzZXVtUGFnZSAvPn0gLz5cbiAgICAgICAgICAgIDxSb3V0ZSBwYXRoPVwiY2hhcHRlcnNcIiBlbGVtZW50PXs8TmF2aWdhdGUgdG89XCIvcGxhdGZvcm1cIiByZXBsYWNlIC8+fSAvPlxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJjaGFwdGVycy86cGFnZVNsdWdcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJvdmVydmlld1wiIGVsZW1lbnQ9ezxMZWdhY3lQbGF0Zm9ybVJlZGlyZWN0IC8+fSAvPlxyXG4gICAgICAgICAgICA8Um91dGUgcGF0aD1cIm92ZXJ2aWV3LzpsZWdhY3lQYWdlXCIgZWxlbWVudD17PExlZ2FjeVBsYXRmb3JtUmVkaXJlY3QgLz59IC8+XHJcbiAgICAgICAgICAgIDxSb3V0ZSBwYXRoPVwidHlwb2xvZ2llc1wiIGVsZW1lbnQ9ezxMZWdhY3lQbGF0Zm9ybVJlZGlyZWN0IC8+fSAvPlxyXG4gICAgICAgICAgICA8Um91dGUgcGF0aD1cInR5cG9sb2dpZXMvOmxlZ2FjeVBhZ2VcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJrbm93bGVkZ2VcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJrbm93bGVkZ2UvOmxlZ2FjeVBhZ2VcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJjb25zZXJ2YXRpb25cIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJjb25zZXJ2YXRpb24vOmxlZ2FjeVBhZ2VcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCI6cGFnZVNsdWdcIiBlbGVtZW50PXs8UGxhdGZvcm1BcnRpY2xlUGFnZSAvPn0gLz5cclxuICAgICAgICAgIDwvUm91dGU+XHJcbiAgICAgICAgICA8Um91dGUgcGF0aD1cIi9wcmVzZW50XCIgZWxlbWVudD17PFBsYXRmb3JtTGF5b3V0IHByZXNlbnRNb2RlIC8+fT5cbiAgICAgICAgICAgIDxSb3V0ZSBpbmRleCBlbGVtZW50PXs8UGxhdGZvcm1Ib21lUGFnZSAvPn0gLz5cbiAgICAgICAgICAgIDxSb3V0ZSBwYXRoPVwiZ2xvc3NhcnlcIiBlbGVtZW50PXs8UGxhdGZvcm1HbG9zc2FyeVBhZ2UgLz59IC8+XG4gICAgICAgICAgICA8Um91dGUgcGF0aD1cImdvdmVybmFuY2Utb3JkZXIvdGltZS1tYWNoaW5lXCIgZWxlbWVudD17PEdvdmVybmFuY2VUaW1lTWFjaGluZVBhZ2UgLz59IC8+XG4gICAgICAgICAgICA8Um91dGUgcGF0aD1cIm11c2V1bVwiIGVsZW1lbnQ9ezxQbGF0Zm9ybU11c2V1bVBhZ2UgLz59IC8+XG4gICAgICAgICAgICA8Um91dGUgcGF0aD1cImNoYXB0ZXJzXCIgZWxlbWVudD17PE5hdmlnYXRlIHRvPVwiL3ByZXNlbnRcIiByZXBsYWNlIC8+fSAvPlxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJjaGFwdGVycy86cGFnZVNsdWdcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJvdmVydmlld1wiIGVsZW1lbnQ9ezxMZWdhY3lQbGF0Zm9ybVJlZGlyZWN0IC8+fSAvPlxyXG4gICAgICAgICAgICA8Um91dGUgcGF0aD1cIm92ZXJ2aWV3LzpsZWdhY3lQYWdlXCIgZWxlbWVudD17PExlZ2FjeVBsYXRmb3JtUmVkaXJlY3QgLz59IC8+XHJcbiAgICAgICAgICAgIDxSb3V0ZSBwYXRoPVwidHlwb2xvZ2llc1wiIGVsZW1lbnQ9ezxMZWdhY3lQbGF0Zm9ybVJlZGlyZWN0IC8+fSAvPlxyXG4gICAgICAgICAgICA8Um91dGUgcGF0aD1cInR5cG9sb2dpZXMvOmxlZ2FjeVBhZ2VcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJrbm93bGVkZ2VcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJrbm93bGVkZ2UvOmxlZ2FjeVBhZ2VcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJjb25zZXJ2YXRpb25cIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCJjb25zZXJ2YXRpb24vOmxlZ2FjeVBhZ2VcIiBlbGVtZW50PXs8TGVnYWN5UGxhdGZvcm1SZWRpcmVjdCAvPn0gLz5cclxuICAgICAgICAgICAgPFJvdXRlIHBhdGg9XCI6cGFnZVNsdWdcIiBlbGVtZW50PXs8UGxhdGZvcm1BcnRpY2xlUGFnZSAvPn0gLz5cclxuICAgICAgICAgIDwvUm91dGU+XHJcbiAgICAgICAgICA8Um91dGUgcGF0aD1cIi9jaGFwdGVyLzppZFwiIGVsZW1lbnQ9ezxMZWdhY3lDaGFwdGVyUmVkaXJlY3QgLz59IC8+XHJcbiAgICAgICAgICA8Um91dGUgcGF0aD1cIipcIiBlbGVtZW50PXs8TmF2aWdhdGUgdG89XCIvcGxhdGZvcm1cIiByZXBsYWNlIC8+fSAvPlxyXG4gICAgICAgIDwvUm91dGVzPlxyXG4gICAgICA8L1N1c3BlbnNlPlxyXG4gICAgICA8L0dsb2JhbEF1ZGlvUHJvdmlkZXI+XHJcbiAgICA8L1RyYW5zaXRpb25Qcm92aWRlcj5cclxuICApXHJcbn1cclxuIl0sImZpbGUiOiJFOi9wcm9qZWN0L0NoYW5nQmFpU2hhbjIwMjY0Qy9mcm9udGVuZC9zcmMvQXBwLnRzeCJ9

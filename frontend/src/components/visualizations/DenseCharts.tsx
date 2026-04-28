@@ -19,14 +19,21 @@ export function ChartCard({
 }) {
   void description
   return (
-    <article className="viz-card" style={{ '--viz-accent': accent ?? 'var(--accent-gold)' } as React.CSSProperties}>
+    <article 
+      className="viz-card premium-museum-viz" 
+      style={{ '--viz-accent': accent ?? 'var(--accent-gold)' } as React.CSSProperties}
+    >
+      <div className="viz-card__border-accent" />
       {eyebrow || title ? (
-        <div className="viz-card__head">
-          {eyebrow ? <span className="viz-card__eyebrow">{eyebrow}</span> : null}
-          {title ? <h4 className="viz-card__title">{title}</h4> : null}
+        <div className="viz-card__header">
+          <div className="viz-card__header-info">
+            {eyebrow ? <span className="viz-card__eyebrow">{eyebrow}</span> : null}
+            {title ? <h4 className="viz-card__title">{title}</h4> : null}
+          </div>
+          <div className="viz-card__header-line" />
         </div>
       ) : null}
-      <div className="viz-card__body">{children}</div>
+      <div className="viz-card__content">{children}</div>
     </article>
   )
 }
@@ -181,11 +188,17 @@ export function ScatterPlotChart({
   const yTicks = y.ticks(5)
 
   return (
-    <svg className="viz-svg" viewBox={`0 0 ${W} ${H}`}>
+    <svg className="viz-svg scatter-plot-viz" viewBox={`0 0 ${W} ${H}`}>
+      <defs>
+        <filter id="dot-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.2" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+      </defs>
       <g transform={`translate(${margin.left},${margin.top})`}>
         {xTicks.map((tick) => (
           <g key={tick} transform={`translate(${x(tick)},0)`}>
-            <line y1={0} y2={innerH} stroke={DESIGN_TOKENS.colors.semantic.borderRule} strokeDasharray="3 6" />
+            <line y1={0} y2={innerH} stroke="rgba(26,22,18,0.06)" strokeDasharray="2 4" />
             <text y={innerH + 18} textAnchor="middle" className="viz-axis-text">
               {tick}
             </text>
@@ -193,35 +206,38 @@ export function ScatterPlotChart({
         ))}
         {yTicks.map((tick) => (
           <g key={tick} transform={`translate(0,${y(tick)})`}>
-            <line x1={0} x2={innerW} stroke={DESIGN_TOKENS.colors.semantic.borderRule} strokeDasharray="3 6" />
-            <text x={-10} y={4} textAnchor="end" className="viz-axis-text">
+            <line x1={0} x2={innerW} stroke="rgba(26,22,18,0.06)" strokeDasharray="2 4" />
+            <text x={-12} y={4} textAnchor="end" className="viz-axis-text">
               {tick}
             </text>
           </g>
         ))}
 
-        <line x1={0} x2={innerW} y1={innerH} y2={innerH} stroke={DESIGN_TOKENS.colors.semantic.borderRule} />
-        <line x1={0} x2={0} y1={0} y2={innerH} stroke={DESIGN_TOKENS.colors.semantic.borderRule} />
+        <line x1={0} x2={innerW} y1={innerH} y2={innerH} stroke="rgba(26,22,18,0.12)" />
+        <line x1={0} x2={0} y1={0} y2={innerH} stroke="rgba(26,22,18,0.12)" />
 
-        {data.map((point, index) => (
-          <circle
-            key={`${point.x}-${point.y}-${index}`}
-            cx={x(point.x)}
-            cy={y(point.y)}
-            r={point.r}
-            fill={point.fill}
-            fillOpacity={point.opacity ?? 0.62}
-            stroke={DESIGN_TOKENS.colors.paper[200]}
-            strokeWidth="0.8"
-          >
-            {point.label ? <title>{point.label}</title> : null}
-          </circle>
-        ))}
+        <g filter="url(#dot-glow)">
+          {data.map((point, index) => (
+            <circle
+              key={`${point.x}-${point.y}-${index}`}
+              cx={x(point.x)}
+              cy={y(point.y)}
+              r={point.r}
+              fill={point.fill}
+              fillOpacity={point.opacity ?? 0.72}
+              stroke="rgba(255,255,255,0.8)"
+              strokeWidth="1.2"
+              style={{ transition: 'all 300ms ease-out' }}
+            >
+              {point.label ? <title>{point.label}</title> : null}
+            </circle>
+          ))}
+        </g>
 
-        <text x={innerW / 2} y={innerH + 38} textAnchor="middle" className="viz-axis-title">
+        <text x={innerW / 2} y={innerH + 42} textAnchor="middle" className="viz-axis-title">
           {xLabel}
         </text>
-        <text transform={`translate(${-42},${innerH / 2}) rotate(-90)`} textAnchor="middle" className="viz-axis-title">
+        <text transform={`translate(${-48},${innerH / 2}) rotate(-90)`} textAnchor="middle" className="viz-axis-title">
           {yLabel}
         </text>
       </g>

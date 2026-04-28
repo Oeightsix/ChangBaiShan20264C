@@ -37,12 +37,12 @@ const TitleScreen: React.FC<TitleScreenProps> = ({ onFading, onComplete }) => {
       style={{
         opacity: animationState === "fading" ? 0 : 1,
         transition: "opacity 1s ease-out",
-        backgroundColor: "rgba(0, 0, 0, 0.5)",
+        backgroundColor: "rgba(253, 252, 248, 0.4)",
       }}
     >
       <div className="overflow-hidden">
         <h1
-          className="text-white text-6xl md:text-8xl font-serif tracking-widest text-center px-4"
+          className="text-[#1A1612] text-6xl md:text-8xl font-serif tracking-widest text-center px-4"
           style={{
             transform:
               animationState === "initial"
@@ -56,7 +56,7 @@ const TitleScreen: React.FC<TitleScreenProps> = ({ onFading, onComplete }) => {
                 : 1,
             transition:
               "transform 1.5s cubic-bezier(0.19, 1, 0.22, 1), opacity 1s ease-out",
-            textShadow: "0 0 20px rgba(230, 193, 122, 0.4), 0 2px 10px rgba(0,0,0,0.8)",
+            textShadow: "0 4px 12px rgba(139, 115, 85, 0.15)",
             fontFamily: "'Noto Serif SC', serif",
           }}
         >

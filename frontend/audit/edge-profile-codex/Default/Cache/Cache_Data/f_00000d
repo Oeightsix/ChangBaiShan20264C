@@ -1,0 +1,207 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/pages/MuseumDensityTopographyPage.tsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=14cd806f"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=14cd806f"; const useEffect = __vite__cjsImport3_react["useEffect"]; const useMemo = __vite__cjsImport3_react["useMemo"]; const useState = __vite__cjsImport3_react["useState"];
+import AncientDensityContourMap from "/src/components/visualizations/AncientDensityContourMap.tsx";
+import { loadBuildingsGeoJson, loadChinaProvinceGeoJson, loadGlobalRivers } from "/src/utils/dataLoader.ts";
+export default function MuseumDensityTopographyPage() {
+  _s();
+  const [buildings, setBuildings] = useState(null);
+  const [provinces, setProvinces] = useState(null);
+  const [rivers, setRivers] = useState(null);
+  useEffect(() => {
+    let isMounted = true;
+    Promise.all([loadBuildingsGeoJson(), loadChinaProvinceGeoJson()]).then(([buildingsData, provincesData]) => {
+      if (!isMounted) return;
+      setBuildings(buildingsData);
+      setProvinces(provincesData);
+    }).catch(() => {
+      if (!isMounted) return;
+      setBuildings(null);
+      setProvinces(null);
+    });
+    loadGlobalRivers().then((riversData) => {
+      if (!isMounted) return;
+      setRivers(riversData);
+    }).catch(() => {
+      if (!isMounted) return;
+      setRivers(null);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+  const ready = useMemo(() => Boolean(buildings && provinces), [buildings, provinces]);
+  if (!ready || !buildings || !provinces) {
+    return /* @__PURE__ */ jsxDEV(
+      "div",
+      {
+        style: {
+          minHeight: "100svh",
+          display: "grid",
+          placeItems: "center",
+          background: "#f2ecdc",
+          color: "#3d3329",
+          fontFamily: "var(--font-serif)"
+        },
+        children: "正在加载木石陈迹时空地形拓扑..."
+      },
+      void 0,
+      false,
+      {
+        fileName: "E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx",
+        lineNumber: 68,
+        columnNumber: 7
+      },
+      this
+    );
+  }
+  return /* @__PURE__ */ jsxDEV(
+    "div",
+    {
+      className: "theme-story-page--chapter1",
+      style: {
+        minHeight: "100svh",
+        background: "#f2ecdc",
+        padding: "0.6rem clamp(0.6rem, 1.2vw, 1rem)",
+        overflow: "auto"
+      },
+      children: [
+        /* @__PURE__ */ jsxDEV(
+          "div",
+          {
+            style: {
+              width: "min(1380px, 100%)",
+              minHeight: "100%",
+              margin: "0 auto",
+              display: "grid",
+              gridTemplateRows: "auto auto",
+              gap: "0.4rem"
+            },
+            children: [
+              /* @__PURE__ */ jsxDEV("header", { style: { display: "grid", gap: "0.2rem" }, children: /* @__PURE__ */ jsxDEV(
+                "h1",
+                {
+                  style: {
+                    margin: 0,
+                    fontFamily: "var(--font-serif)",
+                    fontSize: "clamp(26px, 3.3vw, 46px)",
+                    lineHeight: 1.02,
+                    color: "#201711",
+                    letterSpacing: "-0.02em"
+                  },
+                  children: "木石陈迹的时空地形拓扑"
+                },
+                void 0,
+                false,
+                {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx",
+                  lineNumber: 104,
+                  columnNumber: 11
+                },
+                this
+              ) }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx",
+                lineNumber: 103,
+                columnNumber: 9
+              }, this),
+              /* @__PURE__ */ jsxDEV("div", { style: { flex: 1, minHeight: 0 }, children: /* @__PURE__ */ jsxDEV(
+                AncientDensityContourMap,
+                {
+                  buildings,
+                  provinces,
+                  rivers,
+                  projectionScale: 1020,
+                  projectionTranslateY: 38,
+                  showEnglishFooterLabel: false,
+                  autoPlayOnceFromStart: true,
+                  autoPlayIntervalMs: 450
+                },
+                void 0,
+                false,
+                {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx",
+                  lineNumber: 119,
+                  columnNumber: 11
+                },
+                this
+              ) }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx",
+                lineNumber: 118,
+                columnNumber: 9
+              }, this)
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx",
+            lineNumber: 93,
+            columnNumber: 7
+          },
+          this
+        ),
+        /* @__PURE__ */ jsxDEV("style", { children: `
+        .theme-story-page--chapter1 .density-contour__controls {
+          padding: 12px !important;
+          grid-template-columns: minmax(0, 1fr) minmax(300px, 420px) !important;
+          gap: 12px !important;
+        }
+        .theme-story-page--chapter1 .density-contour__slider-wrap {
+          margin-top: 0 !important;
+          padding-top: 8px !important;
+        }
+        .theme-story-page--chapter1 .density-contour__stage {
+          aspect-ratio: 1180 / 840 !important;
+        }
+      ` }, void 0, false, {
+          fileName: "E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx",
+          lineNumber: 132,
+          columnNumber: 7
+        }, this)
+      ]
+    },
+    void 0,
+    true,
+    {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx",
+      lineNumber: 84,
+      columnNumber: 5
+    },
+    this
+  );
+}
+_s(MuseumDensityTopographyPage, "oCvcUtep4+Y63yvr/7/8IlUNeGE=");
+_c = MuseumDensityTopographyPage;
+var _c;
+$RefreshReg$(_c, "MuseumDensityTopographyPage");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("E:/project/ChangBaiShan20264C/frontend/src/pages/MuseumDensityTopographyPage.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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RUFBRSxHQUNsQztBQUFBLGdCQUFDO0FBQUE7QUFBQSxrQkFDQztBQUFBLGtCQUNBO0FBQUEsa0JBQ0E7QUFBQSxrQkFDQSxpQkFBaUI7QUFBQSxrQkFDakIsc0JBQXNCO0FBQUEsa0JBQ3RCLHdCQUF3QjtBQUFBLGtCQUN4QjtBQUFBLGtCQUNBLG9CQUFvQjtBQUFBO0FBQUEsZ0JBUnRCO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQSxjQVEwQixLQVQ1QjtBQUFBO0FBQUE7QUFBQTtBQUFBLHFCQVdBO0FBQUE7QUFBQTtBQUFBLFVBcENGO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQSxRQXFDQTtBQUFBLFFBRUEsdUJBQUMsV0FBTztBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLFdBQVI7QUFBQTtBQUFBO0FBQUE7QUFBQSxlQWFFO0FBQUE7QUFBQTtBQUFBLElBN0RKO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQSxFQThEQTtBQUVKO0FBQUNqQixHQXZIdUJELDZCQUEyQjtBQUFBLEtBQTNCQTtBQUEyQixJQUFBa0M7QUFBQSxhQUFBQSxJQUFBIiwibmFtZXMiOlsidXNlRWZmZWN0IiwidXNlTWVtbyIsInVzZVN0YXRlIiwiQW5jaWVudERlbnNpdHlDb250b3VyTWFwIiwibG9hZEJ1aWxkaW5nc0dlb0pzb24iLCJsb2FkQ2hpbmFQcm92aW5jZUdlb0pzb24iLCJsb2FkR2xvYmFsUml2ZXJzIiwiTXVzZXVtRGVuc2l0eVRvcG9ncmFwaHlQYWdlIiwiX3MiLCJidWlsZGluZ3MiLCJzZXRCdWlsZGluZ3MiLCJwcm92aW5jZXMiLCJzZXRQcm92aW5jZXMiLCJyaXZlcnMiLCJzZXRSaXZlcnMiLCJpc01vdW50ZWQiLCJQcm9taXNlIiwiYWxsIiwidGhlbiIsImJ1aWxkaW5nc0RhdGEiLCJwcm92aW5jZXNEYXRhIiwiY2F0Y2giLCJyaXZlcnNEYXRhIiwicmVhZHkiLCJCb29sZWFuIiwibWluSGVpZ2h0IiwiZGlzcGxheSIsInBsYWNlSXRlbXMiLCJiYWNrZ3JvdW5kIiwiY29sb3IiLCJmb250RmFtaWx5IiwicGFkZGluZyIsIm92ZXJmbG93Iiwid2lkdGgiLCJtYXJnaW4iLCJncmlkVGVtcGxhdGVSb3dzIiwiZ2FwIiwiZm9udFNpemUiLCJsaW5lSGVpZ2h0IiwibGV0dGVyU3BhY2luZyIsImZsZXgiLCJfYyJdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJNdXNldW1EZW5zaXR5VG9wb2dyYXBoeVBhZ2UudHN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBSZWFjdCwgeyB1c2VFZmZlY3QsIHVzZU1lbW8sIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnXG5pbXBvcnQgQW5jaWVudERlbnNpdHlDb250b3VyTWFwIGZyb20gJy4uL2NvbXBvbmVudHMvdmlzdWFsaXphdGlvbnMvQW5jaWVudERlbnNpdHlDb250b3VyTWFwJ1xuaW1wb3J0IHR5cGUge1xuICBCdWlsZGluZ1BvaW50UHJvcGVydGllcyxcbiAgQ2hpbmFQcm92aW5jZUZlYXR1cmVQcm9wZXJ0aWVzLFxuICBHZW9Kc29uRmVhdHVyZUNvbGxlY3Rpb24sXG59IGZyb20gJy4uL3R5cGVzL2RhdGEnXG5pbXBvcnQgeyBsb2FkQnVpbGRpbmdzR2VvSnNvbiwgbG9hZENoaW5hUHJvdmluY2VHZW9Kc29uLCBsb2FkR2xvYmFsUml2ZXJzIH0gZnJvbSAnLi4vdXRpbHMvZGF0YUxvYWRlcidcblxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gTXVzZXVtRGVuc2l0eVRvcG9ncmFwaHlQYWdlKCkge1xuICBjb25zdCBbYnVpbGRpbmdzLCBzZXRCdWlsZGluZ3NdID0gdXNlU3RhdGU8R2VvSnNvbkZlYXR1cmVDb2xsZWN0aW9uPEJ1aWxkaW5nUG9pbnRQcm9wZXJ0aWVzPiB8IG51bGw+KG51bGwpXG4gIGNvbnN0IFtwcm92aW5jZXMsIHNldFByb3ZpbmNlc10gPSB1c2VTdGF0ZTxHZW9Kc29uRmVhdHVyZUNvbGxlY3Rpb248Q2hpbmFQcm92aW5jZUZlYXR1cmVQcm9wZXJ0aWVzPiB8IG51bGw+KG51bGwpXG4gIGNvbnN0IFtyaXZlcnMsIHNldFJpdmVyc10gPSB1c2VTdGF0ZTxHZW9Kc29uRmVhdHVyZUNvbGxlY3Rpb24gfCBudWxsPihudWxsKVxuXG4gIHVzZUVmZmVjdCgoKSA9PiB7XG4gICAgbGV0IGlzTW91bnRlZCA9IHRydWVcblxuICAgIFByb21pc2UuYWxsKFtsb2FkQnVpbGRpbmdzR2VvSnNvbigpLCBsb2FkQ2hpbmFQcm92aW5jZUdlb0pzb24oKV0pXG4gICAgICAudGhlbigoW2J1aWxkaW5nc0RhdGEsIHByb3ZpbmNlc0RhdGFdKSA9PiB7XG4gICAgICAgIGlmICghaXNNb3VudGVkKSByZXR1cm5cbiAgICAgICAgc2V0QnVpbGRpbmdzKGJ1aWxkaW5nc0RhdGEpXG4gICAgICAgIHNldFByb3ZpbmNlcyhwcm92aW5jZXNEYXRhKVxuICAgICAgfSlcbiAgICAgIC5jYXRjaCgoKSA9PiB7XG4gICAgICAgIGlmICghaXNNb3VudGVkKSByZXR1cm5cbiAgICAgICAgc2V0QnVpbGRpbmdzKG51bGwpXG4gICAgICAgIHNldFByb3ZpbmNlcyhudWxsKVxuICAgICAgfSlcblxuICAgIGxvYWRHbG9iYWxSaXZlcnMoKVxuICAgICAgLnRoZW4oKHJpdmVyc0RhdGEpID0+IHtcbiAgICAgICAgaWYgKCFpc01vdW50ZWQpIHJldHVyblxuICAgICAgICBzZXRSaXZlcnMocml2ZXJzRGF0YSlcbiAgICAgIH0pXG4gICAgICAuY2F0Y2goKCkgPT4ge1xuICAgICAgICBpZiAoIWlzTW91bnRlZCkgcmV0dXJuXG4gICAgICAgIHNldFJpdmVycyhudWxsKVxuICAgICAgfSlcblxuICAgIHJldHVybiAoKSA9PiB7XG4gICAgICBpc01vdW50ZWQgPSBmYWxzZVxuICAgIH1cbiAgfSwgW10pXG5cbiAgY29uc3QgcmVhZHkgPSB1c2VNZW1vKCgpID0+IEJvb2xlYW4oYnVpbGRpbmdzICYmIHByb3ZpbmNlcyksIFtidWlsZGluZ3MsIHByb3ZpbmNlc10pXG5cbiAgaWYgKCFyZWFkeSB8fCAhYnVpbGRpbmdzIHx8ICFwcm92aW5jZXMpIHtcbiAgICByZXR1cm4gKFxuICAgICAgPGRpdlxuICAgICAgICBzdHlsZT17e1xuICAgICAgICAgIG1pbkhlaWdodDogJzEwMHN2aCcsXG4gICAgICAgICAgZGlzcGxheTogJ2dyaWQnLFxuICAgICAgICAgIHBsYWNlSXRlbXM6ICdjZW50ZXInLFxuICAgICAgICAgIGJhY2tncm91bmQ6ICcjZjJlY2RjJyxcbiAgICAgICAgICBjb2xvcjogJyMzZDMzMjknLFxuICAgICAgICAgIGZvbnRGYW1pbHk6ICd2YXIoLS1mb250LXNlcmlmKScsXG4gICAgICAgIH19XG4gICAgICA+XG4gICAgICAgIOato+WcqOWKoOi9veacqOefs+mZiOi/ueaXtuepuuWcsOW9ouaLk+aJkS4uLlxuICAgICAgPC9kaXY+XG4gICAgKVxuICB9XG5cbiAgcmV0dXJuIChcbiAgICA8ZGl2XG4gICAgICBjbGFzc05hbWU9XCJ0aGVtZS1zdG9yeS1wYWdlLS1jaGFwdGVyMVwiXG4gICAgICBzdHlsZT17e1xuICAgICAgICBtaW5IZWlnaHQ6ICcxMDBzdmgnLFxuICAgICAgICBiYWNrZ3JvdW5kOiAnI2YyZWNkYycsXG4gICAgICAgIHBhZGRpbmc6ICcwLjZyZW0gY2xhbXAoMC42cmVtLCAxLjJ2dywgMXJlbSknLFxuICAgICAgICBvdmVyZmxvdzogJ2F1dG8nLFxuICAgICAgfX1cbiAgICA+XG4gICAgICA8ZGl2XG4gICAgICAgIHN0eWxlPXt7XG4gICAgICAgICAgd2lkdGg6ICdtaW4oMTM4MHB4LCAxMDAlKScsXG4gICAgICAgICAgbWluSGVpZ2h0OiAnMTAwJScsXG4gICAgICAgICAgbWFyZ2luOiAnMCBhdXRvJyxcbiAgICAgICAgICBkaXNwbGF5OiAnZ3JpZCcsXG4gICAgICAgICAgZ3JpZFRlbXBsYXRlUm93czogJ2F1dG8gYXV0bycsXG4gICAgICAgICAgZ2FwOiAnMC40cmVtJyxcbiAgICAgICAgfX1cbiAgICAgID5cbiAgICAgICAgPGhlYWRlciBzdHlsZT17eyBkaXNwbGF5OiAnZ3JpZCcsIGdhcDogJzAuMnJlbScgfX0+XG4gICAgICAgICAgPGgxXG4gICAgICAgICAgICBzdHlsZT17e1xuICAgICAgICAgICAgICBtYXJnaW46IDAsXG4gICAgICAgICAgICAgIGZvbnRGYW1pbHk6ICd2YXIoLS1mb250LXNlcmlmKScsXG4gICAgICAgICAgICAgIGZvbnRTaXplOiAnY2xhbXAoMjZweCwgMy4zdncsIDQ2cHgpJyxcbiAgICAgICAgICAgICAgbGluZUhlaWdodDogMS4wMixcbiAgICAgICAgICAgICAgY29sb3I6ICcjMjAxNzExJyxcbiAgICAgICAgICAgICAgbGV0dGVyU3BhY2luZzogJy0wLjAyZW0nLFxuICAgICAgICAgICAgfX1cbiAgICAgICAgICA+XG4gICAgICAgICAgICDmnKjnn7PpmYjov7nnmoTml7bnqbrlnLDlvaLmi5PmiZFcbiAgICAgICAgICA8L2gxPlxuICAgICAgICA8L2hlYWRlcj5cblxuICAgICAgICA8ZGl2IHN0eWxlPXt7IGZsZXg6IDEsIG1pbkhlaWdodDogMCB9fT5cbiAgICAgICAgICA8QW5jaWVudERlbnNpdHlDb250b3VyTWFwXG4gICAgICAgICAgICBidWlsZGluZ3M9e2J1aWxkaW5nc31cbiAgICAgICAgICAgIHByb3ZpbmNlcz17cHJvdmluY2VzfVxuICAgICAgICAgICAgcml2ZXJzPXtyaXZlcnN9XG4gICAgICAgICAgICBwcm9qZWN0aW9uU2NhbGU9ezEwMjB9XG4gICAgICAgICAgICBwcm9qZWN0aW9uVHJhbnNsYXRlWT17Mzh9XG4gICAgICAgICAgICBzaG93RW5nbGlzaEZvb3RlckxhYmVsPXtmYWxzZX1cbiAgICAgICAgICAgIGF1dG9QbGF5T25jZUZyb21TdGFydFxuICAgICAgICAgICAgYXV0b1BsYXlJbnRlcnZhbE1zPXs0NTB9XG4gICAgICAgICAgLz5cbiAgICAgICAgPC9kaXY+XG4gICAgICA8L2Rpdj5cblxuICAgICAgPHN0eWxlPntgXG4gICAgICAgIC50aGVtZS1zdG9yeS1wYWdlLS1jaGFwdGVyMSAuZGVuc2l0eS1jb250b3VyX19jb250cm9scyB7XG4gICAgICAgICAgcGFkZGluZzogMTJweCAhaW1wb3J0YW50O1xuICAgICAgICAgIGdyaWQtdGVtcGxhdGUtY29sdW1uczogbWlubWF4KDAsIDFmcikgbWlubWF4KDMwMHB4LCA0MjBweCkgIWltcG9ydGFudDtcbiAgICAgICAgICBnYXA6IDEycHggIWltcG9ydGFudDtcbiAgICAgICAgfVxuICAgICAgICAudGhlbWUtc3RvcnktcGFnZS0tY2hhcHRlcjEgLmRlbnNpdHktY29udG91cl9fc2xpZGVyLXdyYXAge1xuICAgICAgICAgIG1hcmdpbi10b3A6IDAgIWltcG9ydGFudDtcbiAgICAgICAgICBwYWRkaW5nLXRvcDogOHB4ICFpbXBvcnRhbnQ7XG4gICAgICAgIH1cbiAgICAgICAgLnRoZW1lLXN0b3J5LXBhZ2UtLWNoYXB0ZXIxIC5kZW5zaXR5LWNvbnRvdXJfX3N0YWdlIHtcbiAgICAgICAgICBhc3BlY3QtcmF0aW86IDExODAgLyA4NDAgIWltcG9ydGFudDtcbiAgICAgICAgfVxuICAgICAgYH08L3N0eWxlPlxuICAgIDwvZGl2PlxuICApXG59XG4iXSwiZmlsZSI6IkU6L3Byb2plY3QvQ2hhbmdCYWlTaGFuMjAyNjRDL2Zyb250ZW5kL3NyYy9wYWdlcy9NdXNldW1EZW5zaXR5VG9wb2dyYXBoeVBhZ2UudHN4In0=

@@ -93,13 +93,21 @@ const CameraManager: React.FC<CameraManagerProps> = ({
     if (onFrameChange) onFrameChange(-1);
   }, [onFrameChange]);
 
+  const penetrateIntoVoid = useCallback(async () => {
+    if (!cameraControlsRef.current) return;
+    // Zoom forward into the void/wall
+    await cameraControlsRef.current.setLookAt(0, 1.8, -5, 0, 1.8, -20, true);
+  }, []);
+
   useEffect(() => {
     if (currentFrameIndex >= 0 && currentFrameIndex < imagesCount) {
       zoomToFrame(currentFrameIndex);
     } else if (currentFrameIndex === -1) {
       resetCamera();
+    } else if (currentFrameIndex === -2) {
+      penetrateIntoVoid();
     }
-  }, [currentFrameIndex, imagesCount, zoomToFrame, resetCamera]);
+  }, [currentFrameIndex, imagesCount, zoomToFrame, resetCamera, penetrateIntoVoid]);
 
   return (
     <CameraControls

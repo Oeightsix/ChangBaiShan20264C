@@ -1,0 +1,105 @@
+
+> zhujinqiannian-frontend@1.0.0 dev
+> vite --host 127.0.0.1 --port 5178
+
+
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m393[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5178[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[2m20:53:13[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m20:53:20[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PlatformMuseumPage.tsx[22m
+[2m20:55:12[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m21:00:19[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:00:34[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:00:55[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:02:37[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:03:09[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:04:08[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:04:21[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:05:06[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:05:35[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:05:48[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:06:04[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:06:20[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:06:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:08:12[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:08:27[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:08:54[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:09:42[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:09:55[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:10:10[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:10:31[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:11:02[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:11:17[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:11:50[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:12:04[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:13:27[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:15:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:21:11[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:22:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:24:15[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:30:23[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:30:29[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:31:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:31:42[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:31:50[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:32:20[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:34:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:34:30[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:36:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:36:31[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:37:00[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:37:23[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:41:25[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:41:41[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:41:59[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:42:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:42:34[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:42:50[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:43:08[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:44:16[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:45:20[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:45:51[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:46:28[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:48:20[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m21:57:53[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m21:58:24[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m21:58:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m21:58:42[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m21:59:24[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mpublic/museum/index.html[22m
+[2m22:00:42[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m22:01:43[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mpublic/museum/index.html[22m
+[2m22:02:55[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:07:54[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:08:11[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:08:28[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:09:53[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:10:57[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:11:46[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:12:08[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:12:37[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:13:02[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:13:48[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:14:10[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:14:27[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:14:46[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:15:14[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:16:22[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:16:58[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:17:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:17:48[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:18:37[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:18:57[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:19:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:20:04[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:25:03[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:53:22[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PlatformMuseumPage.tsx[22m
+[2m22:53:22[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m22:59:32[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m23:09:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m23:26:26[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m00:06:16[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m00:06:16[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/PlatformMuseumPage.tsx[22m
+[2m00:08:03[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mpublic/museum/index.html[22m
+[2m00:15:04[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m

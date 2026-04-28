@@ -8,14 +8,15 @@ interface FrameProps {
   rotation: [number, number, number];
   image: ImageMetadata;
   index: number;
-  width?: number; // 添加可选的 width 属性
+  width?: number;
+  hideFrame?: boolean; // 新增：是否隐藏边框
   onFrameClick?: (index: number) => void;
 }
 
 useFont.preload(`${import.meta.env.BASE_URL}fonts/Inter_28pt-SemiBold.ttf`);
 
 const Frame = forwardRef<THREE.Mesh, FrameProps>(
-  ({ position, rotation, image, index, width = 1.5, onFrameClick }, ref) => {
+  ({ position, rotation, image, index, width = 1.5, hideFrame = false, onFrameClick }, ref) => {
     const [hovered, setHovered] = useState(false);
 
     const [error, setError] = useState(false);
@@ -24,6 +25,7 @@ const Frame = forwardRef<THREE.Mesh, FrameProps>(
     useCursor(hovered);
 
     const texture = useTexture(image.url);
+    const alphaTexture = image.alphaUrl ? useTexture(image.alphaUrl) : null;
 
     React.useEffect(() => {
       const handleError = () => {
@@ -41,6 +43,9 @@ const Frame = forwardRef<THREE.Mesh, FrameProps>(
 
     if (texture) {
       texture.minFilter = THREE.LinearFilter;
+    }
+    if (alphaTexture) {
+      alphaTexture.minFilter = THREE.LinearFilter;
     }
 
     const aspectRatio =
@@ -66,53 +71,76 @@ const Frame = forwardRef<THREE.Mesh, FrameProps>(
 
     return (
       <group position={position} rotation={rotation}>
-        <mesh
-          ref={internalRef}
-          onPointerOver={() => setHovered(true)}
-          onPointerOut={() => setHovered(false)}
-          onClick={handleClick}
-          castShadow
-          receiveShadow
-        >
-          <boxGeometry args={[width + 0.1, height + 0.1, 0.1]} />
-          <meshStandardMaterial color="#222" />
-
-          <mesh position={[0, 0, 0.051]}>
+        {hideFrame ? (
+          // 融合模式：直接渲染平面，无边框，无厚度，使用 meshBasicMaterial 避免高光模糊
+          <mesh
+            ref={internalRef}
+            onPointerOver={() => setHovered(true)}
+            onPointerOut={() => setHovered(false)}
+            onClick={handleClick}
+            position={[0, 0, 0.005]} // 极微小偏移避免 z-fighting
+          >
             <planeGeometry args={[width, height]} />
             {error ? (
-              <meshBasicMaterial color="#444">
-                <Text
-                  position={[0, 0, 0.01]}
-                  fontSize={0.1}
-                  color="white"
-                  anchorX="center"
-                  anchorY="middle"
-                  font="Times New Roman"
-                >
-                  Image not available
-                </Text>
-              </meshBasicMaterial>
+              <meshBasicMaterial color="#444" />
             ) : (
-              <meshBasicMaterial map={texture} toneMapped={true} color="#ddd" />
+              <meshBasicMaterial
+                map={texture}
+                alphaMap={alphaTexture}
+                transparent={true}
+                toneMapped={false} // 关闭色调映射避免过曝
+                color="white"
+              />
             )}
           </mesh>
-        </mesh>
-
-        <mesh position={[width / 2 + 0.1, height / 2 - 0.2, -0.05]}>
-          <Text
-            position={[0, 0, 0.015]}
-            fontSize={0.045}
-            color="#8A8378"
-            anchorX="left"
-            anchorY="middle"
-            maxWidth={0.7}
-            textAlign="left"
-            lineHeight={1.3}
-            font={`${import.meta.env.BASE_URL}fonts/Inter_28pt-SemiBold.ttf`}
+        ) : (
+          // 画框模式：保留传统的博物馆画框效果
+          <mesh
+            ref={internalRef}
+            onPointerOver={() => setHovered(true)}
+            onPointerOut={() => setHovered(false)}
+            onClick={handleClick}
+            castShadow
+            receiveShadow
           >
-            {`${image.title}\n${image.date}`}
-          </Text>
-        </mesh>
+            <boxGeometry args={[width + 0.1, height + 0.1, 0.08]} />
+            <meshStandardMaterial color="#E8E4DC" metalness={0.1} roughness={0.8} />
+
+            <mesh position={[0, 0, 0.051]}>
+              <planeGeometry args={[width, height]} />
+              {error ? (
+                <meshBasicMaterial color="#444" />
+              ) : (
+                <meshBasicMaterial
+                  map={texture}
+                  alphaMap={alphaTexture}
+                  toneMapped={false} // 关闭色调映射避免光照过曝
+                  transparent={true}
+                  color="white"
+                  alphaTest={0.5}
+                />
+              )}
+            </mesh>
+          </mesh>
+        )}
+
+        {!hideFrame && (
+          <mesh position={[width / 2 + 0.1, height / 2 - 0.2, -0.05]}>
+            <Text
+              position={[0, 0, 0.015]}
+              fontSize={0.042}
+              color="#2A241E"
+              anchorX="left"
+              anchorY="middle"
+              maxWidth={0.7}
+              textAlign="left"
+              lineHeight={1.3}
+              font={`${import.meta.env.BASE_URL}fonts/Inter_28pt-SemiBold.ttf`}
+            >
+              {`${image.title}\n${image.date}`}
+            </Text>
+          </mesh>
+        )}
       </group>
     );
   }
