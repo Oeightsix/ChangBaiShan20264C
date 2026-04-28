@@ -40,6 +40,18 @@ const POPUP_FRAMES: Record<
     scale: 0.82,
     scrollable: true,
   },
+  "env-layer-map": {
+    baseWidth: 1400,
+    baseHeight: 900,
+    scale: 0.82,
+    scrollable: true,
+  },
+  "habitat-parallel-evolution": {
+    baseWidth: 1440,
+    baseHeight: 920,
+    scale: 0.82,
+    scrollable: true,
+  },
 };
 
 const Scene: React.FC<SceneProps> = ({ images, onInstallationOpenChange }) => {
@@ -78,6 +90,16 @@ const Scene: React.FC<SceneProps> = ({ images, onInstallationOpenChange }) => {
       if (typeof window === "undefined") return matrixPath;
       return `${window.location.origin}${matrixPath}`;
     }
+    if (activeInstallation === "env-layer-map") {
+      const envPath = "/platform/museum/env-layer-map";
+      if (typeof window === "undefined") return envPath;
+      return `${window.location.origin}${envPath}`;
+    }
+    if (activeInstallation === "habitat-parallel-evolution") {
+      const habitatPath = "/platform/museum/habitat-parallel-evolution";
+      if (typeof window === "undefined") return habitatPath;
+      return `${window.location.origin}${habitatPath}`;
+    }
     return null;
   }, [activeInstallation]);
 
@@ -108,7 +130,7 @@ const Scene: React.FC<SceneProps> = ({ images, onInstallationOpenChange }) => {
         <Preload all />
         <AdaptiveDpr pixelated />
         <AdaptiveEvents />
-        <color attach="background" args={["#111018"]} />
+        <color attach="background" args={["#FDFBF0"]} />
         <Suspense fallback={null}>
           <Museum images={images} onOpenInstallation={setActiveInstallation} />
         </Suspense>
@@ -119,7 +141,7 @@ const Scene: React.FC<SceneProps> = ({ images, onInstallationOpenChange }) => {
           className="fixed inset-0"
           style={{
             zIndex: 9999,
-            background: "rgba(12, 12, 14, 0.72)",
+            background: "rgba(250, 244, 232, 0.72)",
             backdropFilter: "blur(2px)",
           }}
         >

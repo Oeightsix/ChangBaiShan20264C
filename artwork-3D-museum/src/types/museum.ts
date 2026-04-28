@@ -16,6 +16,7 @@ export interface FramePositioningResult {
 
 export interface ImageMetadata {
   url: string;
+  alphaUrl?: string; // 可选的透明遮罩 URL
   title: string;
   artist: string;
   date: string;

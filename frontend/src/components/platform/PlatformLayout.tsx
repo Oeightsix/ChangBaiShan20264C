@@ -5,11 +5,9 @@ import { toModeRoute } from '../../utils/routeMode'
 import ChapterSidebar from '../ui/ChapterSidebar'
 import AskAncientArch from './AskAncientArch'
 import CommandPalette from './CommandPalette'
-import { useGlobalAudio } from '../../contexts/GlobalAudioContext'
 
 export default function PlatformLayout({ presentMode = false }: { presentMode?: boolean }) {
   const location = useLocation()
-  const { isMuted, toggleMute } = useGlobalAudio()
   const activePage = useMemo(() => {
     const segments = location.pathname.split('/').filter(Boolean)
     const slug = segments[segments.length - 1]
@@ -30,8 +28,8 @@ export default function PlatformLayout({ presentMode = false }: { presentMode?: 
   }, [presentMode])
 
   return (
-    <div className={`platform-shell${presentMode ? ' platform-shell--present' : ''}`}>
-      {!presentMode ? (
+    <div className={`platform-shell${presentMode ? ' platform-shell--present' : ''}${isMuseumPage ? ' platform-shell--museum' : ''}`}>
+      {!presentMode && !isMuseumPage ? (
         <header className="museum-header">
           <Link to={homeRoute} className="platform-brand">
             <span className="mh-left">Museum Catalog Interface · 2026 4C</span>
@@ -43,7 +41,7 @@ export default function PlatformLayout({ presentMode = false }: { presentMode?: 
         </header>
       ) : null}
 
-      <div className={`platform-body${isChapterArticle ? ' platform-body--article' : ''}`}>
+      <div className={`platform-body${isChapterArticle ? ' platform-body--article' : ''}${isMuseumPage ? ' platform-body--museum' : ''}`}>
         <div className="platform-main">
           <Outlet />
         </div>
@@ -53,22 +51,8 @@ export default function PlatformLayout({ presentMode = false }: { presentMode?: 
         <ChapterSidebar accent={activePage?.accent} mode="dot" />
       ) : null}
 
-      {!presentMode ? (
+      {!presentMode && !isMuseumPage ? (
         <div className="platform-floating-tools" aria-label="展厅辅助入口">
-          {isMuseumPage && (
-            <button
-              type="button"
-              className="ask-btn volume-btn"
-              onClick={toggleMute}
-              aria-label={isMuted ? "开启音量" : "静音"}
-              style={{ paddingInline: '14px' }}
-            >
-              <span style={{ fontSize: '14px', marginRight: '4px' }}>
-                {isMuted ? '🔇' : '🔊'}
-              </span>
-              {isMuted ? '静音' : '音量'}
-            </button>
-          )}
           <AskAncientArch presentMode={presentMode} showTrigger />
           <CommandPalette presentMode={presentMode} showTrigger={false} />
         </div>

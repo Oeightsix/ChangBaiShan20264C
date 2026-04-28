@@ -18,10 +18,20 @@ interface MuseumProps {
   onOpenInstallation?: (installationId: string) => void;
 }
 
+const INSTALLATION_BY_FRAME_INDEX: Partial<Record<number, string>> = {
+  0: "density-topography",
+  1: "temporal-panorama",
+  2: "ancient-catalog",
+  4: "residence-matrix",
+  5: "habitat-parallel-evolution",
+  6: "env-layer-map",
+};
+
 const Museum: React.FC<MuseumProps> = ({ images, onOpenInstallation }) => {
-  const { currentFrameIndex, setCurrentFrameIndex, startTour, quitTour } =
+  const { currentFrameIndex, isTourStarted, setCurrentFrameIndex, startTour } =
     useTour();
   const frameRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const [armedInstallationIndex, setArmedInstallationIndex] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     frameRefs.current = frameRefs.current.slice(0, images.length);
@@ -30,9 +40,25 @@ const Museum: React.FC<MuseumProps> = ({ images, onOpenInstallation }) => {
     }
   }, [images.length]);
 
+  React.useEffect(() => {
+    if (armedInstallationIndex !== null && currentFrameIndex !== armedInstallationIndex) {
+      setArmedInstallationIndex(null);
+    }
+  }, [armedInstallationIndex, currentFrameIndex]);
+
   const { framePositions, frameRotations } = calculateFramePositions(
     defaultRoomDimensions,
     images.length
+  );
+
+  const focusFrame = React.useCallback(
+    (idx: number) => {
+      if (!isTourStarted) {
+        startTour();
+      }
+      setCurrentFrameIndex(idx);
+    },
+    [isTourStarted, setCurrentFrameIndex, startTour]
   );
 
   return (
@@ -61,13 +87,12 @@ const Museum: React.FC<MuseumProps> = ({ images, onOpenInstallation }) => {
               1: 1.8, // 左二：时空长卷
               2: 1.5, // 左三：古建万象
               3: 4.0, // 正中：木石章匾额 (大)
-              4: 2.0, // 右一：智慧波动
-              5: 1.8, // 右二：形制矩阵
-              6: 2.0, // 右三：大地融合
+              4: 1.8, // 右一：形制矩阵 (5x5)
+              5: 2.0, // 右二：平行演变 (Flow)
+              6: 2.2, // 右三：大地融合 (Map) - 最后一项，靠近入口
             };
 
             const frameWidth = EXHIBIT_WIDTHS[index] || 1.5;
-
 
             return (
               <React.Fragment key={index}>
@@ -77,40 +102,31 @@ const Museum: React.FC<MuseumProps> = ({ images, onOpenInstallation }) => {
                   image={image}
                   index={index}
                   width={frameWidth}
+                  hideFrame={index === 3} // 正中间的木石章不加边框，直接融合进墙壁
                   ref={(el) => {
                     frameRefs.current[index] = el;
                   }}
                   onFrameClick={(idx) => {
-                    // The "time panorama" frame opens the embedded density topology installation.
-                    if (idx === 0 && onOpenInstallation) {
-                      onOpenInstallation("temporal-panorama");
+                    const installationId = INSTALLATION_BY_FRAME_INDEX[idx];
+
+                    if (!installationId) {
+                      setArmedInstallationIndex(null);
+                      focusFrame(idx);
                       return;
                     }
 
-                    if (idx === 1 && onOpenInstallation) {
-                      onOpenInstallation("density-topography");
+                    if (
+                      idx === currentFrameIndex &&
+                      armedInstallationIndex === idx &&
+                      onOpenInstallation
+                    ) {
+                      setArmedInstallationIndex(null);
+                      onOpenInstallation(installationId);
                       return;
                     }
 
-                    if (idx === 2 && onOpenInstallation) {
-                      onOpenInstallation("ancient-catalog");
-                      return;
-                    }
-
-                    if ((idx === 4 || idx === 5) && onOpenInstallation) {
-                      onOpenInstallation("residence-matrix");
-                      return;
-                    }
-
-                    if (setCurrentFrameIndex) {
-                      if (idx === currentFrameIndex) {
-                        quitTour();
-                        setCurrentFrameIndex(-1);
-                      } else {
-                        startTour();
-                        setCurrentFrameIndex(idx);
-                      }
-                    }
+                    setArmedInstallationIndex(idx);
+                    focusFrame(idx);
                   }}
                 />
               </React.Fragment>

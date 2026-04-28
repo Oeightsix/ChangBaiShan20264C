@@ -1,0 +1,46 @@
+
+> zhujinqiannian-frontend@1.0.0 dev
+> vite --host 127.0.0.1 --port 5174
+
+
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m346[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5174[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[2m19:17:53[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex/Default/Extensions/ncennffkjdiamlpmcbajkmaiiiddgioo/3.52.14_0/options.html[22m
+[2m19:17:53[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex/Default/Extensions/ncennffkjdiamlpmcbajkmaiiiddgioo/3.52.14_0/popup.html[22m
+[2m19:17:53[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex/Default/Extensions/ncennffkjdiamlpmcbajkmaiiiddgioo/3.52.14_0/xl-images.html[22m
+[2m19:17:53[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex/Default/Extensions/Temp/scoped_dir26984_360489964/CRX_INSTALL/index.html[22m
+[2m19:17:53[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex/Default/Extensions/ngbkcglbmlglgldjfcnhaijeecaccgfi/1.2.18_0/index.html[22m
+[2m19:17:53[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex/Default/Extensions/Temp/scoped_dir26984_360489964/CRX_INSTALL/index.html[22m
+[2m19:18:16[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex-loaded/Default/Extensions/ncennffkjdiamlpmcbajkmaiiiddgioo/3.52.14_0/options.html[22m
+[2m19:18:16[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex-loaded/Default/Extensions/ncennffkjdiamlpmcbajkmaiiiddgioo/3.52.14_0/popup.html[22m
+[2m19:18:16[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex-loaded/Default/Extensions/ncennffkjdiamlpmcbajkmaiiiddgioo/3.52.14_0/xl-images.html[22m
+[2m19:18:16[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex-loaded/Default/Extensions/Temp/scoped_dir9028_1809515843/CRX_INSTALL/index.html[22m
+[2m19:18:16[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex-loaded/Default/Extensions/ngbkcglbmlglgldjfcnhaijeecaccgfi/1.2.18_0/index.html[22m
+[2m19:18:16[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex-loaded/Default/Extensions/Temp/scoped_dir9028_1809515843/CRX_INSTALL/index.html[22m
+[2m19:18:20[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex-loaded/Default/Extensions/Temp/scoped_dir9028_1771582877/CRX_INSTALL/offscreendocument.html[22m
+[2m19:18:20[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex-loaded/Default/Extensions/ghbmnnjooekpmoecnnnilnnbdlolhkhi/1.104.1_0/offscreendocument.html[22m
+[2m19:18:20[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2maudit/edge-profile-codex-loaded/Default/Extensions/Temp/scoped_dir9028_1771582877/CRX_INSTALL/offscreendocument.html[22m
+[2m19:18:51[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:19:06[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:19:26[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:19:38[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:20:17[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:20:26[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:21:15[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m19:21:42[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m19:21:57[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:22:42[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:23:29[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:23:39[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:24:34[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:24:45[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:25:01[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:25:17[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:25:26[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:29:12[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:29:12[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/big-screen/BigScreenDashboard.tsx[22m
+[2m19:29:12[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles/app-shell.css[22m
+[2m19:37:38[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mpublic/museum/index.html[22m
+[2m19:40:57[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mpublic/museum/index.html[22m

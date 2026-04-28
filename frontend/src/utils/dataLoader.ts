@@ -38,6 +38,12 @@ import type {
 } from '../types/data'
 
 const jsonCache = new Map<string, Promise<unknown>>()
+const riverCache = new Map<string, Promise<GeoJsonFeatureCollection>>()
+
+function parseJsonWithBomGuard<T>(rawText: string): T {
+  const text = rawText.charCodeAt(0) === 0xfeff ? rawText.slice(1) : rawText
+  return JSON.parse(text) as T
+}
 
 async function loadJson<T>(path: string): Promise<T> {
   if (!jsonCache.has(path)) {
@@ -45,8 +51,8 @@ async function loadJson<T>(path: string): Promise<T> {
       if (!response.ok) {
         throw new Error(`Failed to load ${path}: ${response.status}`)
       }
-
-      return response.json() as Promise<T>
+      const raw = await response.text()
+      return parseJsonWithBomGuard<T>(raw)
     })
 
     jsonCache.set(path, request)
@@ -161,8 +167,71 @@ export function loadBridgeDetails() {
   return loadJson<BridgeDetailItem[]>('/data/chapter5/bridge_details_v2.json')
 }
 
-export function loadGlobalRivers() {
-  return loadJson<GeoJsonFeatureCollection>('/data/river_system.geojson')
+function riverOrderBucket(orderValue: unknown) {
+  const n = Number(orderValue)
+  if (!Number.isFinite(n)) return 0
+  if (n >= 7) return 7
+  if (n >= 6) return 6
+  if (n >= 5) return 5
+  if (n >= 4) return 4
+  return 3
+}
+
+function sampleFeatureGroup<T>(
+  items: T[],
+  targetCount: number,
+) {
+  if (items.length <= targetCount) return items
+  const step = Math.ceil(items.length / targetCount)
+  return items.filter((_, index) => index % step === 0).slice(0, targetCount)
+}
+
+function sampleRiverFeatures(
+  collection: GeoJsonFeatureCollection,
+  sampleBudget: Partial<Record<number, number>>,
+) {
+  const buckets = new Map<number, GeoJsonFeatureCollection['features']>()
+  collection.features.forEach((feature) => {
+    const order = riverOrderBucket((feature.properties as Record<string, unknown> | undefined)?.ORDER_)
+    const list = buckets.get(order) ?? []
+    list.push(feature)
+    buckets.set(order, list)
+  })
+
+  const sampled = Array.from(buckets.entries())
+    .sort((a, b) => b[0] - a[0])
+    .flatMap(([order, features]) => {
+      const target = sampleBudget[order] ?? 0
+      if (target <= 0) return []
+      return sampleFeatureGroup(features, target)
+    })
+
+  return {
+    ...collection,
+    features: sampled,
+  } as GeoJsonFeatureCollection
+}
+
+export function loadGlobalRivers(
+  options?: {
+    sampled?: boolean
+    sampleBudget?: Partial<Record<number, number>>
+  },
+) {
+  if (!options?.sampled) {
+    return loadJson<GeoJsonFeatureCollection>('/data/river_system.geojson')
+  }
+
+  const budget = options.sampleBudget ?? { 7: 80, 6: 140, 5: 200, 4: 260, 3: 320 }
+  const cacheKey = JSON.stringify(budget)
+
+  if (!riverCache.has(cacheKey)) {
+    const sampledRequest = loadJson<GeoJsonFeatureCollection>('/data/river_system.geojson')
+      .then((collection) => sampleRiverFeatures(collection, budget))
+    riverCache.set(cacheKey, sampledRequest)
+  }
+
+  return riverCache.get(cacheKey) as Promise<GeoJsonFeatureCollection>
 }
 
 export function loadBridgeContextRivers() {

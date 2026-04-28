@@ -23,6 +23,7 @@ import PalaceSectionProfile from '../components/visualizations/PalaceSectionProf
 import PalaceAxisScroll from '../components/visualizations/PalaceAxisScroll'
 import ProvinceCartogramMap from '../components/visualizations/ProvinceCartogramMap'
 import ResidenceClimateMatrix, { type ClimateKey } from '../components/visualizations/ResidenceClimateMatrix'
+import ResidenceHabitatFlow from '../components/visualizations/ResidenceHabitatFlow'
 import ResidenceRibbonHero from '../components/visualizations/ResidenceRibbonHero'
 import TaiheHallLayerReveal from '../components/visualizations/TaiheHallLayerReveal'
 import GovernanceEventStrip from '../components/visualizations/GovernanceEventStrip'
@@ -58,6 +59,7 @@ import {
   loadBridgeTypes,
   loadBuildingsGeoJson,
   loadChinaProvinceGeoJson,
+  loadGlobalRivers,
   loadDougongComponents,
   loadForbiddenCityEvents,
   loadGlobalPalaces,
@@ -179,19 +181,19 @@ function buildBridgeEnvironmentPoints(
       const coordinateMatch =
         !namedMatch && detailLongitude !== null && detailLatitude !== null
           ? catalog
-              .filter(
-                (candidate) =>
-                  typeof candidate.longitude === 'number' &&
-                  typeof candidate.latitude === 'number' &&
-                  normalizeProvinceName(candidate.province) === normalizeProvinceName(item.province),
-              )
-              .map((candidate) => ({
-                candidate,
-                distance:
-                  (candidate.longitude - detailLongitude) ** 2 +
-                  (candidate.latitude - detailLatitude) ** 2,
-              }))
-              .sort((a, b) => a.distance - b.distance)[0]?.candidate
+            .filter(
+              (candidate) =>
+                typeof candidate.longitude === 'number' &&
+                typeof candidate.latitude === 'number' &&
+                normalizeProvinceName(candidate.province) === normalizeProvinceName(item.province),
+            )
+            .map((candidate) => ({
+              candidate,
+              distance:
+                (candidate.longitude - detailLongitude) ** 2 +
+                (candidate.latitude - detailLatitude) ** 2,
+            }))
+            .sort((a, b) => a.distance - b.distance)[0]?.candidate
           : null
 
       const matched = namedMatch ?? coordinateMatch
@@ -275,6 +277,30 @@ function useProvinces() {
   }, [])
 
   return provinces
+}
+
+function useGlobalRivers() {
+  const [rivers, setRivers] = useState<GeoJsonFeatureCollection | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    loadGlobalRivers()
+      .then((data) => {
+        if (!isMounted) return
+        setRivers(data)
+      })
+      .catch(() => {
+        if (!isMounted) return
+        setRivers(null)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  return rivers
 }
 
 function useYamenHierarchy() {
@@ -747,6 +773,7 @@ function ImmersivePhotoHero({
 export function ThemeResidencePage() {
   const buildings = useBuildings()
   const provinces = useProvinces()
+  const rivers = useGlobalRivers()
   const spatialSummary = useSpatialSummary()
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null)
   const [heroClimateFocus, setHeroClimateFocus] = useState<ClimateKey | null>(null)
@@ -809,6 +836,25 @@ export function ThemeResidencePage() {
         content: <ResidenceClimateMatrix items={residenceItems} externalFocusRow={heroClimateFocus} />,
       },
       {
+        id: 'habitat-parallel-evolution',
+        label: '栖居平行演变谱',
+        sublabel: 'Habitat Parallel Evolution',
+        kicker: '多维演变',
+        title: '栖居多维平行演变谱',
+        summary: '平行坐标',
+        content: (
+          <div className="viz-grid viz-grid--single">
+            <ChartCard accent="var(--accent-brown)">
+              <ResidenceHabitatFlow
+                items={residenceItems}
+                selectedProvince={selectedProvince}
+                onSelectProvince={setSelectedProvince}
+              />
+            </ChartCard>
+          </div>
+        ),
+      },
+      {
         id: 'env-layer-map',
         label: '环境因子叠加地图',
         sublabel: 'Env Layer Composite Map',
@@ -818,48 +864,7 @@ export function ThemeResidencePage() {
         content: (
           <div className="viz-grid viz-grid--single">
             <ChartCard accent="var(--accent-green)">
-              <EnvLayerCompositeMap buildings={buildings} provinces={provinces} initialType="民居" />
-            </ChartCard>
-          </div>
-        ),
-      },
-      {
-        id: 'spatial-support',
-        label: '省域与环境',
-        sublabel: 'Province Distribution',
-        kicker: '辅助图表',
-        title: '省域地图 + 环境散点',
-        summary: '辅助图',
-        content: (
-          <div className="viz-grid">
-            <ChartCard
-              eyebrow="Province Choropleth"
-              title="民居省域分布"
-              accent="var(--accent-blue)"
-            >
-              <ProvinceCartogramMap
-                values={provinceValues}
-                activeProvince={selectedProvince}
-                onSelectProvince={setSelectedProvince}
-                accent="#8B7355"
-              />
-            </ChartCard>
-
-            <ChartCard
-              eyebrow="Elevation × Precipitation"
-              title={`${filteredProvinceLabel}的环境散点`}
-              accent="var(--accent-gold)"
-            >
-              {scatterPoints.length > 0 ? (
-                <ScatterPlotChart
-                  data={scatterPoints}
-                  xLabel="年降水量 (mm)"
-                  yLabel="海拔 (m)"
-                  height={360}
-                />
-              ) : (
-                <div className="viz-empty-state">当前筛选范围内暂无可用环境点</div>
-              )}
+              <EnvLayerCompositeMap buildings={buildings} provinces={provinces} rivers={rivers} initialType="民居" />
             </ChartCard>
           </div>
         ),
@@ -867,7 +872,7 @@ export function ThemeResidencePage() {
     ]
 
     return { stats, sections }
-  }, [buildings, heroClimateFocus, provinces, selectedProvince, spatialSummary?.active_hubs_count])
+  }, [buildings, heroClimateFocus, provinces, rivers, selectedProvince, spatialSummary?.active_hubs_count])
 
   if (!content) {
     return (

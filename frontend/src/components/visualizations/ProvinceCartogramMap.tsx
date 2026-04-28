@@ -158,122 +158,135 @@ export default function ProvinceCartogramMap({
   }
 
   return (
-    <div className="province-cartogram">
-      <div className="province-cartogram__head">
-        <div>
-          <p className="t-over">{focusProvince ? 'Province Focus' : 'National View'}</p>
-          <strong>
+    <div className="province-cartogram premium-museum-viz">
+      <div className="province-cartogram__header">
+        <div className="province-cartogram__info">
+          <span className="province-cartogram__kicker">
+            {focusProvince ? 'Focus / 聚焦' : 'Overall / 全局'}
+          </span>
+          <h3 className="province-cartogram__title">
             {focusProvince
               ? `${formatProvinceLabel(focusProvince)} · ${valueFormatter ? valueFormatter(focusValue ?? 0) : focusValue ?? 0}`
               : emptyLabel}
-          </strong>
+          </h3>
         </div>
         {onSelectProvince ? (
           <button
             type="button"
-            className={`province-cartogram__clear${selectedProvince ? ' is-active' : ''}`}
+            className={`province-cartogram__reset ${selectedProvince ? 'is-visible' : ''}`}
             onClick={() => onSelectProvince(null)}
           >
-            清除筛选
+            清除筛选 / Reset
           </button>
         ) : null}
       </div>
 
-      <svg
-        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-        className="province-cartogram__svg"
-        aria-label="中国省界分布图"
-      >
-        <defs>
-          <linearGradient id="province-map-legend" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={accent} />
-            <stop offset="100%" stopColor="rgba(255,255,255,0.24)" />
-          </linearGradient>
-        </defs>
+      <div className="province-cartogram__stage">
+        <svg
+          viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+          className="province-cartogram__svg"
+          aria-label="中国省界分布图"
+        >
+          <defs>
+            <linearGradient id="province-map-legend" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={accent} />
+              <stop offset="100%" stopColor="rgba(255,255,255,0.24)" />
+            </linearGradient>
+            <filter id="map-glow" x="-20%" y="-20%" width="140%" height="140%">
+               <feGaussianBlur stdDeviation="2.5" result="blur" />
+               <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
 
-        <rect
-          x={0}
-          y={0}
-          width={MAP_WIDTH}
-          height={MAP_HEIGHT}
-          rx={28}
-          fill="rgba(255,255,255,0.18)"
-          stroke="rgba(26, 22, 18, 0.08)"
-        />
+          <rect
+            x={0}
+            y={0}
+            width={MAP_WIDTH}
+            height={MAP_HEIGHT}
+            rx={28}
+            fill="rgba(255,255,255,0.18)"
+            stroke="rgba(26, 22, 18, 0.08)"
+          />
 
-        <g>
-          {mainlandGeo.features.map((feature) => {
-            const properties = feature.properties
-            const provinceKey = normalizeProvinceName(properties.name)
-            const value = provinceKey ? prepared.metricMap.get(provinceKey) ?? 0 : 0
-            const isActive = provinceKey !== null && selectedProvince === provinceKey
-            const hasValue = value > 0
+          <g filter="url(#map-glow)">
+            {mainlandGeo.features.map((feature) => {
+              const properties = feature.properties
+              const provinceKey = normalizeProvinceName(properties.name)
+              const value = provinceKey ? prepared.metricMap.get(provinceKey) ?? 0 : 0
+              const isActive = provinceKey !== null && selectedProvince === provinceKey
+              const hasValue = value > 0
 
-            return (
-              <path
-                key={properties.adcode}
-                d={path(feature as never) ?? ''}
-                className={`province-cartogram__shape${hasValue ? ' has-value' : ''}${isActive ? ' is-active' : ''}`}
-                fill={hasValue ? colorScale(value) : 'rgba(176, 141, 76, 0.12)'}
-                stroke={isActive ? accent : 'rgba(44, 35, 22, 0.28)'}
-                strokeWidth={isActive ? 2.1 : 1.15}
-                vectorEffect="non-scaling-stroke"
-                onMouseEnter={() => {
-                  if (!provinceKey) return
-                  setHoveredProvince(provinceKey)
-                }}
-                onMouseLeave={() => setHoveredProvince(null)}
-                onClick={() => {
-                  if (!provinceKey || !hasValue || !onSelectProvince) return
-                  onSelectProvince(isActive ? null : provinceKey)
-                }}
-              >
-                <title>{`${properties.name}：${valueFormatter ? valueFormatter(value) : value}`}</title>
-              </path>
-            )
-          })}
+              return (
+                <path
+                  key={properties.adcode}
+                  d={path(feature as never) ?? ''}
+                  className={`province-cartogram__shape${hasValue ? ' has-value' : ''}${isActive ? ' is-active' : ''}`}
+                  fill={hasValue ? colorScale(value) : 'rgba(176, 141, 76, 0.12)'}
+                  stroke={isActive ? accent : 'rgba(44, 35, 22, 0.28)'}
+                  strokeWidth={isActive ? 2.1 : 1.15}
+                  vectorEffect="non-scaling-stroke"
+                  onMouseEnter={() => {
+                    if (!provinceKey) return
+                    setHoveredProvince(provinceKey)
+                  }}
+                  onMouseLeave={() => setHoveredProvince(null)}
+                  onClick={() => {
+                    if (!provinceKey || !hasValue || !onSelectProvince) return
+                    onSelectProvince(isActive ? null : provinceKey)
+                  }}
+                >
+                  <title>{`${properties.name}：${valueFormatter ? valueFormatter(value) : value}`}</title>
+                </path>
+              )
+            })}
 
-          {mainlandGeo.features.map((feature) => {
-            const properties = feature.properties
-            const provinceKey = normalizeProvinceName(properties.name)
-            if (!provinceKey || !labelProvinces.has(provinceKey)) return null
+            {mainlandGeo.features.map((feature) => {
+              const properties = feature.properties
+              const provinceKey = normalizeProvinceName(properties.name)
+              if (!provinceKey || !labelProvinces.has(provinceKey)) return null
 
-            const [x, y] = path.centroid(feature as never)
-            if (!Number.isFinite(x) || !Number.isFinite(y)) return null
+              const [x, y] = path.centroid(feature as never)
+              if (!Number.isFinite(x) || !Number.isFinite(y)) return null
 
-            return (
-              <g key={`${properties.adcode}-label`} transform={`translate(${x}, ${y})`}>
-                <text textAnchor="middle" className="province-cartogram__geo-label">
-                  {formatProvinceLabel(provinceKey, 'short')}
-                </text>
-              </g>
-            )
-          })}
-        </g>
+              return (
+                <g key={`${properties.adcode}-label`} transform={`translate(${x}, ${y})`}>
+                  <text textAnchor="middle" className="province-cartogram__geo-label">
+                    {formatProvinceLabel(provinceKey, 'short')}
+                  </text>
+                </g>
+              )
+            })}
+          </g>
 
-        <g transform={`translate(${LEGEND_X}, ${LEGEND_Y})`}>
-          <rect x={0} y={0} width={14} height={188} rx={7} fill="url(#province-map-legend)" />
-          <text x={24} y={10} className="province-cartogram__legend-label">
-            高
-          </text>
-          <text x={24} y={184} className="province-cartogram__legend-label">
-            低
-          </text>
-        </g>
-      </svg>
+          <g transform={`translate(${LEGEND_X}, ${LEGEND_Y})`}>
+            <rect x={0} y={0} width={14} height={188} rx={7} fill="url(#province-map-legend)" />
+            <text x={24} y={10} className="province-cartogram__legend-label">
+              高
+            </text>
+            <text x={24} y={184} className="province-cartogram__legend-label">
+              低
+            </text>
+          </g>
+        </svg>
+      </div>
 
-      <div className="province-cartogram__rank">
+      <div className="province-cartogram__ranking">
         {prepared.ranked.slice(0, 5).map((item, index) => {
           const isActive = selectedProvince === item.province
           return (
             <button
               key={item.province}
               type="button"
-              className={`province-cartogram__chip${isActive ? ' is-active' : ''}`}
+              className={`province-rank-item ${isActive ? 'is-active' : ''}`}
               onClick={() => onSelectProvince?.(isActive ? null : item.province)}
             >
-              <span>{`${String(index + 1).padStart(2, '0')} · ${formatProvinceLabel(item.province)}`}</span>
-              <strong>{valueFormatter ? valueFormatter(item.value) : item.value}</strong>
+              <div className="province-rank-item__meta">
+                <span className="province-rank-item__index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="province-rank-item__name">{formatProvinceLabel(item.province)}</span>
+              </div>
+              <strong className="province-rank-item__value">
+                {valueFormatter ? valueFormatter(item.value) : item.value}
+              </strong>
             </button>
           )
         })}

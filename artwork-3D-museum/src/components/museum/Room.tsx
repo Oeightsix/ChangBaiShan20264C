@@ -16,16 +16,16 @@ const Room: React.FC<RoomProps> = ({
   height,
   wallTiltAngle = 0.15,
 }) => {
-  // 建筑色彩系统 - 提亮并分层
-  const wallBaseColor = "#E3DED5"; 
-  const wallFrontColor = "#E8E4DC";
+  // 建筑色彩系统 - 象牙白皙
+  const wallBaseColor = "#E3DED5"; // 象牙白主墙
+  const wallFrontColor = "#E8E4DC"; // 宣纸主展墙
   
-  const ceilingOuterColor = "#C9C3B8"; // 外圈压边
-  const ceilingInnerColor = "#E8E4DC"; // 中央核心顶
-  const ceilingSideColor = "#BDB6AB";  // 侧边
+  const ceilingOuterColor = "#C9C3B8"; // 米色顶
+  const ceilingInnerColor = "#E8E4DC"; // 亮色芯
+  const ceilingSideColor = "#BDB6AB";  // 灰木边
   
   const baseboardColor = "#C8C2B8";
-  const grooveLineColor = "#D5D0C5";
+  const grooveLineColor = "#D5D0C5"; // 浅色分层
 
   const frontWidth = width - 1 * (length * Math.sin(wallTiltAngle));
   const ceilingWidth = width + 1 * (length * Math.tan(wallTiltAngle));
@@ -102,7 +102,11 @@ const Room: React.FC<RoomProps> = ({
           receiveShadow
         >
           <planeGeometry args={[sideWallLength, height]} />
-          <meshStandardMaterial color={wallBaseColor} metalness={0} roughness={0.9} />
+          <meshStandardMaterial 
+            color={wallBaseColor} 
+            metalness={0.1} 
+            roughness={0.8} 
+          />
         </mesh>
         
         {/* 弱壁柱/分缝 */}

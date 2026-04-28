@@ -1,0 +1,870 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/components/visualizations/ArchitectureGlossaryAtlas.tsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=14cd806f"; const Fragment = __vite__cjsImport0_react_jsxDevRuntime["Fragment"]; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=14cd806f"; const useMemo = __vite__cjsImport3_react["useMemo"]; const useState = __vite__cjsImport3_react["useState"]; const useRef = __vite__cjsImport3_react["useRef"]; const useEffect = __vite__cjsImport3_react["useEffect"];
+import { toModeRoute } from "/src/utils/routeMode.ts";
+const CHAPTER_ROUTE_MAP = {
+  民居: "/platform/dwelling-wisdom",
+  官府: "/platform/governance-order",
+  皇宫: "/platform/ritual-apex",
+  桥梁: "/platform/engineering-ingenuity",
+  营造: "/platform/craft-tradition"
+};
+function TreeFolderIcon({ open }) {
+  return /* @__PURE__ */ jsxDEV("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round", children: open ? /* @__PURE__ */ jsxDEV("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }, void 0, false, {
+    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+    lineNumber: 41,
+    columnNumber: 7
+  }, this) : /* @__PURE__ */ jsxDEV("path", { d: "M2 5v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-9l-2-3H4a2 2 0 0 0-2 2z" }, void 0, false, {
+    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+    lineNumber: 43,
+    columnNumber: 7
+  }, this) }, void 0, false, {
+    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+    lineNumber: 39,
+    columnNumber: 5
+  }, this);
+}
+_c = TreeFolderIcon;
+function DocumentIcon() {
+  return /* @__PURE__ */ jsxDEV("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round", children: [
+    /* @__PURE__ */ jsxDEV("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+      lineNumber: 52,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV("polyline", { points: "14 2 14 8 20 8" }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+      lineNumber: 53,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV("line", { x1: "16", y1: "13", x2: "8", y2: "13" }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+      lineNumber: 54,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV("line", { x1: "16", y1: "17", x2: "8", y2: "17" }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+      lineNumber: 55,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV("polyline", { points: "10 9 9 9 8 9" }, void 0, false, {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+      lineNumber: 56,
+      columnNumber: 7
+    }, this)
+  ] }, void 0, true, {
+    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+    lineNumber: 51,
+    columnNumber: 5
+  }, this);
+}
+_c2 = DocumentIcon;
+function normalizeString(s) {
+  if (!s) return "";
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+function resolveChapterRoute(chapter, presentMode) {
+  const route = CHAPTER_ROUTE_MAP[chapter];
+  return route ? toModeRoute(route, presentMode) : null;
+}
+function hasDistinctDescription(usage, description) {
+  const u = (usage ?? "").trim();
+  const d = (description ?? "").trim();
+  if (!d) return false;
+  if (!u) return true;
+  return u !== d;
+}
+export default function ArchitectureGlossaryAtlas({ terms, presentMode = false }) {
+  _s();
+  const [activeCategory, setActiveCategory] = useState("全部词条");
+  const [activeTermId, setActiveTermId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedGroups, setExpandedGroups] = useState({
+    "category": true
+  });
+  const [leftWidth, setLeftWidth] = useState(240);
+  const [midWidth, setMidWidth] = useState(320);
+  const containerRef = useRef(null);
+  const resizingRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const saved = localStorage.getItem("glossary-favorites");
+      return saved ? new Set(JSON.parse(saved)) : /* @__PURE__ */ new Set();
+    } catch {
+      return /* @__PURE__ */ new Set();
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem("glossary-favorites", JSON.stringify(Array.from(favorites)));
+  }, [favorites]);
+  useEffect(() => {
+    const handlePointerMove = (e) => {
+      if (!resizingRef.current || !containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      if (resizingRef.current === "left") {
+        const newWidth = e.clientX - rect.left;
+        setLeftWidth(Math.max(180, Math.min(newWidth, 400)));
+      } else if (resizingRef.current === "mid") {
+        const newWidth = e.clientX - rect.left - leftWidth;
+        setMidWidth(Math.max(260, Math.min(newWidth, 600)));
+      }
+    };
+    const handlePointerUp = () => {
+      if (resizingRef.current) {
+        document.body.style.cursor = "default";
+        resizingRef.current = null;
+      }
+    };
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, [leftWidth]);
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener("fullscreenchange", handleFsChange);
+    return () => document.removeEventListener("fullscreenchange", handleFsChange);
+  }, []);
+  const categories = useMemo(() => {
+    const cats = /* @__PURE__ */ new Set();
+    terms.forEach((t) => {
+      if (t.category) cats.add(t.category);
+    });
+    return Array.from(cats).sort();
+  }, [terms]);
+  const filteredTerms = useMemo(() => {
+    let result = terms;
+    if (activeCategory === "MY_FAVORITES") {
+      result = result.filter((t) => favorites.has(t.id || t.term));
+    } else if (activeCategory !== "全部词条") {
+      result = result.filter((t) => t.category === activeCategory);
+    }
+    if (searchQuery) {
+      const q = normalizeString(searchQuery);
+      result = result.filter(
+        (t) => normalizeString(t.term).includes(q) || normalizeString(t.pinyin).includes(q) || normalizeString(t.definition).includes(q)
+      );
+    }
+    return result.sort((a, b) => a.term.localeCompare(b.term, "zh-CN"));
+  }, [terms, activeCategory, searchQuery, favorites]);
+  const activeTerm = useMemo(() => {
+    if (activeTermId) {
+      const found = filteredTerms.find((t) => (t.id || t.term) === activeTermId);
+      if (found) return found;
+    }
+    return filteredTerms[0] || null;
+  }, [filteredTerms, activeTermId]);
+  const toggleGroup = (group) => {
+    setExpandedGroups((prev) => ({ ...prev, [group]: !prev[group] }));
+  };
+  const handlePointerDown = (type) => {
+    resizingRef.current = type;
+    document.body.style.cursor = "col-resize";
+  };
+  const toggleFullscreen = async () => {
+    if (!containerRef.current) return;
+    if (!document.fullscreenElement) {
+      await containerRef.current.requestFullscreen().catch((err) => console.warn(err));
+    } else {
+      await document.exitFullscreen().catch((err) => console.warn(err));
+    }
+  };
+  const toggleFavorite = (id) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else
+        next.add(id);
+      return next;
+    });
+  };
+  return /* @__PURE__ */ jsxDEV(
+    "div",
+    {
+      className: "glossary-ide",
+      ref: containerRef,
+      style: {
+        "--left-width": `${leftWidth}px`,
+        "--mid-width": `${midWidth}px`
+      },
+      children: [
+        /* @__PURE__ */ jsxDEV("aside", { className: "g-explorer", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "g-explorer__header", children: /* @__PURE__ */ jsxDEV("span", { children: "卷签" }, void 0, false, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 219,
+            columnNumber: 11
+          }, this) }, void 0, false, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 218,
+            columnNumber: 9
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "g-explorer__body", children: /* @__PURE__ */ jsxDEV("div", { className: "g-tree-section", children: [
+            /* @__PURE__ */ jsxDEV("button", { className: "g-tree-section__header", onClick: () => toggleGroup("category"), children: [
+              /* @__PURE__ */ jsxDEV("span", { className: `g-tree-chevron ${expandedGroups["category"] ? "is-open" : ""}`, children: "›" }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 224,
+                columnNumber: 15
+              }, this),
+              /* @__PURE__ */ jsxDEV("strong", { children: "门类卷目" }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 225,
+                columnNumber: 15
+              }, this)
+            ] }, void 0, true, {
+              fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+              lineNumber: 223,
+              columnNumber: 13
+            }, this),
+            expandedGroups["category"] && /* @__PURE__ */ jsxDEV("div", { className: "g-tree-list", children: [
+              /* @__PURE__ */ jsxDEV(
+                "button",
+                {
+                  className: `g-tree-item ${activeCategory === "全部词条" ? "is-active" : ""}`,
+                  onClick: () => setActiveCategory("全部词条"),
+                  children: [
+                    /* @__PURE__ */ jsxDEV(TreeFolderIcon, { open: activeCategory === "全部词条" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 233,
+                      columnNumber: 19
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("span", { children: "全部词条 All Terms" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 234,
+                      columnNumber: 19
+                    }, this)
+                  ]
+                },
+                void 0,
+                true,
+                {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 229,
+                  columnNumber: 17
+                },
+                this
+              ),
+              /* @__PURE__ */ jsxDEV(
+                "button",
+                {
+                  className: `g-tree-item ${activeCategory === "MY_FAVORITES" ? "is-active" : ""}`,
+                  onClick: () => setActiveCategory("MY_FAVORITES"),
+                  style: { color: favorites.size > 0 ? "#b34232" : void 0 },
+                  children: [
+                    /* @__PURE__ */ jsxDEV("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: activeCategory === "MY_FAVORITES" ? "currentColor" : "none", stroke: "currentColor", strokeWidth: "1.5", children: /* @__PURE__ */ jsxDEV("path", { d: "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 243,
+                      columnNumber: 21
+                    }, this) }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 242,
+                      columnNumber: 19
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("span", { children: [
+                      "我的收藏 Favorites (",
+                      favorites.size,
+                      ")"
+                    ] }, void 0, true, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 245,
+                      columnNumber: 19
+                    }, this)
+                  ]
+                },
+                void 0,
+                true,
+                {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 237,
+                  columnNumber: 17
+                },
+                this
+              ),
+              categories.map(
+                (cat) => /* @__PURE__ */ jsxDEV(
+                  "button",
+                  {
+                    className: `g-tree-item ${activeCategory === cat ? "is-active" : ""}`,
+                    onClick: () => setActiveCategory(cat),
+                    children: [
+                      /* @__PURE__ */ jsxDEV(TreeFolderIcon, { open: activeCategory === cat }, void 0, false, {
+                        fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                        lineNumber: 254,
+                        columnNumber: 21
+                      }, this),
+                      /* @__PURE__ */ jsxDEV("span", { children: cat }, void 0, false, {
+                        fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                        lineNumber: 255,
+                        columnNumber: 21
+                      }, this)
+                    ]
+                  },
+                  cat,
+                  true,
+                  {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 249,
+                    columnNumber: 15
+                  },
+                  this
+                )
+              )
+            ] }, void 0, true, {
+              fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+              lineNumber: 228,
+              columnNumber: 13
+            }, this)
+          ] }, void 0, true, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 222,
+            columnNumber: 11
+          }, this) }, void 0, false, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 221,
+            columnNumber: 9
+          }, this)
+        ] }, void 0, true, {
+          fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+          lineNumber: 217,
+          columnNumber: 7
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "g-splitter", onPointerDown: () => handlePointerDown("left") }, void 0, false, {
+          fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+          lineNumber: 265,
+          columnNumber: 7
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { className: "g-list", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "g-list__header", children: /* @__PURE__ */ jsxDEV("div", { className: "g-searchbox", children: [
+            /* @__PURE__ */ jsxDEV("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", children: [
+              /* @__PURE__ */ jsxDEV("circle", { cx: "11", cy: "11", r: "8" }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 272,
+                columnNumber: 15
+              }, this),
+              /* @__PURE__ */ jsxDEV("line", { x1: "21", y1: "21", x2: "16.65", y2: "16.65" }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 272,
+                columnNumber: 47
+              }, this)
+            ] }, void 0, true, {
+              fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+              lineNumber: 271,
+              columnNumber: 13
+            }, this),
+            /* @__PURE__ */ jsxDEV(
+              "input",
+              {
+                type: "text",
+                placeholder: "搜词名、拼音与释义",
+                value: searchQuery,
+                onChange: (e) => setSearchQuery(e.target.value)
+              },
+              void 0,
+              false,
+              {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 274,
+                columnNumber: 13
+              },
+              this
+            )
+          ] }, void 0, true, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 270,
+            columnNumber: 11
+          }, this) }, void 0, false, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 269,
+            columnNumber: 9
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "g-list__body", children: filteredTerms.length > 0 ? filteredTerms.map((t, i) => {
+            const id = t.id || t.term;
+            const isActive = (activeTerm?.id || activeTerm?.term) === id;
+            return /* @__PURE__ */ jsxDEV(
+              "button",
+              {
+                className: `g-list-item ${isActive ? "is-active" : ""}`,
+                onClick: () => setActiveTermId(id),
+                children: [
+                  /* @__PURE__ */ jsxDEV("div", { className: "g-list-item__thumb", children: t.illustration ? /* @__PURE__ */ jsxDEV("img", { src: t.illustration, alt: "", loading: "lazy" }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 295,
+                    columnNumber: 19
+                  }, this) : /* @__PURE__ */ jsxDEV("div", { className: "g-list-item__ghost", children: /* @__PURE__ */ jsxDEV(DocumentIcon, {}, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 298,
+                    columnNumber: 25
+                  }, this) }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 297,
+                    columnNumber: 19
+                  }, this) }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 293,
+                    columnNumber: 19
+                  }, this),
+                  /* @__PURE__ */ jsxDEV("div", { className: "g-list-item__text", children: [
+                    /* @__PURE__ */ jsxDEV("strong", { children: t.term }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 303,
+                      columnNumber: 21
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("span", { children: t.pinyin || t.category }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 304,
+                      columnNumber: 21
+                    }, this)
+                  ] }, void 0, true, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 302,
+                    columnNumber: 19
+                  }, this),
+                  t.dynastyRange && /* @__PURE__ */ jsxDEV("div", { className: "g-list-item__badge", children: t.dynastyRange }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 307,
+                    columnNumber: 17
+                  }, this)
+                ]
+              },
+              id,
+              true,
+              {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 288,
+                columnNumber: 15
+              },
+              this
+            );
+          }) : /* @__PURE__ */ jsxDEV("div", { className: "g-list-empty", children: "无匹配术语记录" }, void 0, false, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 313,
+            columnNumber: 11
+          }, this) }, void 0, false, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 282,
+            columnNumber: 9
+          }, this)
+        ] }, void 0, true, {
+          fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+          lineNumber: 268,
+          columnNumber: 7
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "g-splitter", onPointerDown: () => handlePointerDown("mid") }, void 0, false, {
+          fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+          lineNumber: 319,
+          columnNumber: 7
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { className: "g-viewer", children: activeTerm ? /* @__PURE__ */ jsxDEV(Fragment, { children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "g-viewer__toolbar", children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "g-viewer__breadcrumb", children: [
+              activeTerm.category || "未分类",
+              " ",
+              /* @__PURE__ */ jsxDEV("span", { children: "/" }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 327,
+                columnNumber: 48
+              }, this),
+              " ",
+              activeTerm.term
+            ] }, void 0, true, {
+              fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+              lineNumber: 326,
+              columnNumber: 15
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { className: "g-viewer__actions", children: [
+              /* @__PURE__ */ jsxDEV(
+                "button",
+                {
+                  title: "收藏",
+                  className: `g-icon-btn ${favorites.has(activeTerm.id || activeTerm.term) ? "is-active" : ""}`,
+                  onClick: () => toggleFavorite(activeTerm.id || activeTerm.term),
+                  children: favorites.has(activeTerm.id || activeTerm.term) ? /* @__PURE__ */ jsxDEV("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "currentColor", stroke: "currentColor", strokeWidth: "1.5", children: /* @__PURE__ */ jsxDEV("path", { d: "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 336,
+                    columnNumber: 125
+                  }, this) }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 336,
+                    columnNumber: 17
+                  }, this) : /* @__PURE__ */ jsxDEV("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", children: /* @__PURE__ */ jsxDEV("path", { d: "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 338,
+                    columnNumber: 117
+                  }, this) }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 338,
+                    columnNumber: 17
+                  }, this)
+                },
+                void 0,
+                false,
+                {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 330,
+                  columnNumber: 17
+                },
+                this
+              ),
+              /* @__PURE__ */ jsxDEV("button", { title: isFullscreen ? "退出全屏" : "全屏阅读", className: "g-icon-btn", onClick: toggleFullscreen, children: isFullscreen ? /* @__PURE__ */ jsxDEV("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", children: /* @__PURE__ */ jsxDEV("path", { d: "M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 343,
+                columnNumber: 117
+              }, this) }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 343,
+                columnNumber: 17
+              }, this) : /* @__PURE__ */ jsxDEV("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", children: /* @__PURE__ */ jsxDEV("path", { d: "M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 345,
+                columnNumber: 117
+              }, this) }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 345,
+                columnNumber: 17
+              }, this) }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 341,
+                columnNumber: 17
+              }, this)
+            ] }, void 0, true, {
+              fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+              lineNumber: 329,
+              columnNumber: 15
+            }, this)
+          ] }, void 0, true, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 325,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "g-viewer__scrollarea", children: /* @__PURE__ */ jsxDEV("article", { className: "g-viewer__content", children: [
+            /* @__PURE__ */ jsxDEV("header", { className: "g-viewer__title", children: [
+              /* @__PURE__ */ jsxDEV("h1", { children: activeTerm.term }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 354,
+                columnNumber: 19
+              }, this),
+              /* @__PURE__ */ jsxDEV("span", { className: "g-pinyin", children: activeTerm.pinyin }, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 355,
+                columnNumber: 19
+              }, this)
+            ] }, void 0, true, {
+              fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+              lineNumber: 353,
+              columnNumber: 17
+            }, this),
+            activeTerm.illustration && /* @__PURE__ */ jsxDEV("figure", { className: "g-viewer__media", children: /* @__PURE__ */ jsxDEV("img", { src: activeTerm.illustration, alt: activeTerm.term }, void 0, false, {
+              fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+              lineNumber: 360,
+              columnNumber: 21
+            }, this) }, void 0, false, {
+              fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+              lineNumber: 359,
+              columnNumber: 15
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { className: "g-markdown", children: [
+              activeTerm.definition && /* @__PURE__ */ jsxDEV(Fragment, { children: [
+                /* @__PURE__ */ jsxDEV("h3", { children: "词义" }, void 0, false, {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 367,
+                  columnNumber: 23
+                }, this),
+                /* @__PURE__ */ jsxDEV("p", { children: activeTerm.definition }, void 0, false, {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 368,
+                  columnNumber: 23
+                }, this)
+              ] }, void 0, true, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 366,
+                columnNumber: 17
+              }, this),
+              activeTerm.usage && /* @__PURE__ */ jsxDEV(Fragment, { children: [
+                /* @__PURE__ */ jsxDEV("h3", { children: "规制与沿用" }, void 0, false, {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 374,
+                  columnNumber: 23
+                }, this),
+                /* @__PURE__ */ jsxDEV("p", { children: activeTerm.usage }, void 0, false, {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 375,
+                  columnNumber: 23
+                }, this)
+              ] }, void 0, true, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 373,
+                columnNumber: 17
+              }, this),
+              hasDistinctDescription(activeTerm.usage, activeTerm.description) && /* @__PURE__ */ jsxDEV(Fragment, { children: [
+                /* @__PURE__ */ jsxDEV("h3", { children: "条目详注" }, void 0, false, {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 381,
+                  columnNumber: 23
+                }, this),
+                /* @__PURE__ */ jsxDEV("p", { children: activeTerm.description }, void 0, false, {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 382,
+                  columnNumber: 23
+                }, this)
+              ] }, void 0, true, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 380,
+                columnNumber: 17
+              }, this),
+              /* @__PURE__ */ jsxDEV("hr", {}, void 0, false, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 386,
+                columnNumber: 19
+              }, this),
+              /* @__PURE__ */ jsxDEV("div", { className: "g-meta-grid", children: [
+                /* @__PURE__ */ jsxDEV("div", { className: "g-meta-col", children: [
+                  /* @__PURE__ */ jsxDEV("h4", { children: "词目撮要" }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 390,
+                    columnNumber: 23
+                  }, this),
+                  /* @__PURE__ */ jsxDEV("dl", { children: [
+                    /* @__PURE__ */ jsxDEV("dt", { children: "分类" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 392,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dd", { children: activeTerm.category || /* @__PURE__ */ jsxDEV("span", { className: "g-muted", children: "暂无记录" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 393,
+                      columnNumber: 53
+                    }, this) }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 393,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dt", { children: "出处典籍" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 395,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dd", { children: activeTerm.sourceBook || /* @__PURE__ */ jsxDEV("span", { className: "g-muted", children: "暂无记录" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 396,
+                      columnNumber: 55
+                    }, this) }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 396,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dt", { children: "时代溯源" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 398,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dd", { children: activeTerm.dynastyRange || /* @__PURE__ */ jsxDEV("span", { className: "g-muted", children: "暂无记录" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 399,
+                      columnNumber: 57
+                    }, this) }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 399,
+                      columnNumber: 25
+                    }, this)
+                  ] }, void 0, true, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 391,
+                    columnNumber: 23
+                  }, this)
+                ] }, void 0, true, {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 389,
+                  columnNumber: 21
+                }, this),
+                /* @__PURE__ */ jsxDEV("div", { className: "g-meta-col", children: [
+                  /* @__PURE__ */ jsxDEV("h4", { children: "相涉诸义" }, void 0, false, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 404,
+                    columnNumber: 23
+                  }, this),
+                  /* @__PURE__ */ jsxDEV("dl", { children: [
+                    /* @__PURE__ */ jsxDEV("dt", { children: "关联词条" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 406,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dd", { className: "g-tags", children: (activeTerm.relatedTerms || []).length > 0 ? activeTerm.relatedTerms?.map((rt) => /* @__PURE__ */ jsxDEV("span", { className: "g-tag", children: rt }, rt, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 409,
+                      columnNumber: 62
+                    }, this)) : /* @__PURE__ */ jsxDEV("span", { className: "g-muted", children: "暂无记录" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 410,
+                      columnNumber: 25
+                    }, this) }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 407,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dt", { children: "实体应用" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 413,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dd", { className: "g-tags", children: (activeTerm.relatedBuildingTypes || []).length > 0 ? activeTerm.relatedBuildingTypes?.map((rb) => /* @__PURE__ */ jsxDEV("span", { className: "g-tag", children: rb }, rb, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 416,
+                      columnNumber: 70
+                    }, this)) : /* @__PURE__ */ jsxDEV("span", { className: "g-muted", children: "暂无记录" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 417,
+                      columnNumber: 25
+                    }, this) }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 414,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dt", { children: "可入篇章" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 420,
+                      columnNumber: 25
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("dd", { className: "g-tags", children: (activeTerm.chapters || []).length > 0 ? activeTerm.chapters?.map((chapter) => {
+                      const route = resolveChapterRoute(chapter, presentMode);
+                      if (!route) {
+                        return /* @__PURE__ */ jsxDEV("span", { className: "g-tag", children: chapter }, chapter, false, {
+                          fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                          lineNumber: 427,
+                          columnNumber: 31
+                        }, this);
+                      }
+                      return /* @__PURE__ */ jsxDEV(
+                        "a",
+                        {
+                          href: route,
+                          className: "g-tag g-tag--link",
+                          children: [
+                            "入",
+                            chapter,
+                            "篇 ↗"
+                          ]
+                        },
+                        chapter,
+                        true,
+                        {
+                          fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                          lineNumber: 434,
+                          columnNumber: 29
+                        },
+                        this
+                      );
+                    }) : /* @__PURE__ */ jsxDEV("span", { className: "g-muted", children: "独立词条" }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 443,
+                      columnNumber: 25
+                    }, this) }, void 0, false, {
+                      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                      lineNumber: 421,
+                      columnNumber: 25
+                    }, this)
+                  ] }, void 0, true, {
+                    fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                    lineNumber: 405,
+                    columnNumber: 23
+                  }, this)
+                ] }, void 0, true, {
+                  fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                  lineNumber: 403,
+                  columnNumber: 21
+                }, this)
+              ] }, void 0, true, {
+                fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+                lineNumber: 388,
+                columnNumber: 19
+              }, this)
+            ] }, void 0, true, {
+              fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+              lineNumber: 364,
+              columnNumber: 17
+            }, this)
+          ] }, void 0, true, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 352,
+            columnNumber: 15
+          }, this) }, void 0, false, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 351,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+          lineNumber: 324,
+          columnNumber: 9
+        }, this) : /* @__PURE__ */ jsxDEV("div", { className: "g-viewer__empty", children: [
+          /* @__PURE__ */ jsxDEV(DocumentIcon, {}, void 0, false, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 454,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "请自左侧择一词条" }, void 0, false, {
+            fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+            lineNumber: 455,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+          lineNumber: 453,
+          columnNumber: 9
+        }, this) }, void 0, false, {
+          fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+          lineNumber: 322,
+          columnNumber: 7
+        }, this)
+      ]
+    },
+    void 0,
+    true,
+    {
+      fileName: "E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx",
+      lineNumber: 208,
+      columnNumber: 5
+    },
+    this
+  );
+}
+_s(ArchitectureGlossaryAtlas, "Jivj+wY7AOnzWGeXHJa9NovRzQ0=");
+_c3 = ArchitectureGlossaryAtlas;
+var _c, _c2, _c3;
+$RefreshReg$(_c, "TreeFolderIcon");
+$RefreshReg$(_c2, "DocumentIcon");
+$RefreshReg$(_c3, "ArchitectureGlossaryAtlas");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("E:/project/ChangBaiShan20264C/frontend/src/components/visualizations/ArchitectureGlossaryAtlas.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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SUFFQSx1QkFBQyxTQUFJLFdBQVUsbUJBQ2I7QUFBQSxpQ0FBQyxrQkFBRDtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQUFhO0FBQUEsVUFDYix1QkFBQyxPQUFFLHdCQUFIO0FBQUE7QUFBQTtBQUFBO0FBQUEsaUJBQVc7QUFBQSxhQUZiO0FBQUE7QUFBQTtBQUFBO0FBQUEsZUFHQSxLQXRJSjtBQUFBO0FBQUE7QUFBQTtBQUFBLGVBd0lBO0FBQUE7QUFBQTtBQUFBLElBMVBGO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQSxFQTJQQTtBQUVKO0FBQUNXLEdBOVh1QkYsMkJBQXlCO0FBQUEsTUFBekJBO0FBQXlCLElBQUFsQixJQUFBRSxLQUFBNEg7QUFBQSxhQUFBOUgsSUFBQTtBQUFBLGFBQUFFLEtBQUE7QUFBQSxhQUFBNEgsS0FBQSIsIm5hbWVzIjpbInVzZU1lbW8iLCJ1c2VTdGF0ZSIsInVzZVJlZiIsInVzZUVmZmVjdCIsInRvTW9kZVJvdXRlIiwiQ0hBUFRFUl9ST1VURV9NQVAiLCLmsJHlsYUiLCLlrpjlupwiLCLnmoflrqsiLCLmoaXmooEiLCLokKXpgKAiLCJUcmVlRm9sZGVySWNvbiIsIm9wZW4iLCJfYyIsIkRvY3VtZW50SWNvbiIsIl9jMiIsIm5vcm1hbGl6ZVN0cmluZyIsInMiLCJub3JtYWxpemUiLCJyZXBsYWNlIiwidG9Mb3dlckNhc2UiLCJyZXNvbHZlQ2hhcHRlclJvdXRlIiwiY2hhcHRlciIsInByZXNlbnRNb2RlIiwicm91dGUiLCJoYXNEaXN0aW5jdERlc2NyaXB0aW9uIiwidXNhZ2UiLCJkZXNjcmlwdGlvbiIsInUiLCJ0cmltIiwiZCIsIkFyY2hpdGVjdHVyZUdsb3NzYXJ5QXRsYXMiLCJ0ZXJtcyIsIl9zIiwiYWN0aXZlQ2F0ZWdvcnkiLCJzZXRBY3RpdmVDYXRlZ29yeSIsImFjdGl2ZVRlcm1JZCIsInNldEFjdGl2ZVRlcm1JZCIsInNlYXJjaFF1ZXJ5Iiwic2V0U2VhcmNoUXVlcnkiLCJleHBhbmRlZEdyb3VwcyIsInNldEV4cGFuZGVkR3JvdXBzIiwibGVmdFdpZHRoIiwic2V0TGVmdFdpZHRoIiwibWlkV2lkdGgiLCJzZXRNaWRXaWR0aCIsImNvbnRhaW5lclJlZiIsInJlc2l6aW5nUmVmIiwiaXNGdWxsc2NyZWVuIiwic2V0SXNGdWxsc2NyZWVuIiwiZmF2b3JpdGVzIiwic2V0RmF2b3JpdGVzIiwic2F2ZWQiLCJsb2NhbFN0b3JhZ2UiLCJnZXRJdGVtIiwiU2V0IiwiSlNPTiIsInBhcnNlIiwic2V0SXRlbSIsInN0cmluZ2lmeSIsIkFycmF5IiwiZnJvbSIsImhhbmRsZVBvaW50ZXJNb3ZlIiwiZSIsImN1cnJlbnQiLCJyZWN0IiwiZ2V0Qm91bmRpbmdDbGllbnRSZWN0IiwibmV3V2lkdGgiLCJjbGllbnRYIiwibGVmdCIsIk1hdGgiLCJtYXgiLCJtaW4iLCJoYW5kbGVQb2ludGVyVXAiLCJkb2N1bWVudCIsImJvZHkiLCJzdHlsZSIsImN1cnNvciIsIndpbmRvdyIsImFkZEV2ZW50TGlzdGVuZXIiLCJyZW1vdmVFdmVudExpc3RlbmVyIiwiaGFuZGxlRnNDaGFuZ2UiLCJmdWxsc2NyZWVuRWxlbWVudCIsImNhdGVnb3JpZXMiLCJjYXRzIiwiZm9yRWFjaCIsInQiLCJjYXRlZ29yeSIsImFkZCIsInNvcnQiLCJmaWx0ZXJlZFRlcm1zIiwicmVzdWx0IiwiZmlsdGVyIiwiaGFzIiwiaWQiLCJ0ZXJtIiwicSIsImluY2x1ZGVzIiwicGlueWluIiwiZGVmaW5pdGlvbiIsImEiLCJiIiwibG9jYWxlQ29tcGFyZSIsImFjdGl2ZVRlcm0iLCJmb3VuZCIsImZpbmQiLCJ0b2dnbGVHcm91cCIsImdyb3VwIiwicHJldiIsImhhbmRsZVBvaW50ZXJEb3duIiwidHlwZSIsInRvZ2dsZUZ1bGxzY3JlZW4iLCJyZXF1ZXN0RnVsbHNjcmVlbiIsImNhdGNoIiwiZXJyIiwiY29uc29sZSIsIndhcm4iLCJleGl0RnVsbHNjcmVlbiIsInRvZ2dsZUZhdm9yaXRlIiwibmV4dCIsImRlbGV0ZSIsImNvbG9yIiwic2l6ZSIsInVuZGVmaW5lZCIsIm1hcCIsImNhdCIsInRhcmdldCIsInZhbHVlIiwibGVuZ3RoIiwiaSIsImlzQWN0aXZlIiwiaWxsdXN0cmF0aW9uIiwiZHluYXN0eVJhbmdlIiwic291cmNlQm9vayIsInJlbGF0ZWRUZXJtcyIsInJ0IiwicmVsYXRlZEJ1aWxkaW5nVHlwZXMiLCJyYiIsImNoYXB0ZXJzIiwiX2MzIl0sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkFyY2hpdGVjdHVyZUdsb3NzYXJ5QXRsYXMudHN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBSZWFjdCwgeyB1c2VNZW1vLCB1c2VTdGF0ZSwgdXNlUmVmLCB1c2VFZmZlY3QgfSBmcm9tICdyZWFjdCdcclxuaW1wb3J0IHR5cGUgeyBBcmNoaXRlY3R1cmVUZXJtSXRlbSB9IGZyb20gJy4uLy4uL3R5cGVzL2RhdGEnXHJcbmltcG9ydCB7IHRvTW9kZVJvdXRlIH0gZnJvbSAnLi4vLi4vdXRpbHMvcm91dGVNb2RlJ1xyXG5cclxuaW50ZXJmYWNlIFByb3BzIHtcclxuICB0ZXJtczogQXJjaGl0ZWN0dXJlVGVybUl0ZW1bXVxyXG4gIHByZXNlbnRNb2RlPzogYm9vbGVhblxyXG59XHJcblxyXG5jb25zdCBDSEFQVEVSX1JPVVRFX01BUDogUmVjb3JkPHN0cmluZywgc3RyaW5nPiA9IHtcclxuICDmsJHlsYU6ICcvcGxhdGZvcm0vZHdlbGxpbmctd2lzZG9tJyxcclxuICDlrpjlupw6ICcvcGxhdGZvcm0vZ292ZXJuYW5jZS1vcmRlcicsXHJcbiAg55qH5a6rOiAnL3BsYXRmb3JtL3JpdHVhbC1hcGV4JyxcclxuICDmoaXmooE6ICcvcGxhdGZvcm0vZW5naW5lZXJpbmctaW5nZW51aXR5JyxcclxuICDokKXpgKA6ICcvcGxhdGZvcm0vY3JhZnQtdHJhZGl0aW9uJyxcclxufVxyXG5cclxuZnVuY3Rpb24gVHJlZUZvbGRlckljb24oeyBvcGVuIH06IHsgb3BlbjogYm9vbGVhbiB9KSB7XHJcbiAgcmV0dXJuIChcclxuICAgIDxzdmcgd2lkdGg9XCIxNFwiIGhlaWdodD1cIjE0XCIgdmlld0JveD1cIjAgMCAyNCAyNFwiIGZpbGw9XCJub25lXCIgc3Ryb2tlPVwiY3VycmVudENvbG9yXCIgc3Ryb2tlV2lkdGg9XCIxLjVcIiBzdHJva2VMaW5lY2FwPVwicm91bmRcIiBzdHJva2VMaW5lam9pbj1cInJvdW5kXCI+XHJcbiAgICAgIHtvcGVuID8gKFxyXG4gICAgICAgIDxwYXRoIGQ9XCJNMjIgMTlhMiAyIDAgMCAxLTIgMkg0YTIgMiAwIDAgMS0yLTJWNWEyIDIgMCAwIDEgMi0yaDVsMiAzaDlhMiAyIDAgMCAxIDIgMnpcIiAvPlxyXG4gICAgICApIDogKFxyXG4gICAgICAgIDxwYXRoIGQ9XCJNMiA1djE0YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMlY3YTIgMiAwIDAgMC0yLTJoLTlsLTItM0g0YTIgMiAwIDAgMC0yIDJ6XCIgLz5cclxuICAgICAgKX1cclxuICAgIDwvc3ZnPlxyXG4gIClcclxufVxyXG5cclxuZnVuY3Rpb24gRG9jdW1lbnRJY29uKCkge1xyXG4gIHJldHVybiAoXHJcbiAgICA8c3ZnIHdpZHRoPVwiMTRcIiBoZWlnaHQ9XCIxNFwiIHZpZXdCb3g9XCIwIDAgMjQgMjRcIiBmaWxsPVwibm9uZVwiIHN0cm9rZT1cImN1cnJlbnRDb2xvclwiIHN0cm9rZVdpZHRoPVwiMS41XCIgc3Ryb2tlTGluZWNhcD1cInJvdW5kXCIgc3Ryb2tlTGluZWpvaW49XCJyb3VuZFwiPlxyXG4gICAgICA8cGF0aCBkPVwiTTE0IDJINmEyIDIgMCAwIDAtMiAydjE2YTIgMiAwIDAgMCAyIDJoMTJhMiAyIDAgMCAwIDItMlY4elwiIC8+XHJcbiAgICAgIDxwb2x5bGluZSBwb2ludHM9XCIxNCAyIDE0IDggMjAgOFwiIC8+XHJcbiAgICAgIDxsaW5lIHgxPVwiMTZcIiB5MT1cIjEzXCIgeDI9XCI4XCIgeTI9XCIxM1wiIC8+XHJcbiAgICAgIDxsaW5lIHgxPVwiMTZcIiB5MT1cIjE3XCIgeDI9XCI4XCIgeTI9XCIxN1wiIC8+XHJcbiAgICAgIDxwb2x5bGluZSBwb2ludHM9XCIxMCA5IDkgOSA4IDlcIiAvPlxyXG4gICAgPC9zdmc+XHJcbiAgKVxyXG59XHJcblxyXG5mdW5jdGlvbiBub3JtYWxpemVTdHJpbmcocz86IHN0cmluZykge1xyXG4gIGlmICghcykgcmV0dXJuICcnXHJcbiAgcmV0dXJuIHMubm9ybWFsaXplKCdORkQnKS5yZXBsYWNlKC9bXFx1MDMwMC1cXHUwMzZmXS9nLCAnJykudG9Mb3dlckNhc2UoKVxyXG59XHJcblxyXG5mdW5jdGlvbiByZXNvbHZlQ2hhcHRlclJvdXRlKGNoYXB0ZXI6IHN0cmluZywgcHJlc2VudE1vZGU6IGJvb2xlYW4pIHtcbiAgY29uc3Qgcm91dGUgPSBDSEFQVEVSX1JPVVRFX01BUFtjaGFwdGVyXVxuICByZXR1cm4gcm91dGUgPyB0b01vZGVSb3V0ZShyb3V0ZSwgcHJlc2VudE1vZGUpIDogbnVsbFxufVxuXG5mdW5jdGlvbiBoYXNEaXN0aW5jdERlc2NyaXB0aW9uKHVzYWdlPzogc3RyaW5nLCBkZXNjcmlwdGlvbj86IHN0cmluZykge1xuICBjb25zdCB1ID0gKHVzYWdlID8/ICcnKS50cmltKClcbiAgY29uc3QgZCA9IChkZXNjcmlwdGlvbiA/PyAnJykudHJpbSgpXG4gIGlmICghZCkgcmV0dXJuIGZhbHNlXG4gIGlmICghdSkgcmV0dXJuIHRydWVcbiAgcmV0dXJuIHUgIT09IGRcbn1cblxyXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBBcmNoaXRlY3R1cmVHbG9zc2FyeUF0bGFzKHsgdGVybXMsIHByZXNlbnRNb2RlID0gZmFsc2UgfTogUHJvcHMpIHtcclxuICBjb25zdCBbYWN0aXZlQ2F0ZWdvcnksIHNldEFjdGl2ZUNhdGVnb3J5XSA9IHVzZVN0YXRlPHN0cmluZz4oJ+WFqOmDqOivjeadoScpXHJcbiAgY29uc3QgW2FjdGl2ZVRlcm1JZCwgc2V0QWN0aXZlVGVybUlkXSA9IHVzZVN0YXRlPHN0cmluZyB8IG51bGw+KG51bGwpXHJcbiAgY29uc3QgW3NlYXJjaFF1ZXJ5LCBzZXRTZWFyY2hRdWVyeV0gPSB1c2VTdGF0ZSgnJylcclxuICBjb25zdCBbZXhwYW5kZWRHcm91cHMsIHNldEV4cGFuZGVkR3JvdXBzXSA9IHVzZVN0YXRlPFJlY29yZDxzdHJpbmcsIGJvb2xlYW4+Pih7XHJcbiAgICAnY2F0ZWdvcnknOiB0cnVlXHJcbiAgfSlcclxuXHJcbiAgLy8gUmVzaXplIFN0YXRlXHJcbiAgY29uc3QgW2xlZnRXaWR0aCwgc2V0TGVmdFdpZHRoXSA9IHVzZVN0YXRlKDI0MClcclxuICBjb25zdCBbbWlkV2lkdGgsIHNldE1pZFdpZHRoXSA9IHVzZVN0YXRlKDMyMClcclxuICBjb25zdCBjb250YWluZXJSZWYgPSB1c2VSZWY8SFRNTERpdkVsZW1lbnQ+KG51bGwpXHJcbiAgY29uc3QgcmVzaXppbmdSZWYgPSB1c2VSZWY8J2xlZnQnIHwgJ21pZCcgfCBudWxsPihudWxsKVxyXG5cclxuICAvLyBBY3Rpb25zIHN0YXRlXHJcbiAgY29uc3QgW2lzRnVsbHNjcmVlbiwgc2V0SXNGdWxsc2NyZWVuXSA9IHVzZVN0YXRlKGZhbHNlKVxyXG4gIGNvbnN0IFtmYXZvcml0ZXMsIHNldEZhdm9yaXRlc10gPSB1c2VTdGF0ZTxTZXQ8c3RyaW5nPj4oKCkgPT4ge1xyXG4gICAgdHJ5IHtcclxuICAgICAgY29uc3Qgc2F2ZWQgPSBsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnZ2xvc3NhcnktZmF2b3JpdGVzJylcclxuICAgICAgcmV0dXJuIHNhdmVkID8gbmV3IFNldChKU09OLnBhcnNlKHNhdmVkKSkgOiBuZXcgU2V0KClcclxuICAgIH0gY2F0Y2gge1xyXG4gICAgICByZXR1cm4gbmV3IFNldCgpXHJcbiAgICB9XHJcbiAgfSlcclxuXHJcbiAgLy8gU3luYyBmYXZvcml0ZXMgdG8gbG9jYWxTdG9yYWdlXHJcbiAgdXNlRWZmZWN0KCgpID0+IHtcclxuICAgIGxvY2FsU3RvcmFnZS5zZXRJdGVtKCdnbG9zc2FyeS1mYXZvcml0ZXMnLCBKU09OLnN0cmluZ2lmeShBcnJheS5mcm9tKGZhdm9yaXRlcykpKVxyXG4gIH0sIFtmYXZvcml0ZXNdKVxyXG5cclxuICB1c2VFZmZlY3QoKCkgPT4ge1xyXG4gICAgY29uc3QgaGFuZGxlUG9pbnRlck1vdmUgPSAoZTogUG9pbnRlckV2ZW50KSA9PiB7XHJcbiAgICAgIGlmICghcmVzaXppbmdSZWYuY3VycmVudCB8fCAhY29udGFpbmVyUmVmLmN1cnJlbnQpIHJldHVyblxyXG4gICAgICBjb25zdCByZWN0ID0gY29udGFpbmVyUmVmLmN1cnJlbnQuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KClcclxuICAgICAgXHJcbiAgICAgIGlmIChyZXNpemluZ1JlZi5jdXJyZW50ID09PSAnbGVmdCcpIHtcclxuICAgICAgICBjb25zdCBuZXdXaWR0aCA9IGUuY2xpZW50WCAtIHJlY3QubGVmdFxyXG4gICAgICAgIHNldExlZnRXaWR0aChNYXRoLm1heCgxODAsIE1hdGgubWluKG5ld1dpZHRoLCA0MDApKSlcclxuICAgICAgfSBlbHNlIGlmIChyZXNpemluZ1JlZi5jdXJyZW50ID09PSAnbWlkJykge1xyXG4gICAgICAgIGNvbnN0IG5ld1dpZHRoID0gZS5jbGllbnRYIC0gcmVjdC5sZWZ0IC0gbGVmdFdpZHRoXHJcbiAgICAgICAgc2V0TWlkV2lkdGgoTWF0aC5tYXgoMjYwLCBNYXRoLm1pbihuZXdXaWR0aCwgNjAwKSkpXHJcbiAgICAgIH1cclxuICAgIH1cclxuICAgIGNvbnN0IGhhbmRsZVBvaW50ZXJVcCA9ICgpID0+IHtcclxuICAgICAgaWYgKHJlc2l6aW5nUmVmLmN1cnJlbnQpIHtcclxuICAgICAgICBkb2N1bWVudC5ib2R5LnN0eWxlLmN1cnNvciA9ICdkZWZhdWx0J1xyXG4gICAgICAgIHJlc2l6aW5nUmVmLmN1cnJlbnQgPSBudWxsXHJcbiAgICAgIH1cclxuICAgIH1cclxuICAgIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdwb2ludGVybW92ZScsIGhhbmRsZVBvaW50ZXJNb3ZlKVxyXG4gICAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ3BvaW50ZXJ1cCcsIGhhbmRsZVBvaW50ZXJVcClcclxuICAgIHJldHVybiAoKSA9PiB7XHJcbiAgICAgIHdpbmRvdy5yZW1vdmVFdmVudExpc3RlbmVyKCdwb2ludGVybW92ZScsIGhhbmRsZVBvaW50ZXJNb3ZlKVxyXG4gICAgICB3aW5kb3cucmVtb3ZlRXZlbnRMaXN0ZW5lcigncG9pbnRlcnVwJywgaGFuZGxlUG9pbnRlclVwKVxyXG4gICAgfVxyXG4gIH0sIFtsZWZ0V2lkdGhdKVxyXG5cclxuICAvLyBGdWxsc2NyZWVuIExpc3RlbmVyXHJcbiAgdXNlRWZmZWN0KCgpID0+IHtcclxuICAgIGNvbnN0IGhhbmRsZUZzQ2hhbmdlID0gKCkgPT4ge1xyXG4gICAgICBzZXRJc0Z1bGxzY3JlZW4oISFkb2N1bWVudC5mdWxsc2NyZWVuRWxlbWVudClcclxuICAgIH1cclxuICAgIGRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIoJ2Z1bGxzY3JlZW5jaGFuZ2UnLCBoYW5kbGVGc0NoYW5nZSlcclxuICAgIHJldHVybiAoKSA9PiBkb2N1bWVudC5yZW1vdmVFdmVudExpc3RlbmVyKCdmdWxsc2NyZWVuY2hhbmdlJywgaGFuZGxlRnNDaGFuZ2UpXHJcbiAgfSwgW10pXHJcblxyXG4gIGNvbnN0IGNhdGVnb3JpZXMgPSB1c2VNZW1vKCgpID0+IHtcclxuICAgIGNvbnN0IGNhdHMgPSBuZXcgU2V0PHN0cmluZz4oKVxyXG4gICAgdGVybXMuZm9yRWFjaCh0ID0+IHtcclxuICAgICAgaWYgKHQuY2F0ZWdvcnkpIGNhdHMuYWRkKHQuY2F0ZWdvcnkpXHJcbiAgICB9KVxyXG4gICAgcmV0dXJuIEFycmF5LmZyb20oY2F0cykuc29ydCgpXHJcbiAgfSwgW3Rlcm1zXSlcclxuXHJcbiAgY29uc3QgZmlsdGVyZWRUZXJtcyA9IHVzZU1lbW8oKCkgPT4ge1xyXG4gICAgbGV0IHJlc3VsdCA9IHRlcm1zXHJcbiAgICBpZiAoYWN0aXZlQ2F0ZWdvcnkgPT09ICdNWV9GQVZPUklURVMnKSB7XHJcbiAgICAgIHJlc3VsdCA9IHJlc3VsdC5maWx0ZXIodCA9PiBmYXZvcml0ZXMuaGFzKHQuaWQgfHwgdC50ZXJtKSlcclxuICAgIH0gZWxzZSBpZiAoYWN0aXZlQ2F0ZWdvcnkgIT09ICflhajpg6jor43mnaEnKSB7XHJcbiAgICAgIHJlc3VsdCA9IHJlc3VsdC5maWx0ZXIodCA9PiB0LmNhdGVnb3J5ID09PSBhY3RpdmVDYXRlZ29yeSlcclxuICAgIH1cclxuXHJcbiAgICBpZiAoc2VhcmNoUXVlcnkpIHtcclxuICAgICAgY29uc3QgcSA9IG5vcm1hbGl6ZVN0cmluZyhzZWFyY2hRdWVyeSlcclxuICAgICAgcmVzdWx0ID0gcmVzdWx0LmZpbHRlcih0ID0+IFxyXG4gICAgICAgIG5vcm1hbGl6ZVN0cmluZyh0LnRlcm0pLmluY2x1ZGVzKHEpIHx8IFxyXG4gICAgICAgIG5vcm1hbGl6ZVN0cmluZyh0LnBpbnlpbikuaW5jbHVkZXMocSkgfHwgXHJcbiAgICAgICAgbm9ybWFsaXplU3RyaW5nKHQuZGVmaW5pdGlvbikuaW5jbHVkZXMocSlcclxuICAgICAgKVxyXG4gICAgfVxyXG4gICAgcmV0dXJuIHJlc3VsdC5zb3J0KChhLGIpID0+IGEudGVybS5sb2NhbGVDb21wYXJlKGIudGVybSwgJ3poLUNOJykpXHJcbiAgfSwgW3Rlcm1zLCBhY3RpdmVDYXRlZ29yeSwgc2VhcmNoUXVlcnksIGZhdm9yaXRlc10pXHJcblxyXG4gIGNvbnN0IGFjdGl2ZVRlcm0gPSB1c2VNZW1vKCgpID0+IHtcclxuICAgIGlmIChhY3RpdmVUZXJtSWQpIHtcclxuICAgICAgY29uc3QgZm91bmQgPSBmaWx0ZXJlZFRlcm1zLmZpbmQodCA9PiAodC5pZCB8fCB0LnRlcm0pID09PSBhY3RpdmVUZXJtSWQpXHJcbiAgICAgIGlmIChmb3VuZCkgcmV0dXJuIGZvdW5kXHJcbiAgICB9XHJcbiAgICByZXR1cm4gZmlsdGVyZWRUZXJtc1swXSB8fCBudWxsXHJcbiAgfSwgW2ZpbHRlcmVkVGVybXMsIGFjdGl2ZVRlcm1JZF0pXHJcblxyXG4gIGNvbnN0IHRvZ2dsZUdyb3VwID0gKGdyb3VwOiBzdHJpbmcpID0+IHtcclxuICAgIHNldEV4cGFuZGVkR3JvdXBzKHByZXYgPT4gKHsuLi5wcmV2LCBbZ3JvdXBdOiAhcHJldltncm91cF19KSlcclxuICB9XHJcblxyXG4gIGNvbnN0IGhhbmRsZVBvaW50ZXJEb3duID0gKHR5cGU6ICdsZWZ0JyB8ICdtaWQnKSA9PiB7XHJcbiAgICByZXNpemluZ1JlZi5jdXJyZW50ID0gdHlwZVxyXG4gICAgZG9jdW1lbnQuYm9keS5zdHlsZS5jdXJzb3IgPSAnY29sLXJlc2l6ZSdcclxuICB9XHJcblxyXG4gIGNvbnN0IHRvZ2dsZUZ1bGxzY3JlZW4gPSBhc3luYyAoKSA9PiB7XHJcbiAgICBpZiAoIWNvbnRhaW5lclJlZi5jdXJyZW50KSByZXR1cm5cclxuICAgIGlmICghZG9jdW1lbnQuZnVsbHNjcmVlbkVsZW1lbnQpIHtcclxuICAgICAgYXdhaXQgY29udGFpbmVyUmVmLmN1cnJlbnQucmVxdWVzdEZ1bGxzY3JlZW4oKS5jYXRjaChlcnIgPT4gY29uc29sZS53YXJuKGVycikpXHJcbiAgICB9IGVsc2Uge1xyXG4gICAgICBhd2FpdCBkb2N1bWVudC5leGl0RnVsbHNjcmVlbigpLmNhdGNoKGVyciA9PiBjb25zb2xlLndhcm4oZXJyKSlcclxuICAgIH1cclxuICB9XHJcblxyXG4gIGNvbnN0IHRvZ2dsZUZhdm9yaXRlID0gKGlkOiBzdHJpbmcpID0+IHtcclxuICAgIHNldEZhdm9yaXRlcyhwcmV2ID0+IHtcclxuICAgICAgY29uc3QgbmV4dCA9IG5ldyBTZXQocHJldilcclxuICAgICAgaWYgKG5leHQuaGFzKGlkKSkgbmV4dC5kZWxldGUoaWQpXHJcbiAgICAgIGVsc2UgbmV4dC5hZGQoaWQpXHJcbiAgICAgIHJldHVybiBuZXh0XHJcbiAgICB9KVxyXG4gIH1cclxuXHJcbiAgcmV0dXJuIChcclxuICAgIDxkaXYgXHJcbiAgICAgIGNsYXNzTmFtZT1cImdsb3NzYXJ5LWlkZVwiIFxyXG4gICAgICByZWY9e2NvbnRhaW5lclJlZn1cclxuICAgICAgc3R5bGU9e3sgXHJcbiAgICAgICAgJy0tbGVmdC13aWR0aCc6IGAke2xlZnRXaWR0aH1weGAsIFxyXG4gICAgICAgICctLW1pZC13aWR0aCc6IGAke21pZFdpZHRofXB4YCBcclxuICAgICAgfSBhcyBSZWFjdC5DU1NQcm9wZXJ0aWVzfVxyXG4gICAgPlxyXG4gICAgICB7LyogMS4gRXhwbG9yZXIgUGFuZWwgKi99XHJcbiAgICAgIDxhc2lkZSBjbGFzc05hbWU9XCJnLWV4cGxvcmVyXCI+XHJcbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJnLWV4cGxvcmVyX19oZWFkZXJcIj5cclxuICAgICAgICAgIDxzcGFuPuWNt+etvjwvc3Bhbj5cclxuICAgICAgICA8L2Rpdj5cclxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImctZXhwbG9yZXJfX2JvZHlcIj5cclxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZy10cmVlLXNlY3Rpb25cIj5cclxuICAgICAgICAgICAgPGJ1dHRvbiBjbGFzc05hbWU9XCJnLXRyZWUtc2VjdGlvbl9faGVhZGVyXCIgb25DbGljaz17KCkgPT4gdG9nZ2xlR3JvdXAoJ2NhdGVnb3J5Jyl9PlxyXG4gICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT17YGctdHJlZS1jaGV2cm9uICR7ZXhwYW5kZWRHcm91cHNbJ2NhdGVnb3J5J10gPyAnaXMtb3BlbicgOiAnJ31gfT7igLo8L3NwYW4+XHJcbiAgICAgICAgICAgICAgPHN0cm9uZz7pl6jnsbvljbfnm648L3N0cm9uZz5cclxuICAgICAgICAgICAgPC9idXR0b24+XHJcbiAgICAgICAgICAgIHtleHBhbmRlZEdyb3Vwc1snY2F0ZWdvcnknXSAmJiAoXHJcbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJnLXRyZWUtbGlzdFwiPlxyXG4gICAgICAgICAgICAgICAgPGJ1dHRvbiBcclxuICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPXtgZy10cmVlLWl0ZW0gJHthY3RpdmVDYXRlZ29yeSA9PT0gJ+WFqOmDqOivjeadoScgPyAnaXMtYWN0aXZlJyA6ICcnfWB9XHJcbiAgICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHNldEFjdGl2ZUNhdGVnb3J5KCflhajpg6jor43mnaEnKX1cclxuICAgICAgICAgICAgICAgID5cclxuICAgICAgICAgICAgICAgICAgPFRyZWVGb2xkZXJJY29uIG9wZW49e2FjdGl2ZUNhdGVnb3J5ID09PSAn5YWo6YOo6K+N5p2hJ30gLz5cclxuICAgICAgICAgICAgICAgICAgPHNwYW4+5YWo6YOo6K+N5p2hIEFsbCBUZXJtczwvc3Bhbj5cclxuICAgICAgICAgICAgICAgIDwvYnV0dG9uPlxyXG5cclxuICAgICAgICAgICAgICAgIDxidXR0b24gXHJcbiAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17YGctdHJlZS1pdGVtICR7YWN0aXZlQ2F0ZWdvcnkgPT09ICdNWV9GQVZPUklURVMnID8gJ2lzLWFjdGl2ZScgOiAnJ31gfVxyXG4gICAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBzZXRBY3RpdmVDYXRlZ29yeSgnTVlfRkFWT1JJVEVTJyl9XHJcbiAgICAgICAgICAgICAgICAgIHN0eWxlPXt7IGNvbG9yOiBmYXZvcml0ZXMuc2l6ZSA+IDAgPyAnI2IzNDIzMicgOiB1bmRlZmluZWQgfX1cclxuICAgICAgICAgICAgICAgID5cclxuICAgICAgICAgICAgICAgICAgPHN2ZyB3aWR0aD1cIjE0XCIgaGVpZ2h0PVwiMTRcIiB2aWV3Qm94PVwiMCAwIDI0IDI0XCIgZmlsbD17YWN0aXZlQ2F0ZWdvcnkgPT09ICdNWV9GQVZPUklURVMnID8gJ2N1cnJlbnRDb2xvcicgOiAnbm9uZSd9IHN0cm9rZT1cImN1cnJlbnRDb2xvclwiIHN0cm9rZVdpZHRoPVwiMS41XCI+XHJcbiAgICAgICAgICAgICAgICAgICAgPHBhdGggZD1cIk0xOSAyMWwtNy01LTcgNVY1YTIgMiAwIDAgMSAyLTJoMTBhMiAyIDAgMCAxIDIgMnpcIj48L3BhdGg+XHJcbiAgICAgICAgICAgICAgICAgIDwvc3ZnPlxyXG4gICAgICAgICAgICAgICAgICA8c3Bhbj7miJHnmoTmlLbol48gRmF2b3JpdGVzICh7ZmF2b3JpdGVzLnNpemV9KTwvc3Bhbj5cclxuICAgICAgICAgICAgICAgIDwvYnV0dG9uPlxyXG5cclxuICAgICAgICAgICAgICAgIHtjYXRlZ29yaWVzLm1hcChjYXQgPT4gKFxyXG4gICAgICAgICAgICAgICAgICA8YnV0dG9uIFxyXG4gICAgICAgICAgICAgICAgICAgIGtleT17Y2F0fVxyXG4gICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17YGctdHJlZS1pdGVtICR7YWN0aXZlQ2F0ZWdvcnkgPT09IGNhdCA/ICdpcy1hY3RpdmUnIDogJyd9YH1cclxuICAgICAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBzZXRBY3RpdmVDYXRlZ29yeShjYXQpfVxyXG4gICAgICAgICAgICAgICAgICA+XHJcbiAgICAgICAgICAgICAgICAgICAgPFRyZWVGb2xkZXJJY29uIG9wZW49e2FjdGl2ZUNhdGVnb3J5ID09PSBjYXR9IC8+XHJcbiAgICAgICAgICAgICAgICAgICAgPHNwYW4+e2NhdH08L3NwYW4+XHJcbiAgICAgICAgICAgICAgICAgIDwvYnV0dG9uPlxyXG4gICAgICAgICAgICAgICAgKSl9XHJcbiAgICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICAgICl9XHJcbiAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICA8L2Rpdj5cclxuICAgICAgPC9hc2lkZT5cclxuXHJcbiAgICAgIHsvKiBTUExJVFRFUiAxICovfVxyXG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImctc3BsaXR0ZXJcIiBvblBvaW50ZXJEb3duPXsoKSA9PiBoYW5kbGVQb2ludGVyRG93bignbGVmdCcpfSAvPlxyXG5cclxuICAgICAgey8qIDIuIExpc3QgUGFuZWwgKi99XHJcbiAgICAgIDxzZWN0aW9uIGNsYXNzTmFtZT1cImctbGlzdFwiPlxyXG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZy1saXN0X19oZWFkZXJcIj5cclxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZy1zZWFyY2hib3hcIj5cclxuICAgICAgICAgICAgPHN2ZyB3aWR0aD1cIjE0XCIgaGVpZ2h0PVwiMTRcIiB2aWV3Qm94PVwiMCAwIDI0IDI0XCIgZmlsbD1cIm5vbmVcIiBzdHJva2U9XCJjdXJyZW50Q29sb3JcIiBzdHJva2VXaWR0aD1cIjJcIj5cclxuICAgICAgICAgICAgICA8Y2lyY2xlIGN4PVwiMTFcIiBjeT1cIjExXCIgcj1cIjhcIiAvPjxsaW5lIHgxPVwiMjFcIiB5MT1cIjIxXCIgeDI9XCIxNi42NVwiIHkyPVwiMTYuNjVcIiAvPlxyXG4gICAgICAgICAgICA8L3N2Zz5cclxuICAgICAgICAgICAgPGlucHV0IFxyXG4gICAgICAgICAgICAgIHR5cGU9XCJ0ZXh0XCIgXHJcbiAgICAgICAgICAgICAgcGxhY2Vob2xkZXI9XCLmkJzor43lkI3jgIHmi7zpn7PkuI7ph4rkuYlcIiBcclxuICAgICAgICAgICAgICB2YWx1ZT17c2VhcmNoUXVlcnl9XHJcbiAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRTZWFyY2hRdWVyeShlLnRhcmdldC52YWx1ZSl9XHJcbiAgICAgICAgICAgIC8+XHJcbiAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICA8L2Rpdj5cclxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImctbGlzdF9fYm9keVwiPlxyXG4gICAgICAgICAge2ZpbHRlcmVkVGVybXMubGVuZ3RoID4gMCA/IChcclxuICAgICAgICAgICAgZmlsdGVyZWRUZXJtcy5tYXAoKHQsIGkpID0+IHtcclxuICAgICAgICAgICAgICBjb25zdCBpZCA9IHQuaWQgfHwgdC50ZXJtXHJcbiAgICAgICAgICAgICAgY29uc3QgaXNBY3RpdmUgPSAoYWN0aXZlVGVybT8uaWQgfHwgYWN0aXZlVGVybT8udGVybSkgPT09IGlkXHJcbiAgICAgICAgICAgICAgcmV0dXJuIChcclxuICAgICAgICAgICAgICAgIDxidXR0b24gXHJcbiAgICAgICAgICAgICAgICAgIGtleT17aWR9IFxyXG4gICAgICAgICAgICAgICAgICBjbGFzc05hbWU9e2BnLWxpc3QtaXRlbSAke2lzQWN0aXZlID8gJ2lzLWFjdGl2ZScgOiAnJ31gfVxyXG4gICAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBzZXRBY3RpdmVUZXJtSWQoaWQpfVxyXG4gICAgICAgICAgICAgICAgPlxyXG4gICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImctbGlzdC1pdGVtX190aHVtYlwiPlxyXG4gICAgICAgICAgICAgICAgICAgIHt0LmlsbHVzdHJhdGlvbiA/IChcclxuICAgICAgICAgICAgICAgICAgICAgIDxpbWcgc3JjPXt0LmlsbHVzdHJhdGlvbn0gYWx0PVwiXCIgbG9hZGluZz1cImxhenlcIiAvPlxyXG4gICAgICAgICAgICAgICAgICAgICkgOiAoXHJcbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImctbGlzdC1pdGVtX19naG9zdFwiPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8RG9jdW1lbnRJY29uIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgICAgICAgICApfVxyXG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJnLWxpc3QtaXRlbV9fdGV4dFwiPlxyXG4gICAgICAgICAgICAgICAgICAgIDxzdHJvbmc+e3QudGVybX08L3N0cm9uZz5cclxuICAgICAgICAgICAgICAgICAgICA8c3Bhbj57dC5waW55aW4gfHwgdC5jYXRlZ29yeX08L3NwYW4+XHJcbiAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICB7dC5keW5hc3R5UmFuZ2UgJiYgKFxyXG4gICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZy1saXN0LWl0ZW1fX2JhZGdlXCI+e3QuZHluYXN0eVJhbmdlfTwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICApfVxyXG4gICAgICAgICAgICAgICAgPC9idXR0b24+XHJcbiAgICAgICAgICAgICAgKVxyXG4gICAgICAgICAgICB9KVxyXG4gICAgICAgICAgKSA6IChcclxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJnLWxpc3QtZW1wdHlcIj7ml6DljLnphY3mnK/or63orrDlvZU8L2Rpdj5cclxuICAgICAgICAgICl9XHJcbiAgICAgICAgPC9kaXY+XHJcbiAgICAgIDwvc2VjdGlvbj5cclxuXHJcbiAgICAgIHsvKiBTUExJVFRFUiAyICovfVxyXG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImctc3BsaXR0ZXJcIiBvblBvaW50ZXJEb3duPXsoKSA9PiBoYW5kbGVQb2ludGVyRG93bignbWlkJyl9IC8+XHJcblxyXG4gICAgICB7LyogMy4gVmlld2VyIFBhbmVsICovfVxyXG4gICAgICA8c2VjdGlvbiBjbGFzc05hbWU9XCJnLXZpZXdlclwiPlxyXG4gICAgICAgIHthY3RpdmVUZXJtID8gKFxyXG4gICAgICAgICAgPD5cclxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJnLXZpZXdlcl9fdG9vbGJhclwiPlxyXG4gICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZy12aWV3ZXJfX2JyZWFkY3J1bWJcIj5cclxuICAgICAgICAgICAgICAgIHthY3RpdmVUZXJtLmNhdGVnb3J5IHx8ICfmnKrliIbnsbsnfSA8c3Bhbj4vPC9zcGFuPiB7YWN0aXZlVGVybS50ZXJtfVxyXG4gICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZy12aWV3ZXJfX2FjdGlvbnNcIj5cclxuICAgICAgICAgICAgICAgIDxidXR0b24gXHJcbiAgICAgICAgICAgICAgICAgIHRpdGxlPVwi5pS26JePXCIgXHJcbiAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17YGctaWNvbi1idG4gJHtmYXZvcml0ZXMuaGFzKGFjdGl2ZVRlcm0uaWQgfHwgYWN0aXZlVGVybS50ZXJtKSA/ICdpcy1hY3RpdmUnIDogJyd9YH1cclxuICAgICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4gdG9nZ2xlRmF2b3JpdGUoYWN0aXZlVGVybS5pZCB8fCBhY3RpdmVUZXJtLnRlcm0pfVxyXG4gICAgICAgICAgICAgICAgPlxyXG4gICAgICAgICAgICAgICAgICB7ZmF2b3JpdGVzLmhhcyhhY3RpdmVUZXJtLmlkIHx8IGFjdGl2ZVRlcm0udGVybSkgPyAoXHJcbiAgICAgICAgICAgICAgICAgICAgPHN2ZyB3aWR0aD1cIjE2XCIgaGVpZ2h0PVwiMTZcIiB2aWV3Qm94PVwiMCAwIDI0IDI0XCIgZmlsbD1cImN1cnJlbnRDb2xvclwiIHN0cm9rZT1cImN1cnJlbnRDb2xvclwiIHN0cm9rZVdpZHRoPVwiMS41XCI+PHBhdGggZD1cIk0xOSAyMWwtNy01LTcgNVY1YTIgMiAwIDAgMSAyLTJoMTBhMiAyIDAgMCAxIDIgMnpcIj48L3BhdGg+PC9zdmc+XHJcbiAgICAgICAgICAgICAgICAgICkgOiAoXHJcbiAgICAgICAgICAgICAgICAgICAgPHN2ZyB3aWR0aD1cIjE2XCIgaGVpZ2h0PVwiMTZcIiB2aWV3Qm94PVwiMCAwIDI0IDI0XCIgZmlsbD1cIm5vbmVcIiBzdHJva2U9XCJjdXJyZW50Q29sb3JcIiBzdHJva2VXaWR0aD1cIjEuNVwiPjxwYXRoIGQ9XCJNMTkgMjFsLTctNS03IDVWNWEyIDIgMCAwIDEgMi0yaDEwYTIgMiAwIDAgMSAyIDJ6XCI+PC9wYXRoPjwvc3ZnPlxyXG4gICAgICAgICAgICAgICAgICApfVxyXG4gICAgICAgICAgICAgICAgPC9idXR0b24+XHJcbiAgICAgICAgICAgICAgICA8YnV0dG9uIHRpdGxlPXtpc0Z1bGxzY3JlZW4gPyBcIumAgOWHuuWFqOWxj1wiIDogXCLlhajlsY/pmIXor7tcIn0gY2xhc3NOYW1lPVwiZy1pY29uLWJ0blwiIG9uQ2xpY2s9e3RvZ2dsZUZ1bGxzY3JlZW59PlxyXG4gICAgICAgICAgICAgICAgICB7aXNGdWxsc2NyZWVuID8gKFxyXG4gICAgICAgICAgICAgICAgICAgIDxzdmcgd2lkdGg9XCIxNlwiIGhlaWdodD1cIjE2XCIgdmlld0JveD1cIjAgMCAyNCAyNFwiIGZpbGw9XCJub25lXCIgc3Ryb2tlPVwiY3VycmVudENvbG9yXCIgc3Ryb2tlV2lkdGg9XCIxLjVcIj48cGF0aCBkPVwiTTggM3YzYTIgMiAwIDAgMS0yIDJIM20xOCAwaC0zYTIgMiAwIDAgMS0yLTJWM20wIDE4di0zYTIgMiAwIDAgMSAyLTJoM00zIDE2aDNhMiAyIDAgMCAxIDIgMnYzXCI+PC9wYXRoPjwvc3ZnPlxyXG4gICAgICAgICAgICAgICAgICApIDogKFxyXG4gICAgICAgICAgICAgICAgICAgIDxzdmcgd2lkdGg9XCIxNlwiIGhlaWdodD1cIjE2XCIgdmlld0JveD1cIjAgMCAyNCAyNFwiIGZpbGw9XCJub25lXCIgc3Ryb2tlPVwiY3VycmVudENvbG9yXCIgc3Ryb2tlV2lkdGg9XCIxLjVcIj48cGF0aCBkPVwiTTggM0g1YTIgMiAwIDAgMC0yIDJ2M20xOCAwVjVhMiAyIDAgMCAwLTItMmgtM20wIDE4aDNhMiAyIDAgMCAwIDItMnYtM00zIDE2djNhMiAyIDAgMCAwIDIgMmgzXCI+PC9wYXRoPjwvc3ZnPlxyXG4gICAgICAgICAgICAgICAgICApfVxyXG4gICAgICAgICAgICAgICAgPC9idXR0b24+XHJcbiAgICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICBcclxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJnLXZpZXdlcl9fc2Nyb2xsYXJlYVwiPlxyXG4gICAgICAgICAgICAgIDxhcnRpY2xlIGNsYXNzTmFtZT1cImctdmlld2VyX19jb250ZW50XCI+XHJcbiAgICAgICAgICAgICAgICA8aGVhZGVyIGNsYXNzTmFtZT1cImctdmlld2VyX190aXRsZVwiPlxyXG4gICAgICAgICAgICAgICAgICA8aDE+e2FjdGl2ZVRlcm0udGVybX08L2gxPlxyXG4gICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJnLXBpbnlpblwiPnthY3RpdmVUZXJtLnBpbnlpbn08L3NwYW4+XHJcbiAgICAgICAgICAgICAgICA8L2hlYWRlcj5cclxuXHJcbiAgICAgICAgICAgICAgICB7YWN0aXZlVGVybS5pbGx1c3RyYXRpb24gJiYgKFxyXG4gICAgICAgICAgICAgICAgICA8ZmlndXJlIGNsYXNzTmFtZT1cImctdmlld2VyX19tZWRpYVwiPlxyXG4gICAgICAgICAgICAgICAgICAgIDxpbWcgc3JjPXthY3RpdmVUZXJtLmlsbHVzdHJhdGlvbn0gYWx0PXthY3RpdmVUZXJtLnRlcm19IC8+XHJcbiAgICAgICAgICAgICAgICAgIDwvZmlndXJlPlxyXG4gICAgICAgICAgICAgICAgKX1cclxuXHJcbiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImctbWFya2Rvd25cIj5cclxuICAgICAgICAgICAgICAgICAge2FjdGl2ZVRlcm0uZGVmaW5pdGlvbiAmJiAoXHJcbiAgICAgICAgICAgICAgICAgICAgPD5cclxuICAgICAgICAgICAgICAgICAgICAgIDxoMz7or43kuYk8L2gzPlxyXG4gICAgICAgICAgICAgICAgICAgICAgPHA+e2FjdGl2ZVRlcm0uZGVmaW5pdGlvbn08L3A+XHJcbiAgICAgICAgICAgICAgICAgICAgPC8+XHJcbiAgICAgICAgICAgICAgICAgICl9XHJcblxyXG4gICAgICAgICAgICAgICAgICB7YWN0aXZlVGVybS51c2FnZSAmJiAoXHJcbiAgICAgICAgICAgICAgICAgICAgPD5cclxuICAgICAgICAgICAgICAgICAgICAgIDxoMz7op4TliLbkuI7msr/nlKg8L2gzPlxyXG4gICAgICAgICAgICAgICAgICAgICAgPHA+e2FjdGl2ZVRlcm0udXNhZ2V9PC9wPlxyXG4gICAgICAgICAgICAgICAgICAgIDwvPlxyXG4gICAgICAgICAgICAgICAgICApfVxyXG5cclxuICAgICAgICAgICAgICAgICAge2hhc0Rpc3RpbmN0RGVzY3JpcHRpb24oYWN0aXZlVGVybS51c2FnZSwgYWN0aXZlVGVybS5kZXNjcmlwdGlvbikgJiYgKFxuICAgICAgICAgICAgICAgICAgICA8PlxuICAgICAgICAgICAgICAgICAgICAgIDxoMz7mnaHnm67or6bms6g8L2gzPlxuICAgICAgICAgICAgICAgICAgICAgIDxwPnthY3RpdmVUZXJtLmRlc2NyaXB0aW9ufTwvcD5cbiAgICAgICAgICAgICAgICAgICAgPC8+XG4gICAgICAgICAgICAgICAgICApfVxuXHJcbiAgICAgICAgICAgICAgICAgIDxociAvPlxyXG4gICAgICAgICAgICAgICAgICBcclxuICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJnLW1ldGEtZ3JpZFwiPlxyXG4gICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZy1tZXRhLWNvbFwiPlxyXG4gICAgICAgICAgICAgICAgICAgICAgPGg0PuivjeebruaSruimgTwvaDQ+XHJcbiAgICAgICAgICAgICAgICAgICAgICA8ZGw+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxkdD7liIbnsbs8L2R0PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGQ+e2FjdGl2ZVRlcm0uY2F0ZWdvcnkgfHwgPHNwYW4gY2xhc3NOYW1lPVwiZy1tdXRlZFwiPuaaguaXoOiusOW9lTwvc3Bhbj59PC9kZD5cclxuICAgICAgICAgICAgICAgICAgICAgICAgXHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxkdD7lh7rlpITlhbjnsY08L2R0PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGQ+e2FjdGl2ZVRlcm0uc291cmNlQm9vayB8fCA8c3BhbiBjbGFzc05hbWU9XCJnLW11dGVkXCI+5pqC5peg6K6w5b2VPC9zcGFuPn08L2RkPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICBcclxuICAgICAgICAgICAgICAgICAgICAgICAgPGR0PuaXtuS7o+a6r+a6kDwvZHQ+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxkZD57YWN0aXZlVGVybS5keW5hc3R5UmFuZ2UgfHwgPHNwYW4gY2xhc3NOYW1lPVwiZy1tdXRlZFwiPuaaguaXoOiusOW9lTwvc3Bhbj59PC9kZD5cclxuICAgICAgICAgICAgICAgICAgICAgIDwvZGw+XHJcbiAgICAgICAgICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICAgICAgICAgICAgXHJcbiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJnLW1ldGEtY29sXCI+XHJcbiAgICAgICAgICAgICAgICAgICAgICA8aDQ+55u45raJ6K+45LmJPC9oND5cclxuICAgICAgICAgICAgICAgICAgICAgIDxkbD5cclxuICAgICAgICAgICAgICAgICAgICAgICAgPGR0PuWFs+iBlOivjeadoTwvZHQ+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxkZCBjbGFzc05hbWU9XCJnLXRhZ3NcIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICB7KGFjdGl2ZVRlcm0ucmVsYXRlZFRlcm1zIHx8IFtdKS5sZW5ndGggPiAwIFxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPyBhY3RpdmVUZXJtLnJlbGF0ZWRUZXJtcz8ubWFwKHJ0ID0+IDxzcGFuIGtleT17cnR9IGNsYXNzTmFtZT1cImctdGFnXCI+e3J0fTwvc3Bhbj4pXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA6IDxzcGFuIGNsYXNzTmFtZT1cImctbXV0ZWRcIj7mmoLml6DorrDlvZU8L3NwYW4+fVxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8L2RkPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICBcclxuICAgICAgICAgICAgICAgICAgICAgICAgPGR0PuWunuS9k+W6lOeUqDwvZHQ+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxkZCBjbGFzc05hbWU9XCJnLXRhZ3NcIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICB7KGFjdGl2ZVRlcm0ucmVsYXRlZEJ1aWxkaW5nVHlwZXMgfHwgW10pLmxlbmd0aCA+IDBcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgID8gYWN0aXZlVGVybS5yZWxhdGVkQnVpbGRpbmdUeXBlcz8ubWFwKHJiID0+IDxzcGFuIGtleT17cmJ9IGNsYXNzTmFtZT1cImctdGFnXCI+e3JifTwvc3Bhbj4pXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA6IDxzcGFuIGNsYXNzTmFtZT1cImctbXV0ZWRcIj7mmoLml6DorrDlvZU8L3NwYW4+fVxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8L2RkPlxyXG5cclxuICAgICAgICAgICAgICAgICAgICAgICAgPGR0PuWPr+WFpeevh+eroDwvZHQ+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxkZCBjbGFzc05hbWU9XCJnLXRhZ3NcIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICB7KGFjdGl2ZVRlcm0uY2hhcHRlcnMgfHwgW10pLmxlbmd0aCA+IDBcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgID8gYWN0aXZlVGVybS5jaGFwdGVycz8ubWFwKChjaGFwdGVyKSA9PiB7XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY29uc3Qgcm91dGUgPSByZXNvbHZlQ2hhcHRlclJvdXRlKGNoYXB0ZXIsIHByZXNlbnRNb2RlKVxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGlmICghcm91dGUpIHtcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHJldHVybiAoXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGtleT17Y2hhcHRlcn0gY2xhc3NOYW1lPVwiZy10YWdcIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB7Y2hhcHRlcn1cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9zcGFuPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKVxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIH1cclxuXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgcmV0dXJuIChcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxhXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGtleT17Y2hhcHRlcn1cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgaHJlZj17cm91dGV9XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cImctdGFnIGctdGFnLS1saW5rXCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg5YWle2NoYXB0ZXJ956+HIOKGl1xyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9hPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIClcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfSlcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDogPHNwYW4gY2xhc3NOYW1lPVwiZy1tdXRlZFwiPueLrOeri+ivjeadoTwvc3Bhbj59XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGQ+XHJcbiAgICAgICAgICAgICAgICAgICAgICA8L2RsPlxyXG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgIDwvYXJ0aWNsZT5cclxuICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICA8Lz5cclxuICAgICAgICApIDogKFxyXG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJnLXZpZXdlcl9fZW1wdHlcIj5cclxuICAgICAgICAgICAgPERvY3VtZW50SWNvbiAvPlxyXG4gICAgICAgICAgICA8cD7or7foh6rlt6bkvqfmi6nkuIDor43mnaE8L3A+XHJcbiAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICApfVxyXG4gICAgICA8L3NlY3Rpb24+XHJcbiAgICA8L2Rpdj5cclxuICApXHJcbn1cclxuIl0sImZpbGUiOiJFOi9wcm9qZWN0L0NoYW5nQmFpU2hhbjIwMjY0Qy9mcm9udGVuZC9zcmMvY29tcG9uZW50cy92aXN1YWxpemF0aW9ucy9BcmNoaXRlY3R1cmVHbG9zc2FyeUF0bGFzLnRzeCJ9

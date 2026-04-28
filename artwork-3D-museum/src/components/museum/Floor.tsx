@@ -13,7 +13,7 @@ const Floor: React.FC<FloorProps> = ({ width, length, position }) => {
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[width, length]} />
         <meshStandardMaterial 
-          color="#AAA69E" 
+          color="#BCB8B0" 
           roughness={0.68} 
           metalness={0} 
         />
@@ -24,7 +24,7 @@ const Floor: React.FC<FloorProps> = ({ width, length, position }) => {
         args={[width, length]}
         cellSize={1.4}
         cellThickness={0.35}
-        cellColor="#C9C5BC"
+        cellColor="#D5D1C9"
         sectionSize={1.4}
         sectionThickness={0}
         fadeDistance={18}

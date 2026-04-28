@@ -1,19 +1,29 @@
 .platform-shell {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 16% 12%, rgba(212, 168, 75, 0.12), transparent 26%),
-    radial-gradient(circle at 82% 16%, rgba(46, 82, 102, 0.08), transparent 24%),
-    linear-gradient(180deg, #FBF7EB 0%, var(--paper-100) 36%, #F2EAD8 100%);
+    radial-gradient(circle at 16% 12%, rgba(212, 168, 75, 0.06), transparent 26%),
+    radial-gradient(circle at 82% 16%, rgba(46, 82, 102, 0.04), transparent 24%),
+    linear-gradient(180deg, #FBF7F0 0%, #F8F3E8 36%, #F2EAD8 100%);
+  color: #1a1a1a;
+}
+
+.platform-shell--museum {
+  min-height: 100svh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #eefaff;
 }
 
 .museum-header {
   padding: 12px 56px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid rgba(26, 22, 18, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  background: rgba(247, 241, 225, 0.92);
+  background: rgba(251, 247, 240, 0.94);
+  backdrop-filter: blur(12px);
+  color: #1a1a1a;
 }
 
 .platform-brand {
@@ -49,6 +59,30 @@
   width: min(var(--container), calc(100% - 48px));
   margin: 0 auto;
   padding: 0 0 40px;
+}
+
+.platform-body--museum {
+  width: 100vw;
+  max-width: none;
+  min-height: 100svh;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: visible;
+}
+
+.platform-shell--museum::-webkit-scrollbar {
+  width: 8px;
+}
+
+.platform-shell--museum::-webkit-scrollbar-track {
+  background: rgba(226, 247, 255, 0.86);
+}
+
+.platform-shell--museum::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(0, 167, 216, 0.42), rgba(0, 191, 168, 0.46));
+  border-radius: 999px;
 }
 
 .platform-body:has(.platform-home) {
@@ -1606,7 +1640,7 @@
   position: fixed;
   inset: 0;
   z-index: 5000;
-  background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0d 100%);
+  background: radial-gradient(circle at center, #f7f1e1 0%, #efe3c6 100%);
   pointer-events: auto;
   overflow: hidden;
   display: flex;
@@ -1680,4 +1714,4 @@
   100% { transform: scale(0.8); opacity: 0.3; }
 }
 
-
+

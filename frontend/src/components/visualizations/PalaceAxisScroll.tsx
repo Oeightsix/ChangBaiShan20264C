@@ -27,9 +27,13 @@ function formatYear(item: PalaceAxisItem) {
   return '未知'
 }
 
-function buildPhotoCandidates(item: PalaceAxisItem) {
+function buildPhotoCandidates(item: PalaceAxisItem, archive?: ArchiveItem) {
   const candidates = new Set<string>()
   const aliases = [item.id, item.name_zh, ...(NODE_IMAGE_ALIASES[item.id] ?? [])]
+
+  archive?.images?.forEach((image) => {
+    if (image.src) candidates.add(image.src)
+  })
 
   aliases.forEach((alias) => {
     IMAGE_EXTENSIONS.forEach((ext) => {
@@ -37,6 +41,7 @@ function buildPhotoCandidates(item: PalaceAxisItem) {
     })
   })
 
+  candidates.add('/images/palace/紫禁城俯瞰.jpg')
   candidates.add('/images/palace/太和殿匾额.jpg')
   return Array.from(candidates)
 }
@@ -74,21 +79,23 @@ function PalacePhotoAsset({
   item,
   className,
   alt,
+  archive,
   loading = 'lazy',
   fetchPriority = 'auto',
 }: {
   item: PalaceAxisItem
   className: string
   alt: string
+  archive?: ArchiveItem
   loading?: 'lazy' | 'eager'
   fetchPriority?: 'high' | 'low' | 'auto'
 }) {
-  const sources = useMemo(() => buildPhotoCandidates(item), [item])
+  const sources = useMemo(() => buildPhotoCandidates(item, archive), [archive, item])
   const [sourceIndex, setSourceIndex] = useState(0)
 
   useEffect(() => {
     setSourceIndex(0)
-  }, [item.id])
+  }, [item.id, sources])
 
   const safeIndex = Math.min(sourceIndex, sources.length - 1)
   const source = sources[safeIndex]
@@ -440,6 +447,7 @@ export default function PalaceAxisScroll({ items, archives = [] }: PalaceAxisScr
             <div className="palace-axis-photo-stack" aria-label="紫禁城中轴实景照片叙事">
               {safeItems.map((item, index) => {
                 const isActive = index === boundedIndex
+                const archive = findArchiveForItem(item, archives)
 
                 return (
                   <div
@@ -451,6 +459,7 @@ export default function PalaceAxisScroll({ items, archives = [] }: PalaceAxisScr
                       item={item}
                       className="palace-axis-photo__img"
                       alt={`${item.name_zh}实景照片`}
+                      archive={archive}
                       loading={isActive || index < 2 ? 'eager' : 'lazy'}
                       fetchPriority={isActive ? 'high' : 'low'}
                     />
@@ -568,6 +577,7 @@ export default function PalaceAxisScroll({ items, archives = [] }: PalaceAxisScr
                   item={item}
                   className="palace-axis-mobile-photo"
                   alt={`${item.name_zh}实景照片`}
+                  archive={findArchiveForItem(item, archives)}
                   loading={index < 2 ? 'eager' : 'lazy'}
                   fetchPriority={index === 0 ? 'high' : 'low'}
                 />

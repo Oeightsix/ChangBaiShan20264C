@@ -6,6 +6,178 @@
 
 ---
 
+## 最新追加（2026-04-28 · 博物馆入口大屏首屏完整性重构）
+
+### 日期
+- 2026-04-28
+
+### 改动目标
+- 修正 `/platform/museum` 入口大屏首屏仍然裁切的问题。
+- 放弃“三列各三行”的挤压式布局，改为更适合首屏展示的六图结构。
+- 确保关系弦图、力导星座、词云图在面板内部完整可见。
+
+### 核心文件
+- `frontend/src/components/big-screen/BigScreenDashboard.tsx`
+- `frontend/src/styles/app-shell.css`
+- `frontend/src/pages/PlatformMuseumPage.tsx`
+- `frontend/src/styles/platform-shell.css`
+
+### 实现内容
+- 左列改为两图：`时空地形 Mesh`、`关系无向弦图`。
+- 中列改为两图：`古建筑数据星球`、`全库语义词云图`。
+- 右列改为两图：`极坐标完整度矩阵`、`知识力导星座`。
+- 删除首屏中的第三行压缩面板，避免弦图和星座图被面板高度裁切。
+- 中央星球 SVG 从裁切式 `slice` 改回 `meet`，防止节点被放大到溢出画面。
+- 大屏在常规视口下保持 `100svh` 固定首屏；低高度视口保留最小高度与滚动兜底。
+
+### 验证结果
+- 大屏相关局部 TypeScript 检查通过。
+- `frontend` 执行 `npm run build`：通过。
+- 构建仍保留既有提示：`/images/hero/hero_mist.png` 运行时引用提示、chunk 体积提示、vendor/react circular chunk 提示。
+
+---
+
+## 最新追加（2026-04-28 · 博物馆入口大屏真实数据摘要与词云补强）
+
+### 日期
+- 2026-04-28
+
+### 改动目标
+- 将 `/platform/museum` 入口大屏从“图形拼接”进一步推进为有真实数据摘要的数据可视化大屏。
+- 修复底部三块图表在视口底部被裁切、被 footer 压住的问题。
+- 增加真正可读的词云图，并继续避免与后续章节主装置重复。
+
+### 核心文件
+- `frontend/src/components/big-screen/BigScreenDashboard.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 每个图表面板新增数据摘要条，直接读取本地 JSON/GeoJSON 数据仓的运行时数据：
+  - Mesh：建筑样本数、平均海拔、平均降水、高频类型。
+  - 弦图：关系边、著作、人物、术语。
+  - 时间流 + 词云：时间段、累计记录、词云词元、高频词。
+  - 桥梁散点：桥梁样本、最大跨径、平均长度。
+  - 极坐标矩阵：字段数、章节数、档案完整率、Top 省域。
+  - 力导星座：节点池、关系边、技术标签。
+  - 雷达矩阵 + 素材环：建筑类型、素材就绪率、章节数。
+- 词云从纯粒子云升级为可读文字词云，词元来自档案、术语、著作、关系等现有数据源。
+- 大屏主区、面板、SVG、复合图容器统一增加 `min-height: 0` 与 `overflow: hidden`，压实底部裁切问题。
+- 大屏布局压缩为更稳的 `74px / 1fr / 42px` 三段式，降低 footer 对底部图表的挤压。
+
+### 验证结果
+- 大屏相关局部 TypeScript 检查通过。
+- `frontend` 执行 `npm run build`：通过。
+- 构建仍保留既有提示：`/images/hero/hero_mist.png` 运行时引用提示、chunk 体积提示、vendor/react circular chunk 提示。
+
+---
+
+## 最新追加（2026-04-28 · 博物馆入口大屏标题与整屏适配修正）
+
+### 日期
+- 2026-04-28
+
+### 改动目标
+- 修复 `/platform/museum` 大屏底部显示不完整的问题。
+- 去掉 museum 路由外层的 `Museum Catalog Interface · 2026 4C / 筑迹千年` 平台标题条和右下角浮动工具，保证入口页就是一个完整数据大屏。
+- 在保留高级图表拼接的基础上，补回必要图表标题、顶部六模块说明与图表交互提示。
+
+### 核心文件
+- `frontend/src/components/big-screen/BigScreenDashboard.tsx`
+- `frontend/src/components/platform/PlatformLayout.tsx`
+- `frontend/src/pages/PlatformMuseumPage.tsx`
+- `frontend/src/styles/app-shell.css`
+- `frontend/src/styles/platform-shell.css`
+
+### 实现内容
+- museum 路由新增 `platform-shell--museum / platform-body--museum`，外层头部和浮动问答工具不再渲染。
+- `PlatformMuseumPage` 改为真正 `100svh` 容器，移除按导航高度扣减造成的底部裁切。
+- 大屏改为 `header / main / footer` 三段式 `100%` 布局，图表主区使用 `minmax(0, 1fr)`，避免底部图表被挤出。
+- 顶部六个点击模块增加可见文字：数据总览、主样本、档案覆盖、语义索引、素材审阅、装配画像。
+- 各图表面板增加标题、副标题、点击/自动轮播状态和简短交互提示。
+- 底部模型坞增加可见标签，进入按钮改为可读的“进入 3D 博物馆”。
+- 去掉大屏顶部/底部偏黄色底色，统一为浅蓝白数据大屏背景。
+
+### 验证结果
+- 大屏相关局部 TypeScript 检查通过。
+- `frontend` 执行 `npm run build`：通过。
+- 构建仍保留既有提示：`/images/hero/hero_mist.png` 运行时引用提示、chunk 体积提示、vendor/react circular chunk 提示。
+
+---
+
+## 最新追加（2026-04-28 · 博物馆入口高级多图表大屏增强）
+
+### 日期
+- 2026-04-28
+
+### 改动目标
+- 将 `/platform/museum` 进入 3D 博物馆之前的入口页，进一步改成浅色多图表数据可视化大屏。
+- 页面可见层继续避免“证据 / 解释链 / 解释 / 说明”等口径，尽量保持无正文文字。
+- 增强图表模型的高级感与多样性，避免只是普通统计卡片拼接。
+
+### 核心文件
+- `frontend/src/components/big-screen/BigScreenDashboard.tsx`
+- `frontend/src/styles/app-shell.css`
+
+### 实现内容
+- 新增无文字语义粒子云 `SemanticParticleCloud`：从档案、术语、著作、关系语料 token 生成 pack cloud 粒子群，用图形表达词云权重，不在画面上显示词语文字。
+- 新增多维雷达小矩阵 `RadarGlyphMatrix`：按建筑类型聚合主样本，使用海拔、降水、温度、材料多样性、时间位置、空间离散度生成雷达 glyph。
+- 入口大屏现在组合展示：3D Mesh 地形面、无向弦图、时序流图、无文字语义云、中心数据球、等距三维散点、极坐标矩阵、力导关系星座、雷达 glyph、状态环。
+- 左下展板改为 `Stream + Cloud` 复合图；右下展板改为 `Radar + Rings` 复合图。
+- 补充浅色大屏样式：复合图栅格、粒子云 hover、雷达 glyph 线框与轻投影。
+
+### 验证结果
+- 大屏局部 TypeScript 检查通过。
+- 检索 `frontend/src/components/big-screen`：未发现“证据 / 解释链 / Evidence / 解释 / 说明”禁用口径。
+- `frontend` 执行 `npm run build`：通过。
+- 构建仍保留既有提示：`/images/hero/hero_mist.png` 运行时引用提示、chunk 体积提示、vendor/react circular chunk 提示。
+
+---
+
+## 最新追加（2026-04-28 · 博物馆入口数据图形大屏重构）
+
+### 日期
+- 2026-04-28
+
+### 改动目标
+- 修正 `/platform/museum` 入口大屏的项目定位与文案，不再出现旧地域口径。
+- 避免入口页重复后续章节的等高线、矩阵、知识网络、3D Mesh、河流管线、雷达等章节主装置。
+- 将入口页改为纯 Light 数据图形拼接大屏：中央球形数据装置、左右图形面板、底部模型坞、少量必要标题与数值标签。
+- 修复入口大屏中看起来像按钮但缺少明确交互反馈的问题。
+
+### 核心文件
+- `frontend/src/components/big-screen/BigScreenDashboard.tsx`
+- `frontend/src/components/big-screen/data/modelRegistry.ts`
+- `frontend/src/components/big-screen/data/transforms.ts`
+- `frontend/src/styles/app-shell.css`
+- `frontend/package.json`
+- `frontend/package-lock.json`
+- `package-lock.json`
+- `artwork-3D-museum/src/components/ui/PanoramaDashboard.tsx`
+- `frontend/public/museum/index.html`
+- `frontend/public/museum/assets/*`
+
+### 实现内容
+- 入口大屏标题统一为“筑迹千年 · 中国古建筑数字瞻览台”，副标题改为 `PRE-1911 CHINESE ARCHITECTURE DATA ATLAS`。
+- 移除入口页所有“证据 / 解释链 / Evidence / 解释 / 说明”口径，删除大段文字焦点面板，只保留数据图形与少量标签。
+- 顶部导航、底部模型坞、面板、自动轮播按钮全部改为可点击按钮或带明确点击反馈的交互区。
+- 数据挖掘范围从主样本、档案、传章语料扩展到构造词典、斗拱构件、屋顶等级、衙署游览、宫殿事件、全球宫殿、宫殿对照、桥梁施工、桥型、藏品图像等现有 JSON 小库。
+- 删除入口大屏目录中未挂载且会与章节内容重复的旧模型组件：弦图、力导网络、3D Mesh、河流管线、雷达、衙署时序、旧词云。
+- 3D 博物馆子项目备用 `PanoramaDashboard` 改为 Light 模式与“数据总览”口径，避免直接打开 `/museum/index.html` 时出现暗黑假大屏。
+- 更新前端包名与 lockfile 名称，移除包元数据中的旧仓库名口径。
+- 清理并重新覆盖 `frontend/public/museum/assets`，避免旧构建产物残留错误文案。
+
+### 验证结果
+- `frontend` 执行 `npm run build`：通过（仍存在既有 `/images/hero/hero_mist.png` 运行时引用提示、chunk 体积提示与 circular chunk 提示）。
+- `artwork-3D-museum` 执行 `npm run build`：通过（仍存在既有 `three-stdlib/lottie.js eval` 与 chunk 体积提示）。
+- 新增读取的 10 个 JSON 数据文件均通过 `JSON.parse` 校验。
+- 检索 `frontend/src/components/big-screen`、`artwork-3D-museum/src/components/ui/PanoramaDashboard.tsx` 与 `frontend/public/museum`：未发现“证据 / 解释链 / Evidence / 解释 / 说明”入口页禁用口径。
+
+### 待补项
+- 当前入口大屏已改为数据图形拼接风格，后续可继续按参考图微调面板比例、线条粗细与中央球形装置的 3D 质感。
+- 若后续继续扩充数据，应优先补“装置就绪数据”，而不是在入口页增加更多图表。
+
+---
+
 ## 最新追加（2026-04-24 · 传章知识图谱 v2 数据骨架）
 
 ### 日期
@@ -2137,15 +2309,15 @@
 1. `b0f2cb7` | 2026-04-22 00:19:55 +0800 | jjt | 居章节从 3×5 升到了 5×5，传 章节加了关系强度筛选，政 和 跨 章节把“实测”和“参照/补点”分开表达了
 2. `b8942e4` | 2026-04-21 23:50:35 +0800 | jjt | 极·礼制之巅部分加可视化
 3. `4e65ddf` | 2026-04-21 21:02:47 +0800 | Oeight | 删去说教文字，目录页，泳道图修改
-4. `463afec` | 2026-04-21 16:42:42 +0800 | jjt | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+4. `463afec` | 2026-04-21 16:42:42 +0800 | jjt | Merge branch 'master' of https://github.com/Oeightsix/<legacy-repo-name>
 5. `d18bfc8` | 2026-04-21 16:31:07 +0800 | Oeight | 再次优化
 6. `c75dd2b` | 2026-04-20 23:46:24 +0800 | Oeight | 粗略的插入了图片
 7. `662b076` | 2026-04-20 23:36:07 +0800 | Oeight | ReSTART (移除超大源数据文件)
-8. `6c146c1` | 2026-04-20 20:01:00 +0800 | jjt | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+8. `6c146c1` | 2026-04-20 20:01:00 +0800 | jjt | Merge branch 'master' of https://github.com/Oeightsix/<legacy-repo-name>
 9. `78dcce2` | 2026-04-20 09:45:30 +0800 | Oeight | 前端设计完毕，重新开始数据清理和数据收集
-10. `e528463` | 2026-04-19 17:23:04 +0800 | jjt | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+10. `e528463` | 2026-04-19 17:23:04 +0800 | jjt | Merge branch 'master' of https://github.com/Oeightsix/<legacy-repo-name>
 11. `c425597` | 2026-04-19 16:26:53 +0800 | Oeight | 简化整合
-12. `83d93f7` | 2026-04-19 15:42:31 +0800 | Fang Jinyi | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+12. `83d93f7` | 2026-04-19 15:42:31 +0800 | Fang Jinyi | Merge branch 'master' of https://github.com/Oeightsix/<legacy-repo-name>
 13. `c152fd4` | 2026-04-19 15:39:34 +0800 | Fang Jinyi | sunday完全简化但运行有错
 14. `2d43ed0` | 2026-04-19 13:17:27 +0800 | Oeight | zkr汇集本地文件与当前
 15. `ca12a03` | 2026-04-19 13:08:05 +0800 | Fang Jinyi | 早上最新
@@ -2173,7 +2345,7 @@
 37. `2f01a85` | 2026-04-13 19:09:34 +0800 | Oeight | [数据] 完成步骤1.1-1.5：解析国保名录、朝代标准化、筛选古建筑、自动分类
 38. `db25624` | 2026-04-13 19:01:41 +0800 | Oeight | [项目] 修正方案：赛事时间节点、排除范围、配色方案二、生存分析说明、交付物清单
 39. `83d5e30` | 2026-04-13 18:16:36 +0800 | Oeight | [项目] 初始化项目结构与任务规划
-40. `58e4ac6` | 2026-04-13 11:39:28 +0800 | Oeight | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+40. `58e4ac6` | 2026-04-13 11:39:28 +0800 | Oeight | Merge branch 'master' of https://github.com/Oeightsix/<legacy-repo-name>
 41. `331a877` | 2026-04-13 11:34:50 +0800 | Oeight | 5058
 42. `9ad4380` | 2026-04-12 22:44:21 +0800 | jjt | 四个完成
 43. `fcc49c8` | 2026-04-12 22:04:15 +0800 | jjt | DEM
@@ -2190,7 +2362,7 @@
 54. `ae95787` | 2026-04-11 17:31:18 +0800 | Oeight | 重写 README：补充数据目录详细说明
 55. `39b6aae` | 2026-04-11 17:27:53 +0800 | Oeight | 重组项目目录结构，清晰化文件命名
 56. `b5abc61` | 2026-04-11 16:27:06 +0800 | Oeight | Create README.md
-57. `804dc14` | 2026-04-11 16:25:05 +0800 | Oeight | Merge branch 'master' of https://github.com/Oeightsix/ChangBaiShan20264C
+57. `804dc14` | 2026-04-11 16:25:05 +0800 | Oeight | Merge branch 'master' of https://github.com/Oeightsix/<legacy-repo-name>
 58. `b021406` | 2026-04-11 16:22:45 +0800 | Oeight | 补全数据
 59. `b489a35` | 2026-04-11 15:55:35 +0800 | Weslie | Add files via upload
 60. `ace4c67` | 2026-04-11 15:46:50 +0800 | Oeight | Initial commit: 上传比赛通知和数据步骤
@@ -2281,3 +2453,4 @@
 - `china.json` / `china-old.json` 属于压缩编码坐标版本，暂未用于前端；当前采用的是标准 GeoJSON 的 `china-aliyun.json`。
 
 ---
+
