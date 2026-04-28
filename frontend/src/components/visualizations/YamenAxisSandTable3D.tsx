@@ -218,6 +218,23 @@ export default function YamenAxisSandTable3D({ layout, tourData, archives = [] }
     archives.find((archive) => archive.id === activeTour?.archive_id) ??
     archives[0] ??
     null
+  const activeCaseTour = tourData.sites.find((site) => site.archive_id === activeArchive?.id) ?? activeTour
+  const caseStops = activeCaseTour?.stops?.length
+    ? activeCaseTour.stops
+    : nodes.map((node) => ({
+        id: node.id,
+        name: node.name,
+        function: node.function,
+        zone: node.zone,
+        threshold: node.threshold,
+        publicness: node.publicness,
+        detail: node.detail,
+        ritual_signal: node.ritualSignal,
+      }))
+  const caseAveragePublicness = Math.round(
+    caseStops.reduce((sum, stop) => sum + stop.publicness, 0) / Math.max(caseStops.length, 1),
+  )
+  const caseZoneCount = new Set(caseStops.map((stop) => stop.zone)).size
   const activeImage = activeArchive?.images[0] ?? null
   const activeArchiveHasModel = activeArchive?.name.includes('直隶总督署') ?? false
 
@@ -644,9 +661,6 @@ export default function YamenAxisSandTable3D({ layout, tourData, archives = [] }
         <div className="yamen-3d__case-head">
           <span>Case Evidence</span>
           <h5>县衙实例分析</h5>
-          <p>
-            这里保留具体县衙案例，用真实档案、地点、年代和图像去支撑上方三维沙盘所展示的中轴门序与治理空间。
-          </p>
         </div>
         <div className="yamen-3d__case-tabs" role="tablist" aria-label="县衙实例切换">
           {archives.map((archive) => (
@@ -677,7 +691,7 @@ export default function YamenAxisSandTable3D({ layout, tourData, archives = [] }
           <p>
             {activeArchive?.intro_long ||
               activeArchive?.intro_short ||
-              activeTour?.subtitle ||
+              activeCaseTour?.subtitle ||
               '以具体县衙案例验证中轴门序、审理空间与后署空间的层层递进。'}
           </p>
           {activeArchive?.story ? <p>{activeArchive.story}</p> : null}
@@ -690,12 +704,39 @@ export default function YamenAxisSandTable3D({ layout, tourData, archives = [] }
         <div className="yamen-3d__case-meta">
           <div>
             <span>地域 / 年代</span>
-            <strong>{activeArchive ? `${activeArchive.province} / ${activeArchive.dynasty}` : activeTour?.subtitle ?? '县衙样本'}</strong>
+            <strong>{activeArchive ? `${activeArchive.province} / ${activeArchive.dynasty}` : activeCaseTour?.subtitle ?? '县衙样本'}</strong>
           </div>
           <div>
             <span>档案类型</span>
             <strong>{activeArchive?.type ?? '官府实例'}</strong>
           </div>
+          <section className="yamen-3d__case-chart" aria-label="县衙空间公开性剖面图">
+            <div className="yamen-3d__case-chart-head">
+              <span>空间公开性</span>
+              <strong>{caseAveragePublicness}</strong>
+            </div>
+            <svg viewBox="0 0 360 164" role="img">
+              <line x1="20" y1="118" x2="340" y2="118" />
+              {caseStops.map((stop, index) => {
+                const total = Math.max(caseStops.length, 1)
+                const barWidth = Math.min(28, 220 / total)
+                const gap = total > 1 ? (300 - barWidth * total) / (total - 1) : 0
+                const x = 30 + index * (barWidth + gap)
+                const height = Math.max(12, stop.publicness * 0.88)
+                const y = 118 - height
+                return (
+                  <g key={`${stop.id}-case-publicness`}>
+                    <rect x={x} y={y} width={barWidth} height={height} />
+                    <text x={x + barWidth / 2} y={y - 6} textAnchor="middle">{stop.publicness}</text>
+                    <text x={x + barWidth / 2} y="138" textAnchor="middle">{index + 1}</text>
+                  </g>
+                )
+              })}
+            </svg>
+            <p>
+              {caseStops.length} 个空间节点，覆盖 {caseZoneCount} 类功能分区；数值由前场公开性向后署私密性递减。
+            </p>
+          </section>
         </div>
       </section>
     </div>

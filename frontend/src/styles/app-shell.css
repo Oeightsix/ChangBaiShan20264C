@@ -3147,20 +3147,20 @@
 
 .yamen-3d__case-study {
   display: grid;
-  grid-template-columns: minmax(180px, 230px) minmax(220px, 0.8fr) minmax(0, 1.3fr) minmax(200px, 0.72fr);
-  gap: 14px;
+  grid-template-columns: minmax(170px, 210px) minmax(320px, 1.16fr) minmax(0, 1.14fr) minmax(260px, 0.86fr);
+  gap: 12px;
   align-items: stretch;
   border: 1px solid rgba(26, 22, 18, 0.1);
   background:
     linear-gradient(90deg, rgba(255, 255, 255, 0.68), rgba(247, 241, 225, 0.7)),
     rgba(255, 255, 255, 0.46);
-  padding: 14px;
+  padding: 12px;
 }
 
 .yamen-3d__case-head {
   grid-column: 1 / -1;
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 
 .yamen-3d__case-head span {
@@ -3227,7 +3227,7 @@
 }
 
 .yamen-3d__case-media {
-  min-height: 150px;
+  min-height: 230px;
   overflow: hidden;
   background: rgba(26, 22, 18, 0.06);
 }
@@ -3235,14 +3235,14 @@
 .yamen-3d__case-media img {
   width: 100%;
   height: 100%;
-  min-height: 150px;
+  min-height: 230px;
   object-fit: cover;
   display: block;
 }
 
 .yamen-3d__case-placeholder {
   height: 100%;
-  min-height: 150px;
+  min-height: 230px;
   display: grid;
   place-items: center;
   align-content: center;
@@ -3253,8 +3253,15 @@
 .yamen-3d__case-copy,
 .yamen-3d__case-meta {
   display: grid;
-  align-content: start;
   gap: 8px;
+}
+
+.yamen-3d__case-copy {
+  align-content: center;
+}
+
+.yamen-3d__case-meta {
+  align-content: start;
 }
 
 .yamen-3d__case-copy span,
@@ -3273,14 +3280,14 @@
 }
 
 .yamen-3d__case-copy h5 {
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.28;
 }
 
 .yamen-3d__case-copy p {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: 13.5px;
+  line-height: 1.76;
   color: var(--ink-600);
 }
 
@@ -3315,6 +3322,7 @@
 
 .yamen-3d__case-meta {
   gap: 10px;
+  grid-template-rows: auto auto minmax(0, 1fr);
 }
 
 .yamen-3d__case-meta div {
@@ -3324,14 +3332,67 @@
   border-bottom: 1px solid rgba(26, 22, 18, 0.08);
 }
 
-.yamen-3d__case-meta div:last-child {
+.yamen-3d__case-meta div:nth-of-type(2) {
   border-bottom: 0;
   padding-bottom: 0;
 }
 
 .yamen-3d__case-meta strong {
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.yamen-3d__case-chart {
+  min-height: 204px;
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(26, 22, 18, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(237, 231, 211, 0.5)),
+    rgba(255, 255, 255, 0.38);
+}
+
+.yamen-3d__case-chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.yamen-3d__case-chart-head strong {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  color: var(--color-yamen);
+}
+
+.yamen-3d__case-chart svg {
+  width: 100%;
+  min-height: 128px;
+  display: block;
+}
+
+.yamen-3d__case-chart line {
+  stroke: rgba(26, 22, 18, 0.16);
+  stroke-dasharray: 3 5;
+}
+
+.yamen-3d__case-chart rect {
+  fill: rgba(107, 142, 107, 0.74);
+  rx: 3px;
+}
+
+.yamen-3d__case-chart text {
+  font-size: 10px;
+  fill: rgba(61, 51, 41, 0.72);
+}
+
+.yamen-3d__case-chart p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-600);
 }
 
 .yamen-tour,
@@ -13092,12 +13153,16 @@
   }
 
   .yamen-3d__case-study {
-    grid-template-columns: minmax(170px, 220px) minmax(180px, 0.7fr) minmax(0, 1fr);
+    grid-template-columns: minmax(160px, 210px) minmax(260px, 1fr) minmax(0, 1fr);
   }
 
   .yamen-3d__case-meta {
     grid-column: 3;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .yamen-3d__case-chart {
+    grid-column: 1 / -1;
   }
 
   .governor-model__layout {
@@ -13370,6 +13435,10 @@
   .yamen-3d__case-meta {
     grid-column: auto;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yamen-3d__case-chart {
+    grid-column: auto;
   }
 
   .governor-model {
