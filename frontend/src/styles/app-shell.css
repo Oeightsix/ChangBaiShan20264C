@@ -214,8 +214,11 @@
 
 .theme-story-page--chapter4 .sig-vis,
 .theme-story-page--chapter5 .sig-vis {
+  align-self: center;
   width: 100vw;
-  margin-left: calc(-50vw + 50%);
+  max-width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  transform: none;
 }
 
 .theme-story-page--chapter4 .ch-wall-label,
@@ -320,8 +323,13 @@
 
 .sig-vis {
   position: relative;
+  align-self: center;
+  box-sizing: border-box;
   width: 100vw;
-  margin-left: calc(-50vw + 50%);
+  max-width: 100vw;
+  left: auto;
+  margin-inline: calc(50% - 50vw);
+  transform: none;
   height: 80vh;
   min-height: 80vh;
   overflow: hidden;
@@ -18602,4 +18610,193 @@
   .theme-story-page--chapter4 .data-display-case--axis-scroll .palace-axis-desktop {
     grid-template-columns: minmax(560px, 1fr) minmax(260px, 300px);
   }
+}
+
+/* Keep chapter content bands consistent with the final chapter. */
+.theme-story-page--chapter3 .theme-story-section,
+.theme-story-page--chapter4 .theme-story-section,
+.theme-story-page--chapter5 .theme-story-section,
+.theme-story-page--chapter3 .data-display-case,
+.theme-story-page--chapter4 .data-display-case,
+.theme-story-page--chapter5 .data-display-case,
+.theme-story-page--chapter3 .section-label,
+.theme-story-page--chapter4 .section-label,
+.theme-story-page--chapter5 .section-label {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 1680px !important;
+  margin-inline: auto !important;
+}
+
+.theme-story-page--chapter4 .data-display-case--axis-scroll {
+  max-width: 1680px !important;
+}
+
+@media (max-width: 1728px) {
+  .theme-story-page--chapter3 .theme-story-section,
+  .theme-story-page--chapter4 .theme-story-section,
+  .theme-story-page--chapter5 .theme-story-section,
+  .theme-story-page--chapter3 .data-display-case,
+  .theme-story-page--chapter4 .data-display-case,
+  .theme-story-page--chapter5 .data-display-case,
+  .theme-story-page--chapter3 .section-label,
+  .theme-story-page--chapter4 .section-label,
+  .theme-story-page--chapter5 .section-label {
+    max-width: calc(100vw - 48px) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .theme-story-page--chapter3 .theme-story-section,
+  .theme-story-page--chapter4 .theme-story-section,
+  .theme-story-page--chapter5 .theme-story-section,
+  .theme-story-page--chapter3 .data-display-case,
+  .theme-story-page--chapter4 .data-display-case,
+  .theme-story-page--chapter5 .data-display-case,
+  .theme-story-page--chapter3 .section-label,
+  .theme-story-page--chapter4 .section-label,
+  .theme-story-page--chapter5 .section-label {
+    max-width: calc(100vw - 28px) !important;
+  }
+}
+
+.theme-story-page--chapter5 .data-display-case--bridge-spatial-context .viz-grid,
+.theme-story-page--chapter5 .data-display-case--bridge-scale-environment .viz-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  justify-content: initial !important;
+  gap: 24px !important;
+  width: 100% !important;
+  max-width: var(--container) !important;
+}
+
+.theme-story-page--chapter5 .data-display-case--bridge-spatial-context .chart-card,
+.theme-story-page--chapter5 .data-display-case--bridge-scale-environment .chart-card {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 100%;
+}
+
+@media (max-width: 920px) {
+  .theme-story-page--chapter5 .data-display-case--bridge-spatial-context .viz-grid,
+  .theme-story-page--chapter5 .data-display-case--bridge-scale-environment .viz-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Match chapter 3-5 installation widths to chapter 6 (传·营造之道). */
+.theme-story-page--chapter3 .theme-story-section,
+.theme-story-page--chapter4 .theme-story-section,
+.theme-story-page--chapter5 .theme-story-section,
+.theme-story-page--chapter3 .data-display-case,
+.theme-story-page--chapter4 .data-display-case,
+.theme-story-page--chapter5 .data-display-case,
+.theme-story-page--chapter3 .section-label,
+.theme-story-page--chapter4 .section-label,
+.theme-story-page--chapter5 .section-label,
+.theme-story-page--chapter3 .theme-story-section__content,
+.theme-story-page--chapter4 .theme-story-section__content,
+.theme-story-page--chapter5 .theme-story-section__content,
+.theme-story-page--chapter3 .viz-grid,
+.theme-story-page--chapter4 .viz-grid,
+.theme-story-page--chapter5 .viz-grid,
+.theme-story-page--chapter3 .chart-card,
+.theme-story-page--chapter4 .chart-card,
+.theme-story-page--chapter5 .chart-card,
+.theme-story-page--chapter3 .viz-card,
+.theme-story-page--chapter4 .viz-card,
+.theme-story-page--chapter5 .viz-card {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: var(--container) !important;
+  margin-inline: auto !important;
+}
+
+.theme-story-page--chapter4 .data-display-case--axis-scroll {
+  max-width: var(--container) !important;
+}
+
+.theme-story-page--chapter4 .data-display-case--axis-scroll .palace-axis-scrollama {
+  max-width: 100% !important;
+}
+
+@media (max-width: 1328px) {
+  .theme-story-page--chapter3 .theme-story-section,
+  .theme-story-page--chapter4 .theme-story-section,
+  .theme-story-page--chapter5 .theme-story-section,
+  .theme-story-page--chapter3 .data-display-case,
+  .theme-story-page--chapter4 .data-display-case,
+  .theme-story-page--chapter5 .data-display-case,
+  .theme-story-page--chapter3 .section-label,
+  .theme-story-page--chapter4 .section-label,
+  .theme-story-page--chapter5 .section-label,
+  .theme-story-page--chapter3 .theme-story-section__content,
+  .theme-story-page--chapter4 .theme-story-section__content,
+  .theme-story-page--chapter5 .theme-story-section__content,
+  .theme-story-page--chapter3 .viz-grid,
+  .theme-story-page--chapter4 .viz-grid,
+  .theme-story-page--chapter5 .viz-grid,
+  .theme-story-page--chapter3 .chart-card,
+  .theme-story-page--chapter4 .chart-card,
+  .theme-story-page--chapter5 .chart-card,
+  .theme-story-page--chapter3 .viz-card,
+  .theme-story-page--chapter4 .viz-card,
+  .theme-story-page--chapter5 .viz-card {
+    max-width: calc(100vw - 48px) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .theme-story-page--chapter3 .theme-story-section,
+  .theme-story-page--chapter4 .theme-story-section,
+  .theme-story-page--chapter5 .theme-story-section,
+  .theme-story-page--chapter3 .data-display-case,
+  .theme-story-page--chapter4 .data-display-case,
+  .theme-story-page--chapter5 .data-display-case,
+  .theme-story-page--chapter3 .section-label,
+  .theme-story-page--chapter4 .section-label,
+  .theme-story-page--chapter5 .section-label,
+  .theme-story-page--chapter3 .theme-story-section__content,
+  .theme-story-page--chapter4 .theme-story-section__content,
+  .theme-story-page--chapter5 .theme-story-section__content,
+  .theme-story-page--chapter3 .viz-grid,
+  .theme-story-page--chapter4 .viz-grid,
+  .theme-story-page--chapter5 .viz-grid,
+  .theme-story-page--chapter3 .chart-card,
+  .theme-story-page--chapter4 .chart-card,
+  .theme-story-page--chapter5 .chart-card,
+  .theme-story-page--chapter3 .viz-card,
+  .theme-story-page--chapter4 .viz-card,
+  .theme-story-page--chapter5 .viz-card {
+    max-width: calc(100vw - 28px) !important;
+  }
+}
+
+.theme-story-page--chapter4 .data-display-case--architectural-hierarchy,
+.theme-story-page--chapter4 .data-display-case--architectural-hierarchy .theme-story-section__content,
+.theme-story-page--chapter4 .data-display-case--architectural-hierarchy .viz-grid,
+.theme-story-page--chapter4 .data-display-case--architectural-hierarchy .viz-card,
+.theme-story-page--chapter4 .data-display-case--architectural-hierarchy .viz-card__content,
+.theme-story-page--chapter4 .data-display-case--architectural-hierarchy .palace-hierarchy {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: var(--container) !important;
+  margin-inline: auto !important;
+}
+
+.theme-story-page--chapter4 .data-display-case--architectural-hierarchy .viz-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: stretch !important;
+}
+
+.theme-story-page--chapter4 .data-display-case--architectural-hierarchy .viz-card {
+  max-width: none !important;
+}
+
+.theme-story-page--chapter4 .data-display-case--architectural-hierarchy .palace-hierarchy {
+  max-width: 100% !important;
+  min-width: 0 !important;
 }
