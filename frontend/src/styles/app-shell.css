@@ -11820,7 +11820,7 @@
 }
 
 .achievement-compass__layout--government {
-  grid-template-columns: minmax(0, 0.95fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(230px, 0.72fr) minmax(320px, 0.98fr) minmax(300px, 0.88fr);
 }
 
 .achievement-government-list {
@@ -11869,6 +11869,262 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--ink-600);
+}
+
+.achievement-government-viz {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(235, 229, 210, 0.24)),
+    linear-gradient(90deg, rgba(107, 142, 107, 0.06), rgba(176, 141, 76, 0.04));
+  padding: 14px;
+  overflow: hidden;
+}
+
+.achievement-government-viz__radar {
+  position: relative;
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+}
+
+.achievement-government-viz__radar svg {
+  width: min(100%, 360px);
+  height: auto;
+  display: block;
+}
+
+.achievement-government-viz__ring {
+  fill: none;
+  stroke: rgba(26, 22, 18, 0.1);
+  stroke-width: 1;
+}
+
+.achievement-government-viz__axis {
+  stroke: rgba(26, 22, 18, 0.12);
+  stroke-width: 1;
+}
+
+.achievement-government-viz__area {
+  fill: rgba(107, 142, 107, 0.2);
+  stroke: rgba(68, 122, 138, 0.72);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.achievement-government-viz__active-line {
+  stroke: rgba(176, 141, 76, 0.82);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.achievement-government-viz__core,
+.achievement-government-viz__dot {
+  fill: #447a8a;
+}
+
+.achievement-government-viz__hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.achievement-government-viz__hit:focus-visible .achievement-government-viz__dot,
+.achievement-government-viz__dot.is-active {
+  fill: #b08d4c;
+  stroke: rgba(26, 22, 18, 0.54);
+  stroke-width: 2;
+}
+
+.achievement-government-viz__label {
+  fill: var(--ink-500);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  dominant-baseline: middle;
+}
+
+.achievement-government-viz__label.is-active {
+  fill: var(--ink-900);
+  font-weight: 700;
+}
+
+.achievement-government-viz__score {
+  position: absolute;
+  inset: auto auto 18px 18px;
+  width: 92px;
+  border: 1px solid rgba(26, 22, 18, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 9px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.achievement-government-viz__score span,
+.achievement-government-viz__metrics span {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.achievement-government-viz__score strong {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--ink-900);
+}
+
+.achievement-government-viz__metrics {
+  display: grid;
+  gap: 8px;
+}
+
+.achievement-government-viz__metrics div {
+  display: grid;
+  grid-template-columns: 76px 42px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.achievement-government-viz__metrics strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--ink-900);
+}
+
+.achievement-government-viz__metrics i {
+  height: 8px;
+  display: block;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: linear-gradient(90deg, rgba(107, 142, 107, 0.82), rgba(176, 141, 76, 0.72));
+}
+
+.achievement-government-sources {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(26, 22, 18, 0.08);
+}
+
+.achievement-government-sources__head,
+.achievement-government-sources__active {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.achievement-government-sources__head span,
+.achievement-government-sources__active span {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.achievement-government-sources__head strong,
+.achievement-government-sources__active strong {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-800);
+  text-align: right;
+}
+
+.achievement-government-sources__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.achievement-government-sources__grid button {
+  min-width: 0;
+  min-height: 94px;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.46);
+  padding: 10px;
+  text-align: left;
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base),
+    transform var(--transition-base);
+}
+
+.achievement-government-sources__grid button:hover,
+.achievement-government-sources__grid button.is-active {
+  border-color: rgba(68, 122, 138, 0.3);
+  background: rgba(255, 255, 255, 0.72);
+  transform: translateY(-1px);
+}
+
+.achievement-government-sources__grid span {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-900);
+}
+
+.achievement-government-sources__grid strong {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  color: #447a8a;
+}
+
+.achievement-government-sources__grid em {
+  font-style: normal;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--ink-500);
+}
+
+.achievement-government-sources__active {
+  padding: 9px 10px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.achievement-government-viz__switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.achievement-government-viz__switches button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  background: rgba(255, 255, 255, 0.42);
+  padding: 5px 8px;
+}
+
+.achievement-government-viz__switches button.is-active,
+.achievement-government-viz__switches button:hover {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(68, 122, 138, 0.3);
+}
+
+.achievement-government-viz__switches span {
+  width: 7px;
+  height: 7px;
+  display: block;
+  border-radius: 999px;
+  background: rgba(68, 122, 138, 0.62);
+}
+
+.achievement-government-viz__switches button.is-active span {
+  background: #b08d4c;
+}
+
+.achievement-government-viz__switches strong {
+  font-size: 11px;
+  color: var(--ink-700);
 }
 
 .achievement-matrix {
