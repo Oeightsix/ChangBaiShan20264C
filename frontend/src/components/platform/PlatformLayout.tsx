@@ -4,6 +4,7 @@ import { PLATFORM_GROUPS, getPlatformPageBySlug } from '../../content/platformSi
 import { toModeRoute } from '../../utils/routeMode'
 import ChapterSidebar from '../ui/ChapterSidebar'
 import AskAncientArch from './AskAncientArch'
+import ChapterSwitcher from './ChapterSwitcher'
 import CommandPalette from './CommandPalette'
 
 export default function PlatformLayout({ presentMode = false }: { presentMode?: boolean }) {
@@ -53,6 +54,7 @@ export default function PlatformLayout({ presentMode = false }: { presentMode?: 
 
       {!presentMode && !isMuseumPage ? (
         <div className="platform-floating-tools" aria-label="展厅辅助入口">
+          <ChapterSwitcher presentMode={presentMode} />
           <AskAncientArch presentMode={presentMode} showTrigger />
           <CommandPalette presentMode={presentMode} showTrigger={false} />
         </div>
