@@ -14,6 +14,7 @@ interface YamenTimeMachineProps {
   initialYear?: number
   initialTypeFilter?: string
   initialStatusFilter?: string
+  detailContent?: React.ReactNode
 }
 
 type ProvinceFeature = GeoJSON.Feature<GeoJSON.Geometry, ChinaProvinceFeatureProperties>
@@ -358,6 +359,7 @@ export default function YamenTimeMachine({
   initialYear,
   initialTypeFilter = 'all',
   initialStatusFilter = 'all',
+  detailContent,
 }: YamenTimeMachineProps) {
   const [playing, setPlaying] = useState(false)
   const [typeFilter, setTypeFilter] = useState<string>(initialTypeFilter)
@@ -683,83 +685,87 @@ export default function YamenTimeMachine({
       </div>
 
       <div className="yamen-time-machine__layout">
-        <div className="yamen-time-machine__map-wrap">
-          <svg
-            viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-            className="yamen-time-machine__svg"
-            role="img"
-            aria-label="中国县治网络时光机地图"
-          >
-            <defs>
-              <linearGradient id="yamenMapBg" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="rgba(255,255,255,0.92)" />
-                <stop offset="100%" stopColor="rgba(238,230,210,0.88)" />
-              </linearGradient>
-            </defs>
+        <div className="yamen-time-machine__main">
+          <div className="yamen-time-machine__map-wrap">
+            <svg
+              viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+              className="yamen-time-machine__svg"
+              role="img"
+              aria-label="中国县治网络时光机地图"
+            >
+              <defs>
+                <linearGradient id="yamenMapBg" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.92)" />
+                  <stop offset="100%" stopColor="rgba(238,230,210,0.88)" />
+                </linearGradient>
+              </defs>
 
-            <rect x={0} y={0} width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#yamenMapBg)" />
+              <rect x={0} y={0} width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#yamenMapBg)" />
 
-            <g>
-              {mainlandGeo.features.map((feature) => (
-                <path
-                  key={feature.properties.adcode}
-                  d={path(feature as never) ?? ''}
-                  className="yamen-time-machine__province"
-                />
-              ))}
-            </g>
-
-            <g>
-              {projectedRecords.map((record) => {
-                const rawType = getRecordType(record)
-                const typeGroup = getRecordTypeGroup(record)
-                const color = typeGroup.color ?? TYPE_COLORS[rawType] ?? '#7E756A'
-                const radius = record.isSelected
-                  ? 6
-                  : record.record_kind === 'curated_yamen'
-                    ? 3.9
-                    : record.status === 'active'
-                      ? 2.8
-                      : 2.25
-
-                return (
-                  <circle
-                    key={`${record.site_id}-${year}`}
-                    cx={record.x}
-                    cy={record.y}
-                    r={radius}
-                    fill={color}
-                    fillOpacity={record.isSelected ? 0.96 : record.record_kind === 'curated_yamen' ? 0.72 : 0.34}
-                    stroke={record.isSelected ? 'rgba(26,22,18,0.72)' : 'rgba(255,255,255,0.44)'}
-                    strokeWidth={record.isSelected ? 1.3 : record.record_kind === 'curated_yamen' ? 0.9 : 0.35}
-                    className={`yamen-time-machine__point${record.isSelected ? ' is-selected' : ''}`}
-                    onClick={() => handleSelectSite(record.site_id)}
-                  >
-                    <title>{`${record.name} · ${typeGroup.label} / ${rawType} · ${formatYearRange(
-                      record.start_year,
-                      record.end_year,
-                    )}`}</title>
-                  </circle>
-                )
-              })}
-            </g>
-
-            {selectedPoints.slice(0, 1).map((record) => (
-              <g key={`label-${record.site_id}`}>
-                <line
-                  x1={record.x + 10}
-                  x2={record.x + 60}
-                  y1={record.y - 10}
-                  y2={record.y - 28}
-                  stroke="rgba(61,51,41,0.54)"
-                  strokeWidth="1.2"
-                />
-                <text x={record.x + 66} y={record.y - 32} className="yamen-time-machine__focus-label">
-                  {focusTitle}
-                </text>
+              <g>
+                {mainlandGeo.features.map((feature) => (
+                  <path
+                    key={feature.properties.adcode}
+                    d={path(feature as never) ?? ''}
+                    className="yamen-time-machine__province"
+                  />
+                ))}
               </g>
-            ))}
-          </svg>
+
+              <g>
+                {projectedRecords.map((record) => {
+                  const rawType = getRecordType(record)
+                  const typeGroup = getRecordTypeGroup(record)
+                  const color = typeGroup.color ?? TYPE_COLORS[rawType] ?? '#7E756A'
+                  const radius = record.isSelected
+                    ? 6
+                    : record.record_kind === 'curated_yamen'
+                      ? 3.9
+                      : record.status === 'active'
+                        ? 2.8
+                        : 2.25
+
+                  return (
+                    <circle
+                      key={`${record.site_id}-${year}`}
+                      cx={record.x}
+                      cy={record.y}
+                      r={radius}
+                      fill={color}
+                      fillOpacity={record.isSelected ? 0.96 : record.record_kind === 'curated_yamen' ? 0.72 : 0.34}
+                      stroke={record.isSelected ? 'rgba(26,22,18,0.72)' : 'rgba(255,255,255,0.44)'}
+                      strokeWidth={record.isSelected ? 1.3 : record.record_kind === 'curated_yamen' ? 0.9 : 0.35}
+                      className={`yamen-time-machine__point${record.isSelected ? ' is-selected' : ''}`}
+                      onClick={() => handleSelectSite(record.site_id)}
+                    >
+                      <title>{`${record.name} · ${typeGroup.label} / ${rawType} · ${formatYearRange(
+                        record.start_year,
+                        record.end_year,
+                      )}`}</title>
+                    </circle>
+                  )
+                })}
+              </g>
+
+              {selectedPoints.slice(0, 1).map((record) => (
+                <g key={`label-${record.site_id}`}>
+                  <line
+                    x1={record.x + 10}
+                    x2={record.x + 60}
+                    y1={record.y - 10}
+                    y2={record.y - 28}
+                    stroke="rgba(61,51,41,0.54)"
+                    strokeWidth="1.2"
+                  />
+                  <text x={record.x + 66} y={record.y - 32} className="yamen-time-machine__focus-label">
+                    {focusTitle}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          </div>
+
+          {detailContent ? <div className="yamen-time-machine__detail">{detailContent}</div> : null}
         </div>
 
         <aside className="yamen-time-machine__panel">

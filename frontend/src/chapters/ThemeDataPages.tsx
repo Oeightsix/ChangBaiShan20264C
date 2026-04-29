@@ -1019,10 +1019,12 @@ export function ThemeGovernmentPage() {
               provinces={provinces}
               activeSiteId={activeGovernanceSiteId}
               onSelectSite={setActiveGovernanceSiteId}
-            />
-            <GovernanceEventStrip
-              data={yamenTimeMachine}
-              activeSiteId={activeGovernanceSiteId}
+              detailContent={
+                <GovernanceEventStrip
+                  data={yamenTimeMachine}
+                  activeSiteId={activeGovernanceSiteId}
+                />
+              }
             />
           </div>
         ),
