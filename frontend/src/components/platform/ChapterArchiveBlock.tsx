@@ -9,6 +9,32 @@ function getUniqueOptions(items: ArchiveItem[], getValue: (item: ArchiveItem) =>
   )
 }
 
+const EXCLUDED_ARCHIVE_NAMES = ['西安钟楼', '鼓楼', '瞻园']
+const ALL_DYNASTIES = '全部朝代'
+const ALL_PROVINCES = '全部地区'
+
+function shouldShowArchiveItem(item: ArchiveItem) {
+  return !EXCLUDED_ARCHIVE_NAMES.some((name) => item.name.includes(name))
+}
+
+function countItems(items: ArchiveItem[], getValue: (item: ArchiveItem) => string) {
+  const counts = new Map<string, number>()
+
+  items.forEach((item) => {
+    const key = getValue(item)
+    if (!key) return
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  })
+
+  return Array.from(counts.entries())
+    .map(([label, value]) => ({ label, value }))
+    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, 'zh-CN'))
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value))
+}
+
 function ArchiveImageFrame({
   image,
   fallbackTitle,
@@ -45,12 +71,99 @@ function ArchiveImageFrame({
   )
 }
 
+function ArchiveDataViz({
+  items,
+  activeItemId,
+  onSelectItem,
+}: {
+  items: ArchiveItem[]
+  activeItemId: string
+  onSelectItem: (id: string) => void
+}) {
+  const provinceCounts = useMemo(() => countItems(items, (item) => item.province).slice(0, 8), [items])
+  const dynastyCounts = useMemo(() => countItems(items, (item) => item.dynasty), [items])
+  const maxProvinceCount = Math.max(1, ...provinceCounts.map((item) => item.value))
+  const maxDynastyCount = Math.max(1, ...dynastyCounts.map((item) => item.value))
+  const mappedItems = items.filter((item) => item.coords?.lng !== null && item.coords?.lat !== null)
+
+  return (
+    <section className="chapter-archive-viz" aria-label="典藏档案可视化概览">
+      <div className="chapter-archive-viz__head">
+        <div>
+          <span>Archive Overview</span>
+          <h4>官府典藏的时间与地域分布</h4>
+        </div>
+        <strong>{items.length} 处</strong>
+      </div>
+
+      <div className="chapter-archive-viz__body">
+        <div className="chapter-archive-map" aria-label="档案坐标分布">
+          <svg viewBox="0 0 360 230" role="img">
+            <path
+              className="chapter-archive-map__shape"
+              d="M57 72 C88 35 151 26 204 38 C266 53 313 83 326 126 C341 177 292 206 221 205 C157 204 86 194 54 154 C33 128 35 95 57 72 Z"
+            />
+            <path className="chapter-archive-map__route" d="M76 150 C126 120 162 102 205 92 C245 82 281 91 312 122" />
+          </svg>
+          {mappedItems.map((item, index) => {
+            const lng = item.coords?.lng ?? 104
+            const lat = item.coords?.lat ?? 35
+            const clusterOffset = ((index % 7) - 3) * 0.45
+            const rowOffset = ((Math.floor(index / 7) % 3) - 1) * 0.55
+            const x = clamp(18 + ((lng - 78) / (130 - 78)) * 62 + clusterOffset, 14, 82)
+            const projectedY = 80 - ((lat - 20) / (48 - 20)) * 54 + rowOffset
+            const rightEdgeTopGuard = x > 70 ? 31 + (x - 70) * 0.72 : 22
+            const y = clamp(Math.max(projectedY, rightEdgeTopGuard), 24, 82)
+            const isActive = item.id === activeItemId
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`chapter-archive-map__point${isActive ? ' is-active' : ''}`}
+                style={{ left: `${x}%`, top: `${y}%` }}
+                onClick={() => onSelectItem(item.id)}
+                aria-label={`查看${item.name}`}
+                title={item.name}
+              />
+            )
+          })}
+        </div>
+
+        <div className="chapter-archive-bars" aria-label="地区数量排行">
+          <span>地区聚集</span>
+          {provinceCounts.map((item) => (
+            <button key={item.label} type="button" className="chapter-archive-bar" title={`${item.label} ${item.value} 处`}>
+              <em>{item.label.replace(/省|壮族自治区|维吾尔自治区|自治区/g, '')}</em>
+              <i style={{ transform: `scaleX(${item.value / maxProvinceCount})` }} />
+              <strong>{item.value}</strong>
+            </button>
+          ))}
+        </div>
+
+        <div className="chapter-archive-era" aria-label="年代分布">
+          <span>年代层次</span>
+          <div className="chapter-archive-era__grid">
+            {dynastyCounts.map((item) => (
+              <div key={item.label} className="chapter-archive-era__item">
+                <b style={{ height: `${36 + (item.value / maxDynastyCount) * 76}px` }} />
+                <strong>{item.value}</strong>
+                <em>{item.label}</em>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function ChapterArchiveBlock({ chapterId }: { chapterId: string }) {
   const [archive, setArchive] = useState<ChapterArchiveData | null>(null)
   const [activeItemId, setActiveItemId] = useState<string>('')
   const [query, setQuery] = useState('')
-  const [dynastyFilter, setDynastyFilter] = useState('全部朝代')
-  const [provinceFilter, setProvinceFilter] = useState('全部地区')
+  const [dynastyFilter, setDynastyFilter] = useState(ALL_DYNASTIES)
+  const [provinceFilter, setProvinceFilter] = useState(ALL_PROVINCES)
 
   useEffect(() => {
     let mounted = true
@@ -69,7 +182,7 @@ export default function ChapterArchiveBlock({ chapterId }: { chapterId: string }
     }
   }, [chapterId])
 
-  const items = archive?.items ?? []
+  const items = useMemo(() => (archive?.items ?? []).filter(shouldShowArchiveItem), [archive])
   const dynastyOptions = useMemo(() => getUniqueOptions(items, (item) => item.dynasty), [items])
   const provinceOptions = useMemo(() => getUniqueOptions(items, (item) => item.province), [items])
   const normalizedQuery = query.trim().toLowerCase()
@@ -82,8 +195,8 @@ export default function ChapterArchiveBlock({ chapterId }: { chapterId: string }
           [item.name, item.province, item.dynasty, item.type, item.intro_short, item.intro_long, item.story]
             .filter(Boolean)
             .some((value) => value.toLowerCase().includes(normalizedQuery))
-        const matchesDynasty = dynastyFilter === '全部朝代' || item.dynasty === dynastyFilter
-        const matchesProvince = provinceFilter === '全部地区' || item.province === provinceFilter
+        const matchesDynasty = dynastyFilter === ALL_DYNASTIES || item.dynasty === dynastyFilter
+        const matchesProvince = provinceFilter === ALL_PROVINCES || item.province === provinceFilter
 
         return matchesQuery && matchesDynasty && matchesProvince
       }),
@@ -128,7 +241,7 @@ export default function ChapterArchiveBlock({ chapterId }: { chapterId: string }
               <label>
                 <span>朝代</span>
                 <select value={dynastyFilter} onChange={(event) => setDynastyFilter(event.target.value)}>
-                  <option>全部朝代</option>
+                  <option>{ALL_DYNASTIES}</option>
                   {dynastyOptions.map((dynasty) => (
                     <option key={dynasty}>{dynasty}</option>
                   ))}
@@ -137,7 +250,7 @@ export default function ChapterArchiveBlock({ chapterId }: { chapterId: string }
               <label>
                 <span>地区</span>
                 <select value={provinceFilter} onChange={(event) => setProvinceFilter(event.target.value)}>
-                  <option>全部地区</option>
+                  <option>{ALL_PROVINCES}</option>
                   {provinceOptions.map((province) => (
                     <option key={province}>{province}</option>
                   ))}
@@ -148,6 +261,8 @@ export default function ChapterArchiveBlock({ chapterId }: { chapterId: string }
               已显示 <strong>{filteredItems.length}</strong> / {items.length} 条
             </p>
           </div>
+
+          <ArchiveDataViz items={filteredItems} activeItemId={activeItemId} onSelectItem={setActiveItemId} />
 
           {filteredItems.length > 0 ? (
             <div className="chapter-archive-layout chapter-archive-layout--atlas">
@@ -209,7 +324,7 @@ export default function ChapterArchiveBlock({ chapterId }: { chapterId: string }
 
               <div className="chapter-archive-gallery-head">
                 <span>档案索引</span>
-                <strong>{provinceFilter === '全部地区' ? '全部地区' : provinceFilter}</strong>
+                <strong>{provinceFilter === ALL_PROVINCES ? ALL_PROVINCES : provinceFilter}</strong>
               </div>
 
               <div className="chapter-archive-grid" aria-label="典藏档案列表">
