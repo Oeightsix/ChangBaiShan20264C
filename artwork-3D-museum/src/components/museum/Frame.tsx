@@ -25,7 +25,13 @@ const Frame = forwardRef<THREE.Mesh, FrameProps>(
     useCursor(hovered);
 
     const texture = useTexture(image.url);
-    const alphaTexture = image.alphaUrl ? useTexture(image.alphaUrl) : null;
+    // `4.png` is a full opaque image. If an old build still carries `4_mask.png`,
+    // applying it here incorrectly cuts out the subject's dark hair as transparency.
+    const alphaUrl =
+      image.url.endsWith("/4.png") || image.url.endsWith("4.png")
+        ? undefined
+        : image.alphaUrl;
+    const alphaTexture = alphaUrl ? useTexture(alphaUrl) : null;
 
     React.useEffect(() => {
       const handleError = () => {

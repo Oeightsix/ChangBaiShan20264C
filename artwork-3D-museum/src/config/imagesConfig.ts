@@ -30,7 +30,6 @@ export const drawingImages: ImageMetadata[] = [
   // 正前方 C 位：核心匾额 (4.png)
   {
     url: `${import.meta.env.BASE_URL}4.png`,
-    alphaUrl: `${import.meta.env.BASE_URL}4_mask.png`, // 新增：透明遮罩
     title: "木石章",
     artist: "筑迹千年 · 核心逻辑",
     date: "木石之盟",
