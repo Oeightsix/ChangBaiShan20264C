@@ -55,6 +55,47 @@ const STATS = [
   { label: '经典营造流派', value: '3', unit: '派', color: '#2a2a2a' },
 ];
 
+const ROOF_WORD_ROWS = [
+  [
+    { text: '鸱吻', size: 16, color: '#2a2a2a', opacity: 0.7, weight: 600 },
+    { text: '正脊', size: 30, color: '#b22222', opacity: 1, weight: 900 },
+    { text: '宝顶', size: 16, color: '#2a2a2a', opacity: 0.7, weight: 600 },
+  ],
+  [
+    { text: '歇山顶', size: 20, color: '#4a5d4e', opacity: 0.9, weight: 700 },
+    { text: '斗栱', size: 36, color: '#b22222', opacity: 1, weight: 900 },
+    { text: '庑殿', size: 22, color: '#2a2a2a', opacity: 0.8, weight: 700 },
+  ],
+  [
+    { text: '悬山', size: 18, color: '#b22222', opacity: 0.7, weight: 600 },
+    { text: '榫卯', size: 42, color: '#d48d3f', opacity: 1, weight: 900 },
+    { text: '卷棚', size: 20, color: '#2a2a2a', opacity: 0.8, weight: 700 },
+    { text: '硬山', size: 18, color: '#4a5d4e', opacity: 0.8, weight: 600 },
+  ],
+  [
+    { text: '雀替', size: 20, color: '#2a2a2a', opacity: 0.7, weight: 600 },
+    { text: '琉璃瓦', size: 24, color: '#d48d3f', opacity: 0.9, weight: 800 },
+    { text: '脊兽', size: 28, color: '#4a5d4e', opacity: 1, weight: 800 },
+    { text: '藻井', size: 24, color: '#b22222', opacity: 0.9, weight: 700 },
+    { text: '须弥座', size: 18, color: '#2a2a2a', opacity: 0.8, weight: 600 },
+  ],
+  [
+    { text: '穿斗', size: 20, color: '#4a5d4e', opacity: 0.8, weight: 700 },
+    { text: '月梁', size: 24, color: '#2a2a2a', opacity: 0.9, weight: 700 },
+    { text: '大木作', size: 32, color: '#b22222', opacity: 1, weight: 900 },
+    { text: '额枋', size: 22, color: '#d48d3f', opacity: 0.9, weight: 800 },
+    { text: '抬梁', size: 22, color: '#2a2a2a', opacity: 0.8, weight: 700 },
+  ],
+  [
+    { text: '飞檐', size: 20, color: '#b22222', opacity: 0.9, weight: 800, rotate: -15, translateY: -6 },
+    { text: '减柱造', size: 18, color: '#2a2a2a', opacity: 0.7, weight: 600 },
+    { text: '抱鼓石', size: 18, color: '#4a5d4e', opacity: 0.8, weight: 600 },
+    { text: '阑额', size: 20, color: '#d48d3f', opacity: 0.8, weight: 700 },
+    { text: '移柱造', size: 18, color: '#2a2a2a', opacity: 0.7, weight: 600 },
+    { text: '翘角', size: 20, color: '#b22222', opacity: 0.9, weight: 800, rotate: 15, translateY: -6 },
+  ],
+];
+
 const TECHNIQUES = [
   { name: '减柱造', desc: '金元时期减少内部柱子的特有作法' },
   { name: '飞檐翘角', desc: '屋角向上翘起，身如飞鸟' },
@@ -414,18 +455,34 @@ export default function App() {
         {/* 右侧：统计与地域 */}
         <section className="col-span-1 lg:col-span-3 flex flex-col gap-5 min-h-0">
           
-          {/* 数据总览 */}
-          <div className="flex-[4] border border-[#2a2a2a]/10 bg-white/40 p-4 flex flex-col min-h-0 shadow-sm">
-             <BlockTitle title="数据总览" />
-             <div className="flex-1 grid grid-cols-2 gap-3 mt-1">
-               {STATS.map((s, idx) => (
-                  <div key={idx} className="bg-gradient-to-br from-[#f7f2e7] to-[#e8e2d4] border border-[#2a2a2a]/10 p-2 flex flex-col justify-center items-center text-center shadow-md">
-                    <span className="text-[#2a2a2a]/80 text-[11px] font-serif mb-1 tracking-[0.1em]">{s.label}</span>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="font-bold text-3xl font-serif drop-shadow-sm" style={{color: s.color}}>{s.value}</span>
-                      <span className="text-[11px] text-[#2a2a2a]/70 font-serif">{s.unit}</span>
-                    </div>
-                  </div>
+          {/* 营造词云 */}
+          <div className="flex-[4] border border-[#2a2a2a]/10 bg-white/40 p-4 flex flex-col min-h-0 shadow-sm relative overflow-hidden group">
+             <div className="absolute top-0 left-0 w-16 h-16 bg-gradient-to-br from-[#d48d3f]/[0.05] to-transparent rounded-br-full pointer-events-none" />
+             <BlockTitle title="营造词云" />
+             <div className="flex-1 flex flex-col justify-center items-center mt-4 mb-2 relative z-10 w-full px-2">
+               {ROOF_WORD_ROWS.map((row, rowIdx) => (
+                 <div
+                   key={rowIdx}
+                   className="flex items-end justify-center w-full min-h-[0]"
+                   style={{ zIndex: 10 - rowIdx, marginTop: rowIdx === 0 ? 0 : '-4px' }}
+                 >
+                   {row.map((word, wIdx) => (
+                     <span
+                       key={wIdx}
+                       className="font-serif leading-none whitespace-nowrap drop-shadow-sm transition-transform hover:scale-110 hover:-translate-y-1 cursor-default mx-1 xl:mx-1.5"
+                       style={{
+                         fontSize: `${word.size * 0.85}px`,
+                         color: word.color,
+                         opacity: word.opacity,
+                         fontWeight: word.weight,
+                         transform: `rotate(${word.rotate || 0}deg) translateY(${word.translateY || 0}px)`,
+                         textShadow: '0 1px 2px rgba(0,0,0,0.05)',
+                       }}
+                     >
+                       {word.text}
+                     </span>
+                   ))}
+                 </div>
                ))}
              </div>
           </div>

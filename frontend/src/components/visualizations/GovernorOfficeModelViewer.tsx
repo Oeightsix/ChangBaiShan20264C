@@ -85,7 +85,7 @@ export default function GovernorOfficeModelViewer() {
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
     controls.dampingFactor = 0.08
-    controls.minDistance = 4
+    controls.minDistance = 1.4
     controls.maxDistance = 80
     controls.maxPolarAngle = Math.PI * 0.48
     controlsRef.current = controls
@@ -118,10 +118,10 @@ export default function GovernorOfficeModelViewer() {
       const size = box.getSize(new THREE.Vector3())
       const center = box.getCenter(new THREE.Vector3())
       const maxDim = Math.max(size.x, size.y, size.z, 1)
-      const distance = maxDim * 1.35
+      const distance = maxDim * 0.62
 
       controls.target.copy(center)
-      camera.position.set(center.x + distance, center.y + maxDim * 0.62, center.z + distance)
+      camera.position.set(center.x + distance, center.y + maxDim * 0.34, center.z + distance)
       camera.near = Math.max(0.1, maxDim / 160)
       camera.far = Math.max(1000, maxDim * 12)
       camera.updateProjectionMatrix()
