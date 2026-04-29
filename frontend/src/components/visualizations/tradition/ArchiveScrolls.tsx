@@ -1,9 +1,10 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 interface ArchiveImage {
   src: string
   alt: string
 }
+
 interface ArchiveRef {
   title: string
   url?: string
@@ -29,28 +30,27 @@ export default function ArchiveScrolls({ items }: { items: ArchiveItem[] }) {
   const itemCount = items.length
   const [activeIndex, setActiveIndex] = useState(Math.floor(itemCount / 2))
   const [activeId, setActiveId] = useState<string | null>(null)
-  
+
   const containerRef = useRef<HTMLDivElement>(null)
   const activeIndexRef = useRef(activeIndex)
   activeIndexRef.current = activeIndex
   const wheelTimeout = useRef<number>(0)
 
-  // Auto-play effect
   useEffect(() => {
-    if (activeId) return
-    const timer = setInterval(() => {
-      setActiveIndex(prev => prev + 1)
-    }, 2500)
-    return () => clearInterval(timer)
-  }, [activeId])
+    if (activeId || itemCount <= 1) return
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => prev + 1)
+    }, 2600)
+    return () => window.clearInterval(timer)
+  }, [activeId, itemCount])
 
   useEffect(() => {
     const el = containerRef.current
-    if (!el) return
+    if (!el || itemCount <= 1) return
 
     const onWheel = (e: WheelEvent) => {
       if (activeId) return
-      
+
       const currentIdx = activeIndexRef.current
       const normalizedIdx = ((currentIdx % itemCount) + itemCount) % itemCount
       const isDown = e.deltaY > 0 || e.deltaX > 0
@@ -68,11 +68,7 @@ export default function ArchiveScrolls({ items }: { items: ArchiveItem[] }) {
         const now = performance.now()
         if (now - wheelTimeout.current > 120) {
           wheelTimeout.current = now
-          if (isDown) {
-            setActiveIndex(prev => prev + 1)
-          } else {
-            setActiveIndex(prev => prev - 1)
-          }
+          setActiveIndex((prev) => prev + (isDown ? 1 : -1))
         }
       }
     }
@@ -82,14 +78,14 @@ export default function ArchiveScrolls({ items }: { items: ArchiveItem[] }) {
   }, [activeId, itemCount])
 
   useEffect(() => {
-    if (activeId) return
+    if (activeId || itemCount <= 1) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') setActiveIndex(prev => prev + 1)
-      else if (e.key === 'ArrowLeft') setActiveIndex(prev => prev - 1)
+      if (e.key === 'ArrowRight') setActiveIndex((prev) => prev + 1)
+      else if (e.key === 'ArrowLeft') setActiveIndex((prev) => prev - 1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [activeId])
+  }, [activeId, itemCount])
 
   useEffect(() => {
     if (!activeId) return
@@ -104,7 +100,9 @@ export default function ArchiveScrolls({ items }: { items: ArchiveItem[] }) {
     if (!activeId) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
+    return () => {
+      document.body.style.overflow = prev
+    }
   }, [activeId])
 
   const activeItem = activeId ? items.find((i) => i.id === activeId) : null
@@ -115,58 +113,41 @@ export default function ArchiveScrolls({ items }: { items: ArchiveItem[] }) {
         <div className="t-scrolls__head-text">
           <h2 className="t-scrolls__title">藏经残卷</h2>
           <p className="t-scrolls__desc">
-            纸寿千年，木构长存。<br/>
+            纸寿千年，木构长存。<br />
             在浩瀚的文献长河中，先匠的营建智慧化作一页页图谱与残卷，静待拾起。
           </p>
         </div>
         <div className="t-scrolls__meta">
           <span>Cat. V-04 · Archive Fragments</span>
-          <span>{items.length} 件藏品 / 画廊检视</span>
+          <span>{items.length} 件藏品 / 画廊检阅</span>
         </div>
       </header>
 
       <div ref={containerRef} className="t-scrolls__stage t-scrolls__stage--gallery" role="group" aria-label="残卷藏品画廊">
+        <span className="t-scrolls__stage-mark t-scrolls__stage-mark--left" aria-hidden="true">卷</span>
+        <span className="t-scrolls__stage-mark t-scrolls__stage-mark--right" aria-hidden="true">录</span>
         <div className="t-scrolls__gallery-container">
           {items.map((item, idx) => {
-            const normalizedActive = ((activeIndex % itemCount) + itemCount) % itemCount;
-            let offset = idx - normalizedActive;
-            if (offset > Math.floor(itemCount / 2)) {
-              offset -= itemCount;
-            } else if (offset < -Math.floor(itemCount / 2)) {
-              offset += itemCount;
-            }
-            
-            const absOffset = Math.abs(offset);
-            const isCenter = offset === 0;
-            const img = item.images?.[0];
-            
-            // Flat layout: pure translation, no 3D rotation
-            const translateX = offset * 340; // 340px horizontal spacing
-            const scale = isCenter ? 1 : 0.82;
-            const zIndex = 100 - absOffset;
-            
-            // Gallery styling
-            const opacity = isCenter ? 1 : Math.max(1 - absOffset * 0.35, 0.15);
-            
-            const isVisible = absOffset <= 3;
+            const normalizedActive = itemCount > 0 ? ((activeIndex % itemCount) + itemCount) % itemCount : 0
+            const offset = idx - normalizedActive
+            const isCenter = idx === normalizedActive
+            const img = item.images?.[0]
+            const rotation = [-2.4, 1.2, -0.8, 2.1, -1.5, 0.7][idx % 6]
+            const span = idx % 7 === 0 || idx % 11 === 0 ? 2 : 1
 
             return (
               <button
                 key={item.id}
                 type="button"
-                className={`t-scrolls__gallery-item ${isCenter ? 'is-center' : ''}`}
+                className={`t-scrolls__gallery-item${isCenter ? ' is-center' : ''}`}
                 style={{
-                  transform: `translate(-50%, -50%) translateX(${translateX}px) scale(${scale})`,
-                  zIndex,
-                  opacity: isVisible ? opacity : 0,
-                  pointerEvents: isVisible ? 'auto' : 'none'
-                }}
+                  '--fragment-rotate': `${rotation}deg`,
+                  '--fragment-span': span,
+                  '--fragment-tint': idx % 3,
+                } as React.CSSProperties}
                 onClick={() => {
-                  if (!isCenter) {
-                    setActiveIndex(prev => prev + offset);
-                  } else {
-                    setActiveId(item.id);
-                  }
+                  setActiveIndex((prev) => prev + offset)
+                  setActiveId(item.id)
                 }}
                 aria-label={`打开：${item.name}`}
               >
@@ -218,13 +199,12 @@ export default function ArchiveScrolls({ items }: { items: ArchiveItem[] }) {
                   onClick={() => setActiveId(null)}
                   aria-label="关闭"
                 >
-                  关闭 ✕
+                  关闭 ×
                 </button>
               </header>
 
               <div className="t-scrolls__open-body">
                 <div className="t-scrolls__open-gallery">
-                  {/* Clean layout for images, stacked vertically to avoid cramped side-by-side */}
                   {activeItem.images.map((img, i) => (
                     <figure key={`${img.src}-${i}`}>
                       <img src={img.src} alt={img.alt || activeItem.name} loading="lazy" />
