@@ -957,6 +957,7 @@ export function ThemeGovernmentPage() {
     const countyLength = average(countyRecords.map((item) => item.footprint_length_m))
     const governorLength = average(governorRecords.map((item) => item.footprint_length_m))
     const archiveItemCount = governanceArchive.items.length
+    const governorArchives = governanceArchive.items.filter((item) => item.name.includes('总督署'))
 
     const stats: ChapterFrameStat[] = [
       {
@@ -982,7 +983,7 @@ export function ThemeGovernmentPage() {
       {
         label: '建档官署',
         value: formatNumber(archiveItemCount),
-        note: `当前共 7 例典藏档案，其中县衙 ${formatNumber(countyArchives.length)} 例、总督署 1 例；已建档对象都可参与页面联动。`,
+        note: `当前共 ${formatNumber(archiveItemCount)} 例典藏档案，其中县衙 ${formatNumber(countyArchives.length)} 例、总督署 ${formatNumber(governorArchives.length)} 例；已建档对象都可参与页面联动。`,
       },
     ]
 
