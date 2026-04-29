@@ -94,7 +94,7 @@ function Panel({
 
 function MetricTile({ label, value, displayValue, tone = 0 }: { label: string; value: number; displayValue: string; tone?: number }) {
   const width = Math.max(8, Math.min(100, value))
-  const colors = ['#00A7D8', '#00BFA8', '#C14B3A', '#D4A84B']
+  const colors = ['#8b7355', '#4a6b5a', '#c14b3a', '#544a42']
   return (
     <div className="db-metric-tile db-metric-tile--compact">
       <span>{label}</span>
@@ -129,7 +129,7 @@ function RegionalCharacterMatrix() {
     const y = d3.scaleBand().domain(REGIONAL_STREAMS.map(d => d.region)).range([40, height - 28]).padding(0.08)
     const colorScale = d3.scaleLinear<string>()
       .domain([0, 0.45, 0.72, 1])
-      .range(['#edf7fb', '#86c8df', '#278fca', '#0b5fa8'])
+      .range(['#fdfcf0', '#e3d5b8', '#8b7355', '#544a42'])
       .interpolate(d3.interpolateRgb.gamma(1.15))
 
     // Draw background grid
@@ -169,7 +169,7 @@ function RegionalCharacterMatrix() {
           .attr('rx', 5)
           .append('title')
           .text(`${row.region} - ${labels[col as keyof typeof labels]}: ${Math.round(val * 100)}%`)
-        
+
         svg.append('text')
           .attr('x', x(col)! + x.bandwidth() / 2)
           .attr('y', y(row.region)! + y.bandwidth() / 2 + 5)
@@ -179,8 +179,8 @@ function RegionalCharacterMatrix() {
           .attr('stroke-width', isDarkCell ? 2.6 : 2)
           .attr('stroke-linejoin', 'round')
           .style('paint-order', 'stroke fill')
-          .style('stroke', isDarkCell ? 'rgba(0, 34, 72, 0.62)' : 'rgba(255, 255, 255, 0.88)')
-          .style('fill', isDarkCell ? '#ffffff' : '#113355')
+          .style('stroke', isDarkCell ? 'rgba(26, 26, 26, 0.4)' : 'rgba(255, 255, 255, 0.88)')
+          .style('fill', isDarkCell ? '#ffffff' : '#1a1a1a')
           .text(`${Math.round(val * 100)}%`)
       })
     })
@@ -209,9 +209,9 @@ function CraftsmanshipChord() {
       .attr('class', 'db-preview-svg')
     const center = { x: width / 2, y: height / 2 }
     const sourceLayout: Record<string, { x: number; y: number; color: string }> = {
-      '大木作': { x: 230, y: 118, color: '#2f7dbc' },
-      '瓦石作': { x: 146, y: 286, color: '#64b8b1' },
-      '油漆作': { x: 314, y: 286, color: '#c27ab4' },
+      '大木作': { x: 230, y: 118, color: '#8b7355' },
+      '瓦石作': { x: 146, y: 286, color: '#4a6b5a' },
+      '油漆作': { x: 314, y: 286, color: '#c14b3a' },
     }
     const targetLayout: Record<string, { x: number; y: number }> = {
       '斗栱组装': { x: 86, y: 72 },
@@ -228,16 +228,16 @@ function CraftsmanshipChord() {
       .attr('cx', center.x)
       .attr('cy', center.y)
       .attr('r', 156)
-      .attr('fill', 'rgba(0, 242, 255, 0.035)')
-      .attr('stroke', 'rgba(0, 167, 216, 0.12)')
+      .attr('fill', 'rgba(139, 115, 85, 0.045)')
+      .attr('stroke', 'rgba(139, 115, 85, 0.12)')
       .attr('stroke-dasharray', '2 8')
 
     svg.append('circle')
       .attr('cx', center.x)
       .attr('cy', center.y)
       .attr('r', 82)
-      .attr('fill', 'rgba(255,255,255,0.52)')
-      .attr('stroke', 'rgba(0, 167, 216, 0.12)')
+      .attr('fill', 'rgba(255,252,242,0.62)')
+      .attr('stroke', 'rgba(139, 115, 85, 0.12)')
 
     CRAFT_RELATIONS.forEach((rel, i) => {
       const source = sourceLayout[rel.source]
@@ -275,10 +275,10 @@ function CraftsmanshipChord() {
         .attr('width', 92)
         .attr('height', 34)
         .attr('rx', 6)
-        .attr('fill', 'rgba(255,255,255,0.94)')
+        .attr('fill', 'rgba(255,254,250,0.96)')
         .attr('stroke', source.color)
         .attr('stroke-width', 2)
-        .attr('filter', 'drop-shadow(0 6px 12px rgba(0, 119, 212, 0.10))')
+        .attr('filter', 'drop-shadow(0 6px 12px rgba(139, 115, 85, 0.12))')
 
       svg.append('text')
         .attr('x', pos.x)
@@ -304,10 +304,10 @@ function CraftsmanshipChord() {
         .attr('cx', pos.x)
         .attr('cy', pos.y)
         .attr('r', 42)
-        .attr('fill', 'rgba(255,255,255,0.96)')
+        .attr('fill', 'rgba(255,254,252,0.98)')
         .attr('stroke', pos.color)
         .attr('stroke-width', 5)
-        .attr('filter', 'drop-shadow(0 10px 18px rgba(0, 119, 212, 0.12))')
+        .attr('filter', 'drop-shadow(0 10px 18px rgba(139, 115, 85, 0.14))')
 
       svg.append('text')
         .attr('x', pos.x)
@@ -374,7 +374,7 @@ function HierarchyPolarRings() {
     const maxFreq = d3.max(HIERARCHY_LEVELS, d => d.freq) || 1
     const totalFreq = d3.sum(HIERARCHY_LEVELS, d => d.freq)
     const ringArc = d3.arc<any>()
-    const colors = ['#C14B3A', '#D4A84B', '#0077ff', '#00BFA8']
+    const colors = ['#C14B3A', '#D4A84B', '#544a42', '#4a6b5a']
     const outerBase = 176
     const ringStep = 32
     const ringWidth = 20
@@ -391,8 +391,8 @@ function HierarchyPolarRings() {
       .attr('cx', center.x)
       .attr('cy', center.y)
       .attr('r', outerBase + 20)
-      .attr('fill', 'rgba(0, 242, 255, 0.035)')
-      .attr('stroke', 'rgba(0, 167, 216, 0.16)')
+      .attr('fill', 'rgba(139, 115, 85, 0.045)')
+      .attr('stroke', 'rgba(139, 115, 85, 0.16)')
       .attr('stroke-dasharray', '2 7')
 
     ruleAxes.forEach(axis => {
@@ -433,8 +433,8 @@ function HierarchyPolarRings() {
       svg.append('path')
         .attr('d', ringArc({ innerRadius, outerRadius, startAngle: 0, endAngle: Math.PI * 2 }) || '')
         .attr('transform', `translate(${center.x}, ${center.y})`)
-        .attr('fill', 'rgba(0, 167, 216, 0.055)')
-        .attr('stroke', 'rgba(0, 167, 216, 0.16)')
+        .attr('fill', 'rgba(139, 115, 85, 0.065)')
+        .attr('stroke', 'rgba(139, 115, 85, 0.16)')
 
       svg.append('path')
         .attr('d', ringArc({ innerRadius, outerRadius, startAngle, endAngle }) || '')
@@ -472,8 +472,8 @@ function HierarchyPolarRings() {
       .attr('cx', center.x)
       .attr('cy', center.y)
       .attr('r', 58)
-      .attr('fill', 'rgba(255, 255, 255, 0.92)')
-      .attr('stroke', 'rgba(0, 242, 255, 0.55)')
+      .attr('fill', 'rgba(255, 252, 242, 0.96)')
+      .attr('stroke', 'rgba(139, 115, 85, 0.55)')
       .attr('stroke-width', 2.5)
 
     svg.append('text')
@@ -491,7 +491,7 @@ function HierarchyPolarRings() {
       .attr('text-anchor', 'middle')
       .attr('font-size', '14px')
       .attr('font-weight', '900')
-      .attr('fill', '#0077ff')
+      .attr('fill', '#8b7355')
       .text(`${totalFreq} 样本`)
 
     HIERARCHY_LEVELS.forEach((level, i) => {
@@ -572,14 +572,14 @@ function ClimateRadarMatrix() {
         .attr('cx', cx)
         .attr('cy', cy)
         .attr('r', radius + 24)
-        .attr('fill', 'rgba(0, 242, 255, 0.025)')
-        .attr('stroke', 'rgba(17, 51, 85, 0.05)')
+        .attr('fill', 'rgba(139, 115, 85, 0.025)')
+        .attr('stroke', 'rgba(139, 115, 85, 0.06)')
 
       for (let level = 1; level <= 4; level++) {
         const gridPoints = features.map((_, i) => point(level / 4, i))
         svg.append('polygon')
           .attr('points', gridPoints.map(d => d.join(',')).join(' '))
-          .attr('fill', level === 4 ? 'rgba(255, 255, 255, 0.35)' : 'none')
+          .attr('fill', level === 4 ? 'rgba(255, 252, 242, 0.45)' : 'none')
           .attr('stroke', 'rgba(17, 51, 85, 0.12)')
           .attr('stroke-width', level === 4 ? 1.4 : 0.9)
       }
@@ -623,7 +623,7 @@ function ClimateRadarMatrix() {
           .attr('cx', pt[0])
           .attr('cy', pt[1])
           .attr('r', 4.2)
-          .attr('fill', '#fff')
+          .attr('fill', '#fffefc')
           .attr('stroke', p.color)
           .attr('stroke-width', 3)
 
@@ -677,7 +677,7 @@ function ClimateRadarMatrix() {
 function ArchitecturalEtymologyCloud({ data }: { data: PreparedDashboardData }) {
   const width = 520
   const height = 280
-  
+
   const terms = [
     { t: '斗栱', v: 95 }, { t: '营造法式', v: 92 }, { t: '抬梁式', v: 88 },
     { t: '穿斗式', v: 85 }, { t: '庑殿顶', v: 82 }, { t: '歇山顶', v: 80 },
@@ -703,7 +703,7 @@ function ArchitecturalEtymologyCloud({ data }: { data: PreparedDashboardData }) 
     { t: '檐口', v: 9 }, { t: '戗兽', v: 9 }, { t: '栌斗', v: 8 },
     { t: '散水', v: 8 }, { t: '垫板', v: 8 }, { t: '台基', v: 8 },
   ]
-  
+
   type CloudWord = {
     token: { t: string; v: number }
     x: number
@@ -770,14 +770,14 @@ function ArchitecturalEtymologyCloud({ data }: { data: PreparedDashboardData }) 
 
   const cloudWords = placedWords.sort((a, b) => a.colorIndex - b.colorIndex)
 
-  const colors = ['#C14B3A', '#0077ff', '#00BFA8', '#D4A84B', '#8B7355']
+  const colors = ['#C14B3A', '#544a42', '#4a6b5a', '#D4A84B', '#8B7355']
 
   return (
     <div className="db-semantic-word-cloud-container">
       <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" className="db-preview-svg db-semantic-word-cloud">
         <g className="db-word-cloud__words">
           {cloudWords.map((word, i) => (
-            <text key={i} x={word.x} y={word.y} fontSize={word.fontSize} fill={colors[word.colorIndex % colors.length]} fillOpacity={word.opacity} textAnchor="middle" dominantBaseline="middle" fontWeight="900" style={{ fill: colors[word.colorIndex % colors.length], filter: 'drop-shadow(0 0 2px rgba(255,255,255,0.85))' }}>
+            <text key={i} x={word.x} y={word.y} fontSize={word.fontSize} fill={colors[word.colorIndex % colors.length]} fillOpacity={word.opacity} textAnchor="middle" dominantBaseline="middle" fontWeight="900" style={{ fill: colors[word.colorIndex % colors.length], filter: 'drop-shadow(0 0 2px rgba(255,252,242,0.85))' }}>
               {word.token.t}
             </text>
           ))}
@@ -809,28 +809,28 @@ function CentralGlobe({ data, activePanel, onSelect }: { data: PreparedDashboard
         <strong>营造法式 · 匠心传承 · 数字化索引</strong>
       </div>
       <div className="db-globe-stage">
-        <div className="db-center-stage__halo" style={{ background: 'radial-gradient(circle, rgba(0,242,255,0.15) 0%, transparent 70%)' }} />
+        <div className="db-center-stage__halo" style={{ background: 'radial-gradient(circle, rgba(139, 115, 85, 0.12) 0%, transparent 70%)' }} />
         <svg viewBox="0 0 720 520" preserveAspectRatio="xMidYMid meet" className="db-globe-stage__svg">
           <defs>
             <radialGradient id="globeGrad" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#fff" />
-              <stop offset="100%" stopColor="#e0f7fa" />
+              <stop offset="100%" stopColor="#fdfcf0" />
             </radialGradient>
           </defs>
-          <circle cx="360" cy="260" r="160" fill="none" stroke="rgba(0,242,255,0.2)" strokeWidth="1" strokeDasharray="10 5" />
-          <circle cx="360" cy="260" r="120" fill="url(#globeGrad)" stroke="rgba(0,242,255,0.4)" strokeWidth="2" />
-          <text x="360" y="260" textAnchor="middle" fontSize="64" fontWeight="900" fill="#113355" style={{ filter: 'drop-shadow(0 4px 12px rgba(0,242,255,0.4))' }}>{totalValue}</text>
-          <text x="360" y="300" textAnchor="middle" fontSize="16" fontWeight="800" fill="#0077ff" letterSpacing="0.5em">DATA NODES</text>
+          <circle cx="360" cy="260" r="160" fill="none" stroke="rgba(139, 115, 85, 0.15)" strokeWidth="1" strokeDasharray="10 5" />
+          <circle cx="360" cy="260" r="120" fill="url(#globeGrad)" stroke="rgba(139, 115, 85, 0.3)" strokeWidth="2" />
+          <text x="360" y="260" textAnchor="middle" fontSize="64" fontWeight="900" fill="#113355" style={{ filter: 'drop-shadow(0 4px 12px rgba(139, 115, 85, 0.2))' }}>{totalValue}</text>
+          <text x="360" y="300" textAnchor="middle" fontSize="16" fontWeight="800" fill="#8b7355" letterSpacing="0.5em">DATA NODES</text>
           {nodes.map((node, i) => {
             const angle = (i * 90 - 45) * Math.PI / 180
             const x = 360 + Math.cos(angle) * 200
             const y = 260 + Math.sin(angle) * 200
             return (
               <g key={node.id} className="db-globe-node" onClick={() => onSelect(node.id)}>
-                <line x1="360" y1="260" x2={x} y2={y} stroke="rgba(0,242,255,0.2)" strokeWidth="1" />
-                <circle cx={x} cy={y} r="52" fill="white" stroke="#00f2ff" strokeWidth="4" filter="drop-shadow(0 8px 24px rgba(0,242,255,0.2))" />
-                <text x={x} y={y - 8} textAnchor="middle" fontSize="14" fontWeight="900" fill="#113355">{node.label}</text>
-                <text x={x} y={y + 18} textAnchor="middle" fontSize="18" fontWeight="900" fill="#0077ff">{node.value}</text>
+                <line x1="360" y1="260" x2={x} y2={y} stroke="rgba(139, 115, 85, 0.2)" strokeWidth="1" />
+                <circle cx={x} cy={y} r="52" fill="#fffefb" stroke="#b03a2e" strokeWidth="3" filter="drop-shadow(0 4px 12px rgba(139, 115, 85, 0.1))" />
+                <text x={x} y={y - 8} textAnchor="middle" fontSize="14" fontWeight="900" fill="#1a1a1a">{node.label}</text>
+                <text x={x} y={y + 18} textAnchor="middle" fontSize="18" fontWeight="900" fill="#b03a2e">{node.value}</text>
               </g>
             )
           })}
@@ -870,26 +870,26 @@ function DashboardShell({ data, onEnterMuseum, activePanel, autoPlay }: { data: 
 
       <main className="db-command-grid db-command-grid--visual">
         <div className="db-column db-column--left db-column--visual-left">
-          <Panel id="quality" title="营造特征地域矩阵" activePanel={activePanel} onActivate={() => activateModel('field-quality')}>
+          <Panel id="quality" title="区域营造特征测度矩阵" activePanel={activePanel} onActivate={() => activateModel('field-quality')}>
             <RegionalCharacterMatrix />
           </Panel>
-          <Panel id="corpus" title="营造技艺关联弦图" activePanel={activePanel} onActivate={() => activateModel('corpus-index')}>
+          <Panel id="corpus" title="营造技艺谱系关联图" activePanel={activePanel} onActivate={() => activateModel('corpus-index')}>
             <CraftsmanshipChord />
           </Panel>
         </div>
 
         <div className="db-center-stack">
           <CentralGlobe data={data} activePanel={activePanel} onSelect={activateModel} />
-          <Panel id="chapters" title="气候适应性能剖面" activePanel={activePanel} onActivate={() => activateModel('chapter-readiness')}>
+          <Panel id="chapters" title="建筑物理适应性剖面分析" activePanel={activePanel} onActivate={() => activateModel('chapter-readiness')}>
             <ClimateRadarMatrix />
           </Panel>
         </div>
 
         <div className="db-column db-column--right db-column--visual-right">
-          <Panel id="archives" title="等级规制礼制环阵" activePanel={activePanel} onActivate={() => activateModel('archive-coverage')}>
+          <Panel id="archives" title="礼制等级规制模数环阵" activePanel={activePanel} onActivate={() => activateModel('archive-coverage')}>
             <HierarchyPolarRings />
           </Panel>
-          <Panel id="media" title="营造辞源语义词云" activePanel={activePanel} onActivate={() => activateModel('media-audit')}>
+          <Panel id="media" title="营造辞源术语语义词云" activePanel={activePanel} onActivate={() => activateModel('media-audit')}>
             <ArchitecturalEtymologyCloud data={data} />
           </Panel>
         </div>
@@ -916,11 +916,12 @@ export default function BigScreenDashboard({ onEnterMuseum, mode = 'standalone' 
 
   return (
     <div className={`db-dashboard db-dashboard--visual ${mode === 'museum-entry' ? 'db-dashboard--museum-entry' : ''}`}>
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         :root {
-          --tech-cyan: #00f2ff;
-          --tech-blue: #0077ff;
-          --tech-border: rgba(0, 242, 255, 0.4);
+          --tech-cyan: #b03a2e; /* Cinnabar Red */
+          --tech-blue: #1a1a1a; /* Deep Ink */
+          --tech-border: #d7cbb6; /* Paper Crease Color */
         }
         html, body {
           margin: 0 !important;
@@ -932,7 +933,7 @@ export default function BigScreenDashboard({ onEnterMuseum, mode = 'standalone' 
           height: 100vh !important;
           overflow: hidden !important;
           padding: 8px !important;
-          background: #f4fafd !important;
+          background: #f7f2e7 !important;
           display: grid !important;
           grid-template-rows: 54px 1fr !important;
           gap: 10px !important;
@@ -954,11 +955,12 @@ export default function BigScreenDashboard({ onEnterMuseum, mode = 'standalone' 
         .db-command-header--visual {
           height: 100% !important;
           margin: 0 !important;
-          background: rgba(255, 255, 255, 0.9) !important;
-          border: 1px solid var(--tech-border) !important;
+          background: #fdfcf0 !important;
+          border-bottom: 2px solid #8b7355 !important;
           display: flex !important;
           justify-content: center !important;
           align-items: center !important;
+          box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08) !important;
         }
         .db-command-title {
           display: flex !important;
@@ -991,11 +993,27 @@ export default function BigScreenDashboard({ onEnterMuseum, mode = 'standalone' 
           height: 100% !important;
         }
         .db-tech-panel {
-          background: white !important;
-          border: 1px solid var(--tech-border) !important;
-          border-radius: 4px !important;
+          background: #fdfcf0 !important;
+          border: 1px solid #d7cbb6 !important;
+          border-radius: 2px !important;
           display: flex !important;
           flex-direction: column !important;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.02) !important;
+        }
+        .db-tech-panel__head {
+          background: transparent !important;
+          border-bottom: 1px solid #d7cbb6 !important;
+          padding: 8px 12px !important;
+          display: flex !important;
+          align-items: center !important;
+        }
+        .db-tech-panel__diamond {
+          display: none !important;
+        }
+        .db-tech-panel__head h3 {
+          color: #8b7355 !important;
+          font-size: 15px !important;
+          letter-spacing: 1px !important;
         }
         .db-tech-panel__body {
           flex: 1 !important;
@@ -1038,8 +1056,9 @@ export default function BigScreenDashboard({ onEnterMuseum, mode = 'standalone' 
           flex-direction: column !important;
           height: 100% !important;
           padding: 15px !important;
-          background: rgba(255,255,255,0.4) !important;
+          background: rgba(255, 255, 255, 0.2) !important;
           border-radius: 8px !important;
+          border: 1px dashed #d7cbb6 !important;
         }
         .db-globe-stage {
           flex: 1 !important;
